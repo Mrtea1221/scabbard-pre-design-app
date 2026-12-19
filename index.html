@@ -4910,7 +4910,8 @@ void main() {
   };
   /* ---------- design exports ---------- */
   const rasterCache = { key: null, val: null, pendingKey: null, pending: null };
-  function rasterKey() { return JSON.stringify(project, (k, v) => (k === 'src' ? `${v.length}:${v.slice(-40)}` : k === 'output' ? undefined : v)); }
+  // Pattern pictures and the 3D texture depend on everything but the exports and the photo-measuring state.
+  function rasterKey() { return JSON.stringify(project, (k, v) => (k === 'output' || k === 'measure' ? undefined : k === 'src' ? (typeof v === 'string' ? `${v.length}:${v.slice(-40)}` : v) : v)); }
   const hasPictures = () => project.design.art.some((a) => a.kind === 'image' && !a.ref && !a.hidden);
   function patternRaster() {
     const key = rasterKey();
