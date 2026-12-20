@@ -551,6 +551,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
         border: { on: true, inset: 5, second: true, gap: 2.5 },
         dividers: '320, 560',
         color: 'tan',
+        bg: { on: false, style: 'pebble', size: 1.6, clear: 1, panels: '' },
         art: [],
         fonts: [],
       },
@@ -599,13 +600,32 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     return s.n;
   }
 
-  /* Perimeter of the core's outer cross-section. n === null means stadium. */
+  /* Perimeter of the core's outer cross-section. n === null means stadium.
+   * A superellipse's perimeter scales with its size, so for each roundness n it is
+   * tabulated once against the thickness-to-width ratio (1024 steps, interpolated):
+   * within 0.0001 mm of the direct sum below, and fast enough to call everywhere. */
+  const perTables = new Map();
   function perimeter(n, W, T) {
     if (!(W > 0) || !(T > 0)) return 0;
     if (n === null) {
       const a = Math.max(W, T), b = Math.min(W, T);
       return 2 * (a - b) + Math.PI * b;
     }
+    const a = Math.max(W, T), r = Math.min(W, T) / a;
+    let tab = perTables.get(n);
+    if (!tab) {
+      if (perTables.size > 16) perTables.clear();
+      tab = new Float64Array(1025);
+      for (let i = 0; i <= 1024; i++) tab[i] = perimeterSum(n, 1, i / 1024);
+      perTables.set(n, tab);
+    }
+    const f = r * 1024, i = Math.min(1023, Math.floor(f)), u = f - i;
+    // Cubic through the four nearest entries.
+    const p0 = tab[Math.max(0, i - 1)], p1 = tab[i], p2 = tab[i + 1], p3 = tab[Math.min(1024, i + 2)];
+    const v = p1 + 0.5 * u * (p2 - p0 + u * (2 * p0 - 5 * p1 + 4 * p2 - p3 + u * (3 * (p1 - p2) + p3 - p0)));
+    return a * v;
+  }
+  function perimeterSum(n, W, T) {
     const a = W / 2, b = T / 2, N = 1440;
     let p = 0, px = a, py = 0;
     for (let i = 1; i <= N; i++) {
@@ -1080,7 +1100,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
 
   const G = {
     SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, RISER_KINDS, defaultProject, compute, riserProfile,
-    perimeter, shapePoints, bladeSectionPoints, chooseStock,
+    perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
     sortStations, interp, parseList, clamp, num,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = G;
@@ -1105,10 +1125,23 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     mark: { name: 'MARK', color: '#000000', aci: 7, note: 'Reference marks and labels: engrave lightly or print only' },
     guide: { name: 'GUIDE', color: '#8c8c8c', aci: 8, note: 'Reference only, never cut' },
     art: { name: 'ART', color: '#ff00ff', aci: 6, note: 'Design lines: engrave lightly as tracing guides, or print and trace' },
+    bg: { name: 'BACKGROUND', color: '#ff8000', aci: 30, note: 'Background area: fill-engrave it, or mark it to tool with a matting or pebble stamp' },
+    tex: { name: 'TEXTURE', color: '#a05a00', aci: 32, note: 'Background texture marks: engrave lightly, or leave off and stamp by hand' },
     raster: { name: 'ART_IMAGE', color: '#000000', aci: 7, note: 'Image art to engrave' },
     view: { name: 'VIEW', color: '#555555', aci: 8, screenOnly: true },
   };
-  const LAYER_ORDER = ['view', 'raster', 'guide', 'mark', 'art', 'stitch', 'fit', 'cut'];
+  const LAYER_ORDER = ['view', 'raster', 'guide', 'mark', 'bg', 'tex', 'art', 'stitch', 'fit', 'cut'];
+
+  /* Background area outlines and texture marks, mapped by f (pattern -> drawing). */
+  function bgItems(d, bg, f, o = {}) {
+    // A filled shade on screen (holes left by the design stay clear), outlines for the files.
+    if (o.shade) d.items.push({ type: 'area', loops: bg.area.map((l) => l.pts.map(([x, y]) => f(x, y))), layer: 'view', fill: o.shade });
+    bg.area.forEach((l) => d.poly(l.pts.map(([x, y]) => f(x, y)), { layer: 'bg', closed: true, fill: o.fill, stroke: o.areaStroke }));
+    bg.marks.forEach((mk) => {
+      if (mk.c) { const [x, y] = f(mk.c[0], mk.c[1]); d.circle(x, y, mk.r, { layer: 'tex', fill: o.markFill, stroke: o.markStroke }); }
+      else d.poly(mk.pts.map(([x, y]) => f(x, y)), { layer: 'tex', stroke: o.markStroke });
+    });
+  }
 
   class Drawing {
     constructor() { this.items = []; }
@@ -1121,6 +1154,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
       other.items.forEach((it) => {
         const c = Object.assign({}, it);
         if (it.type === 'poly') c.pts = it.pts.map(([x, y]) => [x + dx, y + dy]);
+        else if (it.type === 'area') c.loops = it.loops.map((l) => l.map(([x, y]) => [x + dx, y + dy]));
         else { c.x = it.x + dx; c.y = it.y + dy; }
         this.items.push(c);
       });
@@ -1132,6 +1166,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
       this.items.forEach((it) => {
         if (!includeScreenOnly && LAYERS[it.layer] && LAYERS[it.layer].screenOnly) return;
         if (it.type === 'poly') it.pts.forEach(([x, y]) => add(x, y));
+        else if (it.type === 'area') it.loops.forEach((l) => l.forEach(([x, y]) => add(x, y)));
         else if (it.type === 'circle') { add(it.x - it.r, it.y - it.r); add(it.x + it.r, it.y + it.r); }
         else if (it.type === 'image') { add(it.x - it.w / 2, it.y - it.h / 2); add(it.x + it.w / 2, it.y + it.h / 2); }
         else {
@@ -1254,6 +1289,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     if (o.art) {
       if (o.art.image) d.items.push(Object.assign({ type: 'image', layer: 'raster' }, o.art.image));
       o.art.lines.forEach((l) => d.poly(l.pts, { layer: 'art', closed: l.closed }));
+      if (o.art.bg) bgItems(d, o.art.bg, (x, y) => [x, y]);
     }
 
     // Label block.
@@ -1890,7 +1926,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     return d;
   }
 
-  const D = { LAYERS, LAYER_ORDER, EDGE_G, Drawing, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, fittingSpec, fittingDev, fittingLines, printedLayout };
+  const D = { LAYERS, LAYER_ORDER, EDGE_G, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2050,7 +2086,15 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
         }
       }
     });
-    const f = (i, j) => r - d[j * nx + i]; // > 0 inside
+    for (let k = 0; k < d.length; k++) d[k] = r - d[k]; // > 0 inside
+    return contours(d, nx, ny, x0, y0, res, res * 0.25);
+  }
+
+  /* Marching squares: closed loops where the grid values f (nx by ny, spacing res, first
+   * point at x0,y0) cross zero, interpolated between grid points and simplified to tol.
+   * Values outside the grid's edge must be <= 0 for every loop to close. */
+  function contours(F, nx, ny, x0, y0, res, tol) {
+    const f = (i, j) => F[j * nx + i];
     // Edge keys: 2*(j*nx+i) for the edge to the right of vertex (i,j), +1 for the edge below it.
     const pt = (key) => {
       const idx = key >> 1, i = idx % nx, j = (idx - i) / nx;
@@ -2095,7 +2139,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
         cur = segA[next] === cur ? segB[next] : segA[next];
       }
       if (loop.length > 3) {
-        const simp = douglas(loop.concat([loop[0]]), res * 0.25);
+        const simp = douglas(loop.concat([loop[0]]), tol);
         simp.pop();
         loops.push({ closed: true, pts: simp });
       }
@@ -2303,7 +2347,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     return { paths: out, missing: [...missing] };
   }
 
-  const L = { CAP, GLYPHS, layout, parseFont, base64Bytes, outlineStrokes, builtinChars: () => Object.keys(GLYPHS).join('') };
+  const L = { CAP, GLYPHS, layout, parseFont, base64Bytes, outlineStrokes, contours, segDist, builtinChars: () => Object.keys(GLYPHS).join('') };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else root.SF = L;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2328,6 +2372,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
   const G = root.SG || (typeof require !== 'undefined' ? require('./geometry.js') : null);
   const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
   const F = root.SF || (typeof require !== 'undefined' ? require('./lettering.js') : null);
+  const F_ = F;
   const { num, clamp } = G;
   const PI = Math.PI;
 
@@ -2783,7 +2828,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
           if (fit) report.under.set(`${el.name}|${fit.name}`, [el.name, fit.name]);
           const rs = (m.risers || []).find((r) => x > r.x0 && x < r.x1);
           if (rs) report.riser.set(`${el.name}|${rs.at}`, [el.name, rs.at]);
-          const pc = pieceAt(x);
+          const pc = pieceAt(x) || null;
           if (pc !== runPiece) { split = true; flush(); runPiece = pc; }
           let pp = mp.toPattern(x, y, face);
           if (pc) pp = [pp[0], pp[1] * (m.pieceFit(pc, x) / m.fitW(m.clampZ(x + m.z0)))];
@@ -2800,6 +2845,137 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     return { lines, report, pieceArt };
   }
 
+  /* ---------- tooled background ----------
+   * The background fills each chosen panel inside the border lines, keeping a set space
+   * clear round every design line and leaving closed shapes (leaves, letters) raised.
+   * It is worked out on the flat pattern, so the texture is even on the leather:
+   *   f(x, y) = min(distance to the nearest design line, distance in from the border) - space
+   * with f < 0 inside closed shapes; the area is where f > 0, traced as outlines, and
+   * each texture mark is placed only where it fits wholly inside (f >= its radius). */
+  const BG_STYLES = { pebble: 'Pebble', dots: 'Stipple dots', lines: 'Lines', cross: 'Cross-hatch' };
+  let bgCache = { key: null, val: null };
+  function bgPanels(m, design) {
+    const P = panels(m, design), want = G.parseList((design.bg || {}).panels).map((v) => Math.round(v) - 1);
+    return want.length ? P.filter((pp) => want.includes(pp.i)) : P;
+  }
+  function background(m, design) {
+    const bg = design.bg || {};
+    if (!bg.on) return null;
+    const key = JSON.stringify(m.p, (k, v) => (k === 'measure' || k === 'output' || k === 'job' || k === 'belt' ? undefined : k === 'src' ? (typeof v === 'string' ? v.length : v) : v));
+    if (bgCache.key === key) return bgCache.val;
+    const mp = mapper(m), B = borderInfo(design);
+    const clear = Math.max(0, num(bg.clear, 1)), size = Math.max(0.4, num(bg.size, 1.6));
+    const style = BG_STYLES[bg.style] ? bg.style : 'pebble';
+    const nBorder = panelLines(m, design).length;
+    const art = patternArt(m, design).lines.slice(nBorder);
+    const offEdge = B.on ? B.inner : B.inset, e = B.on ? B.inner - B.inset : 0;
+    const area = [], marks = [];
+    let seed = 1;
+    const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    bgPanels(m, design).forEach((P) => {
+      const xa = P.x0 + e, xb = P.x1 - e;
+      let ymax = 0;
+      for (let x = xa; x <= xb; x += 2) ymax = Math.max(ymax, mp.quarter(x) - offEdge);
+      if (!(xb - xa > 2 && ymax > 1)) return;
+      const res = Math.max(0.2, Math.sqrt(((xb - xa + 2) * (2 * ymax + 2)) / 1.2e6));
+      const x0 = xa - res, y0 = -ymax - res;
+      const nx = Math.ceil((xb - xa) / res) + 3, ny = Math.ceil((2 * ymax) / res) + 3;
+      const F = new Float32Array(nx * ny);
+      // Face half-height inside the border: sampled every 1 mm and interpolated (smooth to well under 0.001 mm).
+      const qs = [];
+      for (let x = Math.floor(x0) - 1; x <= x0 + nx * res + 2; x += 1) qs.push(mp.quarter(clamp(x, 0, mp.len)) - offEdge);
+      const qx0 = Math.floor(x0) - 1;
+      const qh = new Float32Array(nx);
+      for (let i = 0; i < nx; i++) { const fx = x0 + i * res - qx0, i0 = Math.min(qs.length - 2, Math.floor(fx)), u = fx - i0; qh[i] = qs[i0] * (1 - u) + qs[i0 + 1] * u; }
+      // Distance to the design lines, near them only.
+      // Only distances up to the largest mark's radius past the clear space matter.
+      const D = new Float32Array(nx * ny).fill(1e9), reach = clear + 0.45 * size + 2 * res;
+      const inside = new Uint8Array(nx * ny);
+      art.forEach((l) => {
+        const pts = l.pts, n = pts.length, segs = l.closed ? n : n - 1;
+        for (let s2 = 0; s2 < segs; s2++) {
+          const [ax, ay] = pts[s2], [bx, by] = pts[(s2 + 1) % n];
+          const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach - x0) / res)), i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx) + reach - x0) / res));
+          if (i1 < i0) continue;
+          const j0 = Math.max(0, Math.floor((Math.min(ay, by) - reach - y0) / res)), j1 = Math.min(ny - 1, Math.ceil((Math.max(ay, by) + reach - y0) / res));
+          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+            const k = j * nx + i, v = F_.segDist(x0 + i * res, y0 + j * res, ax, ay, bx, by);
+            if (v < D[k]) D[k] = v;
+          }
+        }
+        // Closed shapes stay raised: even-odd fill by rows.
+        if (l.closed && n > 2) {
+          const rows = new Map();
+          for (let s2 = 0; s2 < n; s2++) {
+            const [ax, ay] = pts[s2], [bx, by] = pts[(s2 + 1) % n];
+            if (ay === by) continue;
+            const ja = Math.ceil((Math.min(ay, by) - y0) / res), jb = Math.floor((Math.max(ay, by) - y0) / res);
+            for (let j = Math.max(0, ja); j <= Math.min(ny - 1, jb); j++) {
+              const y = y0 + j * res;
+              if (y === Math.max(ay, by)) continue;
+              (rows.get(j) || rows.set(j, []).get(j)).push(ax + ((y - ay) / (by - ay)) * (bx - ax));
+            }
+          }
+          rows.forEach((xs, j) => {
+            xs.sort((a2, b2) => a2 - b2);
+            for (let t = 0; t + 1 < xs.length; t += 2) {
+              const ia = Math.max(0, Math.ceil((xs[t] - x0) / res)), ib = Math.min(nx - 1, Math.floor((xs[t + 1] - x0) / res));
+              for (let i = ia; i <= ib; i++) inside[j * nx + i] ^= 1;
+            }
+          });
+        }
+      });
+      for (let j = 0; j < ny; j++) {
+        const y = y0 + j * res;
+        for (let i = 0; i < nx; i++) {
+          const x = x0 + i * res, k = j * nx + i;
+          const fb = Math.min(x - xa, xb - x, qh[i] - Math.abs(y)) - clear;
+          F[k] = inside[k] ? Math.min(fb, -res) : Math.min(fb, D[k] - clear);
+        }
+      }
+      for (let i = 0; i < nx; i++) { F[i] = Math.min(F[i], -res); F[(ny - 1) * nx + i] = Math.min(F[(ny - 1) * nx + i], -res); }
+      for (let j = 0; j < ny; j++) { F[j * nx] = Math.min(F[j * nx], -res); F[j * nx + nx - 1] = Math.min(F[j * nx + nx - 1], -res); }
+      const at = (x, y) => {
+        const fi = (x - x0) / res, fj = (y - y0) / res, i = Math.floor(fi), j = Math.floor(fj);
+        if (i < 0 || j < 0 || i >= nx - 1 || j >= ny - 1) return -1;
+        const u = fi - i, v = fj - j, k = j * nx + i;
+        return (1 - u) * (1 - v) * F[k] + u * (1 - v) * F[k + 1] + (1 - u) * v * F[k + nx] + u * v * F[k + nx + 1];
+      };
+      F_.contours(F, nx, ny, x0, y0, res, res * 0.3).forEach((l) => area.push(Object.assign(l, { panel: P.i })));
+      // Texture marks.
+      if (style === 'pebble' || style === 'dots') {
+        const dy = size * 0.866;
+        for (let row = 0, y = -ymax; y <= ymax; y += dy, row++) {
+          for (let x = xa + (row % 2 ? size / 2 : 0); x <= xb; x += size) {
+            const jx = x + (rnd() - 0.5) * size * (style === 'pebble' ? 0.45 : 0.6), jy = y + (rnd() - 0.5) * size * (style === 'pebble' ? 0.45 : 0.6);
+            const r = style === 'pebble' ? size * (0.26 + rnd() * 0.14) : size * 0.12;
+            if (at(jx, jy) >= r) marks.push({ c: [jx, jy], r });
+          }
+        }
+      } else {
+        const dirs = style === 'cross' ? [1, -1] : [1];
+        const span = xb - xa + 2 * ymax;
+        dirs.forEach((sg) => {
+          // Lines at 45 degrees on the leather, spaced by the texture size.
+          const step = res * 0.8, gap = size * Math.SQRT2;
+          for (let c = -ymax - span; c <= span; c += gap) {
+            let run = [];
+            const flush = () => { if (run.length > 1) marks.push({ pts: [run[0], run[run.length - 1]] }); run = []; };
+            for (let t = 0; t <= span * 1.5; t += step) {
+              const x = xa + t, y = sg * (c - t + (xb - xa) / 2);
+              if (y < -ymax - 1 || y > ymax + 1) { flush(); continue; }
+              if (at(x, y) >= 0.15 * size) run.push([x, y]); else flush();
+            }
+            flush();
+          }
+        });
+      }
+    });
+    const val = { area, marks, style };
+    bgCache = { key, val };
+    return val;
+  }
+
   function warnings(m, design) {
     const { report } = patternArt(m, design);
     const w = [];
@@ -2807,6 +2983,12 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     report.seam.forEach((a) => w.push({ level: 'warn', text: `Design: "${a}" comes within 3 mm of the back stitching.` }));
     report.riser.forEach(([a, at]) => w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. Tooling there will be lost when the leather is worked down.` }));
     report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.` }));
+    const bgOn = design.bg && design.bg.on;
+    if (bgOn) {
+      const want = G.parseList(design.bg.panels).map((v) => Math.round(v)), have = panels(m, design).length;
+      const bad = want.filter((v) => v < 1 || v > have);
+      if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the background. The panels are numbered 1 to ${have} on the Design tab.` });
+    }
     const divs = G.parseList(design.dividers);
     if (borderInfo(design).on && divs.length) (design.art || []).filter((el) => !el.hidden && el.face !== 'back').forEach((el) => {
       const b = bboxOf(elementPaths(el, m));
@@ -2893,6 +3075,15 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
       d.poly([[r.at - r.width / 2, -hw], [r.at + r.width / 2, -hw], [r.at + r.width / 2, hw], [r.at - r.width / 2, hw]], { layer: VL, closed: true, fill: '#c9ab80', stroke: '#5a4a33', w: 0.9 });
     });
 
+    // Tooled background (front only), mapped back from the pattern.
+    if (face === 'front' && !o.noBg) {
+      const bg = background(m, design);
+      if (bg) {
+        const toF = (x, py) => [x, mp.toFront(x, py).y];
+        if (o.print) D.bgItems(d, bg, toF, { markFill: undefined });
+        else D.bgItems(d, bg, toF, { shade: 'rgba(92,60,34,0.22)', areaStroke: '#b07a3c', markFill: 'rgba(78,50,28,0.55)', markStroke: 'none' });
+      }
+    }
     // Panels and borders (front only), mapped back from the pattern.
     if (face === 'front') {
       panelLines(m, design).forEach((l) => d.poly(l.pts.map(([x, py]) => [x, mp.toFront(x, py).y]), { layer: 'art', closed: true }));
@@ -3150,7 +3341,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
 
   const A = {
     LEATHER, MOTIFS, mapper, panels, panelLines, freeSpans, borderInfo,
-    makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
+    makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
@@ -3519,6 +3710,11 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
         const fill = screen && it.fill ? it.fill : 'none';
         const data = it.data && screen ? ` data-art="${esc(it.data)}"` : '';
         return `<${it.closed ? 'polygon' : 'polyline'} points="${pts}" fill="${fill}" stroke="${stroke}"${sw}${dash}${ns}${data}/>`;
+      }
+      if (it.type === 'area') {
+        if (!screen) return '';
+        const dd = it.loops.map((l) => 'M' + l.map(([x, y]) => `${r3(x)},${r3(y)}`).join('L') + 'Z').join('');
+        return `<path d="${dd}" fill="${it.fill || 'none'}" fill-rule="evenodd" stroke="none"/>`;
       }
       if (it.type === 'image') {
         const data = it.data && screen ? ` data-art="${esc(it.data)}"` : '';
@@ -5071,6 +5267,20 @@ void main() {
     const P = (x, py) => [x * k, (py + H) * k];
     const img = await A.warpImages(m, design, Math.max(2, k), { includeRef: false });
     if (img) { const [ix, iy] = P(img.x, img.y); g.drawImage(img.canvas, ix, iy, img.w * k, img.h * k); }
+    // Tooled background: matted darker, with its texture.
+    const bg = A.background(m, design);
+    if (bg) {
+      g.fillStyle = 'rgba(60,38,22,0.34)';
+      g.beginPath();
+      bg.area.forEach((l) => { l.pts.forEach(([x, y], i) => { const [px, py] = P(x, y); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.closePath(); });
+      g.fill('evenodd');
+      g.fillStyle = 'rgba(40,24,12,0.45)'; g.strokeStyle = 'rgba(40,24,12,0.45)'; g.lineWidth = Math.max(0.6, 0.25 * k);
+      bg.marks.forEach((mk) => {
+        g.beginPath();
+        if (mk.c) { const [px, py] = P(mk.c[0], mk.c[1]); g.arc(px, py, Math.max(0.5, mk.r * k), 0, 2 * PI); g.fill(); }
+        else { mk.pts.forEach(([x, y], i) => { const [px, py] = P(x, y); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.stroke(); }
+      });
+    }
     g.strokeStyle = 'rgba(58,38,24,0.82)';
     g.lineWidth = Math.max(1.2, 0.75 * k);
     g.lineJoin = 'round'; g.lineCap = 'round';
@@ -5273,6 +5483,19 @@ ${fields([
   ['Panel dividers', 'Distances from the mouth where a line crosses the face, separated by commas, for example 320, 560. Fittings, leather pieces and risers divide the panels too.'],
   ['Leather colour', 'The colour of the leather in the design views and the 3D preview. It changes nothing in the files.'],
 ])}
+<h4>Tooled background</h4>
+<p>The background is the matted or pebbled ground round the design, as on a running vine: the design stays raised and
+the ground between is tooled down. It fills each panel inside the border lines, keeps plain leather round every design
+line and leaves closed shapes such as leaves and letters raised. Inside a ring or the hole of a letter O it fills again.
+It is worked out on the flat leather, so the texture is even where you tool it.</p>
+${fields([
+  ['Tooled background', 'Turns the background on. It shows shaded on the Design tab and in the 3D preview, and goes on its own layers in the pattern files.'],
+  ['Texture', '<b>Pebble</b>: rounded pebbles of mixed size, like a pebble or seeder stamp. <b>Stipple dots</b>: fine dots. <b>Lines</b>: parallel lines at 45 degrees. <b>Cross-hatch</b>: lines both ways.'],
+  ['Texture size', 'How far apart the pebbles or dots are, or the lines. Match it to your stamp.'],
+  ['Space round the design', 'Plain leather left between the background and every design line and border line, so there is room for the bevel. 1 mm suits most bevellers.'],
+  ['Panels to fill', 'The panel numbers shown on the Design tab, separated by commas. Leave it empty to fill every panel.'],
+])}
+<p>While you drag art, the background is hidden so the drawing keeps up; it comes back when you let go.</p>
 <h4>Adding art</h4>
 ${fields([
   ['Import SVG', 'Outline art from a drawing program. Only outlines come in: convert text to paths first. It comes in at its own size if a panel has room, otherwise it is scaled to fit one.'],
@@ -5429,6 +5652,7 @@ ${fields([
   ['Stitch holes (green)', 'Holes to cut or punch.'],
   ['Marks and labels (black)', 'Centre line, scabbard edges, fittings, risers and labels.'],
   ['Design (magenta)', 'The unrolled art, to engrave lightly or trace.'],
+  ['Background (orange)', 'Shown when the tooled background is on: the outline of the background area and its texture. Untick it to see the design lines on their own.'],
 ])}
 <p>The pattern bulges where it crosses a riser, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
     },
@@ -5548,6 +5772,8 @@ ${fields([
   ['MARK, black', 'Reference marks, riser marks and labels. Turn it off if you don\'t want them engraved.'],
   ['GUIDE, grey', 'Laser bed outlines. Never cut.'],
   ['ART, magenta', 'The design, to engrave lightly or trace. Pictures go on ART_IMAGE.'],
+  ['BACKGROUND, orange', 'Outlines of the tooled background area, holes and all. Set this layer to fill to engrave the background darker and lower, or engrave the outline lightly and matt by hand.'],
+  ['TEXTURE, brown', 'The pebbles, dots or lines of the background texture. Engrave them for a lasered texture, or turn the layer off and use your own matting or pebble stamp.'],
 ])}`,
     },
   ];
@@ -5753,6 +5979,11 @@ ${fields([
       { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
       { p: 'design.dividers', label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
       { p: 'design.color', label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
+      { p: 'design.bg.on', label: 'Tooled background', type: 'check' },
+      { p: 'design.bg.style', label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
+      { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
+      { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
+      { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3. Leave empty for every panel.', when: (p) => p.design.bg.on },
       { art: true },
     ] },
     { title: 'Suspension', note: 'belt straps or lacing', fields: [
@@ -6637,11 +6868,11 @@ ${fields([
       tb.append(h('span', { class: 'note' }, model.fittings.length ? 'What the jeweller needs for each metal fitting: inside sizes, full-size sections and the flat sheet.' : model.pieces.length ? 'No metal fittings, so nothing for the jeweller. The leather pieces are on the Leather pattern tab.' : 'No fittings yet. Choose a throat or chape on the left, or add a band.'), h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'leather') {
       const tog = (k, label, col) => {
-        const cb = h('input', { type: 'checkbox', onchange: (e) => { ui.hidden[k] = !e.target.checked; draw(); } });
+        const cb = h('input', { type: 'checkbox', onchange: (e) => { ui.hidden[k] = !e.target.checked; if (k === 'bg') ui.hidden.tex = ui.hidden.bg; draw(); } });
         cb.checked = !ui.hidden[k];
         return h('label', { class: 'tog' }, cb, h('span', { class: 'swatch', style: `background:${col}` }), label);
       };
-      tb.append(tog('cut', 'Cut line', '#ff0000'), tog('fit', 'Exact fit line', '#0000ff'), tog('stitch', 'Stitch holes', '#00c000'), tog('mark', 'Marks and labels', '#2a2a2a'), tog('art', 'Design', '#ff00ff'),
+      tb.append(tog('cut', 'Cut line', '#ff0000'), tog('fit', 'Exact fit line', '#0000ff'), tog('stitch', 'Stitch holes', '#00c000'), tog('mark', 'Marks and labels', '#2a2a2a'), tog('art', 'Design', '#ff00ff'), ...(project.design.bg && project.design.bg.on ? [tog('bg', 'Background', '#ff8000')] : []),
         h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'belt') {
       const pl = project.belt.on ? SL.beltPlan(model, project.belt) : null;
@@ -6672,7 +6903,7 @@ ${fields([
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
       case 'leather': return leatherDrawing(true, rasterNow());
-      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null });
+      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null });
       default: return SD.elevation(model, ui.selX);
     }
   }
@@ -6910,7 +7141,7 @@ ${fields([
     let pieceArt = null;
     if (withDesign) {
       const pa = SA.patternArt(model, project.design);
-      o.art = { lines: pa.lines };
+      o.art = { lines: pa.lines, bg: SA.background(model, project.design) };
       pieceArt = pa.pieceArt;
       if (raster) o.art.image = { x: raster.x + raster.w / 2, y: raster.y + raster.h / 2, w: raster.w, h: raster.h, href: raster.href, pdf: raster.pdf };
     }
