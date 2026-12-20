@@ -224,6 +224,9 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .checks li.error::before { background: var(--error); }
 .checks li.error { color: #f4c3ba; }
 .checks li.ok::before { background: var(--ok); }
+.checks li > span { display: block; }
+.checks button.fix-link { margin-top: 3px; padding: 0; min-height: 0; background: none; border: 0; color: var(--brass); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.checks button.fix-link:hover { color: #e8c88a; }
 
 .exp { display: grid; gap: 4px; margin-bottom: 14px; }
 .exp:last-child { margin-bottom: 0; }
@@ -400,9 +403,9 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
   color: #6d5422; background: transparent; border: 1px solid #c9b88f; border-radius: 10px;
 }
 .g-show:hover { background: #efe3c4; border-color: #8b6a2b; color: #4d3a14; }
-.field.flash, .field.check.flash { animation: flash 2.4s ease-out; border-radius: var(--r); }
+.field.flash, .field.check.flash, table.stations.flash, details.group.flash { animation: flash 2.4s ease-out; border-radius: var(--r); }
 @keyframes flash { 0%, 55% { box-shadow: 0 0 0 2px var(--brass), 0 0 14px rgba(201,165,92,.45); background: rgba(201,165,92,.12); } 100% { box-shadow: 0 0 0 2px transparent; } }
-@media (prefers-reduced-motion: reduce) { .field.flash { animation: none; box-shadow: 0 0 0 2px var(--brass); } }
+@media (prefers-reduced-motion: reduce) { .field.flash, table.stations.flash, details.group.flash { animation: none; box-shadow: 0 0 0 2px var(--brass); } }
 
 /* Lettering */
 .text-props { display: grid; gap: 6px; }
@@ -889,7 +892,8 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
   function compute(p) {
     const sw = p.sword, f = p.fit, c = p.core, le = p.leather;
     const warnings = [];
-    const warn = (level, text) => warnings.push({ level, text });
+    // fix: where the problem is put right: a project path (a sidebar field), 'stations', 'fittings', 'risers' or 'belt'.
+    const warn = (level, text, fix) => warnings.push(fix ? { level, text, fix } : { level, text });
 
     const st = sortStations(sw.stations);
     const L = num(sw.bladeLength, 0);
@@ -902,8 +906,8 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
     const rail = Math.max(1, num(c.rail, 6));
     const n = shapeN(c);
 
-    if (!(L > 0)) warn('error', 'Enter the blade length.');
-    if (st.length < 2) warn('error', 'Enter at least two blade stations: one at the cross and one at the point.');
+    if (!(L > 0)) warn('error', 'Enter the blade length.', 'sword.bladeLength');
+    if (st.length < 2) warn('error', 'Enter at least two blade stations: one at the cross and one at the point.', 'stations');
     // Until the blade is measured every size is meaningless, so the app shows a first step instead.
     const measured = L > 0 && st.length >= 2 && st.some((s) => s.w > 0);
 
@@ -927,10 +931,10 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
     let combo = null, S = tMax;
     if (laminate) {
       const stock = parseList(c.stock);
-      if (!stock.length) warn('error', 'List the sheet thicknesses you stock for spacers, for example 1.5, 3, 4.');
+      if (!stock.length) warn('error', 'List the sheet thicknesses you stock for spacers, for example 1.5, 3, 4.', 'core.stock');
       else {
         combo = chooseStock(stock, tMax);
-        if (!combo) warn('error', `No mix of up to four stock sheets reaches the ${tMax.toFixed(2)} mm gap the blade needs. Add a thicker sheet size.`);
+        if (!combo) warn('error', `No mix of up to four stock sheets reaches the ${tMax.toFixed(2)} mm gap the blade needs. Add a thicker sheet size.`, 'core.stock');
         else S = combo.total;
       }
     }
@@ -1079,71 +1083,71 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
     /* ---------- checks ---------- */
     if (st.length >= 2) {
       const zs = st.map((s) => s.z);
-      if (new Set(zs).size !== zs.length) warn('warn', 'Two stations share the same distance. Remove the duplicate.');
+      if (new Set(zs).size !== zs.length) warn('warn', 'Two stations share the same distance. Remove the duplicate.', 'stations');
       for (let i = 1; i < st.length; i++) {
-        if (st[i].t > st[i - 1].t + 0.3) warn('warn', `Thickness rises from ${st[i - 1].t} to ${st[i].t} mm between ${st[i - 1].z} and ${st[i].z} mm. Recheck that reading with calipers.`);
-        if (st[i].w > st[i - 1].w + 2) warn('info', `Width grows towards the point between ${st[i - 1].z} and ${st[i].z} mm. Fine for a falchion or leaf blade; otherwise recheck.`);
+        if (st[i].t > st[i - 1].t + 0.3) warn('warn', `Thickness rises from ${st[i - 1].t} to ${st[i].t} mm between ${st[i - 1].z} and ${st[i].z} mm. Recheck that reading with calipers.`, 'stations');
+        if (st[i].w > st[i - 1].w + 2) warn('info', `Width grows towards the point between ${st[i - 1].z} and ${st[i].z} mm. Fine for a falchion or leaf blade; otherwise recheck.`, 'stations');
       }
       const last = st[st.length - 1];
-      if (Math.abs(last.z - L) > 1) warn('warn', `The last station is at ${last.z} mm but the blade is ${L} mm long. Add a station at the point.`);
-      if (st[0].z > z0 + 20) warn('warn', `No station near the cross (first one at ${st[0].z} mm). Mouth sizes are being guessed. Measure at the cross.`);
-      if (st.some((s) => s.w < 0 || s.t < 0)) warn('error', 'A station has a negative width or thickness.');
+      if (Math.abs(last.z - L) > 1) warn('warn', `The last station is at ${last.z} mm but the blade is ${L} mm long. Add a station at the point.`, 'stations');
+      if (st[0].z > z0 + 20) warn('warn', `No station near the cross (first one at ${st[0].z} mm). Mouth sizes are being guessed. Measure at the cross.`, 'stations');
+      if (st.some((s) => s.w < 0 || s.t < 0)) warn('error', 'A station has a negative width or thickness.', 'stations');
     }
-    if (clearW < 0.3) warn('warn', 'Width clearance under 0.3 mm per side will likely bind once the leather is wet-formed.');
-    if (clearT < 0.2) warn('warn', 'Thickness clearance under 0.2 mm per side will likely bind.');
-    if (stretch < 0 || stretch > 8) warn('warn', `Wet stretch of ${stretch}% is outside the usual 1 to 6% range for veg-tan.`);
-    if (trim < 2) warn('warn', 'A trim margin under 2 mm leaves no room for error when wrapping.');
+    if (clearW < 0.3) warn('warn', 'Width clearance under 0.3 mm per side will likely bind once the leather is wet-formed.', 'fit.clearW');
+    if (clearT < 0.2) warn('warn', 'Thickness clearance under 0.2 mm per side will likely bind.', 'fit.clearT');
+    if (stretch < 0 || stretch > 8) warn('warn', `Wet stretch of ${stretch}% is outside the usual 1 to 6% range for veg-tan.`, 'leather.stretch');
+    if (trim < 2) warn('warn', 'A trim margin under 2 mm leaves no room for error when wrapping.', 'leather.trim');
     if (laminate) {
-      if (faceMin > faceT) warn('error', 'Face skin minimum is thicker than the face skin itself.');
+      if (faceMin > faceT) warn('error', 'Face skin minimum is thicker than the face skin itself.', 'core.faceMin');
       if (combo) {
         const tipLoose = (S - tNeed(Math.max(z0, L - 60))) / 2;
-        if (tipLoose > 1) warn('info', `With one constant spacer gap the blade is ${tipLoose.toFixed(1)} mm looser per side near the point than at the mouth. Add felt near the tip, or use a carved core.`);
-        if (S - tMax > 0.8) warn('info', `Stock gives a ${S.toFixed(2)} mm gap against ${tMax.toFixed(2)} mm needed. A thinner sheet size would tighten the mouth.`);
+        if (tipLoose > 1) warn('info', `With one constant spacer gap the blade is ${tipLoose.toFixed(1)} mm looser per side near the point than at the mouth. Add felt near the tip, or use a carved core.`, 'core.method');
+        if (S - tMax > 0.8) warn('info', `Stock gives a ${S.toFixed(2)} mm gap against ${tMax.toFixed(2)} mm needed. A thinner sheet size would tighten the mouth.`, 'core.stock');
       }
       const bedL = Math.max(num(c.bedW), num(c.bedH));
-      if (coreLen > bedL - 10) warn('info', `The core is ${coreLen.toFixed(0)} mm long, so each layer is split into pieces for a ${bedL} mm bed. Joints are staggered between layers.`);
-      if (c.dowels && rail < num(c.dowelD) + 2) warn('warn', `Rails of ${rail} mm are too narrow for ${c.dowelD} mm alignment pins. Widen the rails or use thinner pins.`);
-    } else if (!printed && num(c.shellWall) < 1.5) warn('warn', 'Shell walls under 1.5 mm are fragile once carved.');
+      if (coreLen > bedL - 10) warn('info', `The core is ${coreLen.toFixed(0)} mm long, so each layer is split into pieces for a ${bedL} mm bed. Joints are staggered between layers.`, 'core.bedW');
+      if (c.dowels && rail < num(c.dowelD) + 2) warn('warn', `Rails of ${rail} mm are too narrow for ${c.dowelD} mm alignment pins. Widen the rails or use thinner pins.`, 'core.dowelD');
+    } else if (!printed && num(c.shellWall) < 1.5) warn('warn', 'Shell walls under 1.5 mm are fragile once carved.', 'core.shellWall');
     if (printed) {
       const wall = num(c.shellWall, 2.5), jl = num(c.jointLen, 10), jc = num(c.jointClear, 0.2);
       const maxSeg = num(c.printZ, 250) - jl - 2;
-      if (wall < 1.6) warn('warn', 'Printed face walls under 1.6 mm are only three or four perimeters thick and crack easily.');
-      if (wall / 2 - jc / 2 < 0.8) warn('warn', `The joint lip over the blade faces is only ${(wall / 2 - jc / 2).toFixed(2)} mm. Thicken the wall or shorten the joint.`);
-      if (maxSeg < 40) warn('error', 'The printer height is too small for the joint length. Raise the build height or shorten the joint.');
-      else if (coreLen > maxSeg) warn('info', `The sleeve prints standing up in ${Math.ceil(coreLen / maxSeg)} pieces of up to ${maxSeg.toFixed(0)} mm, joined with ${jl} mm sleeve joints.`);
+      if (wall < 1.6) warn('warn', 'Printed face walls under 1.6 mm are only three or four perimeters thick and crack easily.', 'core.shellWall');
+      if (wall / 2 - jc / 2 < 0.8) warn('warn', `The joint lip over the blade faces is only ${(wall / 2 - jc / 2).toFixed(2)} mm. Thicken the wall or shorten the joint.`, 'core.shellWall');
+      if (maxSeg < 40) warn('error', 'The printer height is too small for the joint length. Raise the build height or shorten the joint.', 'core.printZ');
+      else if (coreLen > maxSeg) warn('info', `The sleeve prints standing up in ${Math.ceil(coreLen / maxSeg)} pieces of up to ${maxSeg.toFixed(0)} mm, joined with ${jl} mm sleeve joints.`, 'core.printZ');
     }
     // Fittings.
-    (fc.items || []).forEach((it) => { if (!(num(it.length) > 0.5)) warn('warn', `${it.name || 'A fitting'} has no length, so it is left out.`); });
+    (fc.items || []).forEach((it) => { if (!(num(it.length) > 0.5)) warn('warn', `${it.name || 'A fitting'} has no length, so it is left out.`, 'fittings'); });
     const byPos = allFittings.slice().sort((a, b) => a.x0 - b.x0);
     for (let i = 1; i < byPos.length; i++) {
-      if (byPos[i].x0 < byPos[i - 1].x1 - 0.5) warn('warn', `${byPos[i - 1].name} and ${byPos[i].name} overlap by ${(byPos[i - 1].x1 - byPos[i].x0).toFixed(1)} mm.`);
+      if (byPos[i].x0 < byPos[i - 1].x1 - 0.5) warn('warn', `${byPos[i - 1].name} and ${byPos[i].name} overlap by ${(byPos[i - 1].x1 - byPos[i].x0).toFixed(1)} mm.`, 'fittings');
     }
     fittings.forEach((f) => {
       if (!f.flush) return;
       const zm = z0 + (f.x0 + f.x1) / 2;
       const faceLeft = laminate ? (toRaw(zm) - S) / 2 - f.t : num(c.shellWall, 2.5) - f.t;
-      if (faceLeft < 1) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves ${faceLeft.toFixed(1)} mm of wall over the blade. Use thinner metal, or let the fitting sit proud.`);
-      if (rail - f.t < 2) warn('warn', `Sinking the core under the ${f.name.toLowerCase()} leaves edge walls of ${(rail - f.t).toFixed(1)} mm.`);
+      if (faceLeft < 1) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves ${faceLeft.toFixed(1)} mm of wall over the blade. Use thinner metal, or let the fitting sit proud.`, 'fittings');
+      if (rail - f.t < 2) warn('warn', `Sinking the core under the ${f.name.toLowerCase()} leaves edge walls of ${(rail - f.t).toFixed(1)} mm.`, 'fittings');
     });
     // Risers.
     const capX = capStart - z0;
     risers.forEach((r, k) => {
-      if (r.at < r.pr.half + 3 || r.at > capX - r.pr.half - 3) warn('warn', `The riser at ${r.at} mm is off the scabbard or too close to the mouth or tip. Keep it between ${Math.ceil(r.pr.half + 3)} and ${Math.floor(capX - r.pr.half - 3)} mm.`);
+      if (r.at < r.pr.half + 3 || r.at > capX - r.pr.half - 3) warn('warn', `The riser at ${r.at} mm is off the scabbard or too close to the mouth or tip. Keep it between ${Math.ceil(r.pr.half + 3)} and ${Math.floor(capX - r.pr.half - 3)} mm.`, 'risers');
       const nx = risers[k + 1];
-      if (nx && nx.x0 < r.x1) warn('warn', `The risers at ${r.at} and ${nx.at} mm are too close for the leather to be pressed down between them. Space them at least ${Math.ceil(r.pr.half + nx.pr.half)} mm apart.`);
+      if (nx && nx.x0 < r.x1) warn('warn', `The risers at ${r.at} and ${nx.at} mm are too close for the leather to be pressed down between them. Space them at least ${Math.ceil(r.pr.half + nx.pr.half)} mm apart.`, 'risers');
       allFittings.forEach((f) => {
         if (r.x1 > f.x0 && r.x0 < f.x1) warn('warn', f.leather
           ? `The riser at ${r.at} mm is under the leather ${f.name.toLowerCase()}, which is cut to lie flat. Move the riser clear of it.`
-          : `The riser at ${r.at} mm is under the ${f.name.toLowerCase()}. The metal will not fit over it. Move the riser clear of it.`);
+          : `The riser at ${r.at} mm is under the ${f.name.toLowerCase()}. The metal will not fit over it. Move the riser clear of it.`, 'risers');
       });
-      if (r.kind === 'cord' && r.size > 8) warn('info', `A ${r.size} mm cord makes a very tall riser. The leather will need a lot of working down either side.`);
+      if (r.kind === 'cord' && r.size > 8) warn('info', `A ${r.size} mm cord makes a very tall riser. The leather will need a lot of working down either side.`, 'risers');
     });
     if (risers.length && !widen) {
       const r = risers.reduce((a, b) => (b.peak > a.peak ? b : a));
       const extra = 2 * Math.PI * r.peak, base = per(clampZ(r.at + z0)) + Math.PI * tl;
-      warn('info', `The pattern is not widened over the risers, so the leather has to stretch an extra ${extra.toFixed(1)} mm (${((100 * extra) / base).toFixed(0)}%) round the riser at ${r.at} mm.`);
+      warn('info', `The pattern is not widened over the risers, so the leather has to stretch an extra ${extra.toFixed(1)} mm (${((100 * extra) / base).toFixed(0)}%) round the riser at ${r.at} mm.`, 'risers.widen');
     }
-    if (lin > 0) warn('info', `A ${lin} mm lining is included on every inside face. Glue it in before test-fitting the blade.`);
+    if (lin > 0) warn('info', `A ${lin} mm lining is included on every inside face. Glue it in before test-fitting the blade.`, 'fit.lining');
 
     /* ---------- table rows ---------- */
     const rowAt = (z, label) => {
@@ -3153,18 +3157,20 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
   function warnings(m, design) {
     const { report } = patternArt(m, design);
     const w = [];
-    report.under.forEach(([a, f]) => w.push({ level: 'warn', text: `Design: "${a}" runs under the ${f}. The metal will cover that part.` }));
-    report.seam.forEach((a) => w.push({ level: 'warn', text: `Design: "${a}" comes within 3 mm of the back stitching.` }));
-    report.riser.forEach(([a, at]) => w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. Tooling there will be lost when the leather is worked down.` }));
-    report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.` }));
+    // Each check names the art it is about, so Checks can select it on the Design tab.
+    const artFix = (name) => { const el = (design.art || []).find((a) => a.name === name); return el ? { art: el.id } : 'design'; };
+    report.under.forEach(([a, f]) => w.push({ level: 'warn', text: `Design: "${a}" runs under the ${f}. The metal will cover that part.`, fix: artFix(a) }));
+    report.seam.forEach((a) => w.push({ level: 'warn', text: `Design: "${a}" comes within 3 mm of the back stitching.`, fix: artFix(a) }));
+    report.riser.forEach(([a, at]) => w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. Tooling there will be lost when the leather is worked down.`, fix: artFix(a) }));
+    report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.`, fix: artFix(a) }));
     const bgOn = design.bg && design.bg.on;
     if (bgOn) {
       const have = panels(m, design).length, bad = missingPanels(design.bg.panels, have);
-      if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the background. The panels are numbered 1 to ${have} on the Design tab.` });
+      if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the background. The panels are numbered 1 to ${have} on the Design tab.`, fix: 'design.bg.panels' });
     }
     if (borderInfo(design).on) {
       const have = panels(m, design).length, bad = missingPanels(design.border.panels, have);
-      if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the border. The panels are numbered 1 to ${have} on the Design tab.` });
+      if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the border. The panels are numbered 1 to ${have} on the Design tab.`, fix: 'design.border.panels' });
     }
     // Dividers where a border frame ends (inside a joined frame there is no line across).
     const B0 = borderInfo(design), F0 = frames(m, design);
@@ -3172,16 +3178,16 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
     if (B0.on && divs.length) (design.art || []).filter((el) => !el.hidden && el.face !== 'back').forEach((el) => {
       const b = bboxOf(elementPaths(el, m));
       const cross = divs.filter((v) => v > b.x + 1 && v < b.x + b.w - 1);
-      if (cross.length) w.push({ level: 'info', text: `Design: "${el.name}" crosses the panel ${cross.length > 1 ? 'dividers' : 'divider'} at ${cross.join(' and ')} mm, so the border lines cut across it. For one continuous panel, take ${cross.length > 1 ? 'them' : 'it'} out of Panel dividers.` });
+      if (cross.length) w.push({ level: 'info', text: `Design: "${el.name}" crosses the panel ${cross.length > 1 ? 'dividers' : 'divider'} at ${cross.join(' and ')} mm, so the border lines cut across it. For one continuous panel, take ${cross.length > 1 ? 'them' : 'it'} out of Panel dividers.`, fix: 'design.dividers' });
     });
     (design.art || []).filter((el) => el.kind === 'text' && !el.hidden).forEach((el) => {
       if (el.font && el.font !== 'builtin' && !fontOf(el)) {
         const f = (design.fonts || []).find((x) => x.id === el.font), reg = fontReg.get(el.font);
         w.push({ level: 'warn', text: reg && reg.error ? `Design: the font for "${el.name}" could not be read (${reg.error}). The built-in capitals are shown instead.`
-          : `Design: the font${f ? ` ${f.name}` : ''} for "${el.name}" was not kept in the browser. Load the font file again, or open the saved project. The built-in capitals are shown meanwhile.` });
+          : `Design: the font${f ? ` ${f.name}` : ''} for "${el.name}" was not kept in the browser. Load the font file again, or open the saved project. The built-in capitals are shown meanwhile.`, fix: { art: el.id } });
       }
       const miss = textLayout(el).missing;
-      if (miss.length) w.push({ level: 'warn', text: `Design: "${el.name}" uses ${miss.length === 1 ? 'a character' : 'characters'} the font doesn't have (${miss.join(' ')}), so ${miss.length === 1 ? 'it is' : 'they are'} left out.` });
+      if (miss.length) w.push({ level: 'warn', text: `Design: "${el.name}" uses ${miss.length === 1 ? 'a character' : 'characters'} the font doesn't have (${miss.join(' ')}), so ${miss.length === 1 ? 'it is' : 'they are'} left out.`, fix: { art: el.id } });
     });
     return w;
   }
@@ -5726,7 +5732,7 @@ ${fields([
   ['Fold a panel away', 'The <b>‹</b> at the top of the settings and the <b>›</b> beside Key numbers fold that side to a thin strip, so the drawing gets the room. Click the strip (<b>Settings</b> or <b>Results</b>) to open it again. The app remembers which sides you folded. <b>Show me</b> in this guide opens the settings again if it needs them.'],
   ['Show all settings', 'At the top of the left side. Shows every group at once, in the order of the job: Sword, Fit, Core, Fittings, Suspension, Risers, Leather and Design. Click it again to go back to just the tab\'s own groups. The app remembers your choice.'],
   ['Middle: drawings', 'The four numbered steps along the top follow the job, and under them are that step\'s tabs, which choose what is drawn. A step opens on the tab you last used in it. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
-  ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings. <b>Export</b> holds the paper size, <b>Everything for this job</b> and the job sheet. Each tab\'s own files are under the <b>Export</b> button at the right of its bar.'],
+  ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings, each with a <b>Go to</b> link to the setting that fixes it. <b>Export</b> holds the paper size, <b>Everything for this job</b> and the job sheet. Each tab\'s own files are under the <b>Export</b> button at the right of its bar.'],
 ])}
 <h4>The steps and their tabs</h4>
 ${fields([
@@ -5765,7 +5771,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
   <li><b>Calibrate the stretch</b> on a test strip before you cut the hide. See <a href="#g-calibrate">Calibrating wet stretch</a>.</li>
   <li><b>Add fittings or leather pieces, and risers.</b> Throat, chape and bands; raised lines.</li>
   <li><b>Lay out the design</b> on the Design tab, and plan the <b>suspension</b>.</li>
-  <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber.</li>
+  <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber. <b>Go to</b> under each one takes you to the setting.</li>
   <li><b>Export:</b> <b>Everything for this job</b> on the right saves every file at once, or use <b>Export</b> on each tab for just its files.</li>
   <li><b>After forming,</b> measure the back seam and log it on the Workshop tab, so the next job's stretch is better.</li>
 </ol>`,
@@ -6129,7 +6135,10 @@ moves them to another computer; <b>Open workshop file</b> adds anything new and 
 spacer stack, leather piece size and area (including leather pieces), stitch count and thread, and each fitting.</p>
 <p><b>Checks</b> lists problems with the current settings. Red means something won't work as set, for example a
 fitting that runs off the scabbard. Amber is a warning worth reading. Blue is information. Each one says what to
-change.</p>`,
+change.</p>
+<p>Under each check, <b>Go to</b> takes you to the setting that puts it right: it opens the tab and the group,
+and highlights the field, the blade stations, the fittings or risers list, or selects the piece of art on the Design
+tab. If the settings panel is folded away, it opens again.</p>`,
     },
     {
       id: 'export', title: 'Exporting and printing',
@@ -8263,13 +8272,59 @@ ${fields([
     ul.innerHTML = '';
     const order = { error: 0, warn: 1, info: 2 };
     const extra = [];
-    if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}` }));
+    if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
-    if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. See the Workshop tab.` });
+    if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
     const list = !model.measured ? model.warnings.filter((w) => w.level === 'error')
       : model.warnings.concat(SA.warnings(model, project.design), extra).sort((a, b) => order[a.level] - order[b.level]);
     if (!list.length) ul.append(h('li', { class: 'ok' }, 'No problems found with these numbers.'));
-    list.forEach((w) => ul.append(h('li', { class: w.level }, w.text)));
+    list.forEach((w) => {
+      const name = fixName(w.fix);
+      ul.append(h('li', { class: w.level }, h('span', {}, w.text),
+        name ? h('button', { type: 'button', class: 'fix-link', title: `Go to ${name} to change it`, onclick: () => goFix(w.fix) }, `Go to ${name}`) : null));
+    });
+  }
+
+  /* Checks name where each problem is put right: a sidebar field by its project path, an editor
+   * (stations, fittings, risers), the Suspension settings, or a piece of art by id. */
+  const FIX_EDITORS = {
+    stations: { group: 'Sword', name: 'Blade stations', sel: 'table.stations' },
+    fittings: { group: 'Fittings', name: 'Fittings' },
+    risers: { group: 'Risers', name: 'Risers' },
+    belt: { group: 'Suspension', name: 'Suspension' },
+    design: { group: 'Design', name: 'Design' },
+  };
+  function fixName(fix) {
+    if (!fix) return '';
+    if (typeof fix === 'object') { const el = fix.art && project.design.art.find((a) => a.id === fix.art); return el ? `"${el.name}"` : ''; }
+    if (FIX_EDITORS[fix]) return FIX_EDITORS[fix].name;
+    const it = fieldEls.find((x) => x.f.p === fix);
+    return it ? it.f.label : '';
+  }
+  function goFix(fix) {
+    if (typeof fix === 'object') {
+      if (!fix.art) return;
+      if (ui.hideLeft) setPanels(false);
+      selectArt(fix.art, { show: true });
+      // Bring the selected art's own settings into view in the sidebar.
+      setTimeout(() => { const row = document.querySelector('#inputs .art-row.sel'); if (row) row.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50);
+      return;
+    }
+    const ed = FIX_EDITORS[fix];
+    if (!ed) { const it = fieldEls.find((x) => x.f.p === fix); if (it) showField(it.f); return; }
+    if (ui.hideLeft) setPanels(false);
+    const g = GROUPS.find((x) => x.title === ed.group);
+    const det = () => document.querySelector(`#inputs details[data-group="${ed.group}"]`);
+    if (det() && det().hidden && g) setView(g.views[0]);
+    const d = det();
+    if (!d) return;
+    d.open = true;
+    const target = (ed.sel && d.querySelector(ed.sel)) || d;
+    target.scrollIntoView({ block: ed.sel ? 'center' : 'start', behavior: 'smooth' });
+    target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
+    setTimeout(() => target.classList.remove('flash'), 2400);
+    const input = target.querySelector('input, select');
+    if (input) input.focus({ preventScroll: true });
   }
 
   /* ---------- exports ---------- */
