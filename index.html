@@ -215,6 +215,10 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .fit-head .del:hover { color: var(--error); }
 .fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .fit-grid .mini { font-size: 11.5px; color: var(--muted); display: grid; gap: 2px; }
+.fit-card.leather { border-left: 3px solid #9c5a3c; }
+.fit-card .hint { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.fit-ends { margin-bottom: 8px; }
+.fit-ends .mini { font-size: 11.5px; color: var(--muted); display: grid; gap: 2px; }
 .fit-checks { display: grid; gap: 4px; font-size: 12.5px; }
 .fit-checks .tog { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .fit-checks input { accent-color: var(--brass); margin: 0; }
@@ -388,6 +392,9 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 
   const METHODS = { laminate: 'Laser-cut laminate', carved: 'Carved two-shell', printed: '3D-printed sleeve' };
   const FITTING_TYPES = { throat: 'Throat (locket)', chape: 'Chape', band: 'Band or suspension mount' };
+  const FITTING_MATERIALS = { metal: 'Metal, made by the jeweller', leather: 'Leather, stitched over the scabbard' };
+  const PIECE_EDGES = { straight: 'Straight', point: 'Pointed', arch: 'Rounded' };
+  const RISER_KINDS = { cord: 'Round cord', strip: 'Flat leather strip' };
 
   const BLADE_SECTIONS = {
     diamond: 'Diamond',
@@ -446,11 +453,13 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       fittings: {
         clear: 0.1,
         items: [
-          { type: 'throat', name: 'Throat', length: 55, t: 1.0, flush: false, leatherUnder: true },
-          { type: 'band', name: 'Suspension band', at: 190, length: 18, t: 1.0, flush: false, leatherUnder: true },
-          { type: 'chape', name: 'Chape', length: 110, t: 1.0, flush: false, leatherUnder: true },
+          { type: 'throat', material: 'metal', name: 'Throat', length: 55, t: 1.0, flush: false, leatherUnder: true },
+          { type: 'band', material: 'metal', name: 'Suspension band', at: 190, length: 18, t: 1.0, flush: false, leatherUnder: true },
+          { type: 'chape', material: 'metal', name: 'Chape', length: 110, t: 1.0, flush: false, leatherUnder: true },
         ],
       },
+      // Raised lines: cord or leather strip glued round the core, with the wet leather formed over them.
+      risers: { widen: true, items: [] },
       leather: {
         name: '',
         t: 2.0,
@@ -474,7 +483,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       },
       measure: { src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'a4', rectW: 297, rectH: 210, rulerMM: 300, calibPts: [], axis: [], step: 25, start: 3, stations: [], stale: false, bias: 0, scaleAdj: 1, checkZ: 100, checkW: 0, thick: 'keep', t0: 7, t1: 2.5 },
       job: { customer: '', ref: '', due: '', notes: '' },
-      belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25 },
+      belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120 },
       output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, gauges: '0, 200, 400, 600', withDesign: true },
     };
   }
@@ -602,6 +611,61 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     return best;
   }
 
+  /* ---------- risers ----------
+   * A riser is a cord or leather strip glued round the core. The wet leather is pressed down
+   * either side of it, but leather bends no tighter than about its own thickness, so the
+   * leather's mid-line is the riser's outline grown by half the leather thickness, with
+   * fillets of one leather thickness where it meets the core (a morphological closing).
+   * From that one profile come both the lift (how far the leather stands off the core, which
+   * makes the wrap longer round the scabbard by 2*pi*lift) and the take-up (how much longer
+   * the leather is along the scabbard for going up and over). */
+  const riserCache = new Map();
+  function riserProfile(kind, size, width, t) {
+    const key = [kind, size, width, t].join('|');
+    if (riserCache.has(key)) return riserCache.get(key);
+    const ds = 0.05, rho = Math.max(1, t), a = t / 2 + rho;
+    const hw = kind === 'strip' ? width / 2 : size / 2;
+    const n = Math.ceil((hw + a + rho + 1) / ds), N = 2 * n + 1;
+    const hb = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      const s = (i - n) * ds;
+      if (kind === 'strip') hb[i] = Math.abs(s) <= width / 2 ? size : 0;
+      else { const r = size / 2; hb[i] = Math.abs(s) <= r ? r + Math.sqrt(r * r - s * s) : 0; }
+    }
+    const disc = (R) => { const k = Math.round(R / ds), o = new Float64Array(2 * k + 1); for (let j = -k; j <= k; j++) o[j + k] = Math.sqrt(Math.max(0, R * R - (j * ds) * (j * ds))); return { k, o }; };
+    const A = disc(a), B = disc(rho);
+    const D = new Float64Array(N), M = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      let mx = -Infinity;
+      for (let j = -A.k; j <= A.k; j++) { const q = i + j, v = (q >= 0 && q < N ? hb[q] : 0) + A.o[j + A.k]; if (v > mx) mx = v; }
+      D[i] = mx;
+    }
+    for (let i = 0; i < N; i++) {
+      let mn = Infinity;
+      for (let j = -B.k; j <= B.k; j++) { const q = i + j, v = (q >= 0 && q < N ? D[q] : a) - B.o[j + B.k]; if (v < mn) mn = v; }
+      M[i] = mn;
+    }
+    const lift = new Float64Array(N), tk = new Float64Array(N);
+    let peak = 0, first = -1, last = -1;
+    for (let i = 0; i < N; i++) {
+      lift[i] = Math.max(0, M[i] - t / 2);
+      if (lift[i] > peak) peak = lift[i];
+      if (lift[i] > 0.01) { if (first < 0) first = i; last = i; }
+      if (i) tk[i] = tk[i - 1] + Math.hypot(ds, M[i] - M[i - 1]) - ds;
+    }
+    const half = first < 0 ? 0 : Math.max(n - first, last - n) * ds;
+    const out = { ds, n, N, lift, tk, takeup: tk[N - 1], peak, half, span: n * ds };
+    riserCache.set(key, out);
+    return out;
+  }
+  const profileAt = (pr, arr, s) => {
+    const f = s / pr.ds + pr.n;
+    if (f <= 0) return arr[0];
+    if (f >= pr.N - 1) return arr[pr.N - 1];
+    const i = Math.floor(f), k = f - i;
+    return arr[i] + (arr[i + 1] - arr[i]) * k;
+  };
+
   /* ---------- the model ---------- */
   function compute(p) {
     const sw = p.sword, f = p.fit, c = p.core, le = p.leather;
@@ -663,13 +727,25 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     // core by the metal thickness so the metal sits level with the leather.
     const fc = p.fittings || { clear: 0.1, items: [] };
     const fitClear = Math.max(0, num(fc.clear, 0.1));
-    const fittings = (fc.items || []).map((it, i) => {
+    // Leather pieces (a stitched leather throat, band or chape over the finished scabbard) share
+    // the list with the metal fittings, but only metal goes to the jeweller.
+    const allFittings = (fc.items || []).map((it, i) => {
       const len = Math.max(0, num(it.length));
       let x0 = it.type === 'throat' ? 0 : it.type === 'chape' ? coreLenRaw - len : num(it.at);
       let x1 = x0 + len;
       x0 = clamp(x0, 0, coreLenRaw); x1 = clamp(x1, 0, coreLenRaw);
-      return { i, type: it.type, name: it.name || FITTING_TYPES[it.type] || 'Fitting', x0, x1, len: x1 - x0, t: Math.max(0, num(it.t, 1)), flush: !!it.flush, under: it.leatherUnder !== false };
+      const leather = it.material === 'leather';
+      const edge = PIECE_EDGES[it.edge] ? it.edge : 'straight';
+      return {
+        i, type: it.type, name: it.name || FITTING_TYPES[it.type] || 'Fitting', x0, x1, len: x1 - x0,
+        material: leather ? 'leather' : 'metal', leather,
+        t: Math.max(leather ? 0.5 : 0, num(it.t, leather ? 2 : 1)),
+        flush: !leather && !!it.flush, under: leather || it.leatherUnder !== false,
+        edge, depth: edge === 'straight' ? 0 : clamp(num(it.edgeDepth, 12), 0, Math.max(0, x1 - x0 - 5)),
+      };
     }).filter((f) => f.len > 0.5);
+    const fittings = allFittings.filter((f) => !f.leather);
+    const pieces = allFittings.filter((f) => f.leather);
     const recess = (z) => {
       const x = z - z0;
       let d = 0;
@@ -710,7 +786,37 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     // core, so the flat piece is cut shorter by the stretch factor.
     const tl = Math.max(0, num(le.t, 2));
     const stretch = num(le.stretch, 0);
-    const wrap = (z) => per(z) + Math.PI * tl;
+
+    // Risers lift the leather off the core, so it needs to be longer round the scabbard there
+    // (2*pi*lift, exact for an outward offset) and a little longer along it (the take-up).
+    const rc = p.risers || { widen: true, items: [] };
+    const widen = rc.widen !== false;
+    const risers = (rc.items || []).map((it, i) => {
+      const kind = it.kind === 'strip' ? 'strip' : 'cord';
+      const size = Math.max(0, num(it.size, 4));
+      if (!(size >= 0.3)) return null;
+      const width = kind === 'strip' ? Math.max(1, num(it.w, 6)) : size;
+      const at = num(it.at);
+      const pr = riserProfile(kind, size, width, tl);
+      return { i, kind, size, width, at, x0: at - pr.half, x1: at + pr.half, takeup: pr.takeup, peak: pr.peak, pr };
+    }).filter(Boolean).sort((a, b) => a.at - b.at);
+    const lift = (x) => {
+      let v = 0;
+      for (const r of risers) if (Math.abs(x - r.at) < r.pr.span) v += profileAt(r.pr, r.pr.lift, x - r.at);
+      return v;
+    };
+    // Position on the flat pattern of a point x mm from the mouth on the scabbard.
+    const takeupBefore = (x) => {
+      let v = 0;
+      for (const r of risers) {
+        if (x <= r.at - r.pr.span) continue;
+        v += x >= r.at + r.pr.span ? r.takeup : profileAt(r.pr, r.pr.tk, x - r.at);
+      }
+      return v;
+    };
+    const u = (x) => x + takeupBefore(x);
+    const takeupTotal = risers.reduce((s, r) => s + r.takeup, 0);
+    const wrap = (z) => per(z) + (widen && risers.length ? 2 * Math.PI * lift(z - z0) : 0) + Math.PI * tl;
     const fitW = (z) => wrap(z) * (1 - stretch / 100);
     const seamSide = le.seam === 'flange' ? Math.max(0, num(le.flange, 6)) : 0;
     const trim = Math.max(0, num(le.trim, 0));
@@ -721,6 +827,9 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 
     /* ---------- fittings for the jeweller ---------- */
     const fin = num(le.finish);
+    // A leather piece wraps the finished scabbard: core + leather + finish, then its own mid-thickness.
+    const pieceWrap = (f, x) => per(clampZ(x + z0)) + 2 * Math.PI * (tl + fin) + Math.PI * f.t;
+    const pieceFit = (f, x) => pieceWrap(f, x) * (1 - stretch / 100);
     const addOf = (f) => (f.under ? tl + fin : 0) + fitClear;
     const edge = (f, z) => {
       const W = 2 * ho(z), T = to(z), a = addOf(f);
@@ -782,7 +891,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     }
     // Fittings.
     (fc.items || []).forEach((it) => { if (!(num(it.length) > 0.5)) warn('warn', `${it.name || 'A fitting'} has no length, so it is left out.`); });
-    const byPos = fittings.slice().sort((a, b) => a.x0 - b.x0);
+    const byPos = allFittings.slice().sort((a, b) => a.x0 - b.x0);
     for (let i = 1; i < byPos.length; i++) {
       if (byPos[i].x0 < byPos[i - 1].x1 - 0.5) warn('warn', `${byPos[i - 1].name} and ${byPos[i].name} overlap by ${(byPos[i - 1].x1 - byPos[i].x0).toFixed(1)} mm.`);
     }
@@ -793,6 +902,24 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       if (faceLeft < 1) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves ${faceLeft.toFixed(1)} mm of wall over the blade. Use thinner metal, or let the fitting sit proud.`);
       if (rail - f.t < 2) warn('warn', `Sinking the core under the ${f.name.toLowerCase()} leaves edge walls of ${(rail - f.t).toFixed(1)} mm.`);
     });
+    // Risers.
+    const capX = capStart - z0;
+    risers.forEach((r, k) => {
+      if (r.at < r.pr.half + 3 || r.at > capX - r.pr.half - 3) warn('warn', `The riser at ${r.at} mm is off the scabbard or too close to the mouth or tip. Keep it between ${Math.ceil(r.pr.half + 3)} and ${Math.floor(capX - r.pr.half - 3)} mm.`);
+      const nx = risers[k + 1];
+      if (nx && nx.x0 < r.x1) warn('warn', `The risers at ${r.at} and ${nx.at} mm are too close for the leather to be pressed down between them. Space them at least ${Math.ceil(r.pr.half + nx.pr.half)} mm apart.`);
+      allFittings.forEach((f) => {
+        if (r.x1 > f.x0 && r.x0 < f.x1) warn('warn', f.leather
+          ? `The riser at ${r.at} mm is under the leather ${f.name.toLowerCase()}, which is cut to lie flat. Move the riser clear of it.`
+          : `The riser at ${r.at} mm is under the ${f.name.toLowerCase()}. The metal will not fit over it. Move the riser clear of it.`);
+      });
+      if (r.kind === 'cord' && r.size > 8) warn('info', `A ${r.size} mm cord makes a very tall riser. The leather will need a lot of working down either side.`);
+    });
+    if (risers.length && !widen) {
+      const r = risers.reduce((a, b) => (b.peak > a.peak ? b : a));
+      const extra = 2 * Math.PI * r.peak, base = per(clampZ(r.at + z0)) + Math.PI * tl;
+      warn('info', `The pattern is not widened over the risers, so the leather has to stretch an extra ${extra.toFixed(1)} mm (${((100 * extra) / base).toFixed(0)}%) round the riser at ${r.at} mm.`);
+    }
     if (lin > 0) warn('info', `A ${lin} mm lining is included on every inside face. Glue it in before test-fitting the blade.`);
 
     /* ---------- table rows ---------- */
@@ -820,12 +947,19 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 
     /* ---------- summary ---------- */
     let maxCut = 0, area = 0;
-    const patLen = num(le.topFold) + coreLen + num(le.tipExtra);
-    for (let x = -num(le.topFold); x <= coreLen + num(le.tipExtra); x += 2) {
+    const patLen = num(le.topFold) + coreLen + num(le.tipExtra) + takeupTotal;
+    const sx = risers.length ? 0.5 : 2;
+    for (let x = -num(le.topFold); x <= coreLen + num(le.tipExtra); x += sx) {
       const w = fitW(clampZ(x + z0)) + 2 * seamSide + 2 * trim;
       maxCut = Math.max(maxCut, w);
-      area += w * 2;
+      area += w * (u(x + sx) - u(x));
     }
+    const riserList = risers.map((r) => {
+      const z = clampZ(r.at + z0);
+      // Cord: its centreline sits half a diameter out. Strip: its mid-thickness.
+      const len = per(z) + (r.kind === 'cord' ? 2 * Math.PI * (r.size / 2) : Math.PI * r.size);
+      return { at: r.at, kind: r.kind, size: r.size, width: r.width, len, takeup: r.takeup, peak: r.peak, widenBy: widen ? 2 * Math.PI * r.peak * (1 - stretch / 100) : 0 };
+    });
     const seamLen = Math.max(0, capStart - z0 - num(le.stitchStart));
     const mouthRow = rows[0];
     const summary = {
@@ -839,13 +973,15 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       mouthCore: [mouthRow.coreW, mouthRow.coreT],
       mouthFinished: [mouthRow.coreW + 2 * (tl + fin), mouthRow.coreT + 2 * (tl + fin)],
       spacer: laminate ? { need: tMax, combo } : null,
+      risers: riserList, takeup: takeupTotal,
       clearMouth: mouthRow.clearTside,
       clearTip: (tc(L - 60) - bt(L - 60)) / 2 - lin,
     };
 
     return {
       p, st, L, z0, n, laminate, printed, rail, lin,
-      fittings, fittingData, recess, fitClear, hoRaw, toRaw,
+      fittings, pieces, allFittings, fittingData, recess, fitClear, hoRaw, toRaw,
+      risers, lift, u, takeupTotal, widen, pieceWrap, pieceFit,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
       S, combo, tMax,
       bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, seamSide, trim, clampZ,
@@ -854,7 +990,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
   }
 
   const G = {
-    SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, defaultProject, compute,
+    SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, RISER_KINDS, defaultProject, compute, riserProfile,
     perimeter, shapePoints, bladeSectionPoints, chooseStock,
     sortStations, interp, parseList, clamp, num,
   };
@@ -931,6 +1067,8 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     const keys = [0, m.L - m.z0, m.cavEnd - m.z0, m.capStart - m.z0, m.coreLen];
     m.st.forEach((s) => keys.push(s.z - m.z0));
     keys.forEach((k) => { if (k > a && k < b) xs.push(k); });
+    // Risers need fine sampling: their bump is only a few millimetres long.
+    (m.risers || []).forEach((r) => { for (let x = r.x0 - 0.5; x <= r.x1 + 0.5; x += 0.25) xs.push(x); });
     const c0 = Math.max(a, m.capStart - m.z0), c1 = Math.min(b, m.coreLen);
     for (let i = 0; i <= 40; i++) xs.push(c0 + ((c1 - c0) * (1 - Math.cos((Math.PI / 2) * (i / 40)))));
     xs.sort((p, q) => p - q);
@@ -995,23 +1133,32 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     const s1 = Math.min(b, m.capStart - m.z0 - 2);
     const r = Math.max(0.2, G.num(le.holeD, 1.2) / 2);
     let holes = 0;
+    const U = m.u || ((x) => x);
     if (s1 > s0) {
       let acc = 0, px = s0, py = stitchY(s0);
       const place = (x, y) => { d.circle(x, -y, r, { layer: 'stitch' }); d.circle(x, y, r, { layer: 'stitch' }); holes++; };
       place(px, py);
       for (let x = s0 + 0.25; x <= s1; x += 0.25) {
         const y = stitchY(x);
-        acc += Math.hypot(x - px, y - py);
+        acc += Math.hypot(U(x) - U(px), y - py); // spaced on the flat leather, so risers count
         if (acc >= pitch) { place(x, y); acc -= pitch; }
         px = x; py = y;
       }
     }
 
-    // Fitting zones: metal goes over these, so no tooling or carving here.
-    if (!coupon) m.fittings.forEach((f) => {
+    // Fitting zones: metal or a leather piece goes over these, so no tooling or carving here.
+    if (!coupon) (m.allFittings || m.fittings).forEach((f) => {
       [f.x0, f.x1].forEach((x) => { if (x > a + 0.5 && x < b - 0.5) { const h = exactHalf(x); d.line(x, -h, x, h, { layer: 'mark', dash: [4, 1.5, 1, 1.5] }); } });
       const tx = f.x0 + 2, h = exactHalf(Math.min(f.x0 + 2, b));
-      d.text(tx, -h + 9, `${f.name.toUpperCase()}: metal over, no tooling${f.flush ? ' (core sunk)' : ''}`, { size: 2.6 });
+      d.text(tx, -h + 9, f.leather ? `${f.name.toUpperCase()}: leather piece over, no tooling` : `${f.name.toUpperCase()}: metal over, no tooling${f.flush ? ' (core sunk)' : ''}`, { size: 2.6 });
+    });
+    // Risers: the leather is pressed down either side of the crest.
+    (m.risers || []).forEach((rs) => {
+      if (rs.at < a || rs.at > b) return;
+      const h = exactHalf(rs.at);
+      d.line(rs.at, -h, rs.at, h, { layer: 'mark', dash: [6, 1.5] });
+      [rs.x0, rs.x1].forEach((x) => d.line(x, -h * 0.55, x, h * 0.55, { layer: 'guide', dash: [1, 1.5] }));
+      d.text(rs.at + 1.2, h - 4, `RISER ${rs.kind === 'cord' ? `${rs.size} mm cord` : `${rs.size} x ${rs.width} mm strip`}`, { size: 2.4 });
     });
 
     // Design art, already unrolled onto the pattern by the design layer.
@@ -1026,8 +1173,115 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     const lines = coupon
       ? [`TEST STRIP ${f1(a)}-${f1(b)} mm from mouth`, `${p.name}`]
       : [p.name, `Leather ${le.t} mm  |  stretch ${le.stretch}%  |  trim ${le.trim} mm  |  ${le.seam === 'flange' ? 'flange seam' : 'butted back seam'}`, 'Grain side up. Centre line = front of scabbard.'];
+    if (!coupon && m.risers && m.risers.length) lines.push(`Risers add ${f1(m.takeupTotal)} mm to the length${m.widen ? ' and widen the pattern over each one' : ''}. Line up the riser marks as you wrap.`);
     lines.forEach((t, i) => d.text(lx, ly + i * 4.5, t, { size: i === 0 && !coupon ? 3.6 : 2.8, bold: i === 0 }));
+    // Everything was drawn at scabbard positions; move it to where it falls on the flat leather.
+    if (m.risers && m.risers.length) d.items.forEach((it) => { if (it.type === 'poly') it.pts = it.pts.map(([x, y]) => [m.u(x), y]); else it.x = m.u(it.x); });
     d.meta = { holes };
+    return d;
+  }
+
+  /* ---------- leather pieces: throat, band or chape stitched over the scabbard ----------
+   * Each wraps the finished scabbard with its own back seam. The visible ends can be straight,
+   * pointed or rounded: v runs 0 at the front centre, 1 at each edge, 2 at the back seam, and
+   * the end is set back by depth * (1 - g(v)), so the centres reach furthest. */
+  const EDGE_G = {
+    straight: () => 1,
+    point: (v) => Math.abs(1 - Math.min(2, v)),
+    arch: (v) => Math.abs(Math.cos((Math.PI / 2) * Math.min(2, v))),
+  };
+  function piecePattern(m, f, o = {}) {
+    const p = m.p, le = p.leather, d = new Drawing();
+    const closesTip = f.x1 >= m.coreLen - 0.5;
+    const a = f.x0, b = closesTip ? m.coreLen + G.num(le.tipExtra) : f.x1;
+    const xs = sampleXs(m, a, b, 1);
+    const fitHalf = (x) => m.pieceFit(f, x) / 2;
+    const exactHalf = (x) => fitHalf(x) + m.seamSide;
+    const cutHalf = (x) => exactHalf(x) + m.trim;
+    const g = EDGE_G[f.edge] || EDGE_G.straight;
+    const topShaped = f.type !== 'throat' && f.depth > 0;
+    const botShaped = !closesTip && f.type !== 'chape' && f.depth > 0;
+    // End lines, as x for a given y across the piece.
+    const endX = (x0, dir, shaped) => (y) => {
+      if (!shaped) return x0;
+      const q = fitHalf(x0) / 2;
+      return x0 + dir * f.depth * (1 - g(Math.abs(y) / q));
+    };
+    const topX = endX(a, 1, topShaped), botX = endX(b, -1, botShaped);
+    const ys = (h) => { const out = []; for (let i = 0; i <= 120; i++) out.push(-h + (2 * h * i) / 120); return out; };
+    const hA = cutHalf(a), hB = cutHalf(b);
+    const top = ys(hA).map((y) => [topX(y), y]);
+    const right = xs.filter((x) => x > topX(hA) && x < botX(hB)).map((x) => [x, cutHalf(x)]);
+    const bot = ys(hB).reverse().map((y) => [botX(y), y]);
+    const left = xs.filter((x) => x > topX(-hA) && x < botX(-hB)).reverse().map((x) => [x, -cutHalf(x)]);
+    d.poly(top.concat(right, bot, left), { layer: 'cut', closed: true });
+    const inner = xs.filter((x) => x >= topX(exactHalf(a)) && x <= botX(exactHalf(b)));
+    d.poly(inner.map((x) => [x, -exactHalf(x)]), { layer: 'fit' });
+    d.poly(inner.map((x) => [x, exactHalf(x)]), { layer: 'fit' });
+    d.line(topX(0), 0, botX(0), 0, { layer: 'mark', dash: [8, 2, 1, 2] });
+    d.poly(inner.map((x) => [x, -fitHalf(x) / 2]), { layer: 'mark', dash: [2, 2] });
+    d.poly(inner.map((x) => [x, fitHalf(x) / 2]), { layer: 'mark', dash: [2, 2] });
+
+    // Stitching: along each visible end, and down the back seam.
+    const pitch = Math.max(1, G.num(le.stitchPitch, 4)), off = G.num(le.stitchOffset, 3);
+    const r = Math.max(0.2, G.num(le.holeD, 1.2) / 2);
+    const walk = (pts) => {
+      if (pts.length < 2) return 0;
+      let n = 0, acc = 0;
+      d.circle(pts[0][0], pts[0][1], r, { layer: 'stitch' }); n++;
+      for (let i = 1; i < pts.length; i++) {
+        acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        if (acc >= pitch) { d.circle(pts[i][0], pts[i][1], r, { layer: 'stitch' }); n++; acc -= pitch; }
+      }
+      return n;
+    };
+    const seamY = (x) => (m.seamSide > 0 ? fitHalf(x) + off : fitHalf(x) - off);
+    let holes = 0;
+    const edgeRow = (xEnd, dir) => {
+      const ymax = seamY(f.x0) - off;
+      const pts = [];
+      for (let y = -ymax; y <= ymax + 1e-9; y += 0.25) pts.push([xEnd(y) + dir * off, y]);
+      holes += walk(pts);
+    };
+    edgeRow(topX, 1);
+    if (!closesTip) edgeRow(botX, -1);
+    const sA = topX(seamY(a)) + off, sB = closesTip ? Math.min(b, m.capStart - m.z0 - 2) : botX(seamY(b)) - off;
+    [-1, 1].forEach((sg) => { const pts = []; for (let x = sA; x <= sB; x += 0.25) pts.push([x, sg * seamY(x)]); holes += walk(pts); });
+
+    if (o.art) o.art.forEach((l) => d.poly(l.pts, { layer: 'art', closed: l.closed }));
+    const ts = 2.6;
+    d.text(a + (b - a) / 2, -cutHalf(a) - 3, `${f.name}: leather ${f.t} mm, ${f1(f.len)} mm long`, { size: 3.2, bold: true, anchor: 'middle' });
+    d.text(a + 2, exactHalf(a) * 0.5 + 4, closesTip ? 'Wraps over the tip like the main piece' : `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth`, { size: ts });
+    d.text(a + 2, exactHalf(a) * 0.5 + 8, 'Grain side up. Centre line = front.', { size: ts });
+    d.meta = { holes };
+    return d;
+  }
+
+  /* Riser strips to cut from leather; cords are listed only. */
+  function riserStrips(m) {
+    const d = new Drawing();
+    let y = 0;
+    (m.summary.risers || []).forEach((r) => {
+      if (r.kind !== 'strip') return;
+      d.rect(0, y, r.len, r.width, { layer: 'cut' });
+      d.text(0, y - 2, `Riser at ${f1(r.at)} mm: ${f1(r.len)} x ${f1(r.width)} mm strip of ${r.size} mm leather. Skive the ends to butt at the back.`, { size: 2.8 });
+      y += r.width + 10;
+    });
+    return d;
+  }
+
+  /* Every extra piece in one row: leather pieces, then riser strips under them. */
+  function leatherPieces(m, o = {}) {
+    const d = new Drawing();
+    let x = 0, h = 0;
+    (m.pieces || []).forEach((f) => {
+      const pd = piecePattern(m, f, { art: o.pieceArt && o.pieceArt.get(f.i) });
+      const bb = pd.bbox(2);
+      d.append(pd, x - bb.x, -bb.y);
+      x += bb.w + 20; h = Math.max(h, bb.h);
+    });
+    const rs = riserStrips(m);
+    if (rs.items.length) { const bb = rs.bbox(2); d.append(rs, -bb.x, (h ? h + 15 : 0) - bb.y); }
     return d;
   }
 
@@ -1273,7 +1527,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     wood: '#d8b98a', woodEdge: '#8a6538',
     leather: '#7d2a24', leatherEdge: '#4c1713',
     lining: '#9aa58a', cavity: '#f6f3ec',
-    brass: '#b89350', guide: '#8c8c8c',
+    brass: '#b89350', guide: '#8c8c8c', piece: '#5a1c18',
   };
 
   function elevation(m, selX) {
@@ -1285,7 +1539,8 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     d.rect(gx - gh, -span / 2, gh, span, { layer: 'view', fill: COL.steel, stroke: COL.steelEdge });
     // Leather envelope, core, cavity, blade.
     const xs = sampleXs(m, 0, m.coreLen, 2);
-    d.poly(symOutline(xs, (x) => m.ho(x + m.z0) + tl), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
+    const lift = m.lift || (() => 0);
+    d.poly(symOutline(xs, (x) => m.ho(x + m.z0) + tl + lift(x)), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
     d.poly(symOutline(xs, (x) => m.ho(x + m.z0)), { layer: 'view', closed: true, fill: COL.wood, stroke: COL.woodEdge });
     const cav = sampleXs(m, 0, m.cavLen, 2);
     d.poly(symOutline(cav, (x) => m.hc(x + m.z0)), { layer: 'view', closed: true, fill: COL.cavity, stroke: COL.woodEdge, dash: [2, 1.5] });
@@ -1307,6 +1562,14 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       const fx = sampleXs(m, f.x0, f.x1, 2);
       const extra = (f.under ? tl + fin : 0) + m.fitClear + f.t;
       d.poly(symOutline(fx, (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra), { layer: 'view', closed: true, fill: COL.brass, stroke: '#7a5f2c' });
+    });
+    (m.pieces || []).forEach((f) => {
+      const fx = sampleXs(m, f.x0, f.x1, 2);
+      d.poly(symOutline(fx, (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + tl + fin + f.t), { layer: 'view', closed: true, fill: COL.piece, stroke: COL.leatherEdge });
+    });
+    (m.risers || []).forEach((r) => {
+      const h = m.ho(r.at + m.z0) + tl + r.peak;
+      d.text(r.at, -h - ts * 0.4, 'riser', { layer: 'view', anchor: 'middle', size: ts * 0.6, fill: '#555' });
     });
     if (selX !== undefined) {
       const h = m.ho(selX + m.z0) + tl + ts * 0.8;
@@ -1348,6 +1611,13 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       const a = (fHere.under ? tl + fin : 0) + m.fitClear;
       d.items.unshift({ type: 'poly', pts: pts(W + 2 * (a + fHere.t), T + 2 * (a + fHere.t)), closed: true, layer: 'view', fill: COL.brass, stroke: '#7a5f2c' });
     }
+    const pHere = (m.pieces || []).find((f) => x >= f.x0 && x <= f.x1);
+    if (pHere) {
+      const a = tl + fin + pHere.t;
+      d.items.unshift({ type: 'poly', pts: pts(W + 2 * a, T + 2 * a), closed: true, layer: 'view', fill: COL.piece, stroke: COL.leatherEdge });
+    }
+    const liftHere = m.lift ? m.lift(x) : 0;
+    if (liftHere > 0.05) d.items.unshift({ type: 'poly', pts: pts(W + 2 * (tl + liftHere), T + 2 * (tl + liftHere)), closed: true, layer: 'view', fill: COL.leather, stroke: COL.leatherEdge, dash: [1, 1] });
     const bw = m.bw(z), bt = m.bt(z);
     if (bw > 0) d.poly(G.bladeSectionPoints(p.sword.section, bw, bt), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
 
@@ -1369,6 +1639,8 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       lines.push([`${fHere.name}: inside ${f1(W + 2 * a)} x ${f1(T + 2 * a)}`, true]);
       lines.push([`metal ${fHere.t} mm${fHere.flush ? ', core sunk to sit flush' : ''}`]);
     }
+    if (pHere) lines.push([`${pHere.name}: leather ${pHere.t} mm, cut ${f1(m.pieceFit(pHere, x))} wide`, true]);
+    if (liftHere > 0.05) lines.push([`Riser lifts the leather ${f1(liftHere)} mm here`, true]);
     const s = Math.max(1.6, Math.min(3.2, (T + W) / 30));
     lines.forEach(([t, b], i) => d.text(ax, -T / 2 - 4 + i * s * 1.45, t, { layer: 'view', size: s, bold: !!b, fill: '#222' }));
     return d;
@@ -1509,7 +1781,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     return d;
   }
 
-  const D = { LAYERS, LAYER_ORDER, Drawing, leatherPattern, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, fittingSpec, fittingDev, fittingLines, printedLayout };
+  const D = { LAYERS, LAYER_ORDER, EDGE_G, Drawing, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1607,9 +1879,11 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
   }
 
   /* ---------- panels ---------- */
+  // Zones that can't be tooled on the main piece: fittings, leather pieces and risers.
+  const blocked = (m) => (m.allFittings || m.fittings).map((f) => ({ x0: f.x0, x1: f.x1 })).concat((m.risers || []).map((r) => ({ x0: r.x0, x1: r.x1 })));
   function freeSpans(m) {
     let spans = [[0, m.coreLen]];
-    m.fittings.forEach((f) => {
+    blocked(m).forEach((f) => {
       spans = spans.flatMap(([a, b]) => {
         if (f.x1 <= a || f.x0 >= b) return [[a, b]];
         const out = [];
@@ -1628,7 +1902,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     return { on: !!b.on, inset, second: !!b.second, gap, inner: inset + (b.second ? gap : 0) };
   }
 
-  /* Panels between fittings and dividers. Each has its border box on the pattern. */
+  /* Panels between fittings, risers and dividers. Each has its border box on the pattern. */
   function panels(m, design) {
     const mp = mapper(m), B = borderInfo(design);
     const divs = G.parseList(design.dividers).sort((a, b) => a - b);
@@ -1814,15 +2088,19 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
   function patternArt(m, design) {
     const mp = mapper(m), le = m.p.leather;
     const lines = panelLines(m, design).map((l) => ({ closed: l.closed, pts: l.pts }));
-    const report = { under: new Map(), off: new Set(), seam: new Set() };
+    const report = { under: new Map(), off: new Set(), seam: new Set(), riser: new Map() };
+    // Art inside a leather piece goes on that piece's pattern instead, scaled to its wider wrap.
+    const pieceArt = new Map();
+    const pieceAt = (x) => (m.pieces || []).find((f) => x >= f.x0 && x <= f.x1);
     const off = num(le.stitchOffset, 3);
     (design.art || []).forEach((el) => {
       if (el.kind === 'image' || el.hidden) return;
       const face = el.face === 'back' ? 'back' : 'front';
       elementPaths(el).forEach((path) => {
         const pts = densify(path.pts, path.closed, 1);
-        let run = [], split = false, prevSign = 0;
-        const flush = () => { if (run.length > 1) lines.push({ closed: false, pts: run }); run = []; };
+        let run = [], split = false, prevSign = 0, runPiece = null;
+        const target = () => (runPiece ? (pieceArt.get(runPiece.i) || pieceArt.set(runPiece.i, []).get(runPiece.i)) : lines);
+        const flush = () => { if (run.length > 1) target().push({ closed: false, pts: run }); run = []; };
         pts.forEach(([x, y]) => {
           const inside = x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002;
           if (!inside) { report.off.add(el.name); split = true; flush(); prevSign = 0; return; }
@@ -1831,7 +2109,12 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
           prevSign = sg;
           const fit = m.fittings.find((f) => x > f.x0 + 0.5 && x < f.x1 - 0.5);
           if (fit) report.under.set(`${el.name}|${fit.name}`, [el.name, fit.name]);
-          const pp = mp.toPattern(x, y, face);
+          const rs = (m.risers || []).find((r) => x > r.x0 && x < r.x1);
+          if (rs) report.riser.set(`${el.name}|${rs.at}`, [el.name, rs.at]);
+          const pc = pieceAt(x);
+          if (pc !== runPiece) { split = true; flush(); runPiece = pc; }
+          let pp = mp.toPattern(x, y, face);
+          if (pc) pp = [pp[0], pp[1] * (m.pieceFit(pc, x) / m.fitW(m.clampZ(x + m.z0)))];
           if (face === 'back') {
             const fitHalf = 2 * mp.quarter(x);
             const stitch = m.seamSide > 0 ? fitHalf : fitHalf - off;
@@ -1839,10 +2122,10 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
           }
           run.push(pp);
         });
-        if (!split && path.closed && run.length > 2) { run.pop(); lines.push({ closed: true, pts: run }); run = []; } else flush();
+        if (!split && path.closed && run.length > 2) { run.pop(); target().push({ closed: true, pts: run }); run = []; } else flush();
       });
     });
-    return { lines, report };
+    return { lines, report, pieceArt };
   }
 
   function warnings(m, design) {
@@ -1850,6 +2133,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     const w = [];
     report.under.forEach(([a, f]) => w.push({ level: 'warn', text: `Design: "${a}" runs under the ${f}. The metal will cover that part.` }));
     report.seam.forEach((a) => w.push({ level: 'warn', text: `Design: "${a}" comes within 3 mm of the back stitching.` }));
+    report.riser.forEach(([a, at]) => w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. Tooling there will be lost when the leather is worked down.` }));
     report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.` }));
     return w;
   }
@@ -1863,7 +2147,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     for (let x = 0; x < L; x += 2) xs.push(x);
     const c0 = m.capStart - m.z0;
     for (let i = 0; i <= 30; i++) xs.push(c0 + (L - c0) * Math.sin((PI / 2) * (i / 30)));
-    m.fittings.forEach((f) => xs.push(f.x0, Math.min(f.x1, L)));
+    (m.allFittings || m.fittings).forEach((f) => xs.push(f.x0, Math.min(f.x1, L)));
     xs.push(L);
     xs.sort((a, b) => a - b);
     const X = xs.filter((x, i) => x >= 0 && x <= L && (i === 0 || x - xs[i - 1] > 1e-6));
@@ -1896,6 +2180,29 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
       d.poly(sym(fx, hm), { layer: VL, closed: true, fill: '#d9bd82', stroke: '#86682f' });
       const mid = (f.x0 + Math.min(f.x1, L)) / 2;
       if (f.len > ts * 5) d.text(mid, ts * 0.35, f.name, { size: ts * 0.8, anchor: 'middle', layer: VL, fill: '#5b4317' });
+    });
+    // Leather pieces, with their shaped ends as seen from the front.
+    const g = D.EDGE_G;
+    (m.pieces || []).forEach((f) => {
+      const x1 = Math.min(f.x1, L), closes = f.x1 >= L - 0.5;
+      const hm = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + t + f.t;
+      const shape = g[f.edge] || g.straight;
+      // Front-view end: the set-back at v = |y| / half width on the front face.
+      const endAt = (x0, dir, shaped) => (y) => (shaped ? x0 + dir * f.depth * (1 - shape(mp.F(x0, Math.min(1, Math.abs(y) / hm(x0))))) : x0);
+      const topX = endAt(f.x0, 1, f.type !== 'throat' && f.depth > 0), botX = endAt(x1, -1, !closes && f.type !== 'chape' && f.depth > 0);
+      const ys = (h) => Array.from({ length: 61 }, (_, i) => -h + (2 * h * i) / 60);
+      const fx = X.filter((x) => x > f.x0 && x < x1);
+      const outline = ys(hm(f.x0)).map((y) => [topX(y), y])
+        .concat(fx.filter((x) => x > topX(hm(f.x0))).map((x) => [x, hm(x)]))
+        .concat(closes ? [[x1, 0]] : ys(hm(x1)).reverse().map((y) => [botX(y), y]))
+        .concat(fx.filter((x) => x > topX(hm(f.x0))).reverse().map((x) => [x, -hm(x)]));
+      d.poly(outline, { layer: VL, closed: true, fill: o.pieceFill || '#7a3b26', stroke: '#3b1d12', w: 1.1 });
+      if (f.len > ts * 5) d.text((f.x0 + x1) / 2, ts * 0.35, f.name, { size: ts * 0.8, anchor: 'middle', layer: VL, fill: '#f3e3cf' });
+    });
+    // Risers: a raised band across the scabbard.
+    (m.risers || []).forEach((r) => {
+      const hw = m.ho(r.at + m.z0) + t + r.peak;
+      d.poly([[r.at - r.width / 2, -hw], [r.at + r.width / 2, -hw], [r.at + r.width / 2, hw], [r.at - r.width / 2, hw]], { layer: VL, closed: true, fill: '#c9ab80', stroke: '#5a4a33', w: 0.9 });
     });
 
     // Panels and borders (front only), mapped back from the pattern.
@@ -2932,15 +3239,61 @@ ${groups}
    * scabbard leans back `angle` degrees from vertical. Straps hang straight down, so each one's
    * length is the depth of its band below the belt, and the straps' spacing along the belt is the
    * sideways shift between the bands. */
-  const BELT_STYLES = { two: 'Two straps to two bands', one: 'One strap at the throat (frog style)' };
+  const BELT_STYLES = { two: 'Two straps to two bands', one: 'One strap at the throat (frog style)', wrap: 'Belt laced across the scabbard' };
   function beltDefaults() {
-    return { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25 };
+    return { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120 };
   }
 
   const outerHalf = (m, x) => { const z = m.clampZ(x + m.z0); return m.ho(z) + num(m.p.leather.t) + num(m.p.leather.finish); };
   const outerPer = (m, x) => { const z = m.clampZ(x + m.z0); return m.per(z) + 2 * Math.PI * (num(m.p.leather.t) + num(m.p.leather.finish)); };
 
+  /* Belt laced across the scabbard: the belt runs over the front of the scabbard, which leans
+   * `angle` degrees from vertical, so the belt covers beltW / cos(angle) of its length. Each lace
+   * runs along the belt at its own height: down through a slit beside the scabbard, round the
+   * back of it, up through a slit on the other side, and tied on the front of the belt. Because
+   * the scabbard leans, a lace crosses it on the slant, where it is half / cos(angle) wide.
+   * In the hang diagram the belt's bottom edge is y = 0 and the scabbard point `upper` mm from
+   * the mouth sits on the belt's centre line. */
+  function wrapPlan(m, b) {
+    const th = (clamp(num(b.angle, 30), 0, 75) * Math.PI) / 180;
+    const bW = Math.max(10, num(b.beltW, 40)), bT = Math.max(0, num(b.beltT, 4));
+    const A = clamp(num(b.upper, 80), 5, m.coreLen - 20);
+    const cross = bW / Math.cos(th);
+    const n = clamp(Math.round(num(b.laces, 2)), 1, 6);
+    const laceW = Math.max(1, num(b.laceW, 4)), gap = Math.max(1, num(b.slitGap, 5)), tie = Math.max(0, num(b.tie, 120));
+    const u = [Math.sin(th), Math.cos(th)], nv = [Math.cos(th), -Math.sin(th)];
+    const at = (a, s) => [(a - A) * u[0] + s * nv[0], -bW / 2 + (a - A) * u[1] + s * nv[1]];
+    const warnings = [];
+    const slitLen = laceW + 1;
+    const ct = Math.cos(th), tn = Math.tan(th);
+    const fin = num(m.p.leather.t) + num(m.p.leather.finish);
+    const items = Array.from({ length: n }, (_, k) => {
+      const y = -bW + (bW * (k + 0.5)) / n; // height on the belt
+      const a = A + (y + bW / 2) / ct;      // where it crosses the scabbard's centre line
+      const half = outerHalf(m, a), hs = half / ct;
+      const z = m.clampZ(a + m.z0);
+      // Round the scabbard on the slant: the section stretched to half / cos(angle) across.
+      const C = G.perimeter(m.n, 2 * hs, m.to(z) + 2 * fin);
+      const ax = at(a, 0)[0];
+      const slits = [[ax - hs - gap, y], [ax + hs + gap, y]];
+      const laceLen = C / 2 + 2 * gap + 2 * bT + 2 * (hs + gap) + tie;
+      return { name: `Lace ${k + 1}`, a, y, half, C, slits, laceLen, reach: half * tn };
+    });
+    if (bW / n < laceW + 4) warnings.push(`${n} laces of ${laceW} mm are too many for a ${bW} mm belt. Use fewer or narrower laces.`);
+    const top = A - cross / 2, bottom = A + cross / 2;
+    m.fittings.forEach((f) => { if (bottom > f.x0 && top < f.x1) warnings.push(`The belt crosses the ${f.name.toLowerCase()}. Lace it over the leather instead, clear of the metal.`); });
+    // Something has to stop the laces sliding down the scabbard.
+    const lastL = items[items.length - 1], lowest = lastL.a + lastL.reach + laceW / 2 / ct;
+    const highest = items[0].a - items[0].reach - laceW / 2 / ct;
+    (m.risers || []).forEach((r) => { if (r.x1 > highest && r.x0 < lowest) warnings.push(`The riser at ${r.at} mm is under the laces, which cross the scabbard on the slant from ${Math.round(highest)} to ${Math.round(lowest)} mm. Move it to about ${Math.round(lowest + r.x1 - r.at + 2)} mm, just below them.`); });
+    const stops = (m.risers || []).filter((r) => r.x0 >= lowest - 1).map((r) => r.x0).concat((m.allFittings || m.fittings).filter((f) => f.type !== 'chape').map((f) => f.x0));
+    if (!stops.some((x) => x > lowest - 1 && x < lowest + 40)) warnings.push(`Nothing stops the laces sliding down the scabbard. Add a riser just below the laces, about ${Math.round(lowest + 7)} mm from the mouth.`);
+    if (num(b.angle) > 55) warnings.push('Over 55 degrees the scabbard rides almost flat: fine for horseback, awkward on foot.');
+    return { style: 'wrap', th, A, cross, items, laceW, gap, tie, slitLen, warnings, spacing: 0, bW, bT, at, mouthAbove: bW / 2 + A * Math.cos(th) };
+  }
+
   function beltPlan(m, b) {
+    if (b.style === 'wrap') return wrapPlan(m, b);
     const th = (clamp(num(b.angle, 30), 0, 75) * Math.PI) / 180;
     const drop = Math.max(0, num(b.drop, 60));
     const pts = (b.style === 'one' ? [['Strap', num(b.upper, 80)]] : [['Upper strap', num(b.upper, 80)], ['Lower strap', num(b.lower, 300)]])
@@ -2959,7 +3312,7 @@ ${groups}
       const beltX = aTop * Math.sin(th);
       const loop = 2 * bW + bT + 2 * sT;
       const strapLen = att + hang + loop + att;
-      const under = m.fittings.filter((f) => a + band / 2 > f.x0 && a - band / 2 < f.x1);
+      const under = (m.allFittings || m.fittings).filter((f) => a + band / 2 > f.x0 && a - band / 2 < f.x1);
       under.forEach((f) => {
         if (f.type === 'band') warnings.push(`The ${name.toLowerCase()} band sits on the ${f.name} fitting. Fine if the fitting is meant to carry it; otherwise move one of them.`);
         else warnings.push(`The ${name.toLowerCase()} band overlaps the ${f.name}. Move it clear of the fitting.`);
@@ -2978,13 +3331,14 @@ ${groups}
   function beltDrawing(m, b, o = {}) {
     const d = new D.Drawing();
     const P = beltPlan(m, b);
+    const wrap = P.style === 'wrap';
     const ts = 6;
     let y0 = 0;
     if (o.diagram !== false) {
       const { th, drop } = P;
       const u = [Math.sin(th), Math.cos(th)], n = [Math.cos(th), -Math.sin(th)];
-      const at = (a, s) => [a * u[0] + s * n[0], drop + a * u[1] + s * n[1]];
-      const minX = -220, maxX = m.coreLen * Math.sin(th) + 120;
+      const at = wrap ? P.at : (a, s) => [a * u[0] + s * n[0], drop + a * u[1] + s * n[1]];
+      const minX = wrap ? Math.min(-260, at(-260, 0)[0] - 80) : -220, maxX = wrap ? at(m.coreLen, 0)[0] + 120 : m.coreLen * Math.sin(th) + 120;
       d.rect(minX, -P.bW, maxX - minX, P.bW, { layer: 'view', fill: '#6b4a2e', stroke: '#4a3220' });
       d.text(minX + 6, -P.bW / 2 + 2, 'Belt', { size: ts, layer: 'view', fill: '#f3ead8' });
       // Hilt above the mouth, for context.
@@ -3001,8 +3355,27 @@ ${groups}
         for (let a = f.x0; a <= Math.min(f.x1, L); a += 2) { const hw = outerHalf(m, a) + f.t; s.push(at(a, hw)); r.push(at(a, -hw)); }
         if (s.length > 1) d.poly(s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#e0c374', stroke: '#a88a3a' });
       });
+      (m.pieces || []).forEach((f) => {
+        const s = [], r = [];
+        for (let a = f.x0; a <= Math.min(f.x1, L); a += 2) { const hw = outerHalf(m, a) + f.t; s.push(at(a, hw)); r.push(at(a, -hw)); }
+        if (s.length > 1) d.poly(s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#6e3522', stroke: '#3b1d12' });
+      });
+      // Belt over the front of the scabbard, laces through it.
+      if (wrap) {
+        d.rect(minX, -P.bW, maxX - minX, P.bW, { layer: 'view', fill: 'rgba(107,74,46,0.88)', stroke: '#4a3220' });
+        P.items.forEach((it) => {
+          const [p0, p1] = it.slits;
+          d.poly([p0, p1], { layer: 'view', stroke: '#e9dcc4', w: 2.2 });
+          it.slits.forEach(([sx, sy]) => d.circle(sx, sy, 1.6, { layer: 'view', fill: '#1d140d', stroke: '#1d140d' }));
+        });
+        (m.risers || []).forEach((r) => { const hw = outerHalf(m, r.at) + r.peak; d.poly([at(r.at, -hw), at(r.at, hw)], { layer: 'view', stroke: '#3a2414', w: 1.6 }); });
+        const last = P.items[P.items.length - 1];
+        d.text(last.slits[1][0] + 12, last.slits[1][1] + 4, `${P.items.length} lace${P.items.length > 1 ? 's' : ''} through the belt`, { size: ts, layer: 'view', fill: '#2a2a2a' });
+        d.text(at(0, 0)[0] - 30, at(0, 0)[1], `Mouth ${f1(P.mouthAbove)} mm above the belt's bottom edge, leaning ${f1(num(b.angle))} degrees`, { size: ts, anchor: 'end', layer: 'view', fill: '#2a2a2a' });
+        y0 = d.bbox().y + d.bbox().h + 40;
+      }
       // Bands and straps.
-      P.items.forEach((it) => {
+      if (!wrap) P.items.forEach((it) => {
         const s = [], r = [];
         for (let a = it.a - P.bandW / 2; a <= it.a + P.bandW / 2; a += 2) { const hw = it.half + 1.5; s.push(at(a, hw)); r.push(at(a, -hw)); }
         d.poly(s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#5a3a22', stroke: '#3a2414' });
@@ -3015,9 +3388,12 @@ ${groups}
         d.line(P.items[0].beltX, yA, P.items[1].beltX, yA, { layer: 'view', stroke: '#2a2a2a' });
         d.text((P.items[0].beltX + P.items[1].beltX) / 2, yA - 3, `${f1(P.spacing)} mm apart on the belt`, { size: ts, anchor: 'middle', layer: 'view', fill: '#2a2a2a' });
       }
-      d.text(at(0, 0)[0] - 40, drop + 10, `Mouth ${f1(drop)} mm below the belt, leaning ${f1(num(b.angle))} degrees`, { size: ts, anchor: 'end', layer: 'view', fill: '#2a2a2a' });
-      y0 = d.bbox().y + d.bbox().h + 40;
+      if (!wrap) {
+        d.text(at(0, 0)[0] - 40, drop + 10, `Mouth ${f1(drop)} mm below the belt, leaning ${f1(num(b.angle))} degrees`, { size: ts, anchor: 'end', layer: 'view', fill: '#2a2a2a' });
+        y0 = d.bbox().y + d.bbox().h + 40;
+      }
     }
+    if (wrap) { wrapPattern(m, b, P, d, y0); return { d, plan: P }; }
     // Patterns, full size: one band and one strap per suspension point.
     let x = 0;
     const W = num(b.strapW, 20), bw = P.bandW, ls = 4;
@@ -3055,6 +3431,36 @@ ${groups}
     return { d, plan: P };
   }
 
+  /* The stretch of belt that crosses the scabbard, full size, with the lace slits to cut.
+   * Belt coordinates: x along the belt, y = 0 its top edge, y = beltW its bottom edge. */
+  function wrapPattern(m, b, P, d, y0) {
+    const bW = P.bW, u = [Math.sin(P.th), Math.cos(P.th)];
+    const loc = ([x, y]) => [x, y + bW + y0];
+    const xs = P.items.flatMap((it) => it.slits.map(([x]) => x));
+    const xa = Math.min(...xs) - 60, xb = Math.max(...xs) + 60;
+    d.rect(xa, y0, xb - xa, bW, { layer: 'guide' });
+    d.text(xa, y0 - 4, `Belt, outside face: cut ${P.items.length * 2} slits ${f1(P.slitLen)} mm long. Bottom edge of the belt at the bottom.`, { size: 4, layer: 'mark' });
+    // The scabbard's edges where it passes under the belt.
+    [-1, 1].forEach((sg) => {
+      const pts = [];
+      for (let a = P.A - P.cross / 2 - 4; a <= P.A + P.cross / 2 + 4; a += 2) pts.push(loc(P.at(a, sg * outerHalf(m, a))));
+      d.poly(pts.filter(([, y]) => y >= y0 - 0.01 && y <= y0 + bW + 0.01), { layer: 'guide', dash: [3, 2] });
+    });
+    P.items.forEach((it) => {
+      const [p0, p1] = it.slits.map(loc);
+      d.line(p0[0], p0[1], p1[0], p1[1], { layer: 'mark', dash: [2, 2] });
+      it.slits.map(loc).forEach(([cx, cy]) => {
+        // Slot across the belt, so the lace lies flat along it.
+        const hl = P.slitLen / 2, hw = 0.75;
+        const e = [0, hl], w = [hw, 0];
+        d.poly([[cx - e[0] - w[0], cy - e[1] - w[1]], [cx + e[0] - w[0], cy + e[1] - w[1]], [cx + e[0] + w[0], cy + e[1] + w[1]], [cx - e[0] + w[0], cy - e[1] + w[1]]], { layer: 'cut', closed: true });
+      });
+    });
+    d.text((xa + xb) / 2, y0 + bW / 2 + 1.5, 'scabbard passes under here', { size: 3, anchor: 'middle', layer: 'guide' });
+    let ty = y0 + bW + 10;
+    P.items.forEach((it) => { d.text(xa, ty, `${it.name}: ${f1(it.laceLen)} mm of ${f1(P.laceW)} mm lace, ${f1(it.a)} mm from the mouth (scabbard ${f1(it.C)} mm round there)`, { size: 3.2, layer: 'mark' }); ty += 5; });
+  }
+
   /* ---------- job sheet ---------- */
   const STEP_SETS = {
     early: ['Send the jeweller pack and agree a date for the fittings', 'Cut a test strip, wet it, wrap it and log the seam result'],
@@ -3063,11 +3469,23 @@ ${groups}
     printed: ['Print the core pieces', 'Join the pieces; check the blade goes in with even play'],
     leather: ['Cut the leather piece (red line); mark the fit and stitch lines', 'Engrave or trace the design (ART layer)', 'Case the leather, wrap the core and close the back seam', 'Tool and carve while damp; let it dry on the core', 'Punch and stitch the back seam', 'Dye and finish', 'Fit the throat, bands and chape', 'Final check with the sword; log the seam result'],
     belt: ['Cut and stitch the suspension straps and bands; lace them on and adjust on the belt'],
+    wrap: ['Cut the lace slits in the belt; lace the scabbard on and tie off on the front'],
   };
-  function jobSteps(p, belt) {
-    const m = p.core.method;
-    const core = m === 'laminate' ? STEP_SETS.laminate : m === 'printed' ? STEP_SETS.printed : STEP_SETS.carved;
-    return STEP_SETS.early.concat(core, STEP_SETS.leather, belt ? STEP_SETS.belt : []);
+  function jobSteps(p, belt, m) {
+    const method = p.core.method;
+    const core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved;
+    const metal = m ? m.fittings.length > 0 : true, pieces = m ? (m.pieces || []).length > 0 : false, risers = m ? (m.risers || []).length > 0 : false;
+    const steps = (metal ? STEP_SETS.early : STEP_SETS.early.slice(1)).concat(core);
+    if (risers) steps.push('Mark the riser lines on the core and glue the risers round it; let them set hard');
+    STEP_SETS.leather.forEach((t) => {
+      if (t.startsWith('Case the leather') && risers) steps.push('Case the leather, wrap the core, line up the riser marks and close the back seam', 'Work the leather down hard either side of each riser with a creaser');
+      else if (t.startsWith('Fit the throat')) {
+        if (pieces) steps.push('Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges');
+        if (metal) steps.push('Fit the metal fittings');
+      } else steps.push(t);
+    });
+    if (belt) steps.push(...(p.belt && p.belt.style === 'wrap' ? STEP_SETS.wrap : STEP_SETS.belt));
+    return steps;
   }
 
   function wrapText(s, size, maxW) {
@@ -3149,7 +3567,20 @@ ${groups}
         pg.fill('#e8d9a8').rect(x0 + f.x0 * sc, cy - hw, (Math.min(f.x1, L) - f.x0) * sc, 2 * hw, 'B');
         pg.fill('#000000').text(x0 + ((f.x0 + Math.min(f.x1, L)) / 2) * sc, cy + hMax * sc + 5, f.name, 2.6, { anchor: 'middle' });
       });
-      if (o.beltPlan) o.beltPlan.items.forEach((it) => {
+      (m.pieces || []).forEach((f) => {
+        const hw = (outerHalf(m, f.x0) + f.t) * sc;
+        pg.fill('#9c6b4e').rect(x0 + f.x0 * sc, cy - hw, (Math.min(f.x1, L) - f.x0) * sc, 2 * hw, 'B');
+        pg.fill('#000000').text(x0 + ((f.x0 + Math.min(f.x1, L)) / 2) * sc, cy + hMax * sc + 5, `${f.name} (leather)`, 2.6, { anchor: 'middle' });
+      });
+      (m.risers || []).forEach((r) => {
+        const hw = (outerHalf(m, r.at) + r.peak) * sc;
+        pg.stroke('#000000').lw(0.6).line(x0 + r.at * sc, cy - hw, x0 + r.at * sc, cy + hw);
+      });
+      if (o.beltPlan && o.beltPlan.style === 'wrap') o.beltPlan.items.forEach((it) => {
+        const hw = (it.half + 2) * sc;
+        pg.stroke('#6b4a2e').lw(0.8).line(x0 + it.a * sc, cy - hw, x0 + it.a * sc, cy + hw);
+      });
+      else if (o.beltPlan) o.beltPlan.items.forEach((it) => {
         const hw = (it.half + 1) * sc;
         pg.fill('#6b4a2e').rect(x0 + (it.a - o.beltPlan.bandW / 2) * sc, cy - hw, o.beltPlan.bandW * sc, 2 * hw, 'f');
       });
@@ -3177,6 +3608,17 @@ ${groups}
         kv([[f.name, `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth, ${f2(f.t)} mm metal. Inside at the top ${f2(fd.top.inW)} x ${f2(fd.top.inT)} mm${fd.closesTip ? ', closes the tip' : `, at the bottom ${f2(fd.bottom.inW)} x ${f2(fd.bottom.inT)} mm`}.`]], 1);
       });
     }
+    if ((m.pieces || []).length) {
+      head('Leather pieces');
+      m.pieces.forEach((f) => {
+        const closes = f.x1 >= m.coreLen - 0.5;
+        kv([[f.name, `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth, ${f2(f.t)} mm leather, cut ${f1(m.pieceFit(f, f.x0))} mm wide at the top${closes ? ', wraps over the tip' : `, ${f1(m.pieceFit(f, f.x1))} mm at the bottom`}. ${G.PIECE_EDGES[f.edge] || 'Straight'} end${f.depth ? `, ${f1(f.depth)} mm deep` : ''}.`]], 1);
+      });
+    }
+    if ((s.risers || []).length) {
+      head('Risers');
+      kv(s.risers.map((r) => [`At ${f1(r.at)} mm`, `${r.kind === 'cord' ? `${f1(r.size)} mm cord, ${f1(r.len)} mm long` : `${f1(r.size)} x ${f1(r.width)} mm leather strip, ${f1(r.len)} mm long`}. Lifts the leather ${f1(r.peak)} mm${r.widenBy ? `; pattern ${f1(r.widenBy)} mm wider at the crest` : ''}.`]), 1);
+    }
 
     head('Materials');
     const mats = [
@@ -3184,12 +3626,15 @@ ${groups}
       ['Thread', `about ${f1(s.threadM)} m for the back seam`],
     ];
     if (m.laminate && m.combo && m.combo.sheets) mats.push(['Core sheets', `spacer stack ${m.combo.sheets.join(' + ')} mm plus ${f1(num(p.core.faceT))} mm faces`]);
-    if (o.beltPlan) o.beltPlan.items.forEach((it) => mats.push([it.name, `strap ${f1(it.strapLen)} x ${f1(num(p.belt.strapW))} mm, band ${f1(it.bandLen)} x ${f1(o.beltPlan.bandW)} mm`]));
+    if (o.beltPlan && o.beltPlan.style === 'wrap') mats.push(['Laces', `${o.beltPlan.items.length} of ${f1(o.beltPlan.laceW)} mm lace: ${o.beltPlan.items.map((it) => `${f1(it.laceLen)} mm`).join(', ')}`]);
+    else if (o.beltPlan) o.beltPlan.items.forEach((it) => mats.push([it.name, `strap ${f1(it.strapLen)} x ${f1(num(p.belt.strapW))} mm, band ${f1(it.bandLen)} x ${f1(o.beltPlan.bandW)} mm`]));
+    const cords = (s.risers || []).filter((r) => r.kind === 'cord');
+    if (cords.length) mats.push(['Riser cord', `about ${f1(cords.reduce((t, r) => t + r.len + 20, 0))} mm in all (${cords.length} risers, with 20 mm spare each)`]);
     kv(mats, 1);
 
     head('Steps');
     y += 2.5;
-    jobSteps(p, !!o.beltPlan).forEach((t, i) => {
+    jobSteps(p, !!o.beltPlan, m).forEach((t, i) => {
       const lines = wrapText(t, 3.3, CW - 60);
       need(lines.length * 4.6 + 2);
       pg.stroke('#000000').lw(0.3).rect(M, y - 3.2, 3.6, 3.6);
@@ -3623,13 +4068,15 @@ ${groups}
     for (let x = 0; x < L; x += 3) xs.push(x);
     const c0 = m.capStart - m.z0;
     for (let i = 0; i <= 24; i++) xs.push(c0 + (L - c0) * Math.sin((PI / 2) * (i / 24)));
-    m.fittings.forEach((f) => xs.push(f.x0, Math.min(f.x1, L)));
+    (m.allFittings || m.fittings).forEach((f) => xs.push(f.x0, Math.min(f.x1, L)));
+    (m.risers || []).forEach((r) => { for (let x = r.x0; x <= r.x1; x += 0.5) xs.push(x); });
     xs.sort((a, b) => a - b);
     const X = xs.filter((x, i) => x >= 0 && x <= L && (i === 0 || x - xs[i - 1] > 1e-3));
     const zc = (x) => Math.min(x + m.z0, m.coreEnd);
+    const lift = m.lift || (() => 0);
     const leatherSec = (x) => {
-      const W = 2 * (m.ho(zc(x)) + t);
-      return { W, T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * t, W) };
+      const e = t + lift(x), W = 2 * (m.ho(zc(x)) + e);
+      return { W, T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * e, W) };
     };
     const tipX = X.filter((x) => leatherSec(x).W > 0.4);
     const last = tipX[tipX.length - 1];
@@ -3680,7 +4127,25 @@ ${groups}
         capFan(metal, f.x1, m.n, N, b.W, b.T, 1, lb);
       }
     });
-    return { leather, mouth, metal, len: L };
+    // Leather pieces over the finished scabbard (square-ended here; the patterns carry the shaped ends).
+    const piece = new Mesh();
+    (m.pieces || []).forEach((f) => {
+      const extra = t + f.t;
+      const tipClose = f.x1 >= m.coreLen - 1;
+      const fx = X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L) && (!tipClose || x <= last));
+      if (fx.length < 2) return;
+      const sec = (x) => { const W = 2 * (m.ho(zc(x)) + extra); return { W, T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * extra, W) }; };
+      sweep(piece, fx, m.n, N, sec, null);
+      capFan(piece, f.x0, m.n, N, sec(f.x0).W, sec(f.x0).T, -1, leatherSec(f.x0));
+      if (tipClose) {
+        const endX = fx[fx.length - 1];
+        const s1 = sec(endX), pts = ring(m.n, s1.W, s1.T, N), nn = ringNormals(pts);
+        const row = pts.map((p, i) => piece.v([endX, -p[0], -p[1]], [0, -nn[i][0], -nn[i][1]]));
+        const tip = piece.v([L + extra, 0, 0], [1, 0, 0]);
+        for (let i = 0; i < N; i++) piece.idx.push(row[i], tip, row[i + 1]);
+      } else capFan(piece, f.x1, m.n, N, sec(f.x1).W, sec(f.x1).T, 1, leatherSec(f.x1));
+    });
+    return { leather, mouth, metal, piece, len: L };
   }
 
   /* ---------- renderer ---------- */
@@ -3761,7 +4226,7 @@ void main() {
       gl.uniformMatrix4fv(U.model, false, model);
       gl.uniformMatrix3fv(U.rot, false, rot3(R));
       gl.uniform3f(U.cam, -cam.panX, -cam.panY, cam.dist);
-      const parts = [[bufs[0], colors.leather, 1, 0.08, 18], [bufs[1], '#2a1c12', 0, 0.02, 8], [bufs[2], colors.metal, 0, 0.9, 60]];
+      const parts = [[bufs[0], colors.leather, 1, 0.08, 18], [bufs[1], '#2a1c12', 0, 0.02, 8], [bufs[2], colors.metal, 0, 0.9, 60], [bufs[3], colors.piece || colors.leather, 0, 0.1, 20]];
       parts.forEach(([o, col, useTex, spec, shin]) => {
         if (!o || !o.count) return;
         o.attrs.forEach((a) => { gl.bindBuffer(gl.ARRAY_BUFFER, a.b); gl.enableVertexAttribArray(a.attr); gl.vertexAttribPointer(a.attr, a.size, gl.FLOAT, false, 0, 0); });
@@ -3790,7 +4255,7 @@ void main() {
     function setScene(m, texInfo, col, refit) {
       free();
       const s = buildScene(m, texInfo);
-      bufs = [upload(s.leather), upload(s.mouth), upload(s.metal)];
+      bufs = [upload(s.leather), upload(s.mouth), upload(s.metal), upload(s.piece)];
       const first = !scene;
       scene = s;
       colors = col || colors;
@@ -3941,6 +4406,8 @@ void main() {
 
   /* ---------- input form ---------- */
   const lam = (p) => p.core.method === 'laminate';
+  const wrapped = (p) => p.belt.on && p.belt.style === 'wrap';
+  const straps = (p) => p.belt.on && p.belt.style !== 'wrap';
   const printed = (p) => p.core.method === 'printed';
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const GROUPS = [
@@ -4006,22 +4473,31 @@ void main() {
       { p: 'design.color', label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
       { art: true },
     ] },
-    { title: 'Suspension', note: 'belt straps', fields: [
+    { title: 'Suspension', note: 'belt straps or lacing', fields: [
       { p: 'belt.on', label: 'Plan a belt suspension', type: 'check' },
       { p: 'belt.style', label: 'Style', type: 'select', options: SL.BELT_STYLES, when: (p) => p.belt.on },
-      { p: 'belt.upper', label: 'Upper band, from the mouth', unit: 'mm', hint: 'Centre of the band', when: (p) => p.belt.on },
-      { p: 'belt.lower', label: 'Lower band, from the mouth', unit: 'mm', when: (p) => p.belt.on && p.belt.style === 'two' },
+      { p: 'belt.upper', label: 'Upper band, from the mouth', unit: 'mm', hint: 'Centre of the band', when: straps },
+      { p: 'belt.upper', label: 'Belt crosses at, from the mouth', unit: 'mm', hint: 'Where the middle of the belt crosses the scabbard', when: wrapped },
+      { p: 'belt.lower', label: 'Lower band, from the mouth', unit: 'mm', when: (p) => straps(p) && p.belt.style === 'two' },
       { p: 'belt.angle', label: 'Lean from vertical', unit: 'deg', hint: 'About 20 to 40 on foot', when: (p) => p.belt.on },
-      { p: 'belt.drop', label: 'Mouth below the belt', unit: 'mm', when: (p) => p.belt.on },
+      { p: 'belt.drop', label: 'Mouth below the belt', unit: 'mm', when: straps },
       { p: 'belt.beltW', label: 'Belt width', unit: 'mm', when: (p) => p.belt.on },
       { p: 'belt.beltT', label: 'Belt thickness', unit: 'mm', step: 0.5, when: (p) => p.belt.on },
-      { p: 'belt.strapW', label: 'Strap width', unit: 'mm', when: (p) => p.belt.on },
-      { p: 'belt.strapT', label: 'Strap thickness', unit: 'mm', step: 0.5, when: (p) => p.belt.on },
-      { p: 'belt.bandW', label: 'Band width', unit: 'mm', when: (p) => p.belt.on },
-      { p: 'belt.closure', label: 'Band closes with', type: 'select', options: { laced: 'Lacing at the back', stitched: 'A stitched overlap' }, when: (p) => p.belt.on },
-      { p: 'belt.attach', label: 'Stitched length at each strap end', unit: 'mm', when: (p) => p.belt.on },
+      { p: 'belt.laces', label: 'Laces through the belt', step: 1, when: wrapped },
+      { p: 'belt.laceW', label: 'Lace width', unit: 'mm', step: 0.5, when: wrapped },
+      { p: 'belt.slitGap', label: 'Slits out from the scabbard', unit: 'mm', step: 0.5, hint: 'Belt left between each slit and the scabbard edge', when: wrapped },
+      { p: 'belt.tie', label: 'Lace left for the knot', unit: 'mm', when: wrapped },
+      { p: 'belt.strapW', label: 'Strap width', unit: 'mm', when: straps },
+      { p: 'belt.strapT', label: 'Strap thickness', unit: 'mm', step: 0.5, when: straps },
+      { p: 'belt.bandW', label: 'Band width', unit: 'mm', when: straps },
+      { p: 'belt.closure', label: 'Band closes with', type: 'select', options: { laced: 'Lacing at the back', stitched: 'A stitched overlap' }, when: straps },
+      { p: 'belt.attach', label: 'Stitched length at each strap end', unit: 'mm', when: straps },
     ] },
-    { title: 'Fittings', note: 'throat, bands, chape', fields: [
+    { title: 'Risers', note: 'raised lines under the leather', fields: [
+      { risers: true },
+      { p: 'risers.widen', label: 'Widen the pattern over each riser', type: 'check', hint: 'Adds the extra leather the riser needs round the scabbard. Untick if you stretch it over.', when: (p) => p.risers.items.length > 0 },
+    ] },
+    { title: 'Fittings', note: 'metal or leather throat, bands, chape', fields: [
       { p: 'fittings.clear', label: 'Clearance inside fittings', unit: 'mm', step: 0.05, hint: 'Added all round to the finished leather size' },
       { fittings: true },
     ] },
@@ -4034,7 +4510,7 @@ void main() {
     fieldEls.length = 0;
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
-      g.fields.forEach((f) => box.append(f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.art ? artEditor() : f.photoLink ? photoLink() : fieldEl(f)));
+      g.fields.forEach((f) => box.append(f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.photoLink ? photoLink() : fieldEl(f)));
       root.append(h('details', { class: 'group', open: true }, h('summary', {}, g.title, h('small', {}, g.note)), box));
     });
     syncVisibility();
@@ -4121,36 +4597,97 @@ void main() {
     return wrap;
   }
 
-  /* Metal fittings: throat at the mouth, chape at the tip, bands anywhere between. */
+  /* Fittings: throat at the mouth, chape at the tip, bands anywhere between. Each is metal (for the
+   * jeweller) or a leather piece stitched over the finished scabbard. */
+  const FIT_LEN = { throat: 55, band: 18, chape: 110 };
+  const newFitting = (type, material, extra) => Object.assign({ type, material, name: type === 'throat' ? 'Throat' : type === 'chape' ? 'Chape' : 'Band', length: FIT_LEN[type],
+    t: material === 'leather' ? 2 : 1, flush: false, leatherUnder: true, edge: 'straight', edgeDepth: 12 }, type === 'band' ? { at: 150 } : {}, extra);
   function fittingsEditor() {
     const wrap = h('div', { class: 'field wide' });
     const items = () => project.fittings.items;
     const draw = () => {
       wrap.innerHTML = '';
+      // Quick choice for the two ends: none, metal or leather.
+      const endPick = (type, label) => {
+        const it = items().find((f) => f.type === type);
+        const sel = h('select', { 'aria-label': label, onchange: (e) => {
+          const v = e.target.value, cur = items().find((f) => f.type === type);
+          if (v === 'none') { if (cur) items().splice(items().indexOf(cur), 1); }
+          else if (cur) { if (cur.material !== v) { cur.material = v; cur.t = v === 'leather' ? Math.max(1, +project.leather.t || 2) : 1; } }
+          else { const nf = newFitting(type, v); if (type === 'throat') items().unshift(nf); else items().push(nf); }
+          draw(); update();
+        } }, [['none', 'None'], ['metal', 'Metal'], ['leather', 'Leather']].map(([k, v]) => h('option', { value: k }, v)));
+        sel.value = it ? (it.material === 'leather' ? 'leather' : 'metal') : 'none';
+        return h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' }, sel));
+      };
+      wrap.append(h('div', { class: 'fit-grid fit-ends' }, endPick('throat', 'Throat'), endPick('chape', 'Chape')));
       items().forEach((it, i) => {
-        const num = (key, label, unit, step = 0.5) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
-          h('input', { type: 'number', step, value: it[key], 'aria-label': `${label}, ${it.name}`, oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { it[key] = v; update(); } } }),
+        const leather = it.material === 'leather';
+        const num = (key, label, unit, step = 0.5, def) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
+          h('input', { type: 'number', step, value: it[key] ?? def, 'aria-label': `${label}, ${it.name}`, oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { it[key] = v; update(); } } }),
           h('span', { class: 'unit' }, unit)));
         const chk = (key, label) => { const c = h('input', { type: 'checkbox', onchange: (e) => { it[key] = e.target.checked; update(); } }); c.checked = key === 'leatherUnder' ? it[key] !== false : !!it[key]; return h('label', { class: 'tog' }, c, label); };
-        const type = h('select', { 'aria-label': `Type of ${it.name}`, onchange: (e) => { it.type = e.target.value; if (it.type === 'band' && !Number.isFinite(+it.at)) it.at = 150; draw(); update(); } },
-          Object.entries(SG.FITTING_TYPES).map(([k, v]) => h('option', { value: k }, v)));
-        type.value = it.type;
-        wrap.append(h('div', { class: 'fit-card' },
+        const pick = (key, options, label, after) => { const sl = h('select', { 'aria-label': `${label}, ${it.name}`, onchange: (e) => { it[key] = e.target.value; if (after) after(); draw(); update(); } }, Object.entries(options).map(([k, v]) => h('option', { value: k }, v))); sl.value = it[key]; return sl; };
+        if (!it.material) it.material = 'metal';
+        if (!it.edge) it.edge = 'straight';
+        const type = pick('type', SG.FITTING_TYPES, 'Type', () => { if (it.type === 'band' && !Number.isFinite(+it.at)) it.at = 150; });
+        const mat = pick('material', SG.FITTING_MATERIALS, 'Made from', () => { it.t = it.material === 'leather' ? Math.max(1, +project.leather.t || 2) : 1; });
+        const shaped = leather && it.type !== 'band' ? (it.type === 'throat' ? 'Bottom end' : 'Top end') : leather ? 'Ends' : null;
+        wrap.append(h('div', { class: 'fit-card' + (leather ? ' leather' : '') },
           h('div', { class: 'fit-head' },
             h('input', { type: 'text', class: 'fit-name', value: it.name, 'aria-label': 'Fitting name', oninput: (e) => { it.name = e.target.value; update(); } }),
             h('button', { type: 'button', class: 'del', title: 'Remove this fitting', 'aria-label': `Remove ${it.name}`, onclick: () => { items().splice(i, 1); draw(); update(); } }, '×')),
-          h('div', { class: 'inwrap' }, type),
+          h('div', { class: 'fit-grid' }, h('div', { class: 'inwrap' }, type), h('div', { class: 'inwrap' }, mat)),
           h('div', { class: 'fit-grid' },
             num('length', 'Length', 'mm', 1),
             it.type === 'band' ? num('at', 'Top edge below mouth', 'mm', 1) : null,
-            num('t', 'Metal thickness', 'mm', 0.1)),
-          h('div', { class: 'fit-checks' }, chk('flush', 'Sink core so it sits flush'), chk('leatherUnder', 'Leather runs under it'))));
+            num('t', leather ? 'Leather thickness' : 'Metal thickness', 'mm', 0.1),
+            shaped ? h('label', { class: 'mini' }, shaped, h('div', { class: 'inwrap' }, pick('edge', SG.PIECE_EDGES, shaped))) : null,
+            shaped && it.edge !== 'straight' ? num('edgeDepth', 'Point depth', 'mm', 1, 12) : null),
+          leather
+            ? h('div', { class: 'hint' }, 'Cut from leather and stitched over the finished scabbard. Its pattern is on the Leather pattern tab, below the main piece.')
+            : h('div', { class: 'fit-checks' }, chk('flush', 'Sink core so it sits flush'), chk('leatherUnder', 'Leather runs under it'))));
       });
-      const add = (type, name, extra) => { items().push(Object.assign({ type, name, length: type === 'chape' ? 100 : type === 'throat' ? 50 : 18, t: 1, flush: false, leatherUnder: true }, extra)); draw(); update(); };
+      const add = (type, extra) => { items().push(newFitting(type, 'metal', extra)); draw(); update(); };
       wrap.append(h('div', { class: 'st-actions' },
-        h('button', { type: 'button', class: 'small', onclick: () => add('throat', 'Throat') }, 'Add throat'),
-        h('button', { type: 'button', class: 'small', onclick: () => add('band', 'Band', { at: 150 }) }, 'Add band'),
-        h('button', { type: 'button', class: 'small', onclick: () => add('chape', 'Chape') }, 'Add chape')));
+        h('button', { type: 'button', class: 'small', onclick: () => add('band') }, 'Add band'),
+        h('button', { type: 'button', class: 'small', onclick: () => { items().push(newFitting('band', 'leather', { t: Math.max(1, +project.leather.t || 2) })); draw(); update(); } }, 'Add leather band')));
+    };
+    draw();
+    return wrap;
+  }
+
+  /* Risers: cord or leather strip glued round the core before the leather goes on. */
+  function risersEditor() {
+    const wrap = h('div', { class: 'field wide' });
+    const items = () => project.risers.items;
+    const draw = () => {
+      wrap.innerHTML = '';
+      if (!items().length) wrap.append(h('div', { class: 'hint' }, 'None yet. Risers are cords or leather strips glued round the core; the wet leather is pressed down either side to make raised lines between the panels.'));
+      items().forEach((it, i) => {
+        const num = (key, label, unit, step) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
+          h('input', { type: 'number', step, value: it[key], 'aria-label': `${label}, riser ${i + 1}`, oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { it[key] = v; update(); } } }),
+          h('span', { class: 'unit' }, unit)));
+        const kind = h('select', { 'aria-label': `Kind of riser ${i + 1}`, onchange: (e) => { it.kind = e.target.value; if (it.kind === 'strip' && !(+it.w > 0)) it.w = 8; draw(); update(); } },
+          Object.entries(SG.RISER_KINDS).map(([k, v]) => h('option', { value: k }, v)));
+        kind.value = it.kind === 'strip' ? 'strip' : 'cord';
+        wrap.append(h('div', { class: 'fit-card' },
+          h('div', { class: 'fit-head' },
+            h('span', { class: 'fit-name' }, `Riser ${i + 1}`),
+            h('button', { type: 'button', class: 'del', title: 'Remove this riser', 'aria-label': `Remove riser ${i + 1}`, onclick: () => { items().splice(i, 1); buildInputs(); update(); } }, '×')),
+          h('div', { class: 'inwrap' }, kind),
+          h('div', { class: 'fit-grid' },
+            num('at', 'Centre, from the mouth', 'mm', 1),
+            num('size', it.kind === 'strip' ? 'Strip thickness' : 'Cord diameter', 'mm', 0.5),
+            it.kind === 'strip' ? num('w', 'Strip width', 'mm', 0.5) : null)));
+      });
+      const add = () => {
+        const last = items().reduce((mx, r) => Math.max(mx, +r.at || 0), 0);
+        const at = Math.round(Math.min(model.coreLen - 60, last ? last + 120 : 100));
+        items().push({ at, kind: 'cord', size: 4, w: 8 });
+        buildInputs(); update();
+      };
+      wrap.append(h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: add }, 'Add riser')));
     };
     draw();
     return wrap;
@@ -4693,7 +5230,7 @@ void main() {
         h('span', { class: 'note' }, 'Drag to turn. Shift-drag to pan. Scroll to zoom.'), h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'small', onclick: () => { if (ui.g3) { SX.download(`${name()}-preview.png`, dataURLBlob(ui.g3.snapshot())); toast('Picture saved'); } } }, 'Save picture'));
     } else if (ui.view === 'fittings') {
-      tb.append(h('span', { class: 'note' }, model.fittings.length ? 'What the jeweller needs for each fitting: inside sizes, full-size sections and the flat sheet.' : 'No fittings yet. Add a throat, band or chape on the left.'), h('span', { class: 'spacer' }), fitBtn());
+      tb.append(h('span', { class: 'note' }, model.fittings.length ? 'What the jeweller needs for each metal fitting: inside sizes, full-size sections and the flat sheet.' : model.pieces.length ? 'No metal fittings, so nothing for the jeweller. The leather pieces are on the Leather pattern tab.' : 'No fittings yet. Choose a throat or chape on the left, or add a band.'), h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'leather') {
       const tog = (k, label, col) => {
         const cb = h('input', { type: 'checkbox', onchange: (e) => { ui.hidden[k] = !e.target.checked; draw(); } });
@@ -4704,7 +5241,9 @@ void main() {
         h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'belt') {
       const pl = project.belt.on ? SL.beltPlan(model, project.belt) : null;
-      const msg = pl ? pl.items.map((it) => `${it.name} ${f1(it.strapLen)} mm`).join(', ') + (pl.items.length === 2 ? `; ${f1(pl.spacing)} mm apart on the belt.` : '.') : 'No suspension planned.';
+      const msg = !pl ? 'No suspension planned.'
+        : pl.style === 'wrap' ? `${pl.items.length} lace${pl.items.length > 1 ? 's' : ''} through the belt: ` + pl.items.map((it) => `${f1(it.laceLen)} mm`).join(', ') + '.'
+        : pl.items.map((it) => `${it.name} ${f1(it.strapLen)} mm`).join(', ') + (pl.items.length === 2 ? `; ${f1(pl.spacing)} mm apart on the belt.` : '.');
       tb.append(h('span', { class: 'note' }, msg), h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'shop') {
       tb.append(h('span', { class: 'note' }, 'Job details, the sword library and the calibration log.'), h('span', { class: 'spacer' }),
@@ -4745,11 +5284,12 @@ void main() {
       d.append(dev, x - db.x, sb.h + 20 - db.y);
       x += Math.max(sb.w, db.w) + 40;
     });
-    if (!model.fittings.length) d.text(0, 0, 'Add fittings on the left to see the jeweller sheets here.', { size: 6 });
+    if (!model.fittings.length) d.text(0, 0, model.pieces.length ? 'No metal fittings. The leather pieces are drawn on the Leather pattern tab.' : 'Choose a metal throat or chape on the left to see the jeweller sheets here.', { size: 6 });
     return d;
   }
 
-  const colours3d = () => ({ leather: (SA.LEATHER[project.design.color] || SA.LEATHER.tan).color, metal: '#e0c374' });
+  const shade = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const colours3d = () => { const lc = (SA.LEATHER[project.design.color] || SA.LEATHER.tan).color; return { leather: lc, metal: '#e0c374', piece: shade(lc, 0.62) }; };
   function show3D() {
     const gl = $('#gl');
     if (!ui.g3) {
@@ -4804,12 +5344,16 @@ void main() {
     $('#legend').textContent = ui.view === 'photo'
       ? 'Blue: scale points  ·  Amber: blade axis  ·  Red: measured outline'
       : ui.view === 'design'
-      ? 'Magenta = tooling lines (the ART layer on the pattern)  ·  Brass = fittings, no tooling  ·  Grey dashed = front centre'
+      ? 'Magenta = tooling lines (the ART layer on the pattern)  ·  Brass = metal fittings  ·  Dark brown = leather pieces  ·  Pale bands = risers  ·  Grey dashed = front centre'
       : ui.view === 'belt'
-      ? 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes'
+      ? (project.belt.style === 'wrap'
+        ? 'Top: how it hangs (screen only)  ·  Below: the belt where it crosses, full size. Red slits to cut  ·  Grey belt and scabbard edges'
+        : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes')
       : ui.view === 'fittings'
       ? 'Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline'
-      : ui.view === 'leather' || ui.view === 'core'
+      : ui.view === 'leather'
+      ? `Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only${model.pieces.length || model.risers.length ? '  ·  Leather pieces and riser strips are below the main piece' : ''}`
+      : ui.view === 'core'
       ? 'Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only'
       : 'Steel blade  ·  Wood core  ·  Leather  ·  Dashed: blade channel';
   }
@@ -4849,6 +5393,8 @@ void main() {
     if (model.laminate) { const L = SD.laminateSheets(model); items.push(['Core parts', `${L.pieceCount} pieces on ${L.sheets.length} sheets`]); }
     if (model.printed) { const sg = SM.printSegments(model); items.push(['Printed core', `${sg.n} pieces, ${f1(model.coreLen / sg.n)} mm each`]); }
     model.fittings.forEach((f) => { const fd = model.fittingData(f); items.push([`${f.name} inside`, `${f1(fd.top.inW)} × ${f1(fd.top.inT)} mm`]); });
+    model.pieces.forEach((f) => items.push([`${f.name} (leather)`, `${f1(f.len)} long, ${f1(model.pieceFit(f, f.x0))} mm wide`]));
+    if (s.risers.length) items.push(['Risers', `${s.risers.length}, adding ${f1(s.takeup)} mm to the length`]);
     const dl = $('#keyNumbers');
     dl.innerHTML = '';
     items.forEach(([k, v, big]) => dl.append(h('dt', {}, k), h('dd', { class: big ? 'big' : '' }, v)));
@@ -4883,6 +5429,8 @@ void main() {
       `Finished size at the mouth (leather + finish): ${f1(s.mouthFinished[0])} x ${f1(s.mouthFinished[1])} mm.`,
     );
     model.fittings.forEach((f) => { const fd = model.fittingData(f); lines.push(`${f.name}: ${f1(f.x0)}-${f1(f.x1)} mm from mouth, inside top ${f2(fd.top.inW)} x ${f2(fd.top.inT)} mm, metal ${f.t} mm${f.flush ? ', flush' : ''}.`); });
+    model.pieces.forEach((f) => lines.push(`${f.name}: leather piece ${f.t} mm, ${f1(f.x0)}-${f1(f.x1)} mm from mouth, cut ${f1(model.pieceFit(f, f.x0))} mm wide at the top.`));
+    s.risers.forEach((r) => lines.push(`Riser at ${f1(r.at)} mm: ${r.kind === 'cord' ? `${r.size} mm cord` : `${r.size} x ${r.width} mm strip`}, ${f1(r.len)} mm round; lifts the leather ${f1(r.peak)} mm.`));
     return lines;
   }
 
@@ -4934,11 +5482,21 @@ void main() {
   }
   function leatherDrawing(withDesign, raster) {
     const o = {};
+    let pieceArt = null;
     if (withDesign) {
-      o.art = { lines: SA.patternArt(model, project.design).lines };
+      const pa = SA.patternArt(model, project.design);
+      o.art = { lines: pa.lines };
+      pieceArt = pa.pieceArt;
       if (raster) o.art.image = { x: raster.x + raster.w / 2, y: raster.y + raster.h / 2, w: raster.w, h: raster.h, href: raster.href, pdf: raster.pdf };
     }
-    return SD.leatherPattern(model, o);
+    const d = SD.leatherPattern(model, o);
+    // Leather pieces and riser strips go in a row under the main piece.
+    const extra = SD.leatherPieces(model, { pieceArt });
+    if (extra.items.length) {
+      const mb = d.bbox(), eb = extra.bbox();
+      d.append(extra, mb.x - eb.x, mb.y + mb.h + 25 - eb.y);
+    }
+    return d;
   }
   async function leatherForExport(forPDF) {
     const withD = project.output.withDesign !== false;
