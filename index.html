@@ -384,6 +384,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .shop .empty { color: var(--ink-3); font-style: italic; }
 .shop .live { font-size: var(--fs-ui); color: var(--ok-ink); background: var(--ok-wash); border-radius: var(--r); padding: 8px 10px; }
 .shop .suggest { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--brass-wash); border: 1px solid var(--brass-line); border-radius: var(--r); padding: 10px 12px; }
+.shop .ok-note { margin: 0; color: var(--ok-ink); font-size: var(--fs-ui); }
 .shop .suggest .ok { color: var(--ok-ink); font-size: var(--fs-ui); }
 @media (max-width: 900px) { .shop .sgrid { grid-template-columns: 1fr; } }
 .shop button:not(.primary) { background: var(--paper); color: var(--ink); border: 1px solid var(--line-2); }
@@ -4463,7 +4464,7 @@ ${groups}
   const median = (a) => { const s = a.slice().sort((p, q) => p - q); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
 
   /* ---------- stores ---------- */
-  const KEYS = { library: 'scabbard-library-v1', log: 'scabbard-calibration-v1' };
+  const KEYS = { library: 'scabbard-library-v1', log: 'scabbard-calibration-v1', prefs: 'scabbard-workshop-v1' };
   const memory = {};
   function read(kind) {
     try {
@@ -4476,6 +4477,39 @@ ${groups}
     if (typeof localStorage === 'undefined') { memory[kind] = arr; return true; }
     try { localStorage.setItem(KEYS[kind], JSON.stringify(arr)); return true; } catch (e) { return false; }
   }
+
+  /* ---------- your workshop ----------
+   * The maker's own equipment and habits. Every new project, and the example, starts from these;
+   * each project can still change its own copy in the sidebar. Shared by every project, like the library. */
+  const PREF_FIELDS = [
+    { key: 'bedW', path: 'core.bedW', label: 'Laser bed width', unit: 'mm', step: 10, hint: 'The longest way across the bed' },
+    { key: 'bedH', path: 'core.bedH', label: 'Laser bed depth', unit: 'mm', step: 10, hint: 'Front to back' },
+    { key: 'stitchPitch', path: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'From one stitch hole to the next' },
+  ];
+  const getPath = (o, path) => path.split('.').reduce((a, k) => (a ? a[k] : undefined), o);
+  const setPath = (o, path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+  const PREF_DEFAULTS = (() => { const d = G.defaultProject(), o = {}; PREF_FIELDS.forEach((f) => { o[f.key] = getPath(d, f.path); }); return o; })();
+  const goodPref = (v) => Number.isFinite(+v) && +v > 0;
+  function prefs() {
+    let saved = {};
+    try {
+      saved = typeof localStorage === 'undefined' ? memory.prefs || {} : JSON.parse(localStorage.getItem(KEYS.prefs)) || {};
+    } catch (e) { saved = {}; }
+    const o = {};
+    PREF_FIELDS.forEach((f) => { o[f.key] = goodPref(saved[f.key]) ? +saved[f.key] : PREF_DEFAULTS[f.key]; });
+    return o;
+  }
+  function setPrefs(changes) {
+    const o = prefs();
+    Object.keys(changes || {}).forEach((k) => { if (k in o && goodPref(changes[k])) o[k] = +changes[k]; });
+    if (typeof localStorage === 'undefined') memory.prefs = o;
+    else try { localStorage.setItem(KEYS.prefs, JSON.stringify(o)); } catch (e) { return null; }
+    return o;
+  }
+  // Copy your workshop's values into a project. Returns the project.
+  function applyPrefs(p, o = prefs()) { PREF_FIELDS.forEach((f) => setPath(p, f.path, o[f.key])); return p; }
+  // The settings where this project differs from your workshop.
+  function prefsDiffer(p, o = prefs()) { return PREF_FIELDS.filter((f) => +getPath(p, f.path) !== o[f.key]); }
 
   /* ---------- sword library ---------- */
   function swordEntry(p, o = {}) {
@@ -5010,7 +5044,7 @@ ${groups}
 
   /* ---------- workshop file ---------- */
   function exportWorkshop() {
-    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), library: read('library'), log: read('log') }, null, 1);
+    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), prefs: prefs(), library: read('library'), log: read('log') }, null, 1);
   }
   function importWorkshop(text) {
     const o = JSON.parse(text);
@@ -5021,10 +5055,13 @@ ${groups}
       write(kind, cur.concat(fresh));
       return fresh.length;
     };
-    return { swords: add('library', o.library), results: add('log', o.log) };
+    // A workshop file restores your workshop's settings too (older files have none).
+    const hadPrefs = !!(o.prefs && typeof o.prefs === 'object');
+    if (hadPrefs) setPrefs(o.prefs);
+    return { swords: add('library', o.library), results: add('log', o.log), prefs: hadPrefs };
   }
 
-  const L = { today, read, write, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
+  const L = { today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else root.SL = L;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5887,7 +5924,7 @@ ${fields([
   ['Printer build height', 'Printed only. The tallest piece your printer can make. Pieces stand mouth-end down, so the core is split into pieces no taller than this.'],
   ['Joint length', 'Printed only. How far each piece\'s sleeve slides into the next.'],
   ['Joint clearance', 'Printed only. The gap in each joint, for glue and print tolerance.'],
-  ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers.'],
+  ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers. New projects start with your own bed from the Workshop tab.'],
   ['Holes for alignment pins', 'Laminate only. Cuts matching holes in every layer so pins line the stack up while it is glued.'],
   ['Pin diameter and spacing', 'The size of the pins you use and how far apart the holes are along the core.'],
 ])}`,
@@ -5905,7 +5942,7 @@ ${fields([
   ['Trim margin, each edge', 'Extra leather outside the exact fit line, to trim off after forming.'],
   ['Back seam', '<b>Butted:</b> the edges meet at the back and are closed with a stitch. <b>Flange:</b> the edges stand out and are stitched together.'],
   ['Flange width, each side', 'Flange seam only. How far each edge stands out from the back.'],
-  ['Stitch spacing', 'The distance between stitch holes.'],
+  ['Stitch spacing', 'The distance between stitch holes. New projects start with your own spacing from the Workshop tab; change it here for this project only.'],
   ['Stitch line from the seam', 'How far the line of holes sits in from the seam edge.'],
   ['Stitch hole size', 'The diameter of the holes for the laser to cut or for you to punch.'],
   ['First stitch below the mouth', 'Where the back stitching starts.'],
@@ -6144,6 +6181,14 @@ for its open edges.</p>`,
     {
       id: 'shop', title: 'Workshop tab', views: ['shop'],
       html: `
+<h4>Your workshop</h4>
+<p>Your own equipment and habits. Every new project, <b>Start blank</b> and the example start with these, so you
+set them once. Each project can still change its own in the sidebar, for example a one-off stitch spacing.</p>
+${fields([
+  ['Your laser bed width and depth', 'The size of your laser\'s bed. Laminate core layers longer than this are cut in pieces.'],
+  ['Your stitch spacing', 'Your usual distance between stitch holes.'],
+  ['Use my workshop settings here', 'Shown when the open project differs from your workshop, for example one made before you set them. It copies yours into this project. Undo takes it back.'],
+])}
 <h4>This job</h4>
 ${fields([
   ['Customer, Order reference, Due', 'Printed at the top of the job sheet.'],
@@ -6165,8 +6210,9 @@ ${fields([
   ['Notes and Add to the log', 'Saves the result. The log suggests a wet stretch for this leather and thickness; <b>Use</b> applies it.'],
 ])}
 <h4>Workshop file</h4>
-<p>The library and log are kept in this browser, apart from your projects. <b>Save workshop file</b> backs them up or
-moves them to another computer; <b>Open workshop file</b> adds anything new and keeps what is already here.</p>
+<p>The library, log and your workshop settings are kept in this browser, apart from your projects. <b>Save workshop
+file</b> backs them up or moves them to another computer; <b>Open workshop file</b> adds any new swords and results,
+keeps what is already here, and sets your workshop settings from the file.</p>
 <p><b>Job sheet PDF</b> in the bar prints the sizes, materials, fittings, a step checklist and a calibration record to fill in.</p>`,
     },
     {
@@ -6231,7 +6277,7 @@ ${fields([
   ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included. Keep one per job.'],
   ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first.'],
   ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back Start blank, Load example and Open project. The history lasts until you close or reload the page.'],
-  ['Workshop file', 'The sword library and calibration log are shared by every project and saved separately, on the Workshop tab.'],
+  ['Workshop file', 'The sword library, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
 ])}`,
     },
     {
@@ -6789,7 +6835,8 @@ ${fields([
     });
     return base;
   }
-  const exampleProject = () => SA.addExampleArt(SG.defaultProject());
+  // New projects and the example start from your workshop's own bed size and stitch spacing (Workshop tab).
+  const exampleProject = () => SA.addExampleArt(SL.applyPrefs(SG.defaultProject()));
   function load() {
     try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.sword) return merge(SG.defaultProject(), s); } catch (e) { /* fresh start */ }
     return exampleProject();
@@ -6921,7 +6968,7 @@ ${fields([
       { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Pieces print standing up, mouth end down', when: printed },
       { p: 'core.jointLen', label: 'Joint length', unit: 'mm', step: 1, hint: 'Each piece has a sleeve that slides into the next', when: printed },
       { p: 'core.jointClear', label: 'Joint clearance', unit: 'mm', step: 0.05, when: printed },
-      { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', when: lam },
+      { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', hint: 'New projects start with your own bed, set on the Workshop tab', when: lam },
       { p: 'core.bedH', label: 'Laser bed depth', unit: 'mm', when: lam },
       { p: 'core.dowels', label: 'Holes for alignment pins', type: 'check', when: lam },
       { p: 'core.dowelD', label: 'Pin diameter', unit: 'mm', step: 0.1, when: (p) => lam(p) && p.core.dowels },
@@ -6963,7 +7010,7 @@ ${fields([
       { p: 'leather.trim', label: 'Trim margin, each edge', unit: 'mm', step: 0.5 },
       { p: 'leather.seam', label: 'Back seam', type: 'select', options: { butted: 'Butted, closing stitch', flange: 'Flange, edges stitched together' } },
       { p: 'leather.flange', label: 'Flange width, each side', unit: 'mm', step: 0.5, when: (p) => p.leather.seam === 'flange' },
-      { p: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5 },
+      { p: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'New projects start with your own, set on the Workshop tab' },
       { p: 'leather.stitchOffset', label: 'Stitch line from the seam', unit: 'mm', step: 0.5 },
       { p: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1 },
       { p: 'leather.stitchStart', label: 'First stitch below the mouth', unit: 'mm', step: 1 },
@@ -8732,6 +8779,38 @@ ${fields([
     const sbtn = (label, fn, primary) => h('button', { type: 'button', class: 'small' + (primary ? ' primary' : ''), onclick: fn }, label);
     const refresh = () => { box.querySelectorAll('input,select,textarea').forEach((e) => e.blur()); renderShop(); checks(); };
 
+    // Your workshop: the maker's own bed size and stitch spacing, the start for every new project.
+    const mine = SL.prefs(), differ = SL.prefsDiffer(project, mine);
+    const prefIn = (f) => h('div', { class: 'inwrap' },
+      h('input', { type: 'number', min: 0, step: f.step, value: mine[f.key], 'aria-label': `Your ${f.label.toLowerCase()}`,
+        onchange: (e) => {
+          const v = parseFloat(e.target.value);
+          if (!(v > 0)) { toast(`${f.label} must be more than 0 ${f.unit}.`); e.target.value = SL.prefs()[f.key]; return; }
+          SL.setPrefs({ [f.key]: v });
+          refresh();
+        } }),
+      h('span', { class: 'unit' }, f.unit));
+    const useMine = () => {
+      differ.forEach((f) => setPath(f.path, mine[f.key]));
+      buildInputs();
+      update();
+      toast('This project now uses your workshop settings');
+      refresh();
+    };
+    // "a 600 × 400 mm laser bed and 4 mm stitch spacing": the bed reads as one size.
+    const differText = () => {
+      const keys = differ.map((f) => f.key), parts = [];
+      if (keys.includes('bedW') || keys.includes('bedH')) parts.push(`a ${getPath('core.bedW')} × ${getPath('core.bedH')} mm laser bed`);
+      differ.filter((f) => f.key !== 'bedW' && f.key !== 'bedH').forEach((f) => parts.push(`${getPath(f.path)} ${f.unit} ${f.label.toLowerCase()}`));
+      return parts.join(' and ');
+    };
+    box.append(h('section', {}, h('h3', {}, 'Your workshop'),
+      h('p', {}, 'Your own laser bed and stitch spacing. Every new project and the example start with these. Each project can still change its own in the sidebar. Kept in this browser for every project, and in the workshop file.'),
+      h('div', { class: 'sgrid' }, SL.PREF_FIELDS.map((f) => field(f.label, prefIn(f), f.hint))),
+      differ.length ? h('div', { class: 'suggest' },
+        h('span', {}, `This project uses ${differText()}.`),
+        sbtn('Use my workshop settings here', useMine)) : h('p', { class: 'ok-note' }, 'This project uses your workshop settings.')));
+
     // Job
     const job = project.job;
     const jobIn = (k, type = 'text') => h('input', { type, value: job[k] || '', oninput: (e) => { job[k] = e.target.value; persist(); } });
@@ -8819,7 +8898,7 @@ ${fields([
     box.append(h('section', {}, h('h3', {}, 'Workshop file'),
       h('p', {}, 'The library and the log are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
       h('div', { class: 'row' }, sbtn('Save workshop file', () => { SX.download(`workshop-${SL.today()}.json`, SL.exportWorkshop(), 'application/json'); toast('Workshop file saved'); }),
-        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
+        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
     box.scrollTop = top;
   }
 
@@ -8868,7 +8947,7 @@ ${fields([
   const replaceProject = (p, msg) => { if (hist.timer) commitChange(); project = p; ui.fitNext = true; buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.'); };
   $('#btnExample').addEventListener('click', () => { ui.sel = null; replaceProject(exampleProject(), 'Example loaded'); });
   $('#btnNew').addEventListener('click', () => {
-    const p = SG.defaultProject();
+    const p = SL.applyPrefs(SG.defaultProject());
     p.name = 'New scabbard';
     p.sword.name = '';
     // Nothing made up: the blade length and the stations start empty, with the first row at the cross.
