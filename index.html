@@ -353,6 +353,10 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
 .text-props textarea { width: 100%; resize: vertical; min-height: 40px; background: var(--hide); color: var(--text); border: 1px solid var(--seam); border-radius: var(--r); padding: 5px 7px; font-size: 13px; line-height: 1.35; }
 .text-props textarea:focus { border-color: var(--brass); outline: none; }
 
+/* Art spread along the scabbard */
+.art-body .along { display: grid; gap: 6px; padding: 6px 0 2px 10px; border-left: 2px solid var(--seam); }
+.art-body .panels-fit select { flex: 1 1 0; }
+
 </style>
 </head>
 <body>
@@ -2426,14 +2430,14 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     const mp = mapper(m), B = borderInfo(design);
     const divs = G.parseList(design.dividers).sort((a, b) => a - b);
     const out = [];
-    freeSpans(m).forEach(([a, b]) => {
+    freeSpans(m).forEach(([a, b], si) => {
       const cuts = [a].concat(divs.filter((v) => v > a + 1 && v < b - 1), [b]);
       for (let i = 0; i < cuts.length - 1; i++) {
         const x0 = cuts[i] + B.inset;
         let x1 = cuts[i + 1] - B.inset;
         // Stop where the panel gets too narrow to tool (towards the point).
         for (let x = x0; x <= x1; x += 1) if (mp.quarter(x) - B.inner < 3) { x1 = x; break; }
-        if (x1 - x0 >= 10) out.push({ i: out.length, x0, x1, len: x1 - x0 });
+        if (x1 - x0 >= 10) out.push({ i: out.length, x0, x1, len: x1 - x0, span: si });
       }
     });
     return out;
@@ -2496,12 +2500,44 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     return pts;
   }
 
+  /* One wave of a running vine, 60 mm long: it repeats seamlessly end to end.
+   * Over the crest a branch rises off the stem and ends in a curl; leaves sit on the
+   * stem and the branch. The trough half is the crest half turned over. */
+  function vinePaths() {
+    const A = 9, Lw = 60;
+    const yAt = (x) => A * Math.sin((2 * PI * x) / Lw);
+    const stem = Array.from({ length: 61 }, (_, i) => { const x = -30 + i; return [x, yAt(x)]; });
+    const leaf = ([bx, by], ang, len, wid) => {
+      const c = Math.cos(ang), sn = Math.sin(ang);
+      const R = ([u, v]) => [bx + u * c - v * sn, by + u * sn + v * c];
+      const top = cubic([0, 0], [len * 0.2, -wid * 1.1], [len * 0.65, -wid * 0.9], [len, wid * 0.15], 14);
+      const bot = cubic([len, wid * 0.15], [len * 0.7, wid * 0.6], [len * 0.3, wid * 0.9], [0, 0], 14);
+      return { closed: true, pts: top.concat(bot.slice(1, -1)).map(R) };
+    };
+    const C = [-10, -14.5], r0 = 3;
+    const curl = Array.from({ length: 61 }, (_, i) => {
+      const f = i / 60, a = -PI / 2 + f * 1.6 * 2 * PI, r = r0 * (1 - 0.72 * f);
+      return [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)];
+    });
+    const branch = cubic([-27, yAt(-27)], [-26.5, -15], [-19, -19.5], curl[0], 24);
+    const crest = [
+      { closed: false, pts: branch.concat(curl.slice(1)) },
+      leaf([-27, yAt(-27)], -2.3, 8, 2.8),
+      leaf(branch[12], -1.75, 6.5, 2.4),
+      leaf([-4, yAt(-4)], -0.75, 8.5, 3),
+      leaf([-15, yAt(-15)], 1.75, 4.5, 1.8),
+    ];
+    const trough = crest.map((p) => ({ closed: p.closed, pts: p.pts.map(([x, y]) => [x + 30, -y]) }));
+    return [{ closed: false, pts: stem }].concat(crest, trough);
+  }
+
   const MOTIFS = {
     shield: { label: 'Heater shield', make: () => [{ closed: true, pts: shieldPts() }, { closed: true, pts: scalePts(shieldPts(), 0.84, -0.6) }] },
     quatrefoil: { label: 'Quatrefoil', make: () => [{ closed: true, pts: quatrefoilPts() }, { closed: true, pts: circle(0, 0, 3.5, 40) }] },
     cross: { label: 'Cross pattée', make: () => [{ closed: true, pts: crossPts() }] },
     lozenge: { label: 'Lozenge', make: () => [{ closed: true, pts: [[0, -25], [15, 0], [0, 25], [-15, 0]] }, { closed: true, pts: [[0, -19], [11.2, 0], [0, 19], [-11.2, 0]] }] },
     roundel: { label: 'Roundel', make: () => [{ closed: true, pts: circle(0, 0, 18) }, { closed: true, pts: circle(0, 0, 14.5) }] },
+    vine: { label: 'Running vine (spreads along)', make: vinePaths, along: true, tile: { x0: -30, w: 60 } },
   };
 
   /* ---------- art elements ---------- */
@@ -2571,9 +2607,84 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     return { fwd, inv, s };
   }
 
-  function elementPaths(el) {
+  function elementPaths(el, m) {
+    if (el.along && m) return alongPaths(el, m);
     const { fwd } = transformOf(el);
     return localPaths(el).map((p) => ({ closed: p.closed, pts: p.pts.map(fwd) }));
+  }
+
+  /* ---------- art spread along the scabbard, following its taper ----------
+   * The art (one "repeat", turned and mirrored but not scaled) is stretched to the
+   * element's length and repeated. Its height at each point is a fraction (fill) of the
+   * face height there, inside the border, so it narrows with the scabbard. With
+   * "shorten towards the tip" each repeat's length is in proportion to the face height,
+   * so the repeats keep their shape as the scabbard narrows. */
+  function faceHalf(m, x) {
+    const mp = mapper(m), B = borderInfo((m.p && m.p.design) || {});
+    const xx = clamp(x, 0, mp.len), q = mp.quarter(xx), inner = B.on ? B.inner : 0;
+    return Math.max(0.5, mp.U(xx, clamp((q - inner) / q, 0, 1)) * mp.halfW(xx));
+  }
+  function alongMap(m, el) {
+    const len = Math.max(1, num(el.len, 200)), x0 = num(el.x) - len / 2;
+    const n = Math.max(1, Math.round(num(el.repeat, 1)));
+    const fill = clamp(num(el.fill, 0.85), 0.05, 1.2);
+    const H = (x) => faceHalf(m, x);
+    const N = Math.max(2, Math.ceil(len));
+    const X = new Float64Array(N + 1), S = new Float64Array(N + 1);
+    for (let i = 0; i <= N; i++) {
+      X[i] = x0 + (len * i) / N;
+      if (i) S[i] = S[i - 1] + (el.shrink ? (len / N) / ((H(X[i - 1]) + H(X[i])) / 2) : len / N);
+    }
+    const total = S[N] || 1;
+    return { x0, x1: x0 + len, len, n, fill, H, total, xAt: (t) => lookup(S, X, t * total), tAt: (x) => lookup(X, S, x) / total };
+  }
+  // The repeat's own outline, turned and mirrored about its centre.
+  // A motif made to repeat (the vine) carries its exact repeat length, which its leaves overhang.
+  function tileOf(el) {
+    const paths = elementPaths(Object.assign({}, el, { along: false, x: 0, y: 0, scale: 1 }));
+    const bb = bboxOf(paths);
+    const straight = Math.abs(((num(el.rot) % 180) + 180) % 180) < 1e-9;
+    const ux = el.tile && straight ? el.tile.x0 : bb.x, uw = el.tile && straight ? el.tile.w : bb.w;
+    return { paths, bb, ux, uw };
+  }
+  function alongPaths(el, m) {
+    const A = alongMap(m, el), { paths, bb, ux, uw } = tileOf(el);
+    if (!(uw > 0)) return [];
+    const cy = bb.y + bb.h / 2, hh = bb.h / 2 || 1, y0 = num(el.y), out = [];
+    const step = Math.max(0.05, bb.w / 120);
+    const dense = paths.map((p) => { const d = densify(p.pts, p.closed, step); if (p.closed) d.pop(); return { closed: p.closed, pts: d }; });
+    for (let k = 0; k < A.n; k++) {
+      const sg = el.alt && k % 2 ? -1 : 1;
+      dense.forEach((p) => out.push({ closed: p.closed, pts: p.pts.map(([lx, ly]) => {
+        const X = A.xAt((k + (lx - ux) / uw) / A.n);
+        return [X, y0 + sg * ((ly - cy) / hh) * A.fill * A.H(X)];
+      }) }));
+    }
+    return out;
+  }
+  /* For pictures: front-view point -> the picture's own coordinates (mm, centred), or null. */
+  function imageInv(m, el) {
+    if (!el.along) return transformOf(el).inv;
+    const A = alongMap(m, el), { bb } = tileOf(el);
+    const rinv = transformOf(Object.assign({}, el, { x: 0, y: 0, scale: 1 })).inv;
+    const y0 = num(el.y);
+    return (x, y) => {
+      if (x < A.x0 || x > A.x1 || !(bb.w > 0)) return null;
+      const t = A.tAt(x), k = Math.min(A.n - 1, Math.floor(t * A.n)), u = t * A.n - k;
+      const sg = el.alt && k % 2 ? -1 : 1, v = (sg * (y - y0)) / (A.fill * A.H(x));
+      if (Math.abs(v) > 1) return null;
+      return rinv(bb.x + u * bb.w, bb.y + bb.h / 2 + (v * bb.h) / 2);
+    };
+  }
+  /* How many repeats keep the art close to its own proportions over its length. */
+  function naturalRepeats(m, el) {
+    const { bb, uw } = tileOf(el);
+    if (!(uw > 0 && bb.h > 0)) return 1;
+    const A = alongMap(m, Object.assign({}, el, { repeat: 1 }));
+    const fill = A.fill;
+    if (el.shrink) return Math.max(1, Math.round(A.total / ((uw / bb.h) * 2 * fill)));
+    let hs = 0; for (let i = 0; i <= 20; i++) hs += A.H(A.x0 + (A.len * i) / 20);
+    return Math.max(1, Math.round(A.len / ((uw / bb.h) * 2 * fill * (hs / 21))));
   }
 
   function bboxOf(paths) {
@@ -2594,15 +2705,25 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
   }
   function motifElement(key) {
     const M = MOTIFS[key];
-    return makeElement('motif', { name: M.label, motif: key, paths: M.make() });
+    const el = makeElement('motif', { name: M.label.replace(/ \(.*\)$/, ''), motif: key, paths: M.make() });
+    if (M.along) Object.assign(el, { along: true, fill: 0.9, shrink: true, repeat: 1, len: 200 });
+    if (M.tile) el.tile = Object.assign({}, M.tile);
+    return el;
   }
 
   /* Scale and place an element in the middle of a panel, inside its border. */
-  function fitToPanel(m, design, el, idx, margin = 3, maxScale = Infinity) {
+  function fitToPanel(m, design, el, idx, margin = 3, maxScale = Infinity, last = idx) {
     useFonts(design);
-    const P = panels(m, design)[idx];
-    if (!P) return false;
+    const all = panels(m, design), Pa = all[Math.min(idx, last)], Pb = all[Math.max(idx, last)];
+    if (!Pa || !Pb) return false;
+    const P = { x0: Pa.x0, x1: Pb.x1, len: Pb.x1 - Pa.x0 };
     const mp = mapper(m), B = borderInfo(design);
+    const e0 = B.on ? B.inner - B.inset : 0;
+    if (el.along) {
+      el.len = Math.round((P.len - 2 * e0 - 2 * margin) * 10) / 10;
+      el.x = (P.x0 + P.x1) / 2; el.y = 0; el.face = 'front';
+      return el.len > 0;
+    }
     let minHalf = Infinity;
     const inner = B.on ? B.inner : 0;
     for (let x = P.x0; x <= P.x1; x += 2) {
@@ -2647,7 +2768,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     (design.art || []).forEach((el) => {
       if (el.kind === 'image' || el.hidden) return;
       const face = el.face === 'back' ? 'back' : 'front';
-      elementPaths(el).forEach((path) => {
+      elementPaths(el, m).forEach((path) => {
         const pts = densify(path.pts, path.closed, 1);
         let run = [], split = false, prevSign = 0, runPiece = null;
         const target = () => (runPiece ? (pieceArt.get(runPiece.i) || pieceArt.set(runPiece.i, []).get(runPiece.i)) : lines);
@@ -2686,6 +2807,12 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     report.seam.forEach((a) => w.push({ level: 'warn', text: `Design: "${a}" comes within 3 mm of the back stitching.` }));
     report.riser.forEach(([a, at]) => w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. Tooling there will be lost when the leather is worked down.` }));
     report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.` }));
+    const divs = G.parseList(design.dividers);
+    if (borderInfo(design).on && divs.length) (design.art || []).filter((el) => !el.hidden && el.face !== 'back').forEach((el) => {
+      const b = bboxOf(elementPaths(el, m));
+      const cross = divs.filter((v) => v > b.x + 1 && v < b.x + b.w - 1);
+      if (cross.length) w.push({ level: 'info', text: `Design: "${el.name}" crosses the panel ${cross.length > 1 ? 'dividers' : 'divider'} at ${cross.join(' and ')} mm, so the border lines cut across it. For one continuous panel, take ${cross.length > 1 ? 'them' : 'it'} out of Panel dividers.` });
+    });
     (design.art || []).filter((el) => el.kind === 'text' && !el.hidden).forEach((el) => {
       if (el.font && el.font !== 'builtin' && !fontOf(el)) {
         const f = (design.fonts || []).find((x) => x.id === el.font), reg = fontReg.get(el.font);
@@ -2776,9 +2903,15 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     (design.art || []).forEach((el) => {
       if (el.hidden || (el.face === 'back' ? 'back' : 'front') !== face) return;
       const sel = !o.print && el.id === o.sel;
-      const paths = elementPaths(el);
+      const paths = elementPaths(el, m);
       const bb = bboxOf(paths);
-      if (el.kind === 'image') {
+      if (el.kind === 'image' && el.along) {
+        if (o.print) return;
+        const wp = o.warped && o.warped[el.id];
+        if (wp) d.items.push({ type: 'image', x: wp.x + wp.w / 2, y: wp.y + wp.h / 2, w: wp.w, h: wp.h, rot: 0, mirror: false, href: wp.href, opacity: el.ref ? 0.55 : 0.95, layer: 'raster' });
+        else paths.forEach((p) => d.poly(p.pts, { layer: 'view', closed: p.closed, stroke: '#8a7a5a', dash: [2, 1.5] }));
+        d.items.push({ type: 'poly', pts: [[bb.x, bb.y], [bb.x + bb.w, bb.y], [bb.x + bb.w, bb.y + bb.h], [bb.x, bb.y + bb.h]], closed: true, layer: 'view', fill: 'rgba(0,0,0,0)', stroke: 'none', data: el.id });
+      } else if (el.kind === 'image') {
         if (o.print) return;
         const s = num(el.scale, 1), w = num(el.wmm, 60) * s, h = (num(el.wmm, 60) * num(el.ph, 1) / Math.max(1, num(el.pw, 1))) * s;
         d.items.push({ type: 'image', x: num(el.x), y: num(el.y), w, h, rot: num(el.rot), mirror: !!el.mirror, href: el.src, opacity: el.ref ? 0.55 : 0.95, layer: 'raster', data: el.id });
@@ -2835,14 +2968,14 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     els.forEach((el) => {
       const face = el.face === 'back' ? 'back' : 'front';
-      densify(elementPaths(el)[0].pts, true, 2).forEach(([x, y]) => {
+      elementPaths(el, m).forEach((pth) => densify(pth.pts, true, 2).forEach(([x, y]) => {
         const xx = clamp(x, 0, mp.len), yy = clamp(y, -mp.halfW(xx), mp.halfW(xx));
         const [px, py] = mp.toPattern(xx, yy, face);
         x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
-      });
+      }));
       // A back image that crosses the seam reaches both pattern edges.
       if (face === 'back') {
-        const bb = bboxOf(elementPaths(el));
+        const bb = bboxOf(elementPaths(el, m));
         if (bb.y < 0 && bb.y + bb.h > 0) { y0 = Math.min(y0, -2 * mp.quarter(bb.x)); y1 = Math.max(y1, 2 * mp.quarter(bb.x)); }
       }
     });
@@ -2857,7 +2990,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     const od = out.data;
     const tfs = els.map((el) => {
       const w = num(el.wmm, 60), h = (w * num(el.ph, 1)) / Math.max(1, num(el.pw, 1));
-      return { el, inv: transformOf(el).inv, w, h, face: el.face === 'back' ? 'back' : 'front' };
+      return { el, inv: imageInv(m, el), w, h, face: el.face === 'back' ? 'back' : 'front' };
     });
     for (let i = 0; i < W; i++) {
       const x = x0 + (i + 0.5) / k;
@@ -2873,7 +3006,9 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
         for (let n = 0; n < tfs.length; n++) {
           const T = tfs[n];
           if (T.face !== face) continue;
-          const [lx, ly] = T.inv(x, y);
+          const li = T.inv(x, y);
+          if (!li) continue;
+          const [lx, ly] = li;
           const u = lx / T.w + 0.5, v = ly / T.h + 0.5;
           if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
           const im = imgs[n];
@@ -2889,6 +3024,33 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     }
     g.putImageData(out, 0, 0);
     return { canvas, x: x0, y: y0, w: W / k, h: H / k, ppm: k };
+  }
+
+  /* A spread-along picture drawn onto the front view (it can't be shown with a plain transform). */
+  async function warpFrontImage(m, el, ppm = 4) {
+    const im = await imageData(el.src);
+    const bb = bboxOf(elementPaths(el, m));
+    if (!(bb.w > 0 && bb.h > 0)) return null;
+    let k = ppm;
+    while (bb.w * bb.h * k * k > 6e6 && k > 1) k *= 0.8;
+    const W = Math.max(1, Math.ceil(bb.w * k)), H = Math.max(1, Math.ceil(bb.h * k));
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const g = canvas.getContext('2d'), out = g.createImageData(W, H), od = out.data;
+    const inv = imageInv(m, el), w = num(el.wmm, 60), h = (w * num(el.ph, 1)) / Math.max(1, num(el.pw, 1));
+    for (let i = 0; i < W; i++) {
+      const x = bb.x + (i + 0.5) / k;
+      for (let j = 0; j < H; j++) {
+        const li = inv(x, bb.y + (j + 0.5) / k);
+        if (!li) continue;
+        const u = li[0] / w + 0.5, v = li[1] / h + 0.5;
+        if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
+        const si = ((Math.floor(v * im.h) * im.w) + Math.floor(u * im.w)) * 4, oi = (j * W + i) * 4;
+        for (let c = 0; c < 4; c++) od[oi + c] = im.data[si + c];
+      }
+    }
+    g.putImageData(out, 0, 0);
+    return { href: canvas.toDataURL('image/png'), x: bb.x, y: bb.y, w: bb.w, h: bb.h };
   }
 
   function douglas(pts, tol) {
@@ -2988,7 +3150,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
 
   const A = {
     LEATHER, MOTIFS, mapper, panels, panelLines, freeSpans, borderInfo,
-    makeElement, motifElement, textElement, useFonts, elementPaths, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
+    makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
@@ -5117,7 +5279,7 @@ ${fields([
   ['Import image', 'A picture, to engrave as a picture or to trace over.'],
   ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
   ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
-  ['Add a motif', 'Built-in shapes: heater shield, quatrefoil, cross pattée, lozenge and roundel. Each is placed in the first empty panel.'],
+  ['Add a motif', 'Built-in shapes: heater shield, quatrefoil, cross pattée, lozenge and roundel. Each is placed in the first empty panel. <b>Running vine</b> is a stem with leaves and curls that is spread along the longest run of panels between fittings, narrowing with the scabbard.'],
 ])}
 <h4>Each piece of art</h4>
 <p>Click art on the drawing, or its name in the list, to select it and show its settings.</p>
@@ -5125,15 +5287,33 @@ ${fields([
   ['Name', 'Shown in the list and on the design sheet.'],
   ['From the mouth', 'Where its centre sits along the scabbard.'],
   ['Off centre', 'How far its centre is from the scabbard\'s centre line. Plus moves it down the screen, minus up.'],
-  ['Width', 'Its width along the scabbard. The height follows.'],
+  ['Width', 'Its width along the scabbard. The height follows. For art spread along the scabbard this box is <b>Length</b>: how far the art runs.'],
   ['Turn', 'Rotation in degrees.'],
   ['Face', 'Front or back of the scabbard. <b>Front</b> and <b>Back</b> in the tab\'s bar choose which face you\'re looking at.'],
   ['Mirror', 'Flips it left to right.'],
   ['Smooth into curves', 'Drawn lines only. Turns the corners into smooth curves.'],
   ['Tracing reference only', 'Pictures only. Shows the picture to draw over but leaves it out of every file.'],
-  ['Fit to panel', 'Scales and centres it to fill the chosen panel.'],
+  ['Fit to panels', 'Choose the first and last panel, then press the button. The art is scaled and centred to fill that panel or run of panels. Art spread along the scabbard is stretched from the start of the first panel to the end of the last, inside the border.'],
   ['Duplicate and Remove', 'Copies it a little way along, or deletes it.'],
 ])}
+<h4>One design across several panels</h4>
+<p>For a single design that runs the length of the scabbard, like a vine or a knotwork band, tick <b>Spread along the
+scabbard, following its taper</b> on the art, then use <b>Fit to panels</b> to choose where it runs. The art is
+stretched to its length, and at every point its height is a share of the face between the border lines, so it narrows
+towards the tip just as the scabbard does. This works for motifs, SVGs, drawn lines, lettering and pictures, so you can
+spread a photo or sketch along the scabbard to trace and carve over.</p>
+${fields([
+  ['Spread along the scabbard', 'Turns the art into a band along the scabbard. Untick it to go back to a single piece of art at its own shape.'],
+  ['Length', 'How far the band runs along the scabbard. <b>From the mouth</b> is where its middle sits.'],
+  ['Repeats', 'How many times the art repeats along the band. Draw or import one repeat of a pattern, such as one wave of a vine, and set how many fit. 1 stretches a single long design over the whole length.'],
+  ['Height', 'How much of the face height, between the border lines, the art fills: 100% touches the inner border line, 85% leaves a little margin.'],
+  ['Flip every other repeat', 'Turns every second repeat upside down, so half a wave becomes a running wave.'],
+  ['Repeats shorten towards the tip', 'Makes each repeat shorter where the scabbard is narrower, so the art keeps its shape instead of getting squashed near the point.'],
+  ['Repeats that keep its shape', 'Sets the number of repeats that keeps the art closest to its own proportions over the length.'],
+])}
+<p>A design that crosses a panel divider has the border lines running across it, and Checks says so. For one
+continuous panel like a running vine, clear those distances from <b>Panel dividers</b>. Fittings and risers still
+break the face, because the metal or the raised band covers it there.</p>
 <h4>Lettering</h4>
 <p>Lettering is unrolled onto the pattern like any other art, so it reads straight on the finished scabbard. To run it
 across the scabbard instead of along it, set <b>Turn</b> to 90 or -90.</p>
@@ -6070,6 +6250,17 @@ ${fields([
     const n = project.design.art.filter((a) => a.kind === 'drawn').length + 1;
     addArt(SA.makeElement('drawn', { name: `Line ${n}`, face: ui.face, x: cx, y: cy, smooth: false, paths: [{ closed: !!closed && pts.length > 2, pts: pts.map(([x, y]) => [Math.round((x - cx) * 100) / 100, Math.round((y - cy) * 100) / 100]) }] }));
   }
+  /* Spread-along art goes over the longest run of panels between fittings and risers. */
+  function placeAlong(el) {
+    const P = SA.panels(model, project.design);
+    if (!P.length) { el.len = model.coreLen * 0.6; el.x = model.coreLen / 2; el.y = 0; el.repeat = SA.naturalRepeats(model, el); return 'Spread along the front'; }
+    const runs = new Map();
+    P.forEach((pp) => { const r = runs.get(pp.span) || { a: pp.i, b: pp.i, len: 0 }; r.b = pp.i; r.len = pp.x1 - P[r.a].x0; runs.set(pp.span, r); });
+    const best = [...runs.values()].sort((u, v) => v.len - u.len)[0];
+    SA.fitToPanel(model, project.design, el, best.a, 4, Infinity, best.b);
+    el.repeat = SA.naturalRepeats(model, el);
+    return best.a === best.b ? `Spread along panel ${best.a + 1}` : `Spread along panels ${best.a + 1} to ${best.b + 1}`;
+  }
   /* Lettering: new text goes in an empty panel at no more than 12 mm capitals. */
   function addLettering() {
     const el = SA.textElement('Lettering');
@@ -6113,7 +6304,7 @@ ${fields([
     const wrap = h('div', { class: 'field wide' });
     const draw = () => {
       wrap.innerHTML = '';
-      const motif = h('select', { 'aria-label': 'Add a motif', onchange: (e) => { const k = e.target.value; e.target.value = ''; if (!k) return; const el = SA.motifElement(k); addArt(el, placeInPanel(el)); } },
+      const motif = h('select', { 'aria-label': 'Add a motif', onchange: (e) => { const k = e.target.value; e.target.value = ''; if (!k) return; const el = SA.motifElement(k); addArt(el, el.along ? placeAlong(el) : placeInPanel(el)); } },
         h('option', { value: '' }, 'Add a motif…'), Object.entries(SA.MOTIFS).map(([k, v]) => h('option', { value: k }, v.label)));
       wrap.append(h('div', { class: 'art-add' },
         h('button', { type: 'button', class: 'small', onclick: () => pickFile('.svg,image/svg+xml', importSVGFile) }, 'Import SVG'),
@@ -6139,27 +6330,57 @@ ${fields([
 
   function artProps(el) {
     const set = (k, v) => { el[k] = v; update(); };
-    const num = (label, unit, get, put, step = 0.5) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
-      h('input', { type: 'number', step, value: f1(get()), 'aria-label': `${label}, ${el.name}`, oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { put(v); update(); } } }),
+    const num = (label, unit, get, put, step = 0.5, fmt = f1) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
+      h('input', { type: 'number', step, value: fmt(get()), 'aria-label': `${label}, ${el.name}`, oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { put(v); update(); } } }),
       h('span', { class: 'unit' }, unit)));
     const chk = (k, label) => { const c = h('input', { type: 'checkbox', onchange: (e) => set(k, e.target.checked) }); c.checked = !!el[k]; return h('label', { class: 'tog' }, c, label); };
     const nativeW = () => SA.shapeBox(el).w || 1;
     const face = h('select', { 'aria-label': `Face for ${el.name}`, onchange: (e) => { el.face = e.target.value; ui.face = el.face; update(); artRedraw(); } }, h('option', { value: 'front' }, 'Front'), h('option', { value: 'back' }, 'Back'));
     face.value = el.face === 'back' ? 'back' : 'front';
     const P = SA.panels(model, project.design);
-    const panelSel = h('select', { 'aria-label': 'Panel to fit into' }, P.map((pp) => h('option', { value: pp.i }, `Panel ${pp.i + 1} (${Math.round(pp.len)} mm)`)));
+    const b0 = SA.bboxOf(SA.elementPaths(el, model));
+    const inP = (x) => Math.max(0, P.findIndex((pp) => x <= pp.x1 + 2));
+    const fromSel = h('select', { 'aria-label': 'First panel to fit into' }, P.map((pp) => h('option', { value: pp.i }, `Panel ${pp.i + 1}`)));
+    const toSel = h('select', { 'aria-label': 'Last panel to fit into' }, P.map((pp) => h('option', { value: pp.i }, `${pp.i + 1} (${Math.round(pp.len)} mm)`)));
+    fromSel.value = inP(b0.x); toSel.value = Math.max(+fromSel.value, inP(b0.x + b0.w));
+    const fit = () => {
+      const a = +fromSel.value, b = +toSel.value;
+      if (!SA.fitToPanel(model, project.design, el, Math.min(a, b), 4, Infinity, Math.max(a, b))) return;
+      ui.face = 'front'; update(); artRedraw();
+    };
+    const along = h('input', { type: 'checkbox', onchange: (e) => {
+      if (e.target.checked) {
+        const w = SA.bboxOf(SA.elementPaths(el, model)).w;
+        Object.assign(el, { along: true, len: Math.max(20, Math.round(w)), fill: el.fill || 0.85, repeat: el.repeat || 1, scale: 1 });
+      } else {
+        const w = el.len;
+        el.along = false;
+        el.scale = Math.max(0.01, w / nativeW());
+      }
+      update(); artRedraw();
+    } });
+    along.checked = !!el.along;
+    const alongBox = el.along ? h('div', { class: 'along' },
+      h('div', { class: 'fit-grid' },
+        num('Repeats', '×', () => el.repeat || 1, (v) => { if (v >= 1) el.repeat = Math.round(v); }, 1, String),
+        num('Height', '% of face', () => Math.round((el.fill || 0.85) * 100), (v) => { if (v > 0) el.fill = v / 100; }, 5, String)),
+      h('div', { class: 'fit-checks' }, chk('alt', 'Flip every other repeat'), chk('shrink', 'Repeats shorten towards the tip')),
+      h('div', { class: 'row2' }, h('button', { type: 'button', class: 'small', onclick: () => { el.repeat = SA.naturalRepeats(model, el); update(); artRedraw(); } }, 'Repeats that keep its shape'))) : null;
     return h('div', { class: 'art-body' },
       h('div', { class: 'inwrap' }, h('input', { type: 'text', value: el.name, 'aria-label': 'Name', oninput: (e) => { el.name = e.target.value; persist(); render(); } })),
       h('div', { class: 'fit-grid' },
         num('From the mouth', 'mm', () => el.x, (v) => { el.x = v; }, 1),
         num('Off centre', 'mm', () => el.y, (v) => { el.y = v; }, 0.5),
-        num('Width', 'mm', () => nativeW() * el.scale, (v) => { if (v > 0) el.scale = v / nativeW(); }, 0.5),
+        el.along ? num('Length', 'mm', () => el.len, (v) => { if (v > 0) el.len = v; }, 1)
+          : num('Width', 'mm', () => nativeW() * el.scale, (v) => { if (v > 0) el.scale = v / nativeW(); }, 0.5),
         num('Turn', '°', () => el.rot || 0, (v) => { el.rot = v; }, 5)),
       h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Face'), face, chk('mirror', 'Mirror')),
       el.kind === 'text' ? textProps(el, num) : null,
       el.kind === 'drawn' ? h('div', { class: 'fit-checks' }, chk('smooth', 'Smooth into curves')) : null,
       el.kind === 'image' ? h('div', { class: 'fit-checks' }, chk('ref', 'Tracing reference only (not exported)')) : null,
-      P.length ? h('div', { class: 'row2' }, panelSel, h('button', { type: 'button', class: 'small', onclick: () => { if (SA.fitToPanel(model, project.design, el, +panelSel.value, 4)) { ui.face = 'front'; update(); artRedraw(); } } }, 'Fit to panel')) : null,
+      h('div', { class: 'fit-checks' }, h('label', { class: 'tog' }, along, 'Spread along the scabbard, following its taper')),
+      alongBox,
+      P.length ? h('div', { class: 'row2 panels-fit' }, fromSel, h('span', { class: 'hint' }, 'to'), toSel, h('button', { type: 'button', class: 'small', onclick: fit }, P.length > 1 ? 'Fit to panels' : 'Fit to panel')) : null,
       h('div', { class: 'row2' },
         h('button', { type: 'button', class: 'small', onclick: () => { const c = JSON.parse(JSON.stringify(el)); c.id = SA.newId(); c.name = `${el.name} copy`; c.x += 15; c.y += 5; addArt(c); } }, 'Duplicate'),
         h('button', { type: 'button', class: 'small ghost', onclick: () => removeArt(el.id) }, 'Remove')));
@@ -6451,7 +6672,7 @@ ${fields([
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
       case 'leather': return leatherDrawing(true, rasterNow());
-      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null });
+      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null });
       default: return SD.elevation(model, ui.selX);
     }
   }
@@ -6656,6 +6877,27 @@ ${fields([
     });
     return rasterCache.pending;
   }
+  /* Pictures spread along the scabbard are redrawn onto the front view; one at a time per picture. */
+  const warpCache = new Map();
+  function frontWarps() {
+    const out = {}, key = rasterKey();
+    project.design.art.filter((a) => a.kind === 'image' && a.along && !a.hidden && a.src).forEach((el) => {
+      let c = warpCache.get(el.id);
+      if (!c) { c = { key: null, val: null, busy: false }; warpCache.set(el.id, c); }
+      if (c.val) out[el.id] = c.val;
+      if (c.key === key || c.busy) return;
+      c.busy = true;
+      const run = (k) => SA.warpFrontImage(model, el).then((v) => {
+        c.key = k; c.val = v;
+        const now = rasterKey();
+        if (now !== k && project.design.art.includes(el)) return run(now);
+        c.busy = false;
+        if (ui.view === 'design') draw();
+      }).catch(() => { c.busy = false; c.key = k; });
+      run(key);
+    });
+    return out;
+  }
   /* The warped picture for the screen, if it is ready; otherwise start it and redraw. */
   function rasterNow() {
     if (!hasPictures()) return null;
@@ -6735,7 +6977,7 @@ ${fields([
     line(`${project.name}${project.sword.name ? ` for ${project.sword.name}` : ''}`, true);
     line(`Scabbard ${f1(model.coreLen)} mm from mouth to tip. Finished at the mouth ${f1(s.mouthFinished[0])} x ${f1(s.mouthFinished[1])} mm. Leather: ${(SA.LEATHER[project.design.color] || {}).label || ''}, ${project.leather.t} mm.`);
     const art = project.design.art.filter((a) => !a.hidden && !(a.kind === 'image' && a.ref));
-    if (art.length) line('Art: ' + art.map((a) => { const b = SA.bboxOf(SA.elementPaths(a)); return `${a.name} (${a.face === 'back' ? 'back' : 'front'}, ${f1(b.w)} x ${f1(b.h)} mm at ${Math.round(a.x)} mm)`; }).join('; '));
+    if (art.length) line('Art: ' + art.map((a) => { const b = SA.bboxOf(SA.elementPaths(a, model)); return `${a.name} (${a.face === 'back' ? 'back' : 'front'}, ${f1(b.w)} x ${f1(b.h)} mm at ${Math.round(a.x)} mm)`; }).join('; '));
     return d;
   }
   const fileSVG = (d, suffix, title) => SX.download(`${name()}-${suffix}.svg`, SX.toSVG(d, `${project.name}: ${title}`), 'image/svg+xml');
