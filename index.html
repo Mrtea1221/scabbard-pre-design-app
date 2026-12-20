@@ -302,6 +302,57 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .shop button:not(.primary) { background: #fff; color: var(--ink); border: 1px solid #c3c8bb; }
 .shop button:not(.primary):hover { border-color: #8f9684; background: #f4f5f0; }
 
+/* ---------- undo, redo and the guide ---------- */
+.undo-redo { display: flex; }
+.undo-redo button { padding: 5px 8px; display: grid; place-items: center; }
+.undo-redo button:first-child { border-radius: var(--r) 0 0 var(--r); }
+.undo-redo button:last-child { border-radius: 0 var(--r) var(--r) 0; border-left: 0; }
+.undo-redo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+button:disabled, button:disabled:hover { opacity: 0.4; cursor: default; background: var(--hide-3); border-color: var(--seam); }
+
+details.group > summary .g-help {
+  order: 3; margin-right: 8px; width: 20px; height: 20px; padding: 0; border-radius: 50%;
+  font-size: 11.5px; font-weight: 600; line-height: 1; color: var(--muted); background: transparent;
+}
+details.group > summary .g-help:hover { color: var(--brass-hi); border-color: var(--brass); }
+details.group > summary::after { order: 4; }
+
+dialog.guide {
+  width: min(1040px, 92vw); height: min(780px, 88vh); padding: 0; border: 1px solid var(--seam); border-radius: 10px;
+  background: var(--card); color: var(--ink); box-shadow: 0 18px 60px rgba(0,0,0,.5); overflow: hidden;
+}
+dialog.guide[open] { display: flex; flex-direction: column; }
+dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
+.guide-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: var(--hide-2); color: var(--text); border-bottom: 1px solid var(--seam); }
+.guide-head h2 { margin: 0; font-family: var(--cond); font-weight: 600; font-size: 19px; }
+.guide-head input { flex: 1; max-width: 360px; margin-left: auto; background: var(--hide); border: 1px solid var(--seam); border-radius: var(--r); padding: 6px 10px; }
+.guide-head input:focus { border-color: var(--brass); outline: none; }
+.guide-body { flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; }
+#guideNav { overflow-y: auto; padding: 12px 8px; background: #e2e5dc; border-right: 1px solid #cdd2c5; display: flex; flex-direction: column; gap: 1px; }
+#guideNav a { color: #3c4036; text-decoration: none; font-size: 13px; padding: 5px 10px; border-radius: 4px; border-left: 3px solid transparent; }
+#guideNav a:hover { background: #d6dacf; }
+#guideNav a[aria-current="true"] { color: var(--ink); font-weight: 600; border-left-color: #8b6a2b; background: #d6dacf; }
+#guideText { overflow-y: auto; padding: 8px 34px 60vh; font-size: 14px; line-height: 1.55; outline: none; }
+#guideText section { max-width: 72ch; padding-top: 18px; }
+#guideText section + section { border-top: 1px solid #d3d7cc; margin-top: 18px; }
+#guideText h3 { font-family: var(--cond); font-size: 21px; font-weight: 600; margin: 0 0 8px; color: #2b2e26; }
+#guideText h4 { font-size: 14px; margin: 18px 0 6px; color: #3c4036; }
+#guideText p { margin: 0 0 10px; }
+#guideText ol { padding-left: 22px; margin: 0 0 10px; }
+#guideText li { margin-bottom: 6px; }
+#guideText a { color: #7a5a1e; }
+.g-fields { display: grid; grid-template-columns: minmax(150px, 34%) 1fr; gap: 0; margin: 6px 0 12px; font-size: 13.5px; }
+.g-fields dt, .g-fields dd { padding: 7px 0; border-bottom: 1px solid #dde0d6; margin: 0; }
+.g-fields dt { font-weight: 600; padding-right: 16px; color: #2b2e26; }
+.g-fields dd { color: #3c4036; }
+.g-none { color: #5b5f53; padding-top: 18px; }
+
+/* Lettering */
+.text-props { display: grid; gap: 6px; }
+.text-props .mini { font-size: 11.5px; color: var(--muted); display: grid; gap: 2px; }
+.text-props textarea { width: 100%; resize: vertical; min-height: 40px; background: var(--hide); color: var(--text); border: 1px solid var(--seam); border-radius: var(--r); padding: 5px 7px; font-size: 13px; line-height: 1.35; }
+.text-props textarea:focus { border-color: var(--brass); outline: none; }
+
 </style>
 </head>
 <body>
@@ -312,6 +363,11 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
   </div>
   <label class="proj-label">Project <input id="projName" class="proj-name" spellcheck="false"></label>
   <div class="bar-actions">
+    <div class="undo-redo" role="group" aria-label="Undo and redo">
+      <button type="button" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a4 4 0 0 1 0 8h-3"/></svg></button>
+      <button type="button" id="btnRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.5 6.5h-7a4 4 0 0 0 0 8h3"/></svg></button>
+    </div>
+    <button type="button" id="btnGuide">Guide</button>
     <button type="button" id="btnNew">Start blank</button>
     <button type="button" id="btnExample">Load example</button>
     <button type="button" id="btnOpen">Open project…</button>
@@ -370,6 +426,18 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     </section>
   </aside>
 </main>
+
+<dialog id="guide" class="guide" aria-labelledby="guideTitle">
+  <div class="guide-head">
+    <h2 id="guideTitle">Guide</h2>
+    <input type="search" id="guideSearch" placeholder="Search the guide" aria-label="Search the guide">
+    <button type="button" id="guideClose" class="small">Close</button>
+  </div>
+  <div class="guide-body">
+    <nav id="guideNav" aria-label="Guide sections"></nav>
+    <article id="guideText" tabindex="-1"></article>
+  </div>
+</dialog>
 
 <script>
 /* Scabbard Pre-Design — geometry engine.
@@ -480,6 +548,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
         dividers: '320, 560',
         color: 'tan',
         art: [],
+        fonts: [],
       },
       measure: { src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'a4', rectW: 297, rectH: 210, rulerMM: 300, calibPts: [], axis: [], step: 25, start: 3, stations: [], stale: false, bias: 0, scaleAdj: 1, checkZ: 100, checkW: 0, thick: 'keep', t0: 7, t1: 2.5 },
       job: { customer: '', ref: '', due: '', notes: '' },
@@ -1824,6 +1893,419 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 
 </script>
 <script>
+/* Scabbard Pre-Design — lettering.
+ *
+ * Two sources of letters, both laid out in mm with the capital height at 10 mm
+ * (the design layer scales from there), centred on 0,0 and with y pointing down:
+ *
+ *   built-in capitals  hand-drawn single-stroke letters. "Single line" gives the
+ *                      stroke centre lines; "Outlined" gives the outline of a stroke
+ *                      of the chosen width, traced from an exact distance field.
+ *   a TrueType font    (.ttf) loaded by the user: the font's own outlines, scaled so
+ *                      its capital H is 10 mm tall.
+ */
+(function (root) {
+  'use strict';
+  const PI = Math.PI;
+  const CAP = 10; // capital height in layout units (mm at scale 1)
+
+  /* ---------- built-in single-stroke capitals (y down, top 0, baseline 10) ---------- */
+  function arc(cx, cy, rx, ry, a0, a1) {
+    const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 5));
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const a = ((a0 + ((a1 - a0) * i) / n) * PI) / 180;
+      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+    });
+  }
+  const O = (cx, cy, rx, ry) => ({ closed: true, pts: arc(cx, cy, rx, ry, 0, 360).slice(0, -1) });
+  const S = (...parts) => ({ closed: false, pts: [].concat(...parts.map((p) => (typeof p[0] === 'number' ? [p] : p))) });
+  const DOT = (x, y) => ({ closed: false, dot: true, pts: [[x, y]] });
+
+  // Catmull-Rom through control points, for the one free-hand glyph (&).
+  function smooth(pts, seg = 8) {
+    const n = pts.length, P = (i) => pts[Math.min(n - 1, Math.max(0, i))], out = [];
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      for (let k = 0; k < seg; k++) {
+        const t = k / seg, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+      }
+    }
+    out.push(pts[n - 1]);
+    return out;
+  }
+
+  const GLYPHS = {
+    A: [7, S([0, 10], [3.5, 0], [7, 10]), S([1.3, 6.3], [5.7, 6.3])],
+    B: [6.4, S([0, 5], [0, 0], [3.4, 0], arc(3.4, 2.5, 2.5, 2.5, -90, 90), [0, 5]), S([0, 5], [3.7, 5], arc(3.7, 7.5, 2.7, 2.5, -90, 90), [0, 10], [0, 5])],
+    C: [6.6, S(arc(3.6, 5, 3.6, 5, 40, 320))],
+    D: [6.8, S([0, 0], [0, 10], [2.4, 10], arc(2.4, 5, 4.4, 5, 90, -90), [0, 0])],
+    E: [5.8, S([5.8, 0], [0, 0], [0, 10], [5.8, 10]), S([0, 5], [4.6, 5])],
+    F: [5.6, S([5.6, 0], [0, 0], [0, 10]), S([0, 5], [4.4, 5])],
+    G: [7.2, S(arc(3.65, 5, 3.65, 5, -40, -345), [7.2, 5.6], [4.4, 5.6])],
+    H: [6.6, S([0, 0], [0, 10]), S([6.6, 0], [6.6, 10]), S([0, 5], [6.6, 5])],
+    I: [0, S([0, 0], [0, 10])],
+    J: [4.8, S([4.8, 0], [4.8, 7.4], arc(2.4, 7.4, 2.4, 2.6, 0, 165))],
+    K: [6.2, S([0, 0], [0, 10]), S([6, 0], [0, 6.4]), S([2.1, 4.2], [6.2, 10])],
+    L: [5.4, S([0, 0], [0, 10], [5.4, 10])],
+    M: [8.2, S([0, 10], [0, 0], [4.1, 9], [8.2, 0], [8.2, 10])],
+    N: [6.6, S([0, 10], [0, 0], [6.6, 10], [6.6, 0])],
+    O: [8, O(4, 5, 4, 5)],
+    P: [6.2, S([0, 10], [0, 0], [3.4, 0], arc(3.4, 2.7, 2.8, 2.7, -90, 90), [0, 5.4])],
+    Q: [8, O(4, 5, 4, 5), S([4.8, 7.2], [8, 10.6])],
+    R: [6.4, S([0, 10], [0, 0], [3.4, 0], arc(3.4, 2.7, 2.8, 2.7, -90, 90), [0, 5.4]), S([3.2, 5.4], [6.4, 10])],
+    S: [6.4, S(arc(3.2, 2.5, 3, 2.5, -25, -270), arc(3.2, 7.5, 3.2, 2.5, -90, 155))],
+    T: [7, S([0, 0], [7, 0]), S([3.5, 0], [3.5, 10])],
+    U: [6.6, S([0, 0], [0, 6.6], arc(3.3, 6.6, 3.3, 3.4, 180, 0), [6.6, 0])],
+    V: [7, S([0, 0], [3.5, 10], [7, 0])],
+    W: [10, S([0, 0], [2.5, 10], [5, 1.5], [7.5, 10], [10, 0])],
+    X: [6.6, S([0, 0], [6.6, 10]), S([6.6, 0], [0, 10])],
+    Y: [7, S([0, 0], [3.5, 5.2], [7, 0]), S([3.5, 5.2], [3.5, 10])],
+    Z: [6.4, S([0, 0], [6.4, 0], [0, 10], [6.4, 10])],
+    0: [6, O(3, 5, 3, 5)],
+    1: [3.2, S([0, 2.2], [3.2, 0], [3.2, 10])],
+    2: [6, S(arc(3, 3, 3, 3, 195, 400), [0, 10], [6, 10])],
+    3: [6, S(arc(3, 2.5, 2.8, 2.5, 205, 450), arc(3, 7.5, 3, 2.5, -90, 155))],
+    4: [6.4, S([5, 10], [5, 0], [0, 7], [6.4, 7])],
+    5: [6.2, S([5.8, 0], [1, 0], [0.8, 4.3], arc(3.1, 6.6, 3.1, 3.4, -137, 150))],
+    6: [6.4, S(arc(3.2, 5.5, 3.2, 5.5, -55, -200)), O(3.2, 7.2, 3.2, 2.8)],
+    7: [6, S([0, 0], [6, 0], [2, 10])],
+    8: [6.2, O(3.1, 2.45, 2.7, 2.45), O(3.1, 7.45, 3.1, 2.55)],
+    '.': [1, DOT(0.5, 9.6)],
+    ',': [1, S([0.9, 9.4], [0.2, 11.2])],
+    '-': [3.6, S([0, 5.6], [3.6, 5.6])],
+    "'": [0.4, S([0.2, 0], [0.2, 2.6])],
+    '"': [2, S([0, 0], [0, 2.6]), S([2, 0], [2, 2.6])],
+    ':': [1, DOT(0.5, 3.6), DOT(0.5, 9.6)],
+    ';': [1, DOT(0.6, 3.6), S([0.9, 9.4], [0.2, 11.2])],
+    '!': [1, S([0.5, 0], [0.5, 7]), DOT(0.5, 9.6)],
+    '?': [5.6, S(arc(2.8, 2.6, 2.8, 2.6, 195, 420), [2.8, 5.8], [2.8, 7]), DOT(2.8, 9.6)],
+    '/': [4, S([0, 10.4], [4, -0.4])],
+    '(': [2, S(arc(4.6, 5, 4.6, 6.2, 125, 235))],
+    '+': [5.4, S([0, 5.4], [5.4, 5.4]), S([2.7, 2.7], [2.7, 8.1])],
+    '·': [1, DOT(0.5, 5.4)],
+    '&': [7, S(smooth([[6.8, 10], [3.5, 6.2], [1.5, 3.6], [1.6, 1.2], [3, 0], [4.4, 1.2], [4.2, 3], [1.2, 5.8], [0.2, 8], [1.5, 9.8], [3.5, 9.8], [5.5, 8], [6.5, 6]]))],
+  };
+  // Derived glyphs: 9 is 6 turned half round, ) mirrors (.
+  const turn = (g, f) => [g[0]].concat(g.slice(1).map((s) => Object.assign({}, s, { pts: s.pts.map(f) })));
+  GLYPHS[9] = turn(GLYPHS[6], ([x, y]) => [6.4 - x, CAP - y]);
+  GLYPHS[')'] = turn(GLYPHS['('], ([x, y]) => [2 - x, y]);
+  const SPACE = 4;
+  const SMALL = 0.75; // lower case is set as small capitals
+
+  /* ---------- outline of a stroked letter: exact distance field + marching squares ---------- */
+  function segDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    let t = L > 0 ? ((px - ax) * dx + (py - ay) * dy) / L : 0;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  }
+
+  function douglas(pts, tol) {
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length);
+    keep[0] = keep[pts.length - 1] = 1;
+    const stack = [[0, pts.length - 1]];
+    while (stack.length) {
+      const [a, b] = stack.pop();
+      let best = -1, bi = -1;
+      for (let i = a + 1; i < b; i++) {
+        const dd = segDist(pts[i][0], pts[i][1], pts[a][0], pts[a][1], pts[b][0], pts[b][1]);
+        if (dd > best) { best = dd; bi = i; }
+      }
+      if (best > tol) { keep[bi] = 1; stack.push([a, bi], [bi, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+
+  /* Closed loops around every point within r of the strokes (round ends and joins). */
+  function outlineStrokes(strokes, r, res = 0.04) {
+    const segs = [];
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    strokes.forEach((s) => {
+      const p = s.pts;
+      p.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+      if (p.length === 1) segs.push([p[0][0], p[0][1], p[0][0], p[0][1]]);
+      for (let i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]);
+      if (s.closed && p.length > 2) segs.push([p[p.length - 1][0], p[p.length - 1][1], p[0][0], p[0][1]]);
+    });
+    if (!segs.length) return [];
+    const pad = r + 3 * res;
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    const nx = Math.ceil((x1 - x0) / res) + 1, ny = Math.ceil((y1 - y0) / res) + 1;
+    const d = new Float32Array(nx * ny).fill(1e9);
+    const reach = r + 2 * res;
+    segs.forEach(([ax, ay, bx, by]) => {
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach - x0) / res)), i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx) + reach - x0) / res));
+      const j0 = Math.max(0, Math.floor((Math.min(ay, by) - reach - y0) / res)), j1 = Math.min(ny - 1, Math.ceil((Math.max(ay, by) + reach - y0) / res));
+      for (let j = j0; j <= j1; j++) {
+        const py = y0 + j * res;
+        for (let i = i0; i <= i1; i++) {
+          const k = j * nx + i, v = segDist(x0 + i * res, py, ax, ay, bx, by);
+          if (v < d[k]) d[k] = v;
+        }
+      }
+    });
+    const f = (i, j) => r - d[j * nx + i]; // > 0 inside
+    // Edge keys: 2*(j*nx+i) for the edge to the right of vertex (i,j), +1 for the edge below it.
+    const pt = (key) => {
+      const idx = key >> 1, i = idx % nx, j = (idx - i) / nx;
+      const a = f(i, j), b = key & 1 ? f(i, j + 1) : f(i + 1, j), t = a / (a - b);
+      return key & 1 ? [x0 + i * res, y0 + (j + t) * res] : [x0 + (i + t) * res, y0 + j * res];
+    };
+    const segA = [], segB = [], at = new Map();
+    const add = (a, b) => {
+      const s = segA.length;
+      segA.push(a); segB.push(b);
+      (at.get(a) || at.set(a, []).get(a)).push(s);
+      (at.get(b) || at.set(b, []).get(b)).push(s);
+    };
+    for (let j = 0; j < ny - 1; j++) {
+      for (let i = 0; i < nx - 1; i++) {
+        const tl = f(i, j) > 0, tr = f(i + 1, j) > 0, br = f(i + 1, j + 1) > 0, bl = f(i, j + 1) > 0;
+        if (tl === tr && tr === br && br === bl) continue;
+        const top = 2 * (j * nx + i), left = top + 1, bottom = 2 * ((j + 1) * nx + i), right = 2 * (j * nx + i + 1) + 1;
+        const E = [];
+        if (tl !== tr) E.push(top);
+        if (tr !== br) E.push(right);
+        if (br !== bl) E.push(bottom);
+        if (bl !== tl) E.push(left);
+        if (E.length === 2) add(E[0], E[1]);
+        else {
+          const centre = (f(i, j) + f(i + 1, j) + f(i + 1, j + 1) + f(i, j + 1)) / 4 > 0;
+          if (centre === tl) { add(top, right); add(bottom, left); } else { add(left, top); add(right, bottom); }
+        }
+      }
+    }
+    const used = new Uint8Array(segA.length), loops = [];
+    for (let s0 = 0; s0 < segA.length; s0++) {
+      if (used[s0]) continue;
+      used[s0] = 1;
+      const start = segA[s0], loop = [pt(start)];
+      let cur = segB[s0];
+      while (cur !== start) {
+        loop.push(pt(cur));
+        const next = (at.get(cur) || []).find((s) => !used[s]);
+        if (next === undefined) break;
+        used[next] = 1;
+        cur = segA[next] === cur ? segB[next] : segA[next];
+      }
+      if (loop.length > 3) {
+        const simp = douglas(loop.concat([loop[0]]), res * 0.25);
+        simp.pop();
+        loops.push({ closed: true, pts: simp });
+      }
+    }
+    return loops;
+  }
+
+  /* ---------- TrueType reader (.ttf; glyf outlines) ---------- */
+  function base64Bytes(s) {
+    const b64 = String(s).replace(/^data:[^,]*,/, '');
+    if (typeof atob === 'function') { const bin = atob(b64), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+    return new Uint8Array(Buffer.from(b64, 'base64'));
+  }
+
+  function parseFont(bytes) {
+    if (!(bytes instanceof Uint8Array)) bytes = new Uint8Array(bytes);
+    if (bytes.length < 12) throw new Error('this file is too short to be a font');
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u16 = (o) => dv.getUint16(o), i16 = (o) => dv.getInt16(o), u32 = (o) => dv.getUint32(o);
+    const tag = (o) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+    const sig = tag(0);
+    if (sig === 'ttcf') throw new Error('font collections (.ttc) are not supported. Choose a single .ttf font');
+    if (sig === 'wOFF' || sig === 'wOF2') throw new Error('web fonts (.woff) are not supported. Choose a .ttf font');
+    if (sig === 'OTTO') throw new Error('this font has PostScript outlines (.otf). Choose a TrueType (.ttf) font');
+    if (u32(0) !== 0x00010000 && sig !== 'true') throw new Error('this is not a TrueType font file');
+    const T = {};
+    for (let i = 0, n = u16(4); i < n; i++) { const o = 12 + 16 * i; T[tag(o)] = { off: u32(o + 8), len: u32(o + 12) }; }
+    ['head', 'maxp', 'cmap', 'hhea', 'hmtx', 'loca', 'glyf'].forEach((t) => { if (!T[t]) throw new Error(`the font is missing its ${t} table`); });
+    const upem = u16(T.head.off + 18), longLoca = i16(T.head.off + 50) === 1;
+    const nGlyphs = u16(T.maxp.off + 4), nHM = Math.max(1, u16(T.hhea.off + 34));
+    const loca = (g) => (longLoca ? u32(T.loca.off + 4 * g) : 2 * u16(T.loca.off + 2 * g));
+    const adv = (g) => u16(T.hmtx.off + 4 * Math.min(g, nHM - 1));
+
+    // Character map: prefer Unicode full (format 12), then BMP (format 4).
+    let cmap = null;
+    const cm = T.cmap.off, nSub = u16(cm + 2), subs = [];
+    for (let i = 0; i < nSub; i++) subs.push({ pid: u16(cm + 4 + 8 * i), eid: u16(cm + 6 + 8 * i), off: cm + u32(cm + 8 + 8 * i) });
+    const pick = (fmt) => subs.find((s) => u16(s.off) === fmt && (s.pid === 0 || (s.pid === 3 && (s.eid === 1 || s.eid === 10))));
+    const s12 = pick(12), s4 = pick(4);
+    if (s12) {
+      const n = u32(s12.off + 12);
+      cmap = (c) => { for (let i = 0; i < n; i++) { const o = s12.off + 16 + 12 * i, a = u32(o), b = u32(o + 4); if (c >= a && c <= b) return u32(o + 8) + (c - a); } return 0; };
+    } else if (s4) {
+      const o = s4.off, seg = u16(o + 6) / 2, ends = o + 14, starts = ends + 2 * seg + 2, deltas = starts + 2 * seg, ranges = deltas + 2 * seg;
+      cmap = (c) => {
+        if (c > 0xffff) return 0;
+        for (let i = 0; i < seg; i++) {
+          if (c > u16(ends + 2 * i)) continue;
+          const st = u16(starts + 2 * i);
+          if (c < st) return 0;
+          const ro = u16(ranges + 2 * i);
+          if (!ro) return (c + i16(deltas + 2 * i)) & 0xffff;
+          const g = u16(ranges + 2 * i + ro + 2 * (c - st));
+          return g ? (g + i16(deltas + 2 * i)) & 0xffff : 0;
+        }
+        return 0;
+      };
+    } else throw new Error('the font has no Unicode character map');
+
+    // Glyph outlines in font units, y up: contours of {x, y, on}.
+    function contours(g, depth = 0) {
+      if (g >= nGlyphs || depth > 8) return [];
+      const a = loca(g), b = loca(g + 1);
+      if (b <= a) return [];
+      let o = T.glyf.off + a;
+      const nc = i16(o);
+      o += 10;
+      if (nc >= 0) {
+        const ends = [];
+        for (let i = 0; i < nc; i++) ends.push(u16(o + 2 * i));
+        o += 2 * nc;
+        o += 2 + u16(o);
+        const n = nc ? ends[nc - 1] + 1 : 0, flags = [];
+        while (flags.length < n) {
+          const fl = bytes[o++];
+          flags.push(fl);
+          if (fl & 8) { let r = bytes[o++]; while (r-- > 0) flags.push(fl); }
+        }
+        const xs = [], ys = [];
+        let v = 0;
+        flags.forEach((fl) => { if (fl & 2) { const d = bytes[o++]; v += fl & 16 ? d : -d; } else if (!(fl & 16)) { v += i16(o); o += 2; } xs.push(v); });
+        v = 0;
+        flags.forEach((fl) => { if (fl & 4) { const d = bytes[o++]; v += fl & 32 ? d : -d; } else if (!(fl & 32)) { v += i16(o); o += 2; } ys.push(v); });
+        const out = [];
+        let s = 0;
+        ends.forEach((e) => { const c = []; for (let i = s; i <= e; i++) c.push({ x: xs[i], y: ys[i], on: !!(flags[i] & 1) }); out.push(c); s = e + 1; });
+        return out;
+      }
+      // Composite glyph: components with offsets and an optional scale.
+      const out = [];
+      let more = true;
+      while (more) {
+        const fl = u16(o), gi = u16(o + 2);
+        o += 4;
+        let dx, dy;
+        if (fl & 1) { dx = i16(o); dy = i16(o + 2); o += 4; } else { dx = dv.getInt8(o); dy = dv.getInt8(o + 1); o += 2; }
+        if (!(fl & 2)) { dx = 0; dy = 0; }
+        const f2 = (p) => i16(p) / 16384;
+        let A = 1, B = 0, C = 0, D = 1;
+        if (fl & 8) { A = D = f2(o); o += 2; } else if (fl & 0x40) { A = f2(o); D = f2(o + 2); o += 4; } else if (fl & 0x80) { A = f2(o); B = f2(o + 2); C = f2(o + 4); D = f2(o + 6); o += 8; }
+        contours(gi, depth + 1).forEach((c) => out.push(c.map((p) => ({ x: A * p.x + C * p.y + dx, y: B * p.x + D * p.y + dy, on: p.on }))));
+        more = !!(fl & 0x20);
+      }
+      return out;
+    }
+
+    // Quadratic contours to polylines, with implied on-curve points between off-curve pairs.
+    function flatten(c, seg = 8) {
+      const n = c.length;
+      if (n < 2) return null;
+      let s = c.findIndex((p) => p.on);
+      const pts = [];
+      let start;
+      if (s < 0) { start = { x: (c[0].x + c[1].x) / 2, y: (c[0].y + c[1].y) / 2 }; s = 0; } else { start = c[s]; s += 1; }
+      pts.push([start.x, start.y]);
+      let prev = start, ctrl = null;
+      for (let k = 0; k < n; k++) {
+        const p = c[(s + k) % n];
+        if (p.on) {
+          if (ctrl) { for (let i = 1; i <= seg; i++) { const t = i / seg, u = 1 - t; pts.push([u * u * prev.x + 2 * u * t * ctrl.x + t * t * p.x, u * u * prev.y + 2 * u * t * ctrl.y + t * t * p.y]); } ctrl = null; } else pts.push([p.x, p.y]);
+          prev = p;
+        } else if (ctrl) {
+          const mid = { x: (ctrl.x + p.x) / 2, y: (ctrl.y + p.y) / 2 };
+          for (let i = 1; i <= seg; i++) { const t = i / seg, u = 1 - t; pts.push([u * u * prev.x + 2 * u * t * ctrl.x + t * t * mid.x, u * u * prev.y + 2 * u * t * ctrl.y + t * t * mid.y]); }
+          prev = mid; ctrl = p;
+        } else ctrl = p;
+      }
+      if (ctrl) { for (let i = 1; i <= seg; i++) { const t = i / seg, u = 1 - t; pts.push([u * u * prev.x + 2 * u * t * ctrl.x + t * t * start.x, u * u * prev.y + 2 * u * t * ctrl.y + t * t * start.y]); } }
+      const last = pts[pts.length - 1];
+      if (Math.hypot(last[0] - pts[0][0], last[1] - pts[0][1]) < 1e-6) pts.pop();
+      return pts.length > 2 ? pts : null;
+    }
+
+    // Capital height: OS/2 if it gives one, otherwise the top of the H.
+    let capH = 0;
+    if (T['OS/2'] && u16(T['OS/2'].off) >= 2 && T['OS/2'].len >= 90) capH = i16(T['OS/2'].off + 88);
+    if (!(capH > 0)) { const h = cmap(72); if (h && loca(h + 1) > loca(h)) capH = i16(T.glyf.off + loca(h) + 8); }
+    if (!(capH > 0)) capH = 0.7 * upem;
+
+    const cache = new Map();
+    function glyph(code) {
+      if (cache.has(code)) return cache.get(code);
+      const g = cmap(code);
+      const r = g ? { adv: adv(g), polys: contours(g).map((c) => flatten(c)).filter(Boolean) } : null;
+      cache.set(code, r);
+      return r;
+    }
+    return { upem, capH, glyph, has: (code) => !!cmap(code) };
+  }
+
+  /* ---------- layout ---------- */
+  const builtinCache = new Map();
+  function builtinGlyph(ch, style, weight) {
+    const key = `${ch}|${style}|${style === 'outline' ? weight : ''}`;
+    if (builtinCache.has(key)) return builtinCache.get(key);
+    let base = ch, k = 1;
+    if (!GLYPHS[base]) {
+      const up = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+      if (GLYPHS[up]) { base = up; if (up !== ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) k = SMALL; }
+    }
+    const g = GLYPHS[base];
+    if (!g) { builtinCache.set(key, null); return null; }
+    const scale = ([x, y]) => [x * k, CAP - (CAP - y) * k];
+    const strokes = g.slice(1).map((s) => ({ closed: s.closed, dot: s.dot, pts: s.pts.map(scale) }));
+    let paths;
+    if (style === 'outline') paths = outlineStrokes(strokes, Math.max(0.05, weight / 2));
+    else paths = strokes.map((s) => (s.dot ? { closed: true, pts: arc(s.pts[0][0], s.pts[0][1], 0.45, 0.45, 0, 360).slice(0, -1) } : { closed: s.closed, pts: s.pts }));
+    const r = { adv: g[0] * k, paths };
+    builtinCache.set(key, r);
+    return r;
+  }
+
+  /* spec: { text, style: 'outline' | 'line', weight, spacing } in units of a 10 mm capital.
+   * font: a parsed TrueType font, or null for the built-in capitals.
+   * Returns { paths, missing } with every line centred and the block centred on 0,0. */
+  function layout(spec, font) {
+    const text = String(spec.text == null ? '' : spec.text);
+    const style = spec.style === 'line' ? 'line' : 'outline';
+    const weight = Math.max(0.1, +spec.weight || 1.2), spacing = Number.isFinite(+spec.spacing) ? +spec.spacing : 2;
+    const lineGap = CAP * 1.6;
+    const missing = new Set(), out = [];
+    const lines = text.split(/\r?\n/);
+    const k = font ? CAP / font.capH : 1;
+    const spaceAdv = font ? ((font.glyph(32) || { adv: font.upem * 0.25 }).adv * k) : SPACE;
+    lines.forEach((line, li) => {
+      const placed = [];
+      let x = 0, last = 0;
+      Array.from(line).forEach((ch) => {
+        if (ch === ' ' || ch === '\t') { x += spaceAdv + spacing; return; }
+        if (font) {
+          const g = font.glyph(ch.codePointAt(0));
+          if (!g) { missing.add(ch); return; }
+          placed.push(g.polys.map((p) => ({ closed: true, pts: p.map(([gx, gy]) => [x + gx * k, CAP - gy * k]) })));
+          last = x + g.adv * k; x = last + spacing;
+        } else {
+          const g = builtinGlyph(ch, style, weight);
+          if (!g) { missing.add(ch); return; }
+          placed.push(g.paths.map((p) => ({ closed: p.closed, pts: p.pts.map(([gx, gy]) => [x + gx, gy]) })));
+          last = x + g.adv; x = last + spacing;
+        }
+      });
+      const dx = -last / 2, dy = li * lineGap - ((lines.length - 1) * lineGap + CAP) / 2;
+      placed.forEach((ps) => ps.forEach((p) => out.push({ closed: p.closed, pts: p.pts.map(([px, py]) => [px + dx, py + dy]) })));
+    });
+    return { paths: out, missing: [...missing] };
+  }
+
+  const L = { CAP, GLYPHS, layout, parseFont, base64Bytes, outlineStrokes, builtinChars: () => Object.keys(GLYPHS).join('') };
+  if (typeof module !== 'undefined' && module.exports) module.exports = L;
+  else root.SF = L;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — design layer.
  *
  * Art is placed on a FRONT VIEW of the finished scabbard: x is mm from the mouth,
@@ -1841,6 +2323,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
   'use strict';
   const G = root.SG || (typeof require !== 'undefined' ? require('./geometry.js') : null);
   const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
+  const F = root.SF || (typeof require !== 'undefined' ? require('./lettering.js') : null);
   const { num, clamp } = G;
   const PI = Math.PI;
 
@@ -2042,7 +2525,37 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     return out;
   }
 
+  /* ---------- lettering ---------- */
+  // Fonts the user loaded (design.fonts) are read once and kept here by id.
+  const fontReg = new Map();
+  function useFonts(design) {
+    ((design && design.fonts) || []).forEach((f) => {
+      const have = fontReg.get(f.id);
+      const mark = f.src ? f.src.length : 0;
+      if (have && have.mark === mark) return;
+      let font = null, error = null;
+      if (f.src) { try { font = F.parseFont(F.base64Bytes(f.src)); } catch (e) { error = e.message; } }
+      fontReg.set(f.id, { mark, font, error, name: f.name });
+      textCache.clear();
+    });
+  }
+  const fontOf = (el) => (el.font && el.font !== 'builtin' ? (fontReg.get(el.font) || {}).font || null : null);
+  const textCache = new Map();
+  function textLayout(el) {
+    const font = fontOf(el);
+    const key = JSON.stringify([el.text, el.style, num(el.weight, 1.2), num(el.spacing, 2), font ? el.font : '']);
+    if (textCache.has(key)) return textCache.get(key);
+    const r = F.layout({ text: el.text, style: el.style, weight: num(el.weight, 1.2), spacing: num(el.spacing, 2) }, font);
+    if (textCache.size > 300) textCache.clear();
+    textCache.set(key, r);
+    return r;
+  }
+  function textElement(text = 'Lettering') {
+    return makeElement('text', { name: text, text, font: 'builtin', style: 'outline', weight: 1.2, spacing: 2 });
+  }
+
   function localPaths(el) {
+    if (el.kind === 'text') return textLayout(el).paths;
     if (el.kind === 'image') {
       const w = num(el.wmm, 60), h = (w * num(el.ph, 1)) / Math.max(1, num(el.pw, 1));
       return [{ closed: true, pts: [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]] }];
@@ -2085,7 +2598,8 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
   }
 
   /* Scale and place an element in the middle of a panel, inside its border. */
-  function fitToPanel(m, design, el, idx, margin = 3) {
+  function fitToPanel(m, design, el, idx, margin = 3, maxScale = Infinity) {
+    useFonts(design);
     const P = panels(m, design)[idx];
     if (!P) return false;
     const mp = mapper(m), B = borderInfo(design);
@@ -2099,7 +2613,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     const availL = P.len - 2 * e - 2 * margin, availH = 2 * (minHalf - margin);
     const bb = shapeBox(el);
     if (!(bb.w > 0) || !(bb.h > 0) || availL <= 0 || availH <= 0) return false;
-    const s = Math.min(availL / bb.w, availH / bb.h);
+    const s = Math.min(availL / bb.w, availH / bb.h, maxScale);
     el.scale = Math.round(s * 1000) / 1000;
     el.x = (P.x0 + P.x1) / 2 - (bb.x + bb.w / 2) * el.scale;
     el.y = -(bb.y + bb.h / 2) * el.scale;
@@ -2122,6 +2636,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
   /* Pattern-space lines for all vector art (not images), plus the panel border lines.
    * Also reports art that runs under a fitting, off the face or into the stitching. */
   function patternArt(m, design) {
+    useFonts(design);
     const mp = mapper(m), le = m.p.leather;
     const lines = panelLines(m, design).map((l) => ({ closed: l.closed, pts: l.pts }));
     const report = { under: new Map(), off: new Set(), seam: new Set(), riser: new Map() };
@@ -2171,11 +2686,21 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
     report.seam.forEach((a) => w.push({ level: 'warn', text: `Design: "${a}" comes within 3 mm of the back stitching.` }));
     report.riser.forEach(([a, at]) => w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. Tooling there will be lost when the leather is worked down.` }));
     report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.` }));
+    (design.art || []).filter((el) => el.kind === 'text' && !el.hidden).forEach((el) => {
+      if (el.font && el.font !== 'builtin' && !fontOf(el)) {
+        const f = (design.fonts || []).find((x) => x.id === el.font), reg = fontReg.get(el.font);
+        w.push({ level: 'warn', text: reg && reg.error ? `Design: the font for "${el.name}" could not be read (${reg.error}). The built-in capitals are shown instead.`
+          : `Design: the font${f ? ` ${f.name}` : ''} for "${el.name}" was not kept in the browser. Load the font file again, or open the saved project. The built-in capitals are shown meanwhile.` });
+      }
+      const miss = textLayout(el).missing;
+      if (miss.length) w.push({ level: 'warn', text: `Design: "${el.name}" uses ${miss.length === 1 ? 'a character' : 'characters'} the font doesn't have (${miss.join(' ')}), so ${miss.length === 1 ? 'it is' : 'they are'} left out.` });
+    });
     return w;
   }
 
   /* ---------- front and back view drawing ---------- */
   function frontDrawing(m, design, o = {}) {
+    useFonts(design);
     const mp = mapper(m), face = o.face === 'back' ? 'back' : 'front';
     const d = new D.Drawing();
     const L = m.coreLen, ts = Math.max(4, L / 70);
@@ -2463,7 +2988,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 
   const A = {
     LEATHER, MOTIFS, mapper, panels, panelLines, freeSpans, borderInfo,
-    makeElement, motifElement, elementPaths, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
+    makeElement, motifElement, textElement, useFonts, elementPaths, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
@@ -4414,6 +4939,450 @@ void main() {
 
 </script>
 <script>
+/* Scabbard Pre-Design — the built-in guide.
+ *
+ * Plain content for the Guide panel: one entry per section, each with the tabs and sidebar
+ * group it explains, so the panel can open at the part that matches what is on screen.
+ * Every sidebar field is listed in its group's section.
+ */
+(function (root) {
+  'use strict';
+
+  const fields = (rows) => '<dl class="g-fields">' + rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
+
+  const SECTIONS = [
+    {
+      id: 'start', title: 'Getting started',
+      html: `
+<p>Scabbard Pre-Design works out every size for a wet-formed leather scabbard from one set of sword measurements:
+the core, the leather pattern, the metal fittings for the jeweller, the design and the belt suspension.
+Change any measurement and every drawing, size and file follows it.</p>
+<p>All lengths are in millimetres. Distances along the blade are measured from the underside of the cross;
+distances along the scabbard are measured from the mouth.</p>
+<p>The first time you open it you'll see an example longsword, so you can look round every tab before measuring
+anything. When you're ready, choose <b>Start blank</b> at the top and enter your own sword, or keep the example and
+change its numbers.</p>
+<p>Your work is kept in this browser as you go. To keep a job safely, or to move it to another computer, use
+<b>Save project</b>. See <a href="#g-saving">Saving, projects and undo</a>.</p>`,
+    },
+    {
+      id: 'screen', title: 'The screen and controls',
+      html: `
+<p>The window has three columns.</p>
+${fields([
+  ['Left: measurements and settings', 'Grouped by Sword, Fit, Core, Leather, Design, Suspension, Risers and Fittings. Click a group\'s title to fold it away. The <b>?</b> beside a title opens this guide at that group.'],
+  ['Middle: drawings', 'The tabs along the top choose what is drawn. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
+  ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings. <b>Export</b> makes the files to print, laser or send.'],
+])}
+<h4>Moving round a drawing</h4>
+${fields([
+  ['Zoom', 'Scroll the mouse wheel or pinch on a trackpad. It zooms on the pointer.'],
+  ['Pan', 'Drag the drawing.'],
+  ['Fit to window', 'The button at the right of the tab\'s bar brings the whole drawing back into view.'],
+])}
+<h4>Top bar</h4>
+${fields([
+  ['Project', 'The job\'s name. It is used for file names and on the job sheet. Click it to type a new one.'],
+  ['Undo and Redo', 'Step back and forward through your changes. Ctrl+Z and Ctrl+Shift+Z (Cmd on a Mac) do the same.'],
+  ['Guide', 'Opens this guide at the part for the tab you are on.'],
+  ['Start blank', 'A new project with three placeholder stations to replace with your own.'],
+  ['Load example', 'The example longsword with art, fittings and a suspension, to explore.'],
+  ['Open project…', 'Opens a project file you saved earlier.'],
+  ['Save project', 'Downloads the project as a <i>.scabbard.json</i> file, pictures included.'],
+])}`,
+    },
+    {
+      id: 'workflow', title: 'Working through a scabbard',
+      html: `
+<p>This is the order that wastes the least time and material.</p>
+<ol>
+  <li><b>Measure the sword.</b> Blade length and a width and thickness every 50 to 100 mm, in the Sword group. A photo can give the widths: see <a href="#g-photo">Measuring from a photo</a>.</li>
+  <li><b>Set the fit.</b> Clearances and any lining, in the Fit group.</li>
+  <li><b>Choose the core.</b> Laser-cut laminate, carved shells or a 3D print, in the Core group. Check the Cross-section tab at a few points.</li>
+  <li><b>Set the leather.</b> Thickness, wet stretch, seam and stitching, in the Leather group.</li>
+  <li><b>Calibrate the stretch</b> on a test strip before you cut the hide. See <a href="#g-calibrate">Calibrating wet stretch</a>.</li>
+  <li><b>Add fittings or leather pieces, and risers.</b> Throat, chape and bands; raised lines.</li>
+  <li><b>Lay out the design</b> on the Design tab, and plan the <b>suspension</b>.</li>
+  <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber.</li>
+  <li><b>Export:</b> core files, leather pattern, jeweller pack, suspension pattern and the job sheet.</li>
+  <li><b>After forming,</b> measure the back seam and log it on the Workshop tab, so the next job's stretch is better.</li>
+</ol>`,
+    },
+    {
+      id: 'sword', title: 'Sword group', group: 'Sword',
+      html: `
+<p>Everything else is worked out from these numbers, so measure carefully with calipers.</p>
+${fields([
+  ['Sword', 'A name for the sword, for example its maker and type. It goes on the job sheet and into the sword library.'],
+  ['Measure widths from a photo', 'Opens the Photo tab, which reads the blade\'s widths from one photo. Thicknesses still come from calipers.'],
+  ['Blade length', 'From the underside of the cross to the point, in a straight line. This sets the length of the scabbard.'],
+  ['Blade cross-section', 'The shape of the blade across its width: diamond, lenticular, hexagonal, or flat or fullered. It shapes the blade channel in carved and printed cores and the blade drawn in the cross-section. A laminate channel is always cut straight-sided.'],
+  ['Cross width', 'From one end of the cross to the other. Only used to draw the side view.'],
+  ['Cross depth at the blade', 'How deep the cross is where the blade leaves it, measured along the blade. Only used to draw the side view.'],
+  ['Blade stations', 'One row per measuring point. <b>From cross</b> is the distance from the underside of the cross. <b>Width</b> is edge to edge. <b>Thickness</b> is at the thickest point, usually the ridge or the edges of a fuller. Measure every 50 to 100 mm and once at the point (width 0). Add extra stations near the point and the ricasso, where the shape changes fastest.'],
+  ['Add station', 'Adds a row. Rows don\'t need to be in order: <b>Sort</b> puts them in order of distance.'],
+  ['Paste from spreadsheet', 'Paste rows of distance, width and thickness copied from a spreadsheet or a notes app. This replaces the stations.'],
+  ['×', 'Removes that station.'],
+])}`,
+    },
+    {
+      id: 'photo', title: 'Measuring from a photo', views: ['photo'],
+      html: `
+<p>The Photo tab reads the blade's width profile from one photo taken from straight above. The steps panel on the
+right of the drawing walks you through it. <b>Hide steps</b> gives the photo more room.</p>
+<ol>
+  <li><b>Photo.</b> Lay the sword flat on a plain cloth that contrasts with the steel, with an A4 or A3 sheet (or a ruler) flat beside it. Use soft, even light from above so the blade casts no shadow beside it. Shoot from straight above, then choose <b>Load photo</b>.</li>
+  <li><b>Scale.</b> Click the sheet's four corners in order round it. This also takes out camera tilt. A ruler needs only two clicks, but then the camera must be square on.</li>
+  <li><b>Blade.</b> Click the centre of the blade just under the cross, then the very point.</li>
+  <li><b>Edges.</b> <b>Find edges</b> reads a width every 25 mm. Orange dots read faintly or jump from their neighbours: drag any dot onto the true edge.</li>
+  <li><b>Check with calipers.</b> Measure one width well away from the point and type it in. <b>Add the difference to every width</b> when the edges look soft or shadowed; <b>Rescale</b> when the sheet wasn't at the blade's height. <b>Undo the corrections</b> takes both back out.</li>
+  <li><b>Use the widths.</b> <b>Copy to the sword</b> replaces the stations and blade length. Thicknesses are kept from your readings, or filled in as a straight taper. <b>Undo copy</b> puts the old stations back.</li>
+</ol>
+<p>Press Esc or <b>Stop clicking</b> to stop placing points. Any point can be dragged afterwards.</p>`,
+    },
+    {
+      id: 'fit', title: 'Fit group', group: 'Fit',
+      html: `
+<p>How much room the blade has inside the core.</p>
+${fields([
+  ['Edge clearance, each side', 'The gap between each blade edge and the core wall. More gives an easier draw; too little and the edge bites the core.'],
+  ['Face clearance, each side', 'The gap between each flat of the blade and the core. This mostly decides how firmly the scabbard grips.'],
+  ['Lining thickness', 'Felt or fleece glued to each inside face. The channel is made bigger by this much on every side. Use 0 for no lining.'],
+  ['Gap below the cross', 'The space between the underside of the cross and the scabbard mouth when the sword is home. The scabbard starts this far down the blade.'],
+  ['Room past the point', 'Extra length inside the channel beyond the point, so the point never bottoms out.'],
+])}`,
+    },
+    {
+      id: 'core', title: 'Core group', group: 'Core',
+      html: `
+<p>The core is the wood, ply or printed sleeve the leather is formed over. Some fields only appear for one way of making it.</p>
+${fields([
+  ['Construction', '<b>Laser-cut laminate:</b> a stack of sheets glued up, with the blade channel cut out of spacer layers between two face skins. <b>Carved two-shell:</b> two halves carved by hand from a printed paper template. <b>3D-printed sleeve:</b> printed pieces that slide together.'],
+  ['Outside cross-section', 'The shape of the core seen end-on: flat faces with fully rounded edges, a soft oval (a sanded laminate), an ellipse or lens, boxy with rounded corners, or your own roundness.'],
+  ['Roundness', 'Only for a custom shape. 2 is an ellipse; 4 is close to a box.'],
+  ['Edge wall width', 'The wood beside each blade edge (the rails). This, plus the channel, sets the core\'s width.'],
+  ['Face skin thickness', 'Laminate only. The sheet over each face of the blade.'],
+  ['Sand the faces thinner towards the tip', 'Laminate only. The face skins are sanded down along the length, so the scabbard slims towards the point.'],
+  ['Face skin at the tip', 'How thin each face skin ends up at the tip when sanding thinner.'],
+  ['Spacer sheets you stock', 'The sheet thicknesses you have, separated by commas. The tool picks the smallest mix of these that is at least as thick as the thickest point of the blade (plus clearance and lining).'],
+  ['Wall over the blade faces', 'Carved and printed cores. The thickness of core left over each face of the blade.'],
+  ['Solid tip block', 'The length of solid core beyond the end of the channel. It protects the point and gives the chape something to grip.'],
+  ['Width at the very tip', 'How wide the rounded end of the core is.'],
+  ['Laser kerf', 'The width the laser burns away. Parts are drawn half a kerf oversize so they come out at the true size. Measure it on a test cut.'],
+  ['Printer build height', 'Printed only. The tallest piece your printer can make. Pieces stand mouth-end down, so the core is split into pieces no taller than this.'],
+  ['Joint length', 'Printed only. How far each piece\'s sleeve slides into the next.'],
+  ['Joint clearance', 'Printed only. The gap in each joint, for glue and print tolerance.'],
+  ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers.'],
+  ['Holes for alignment pins', 'Laminate only. Cuts matching holes in every layer so pins line the stack up while it is glued.'],
+  ['Pin diameter and spacing', 'The size of the pins you use and how far apart the holes are along the core.'],
+])}`,
+    },
+    {
+      id: 'leather', title: 'Leather group', group: 'Leather',
+      html: `
+<p>The leather wrap, its seam and stitching.</p>
+${fields([
+  ['Leather', 'The hide and tannage, for example "veg-tan shoulder". The calibration log matches past results on this name.'],
+  ['Leather thickness', 'Measured on the piece you will use. It sets how much longer the leather\'s path round the core is.'],
+  ['Wet stretch', 'How far cased leather stretches round the core, as a percentage. The pattern is cut this much narrower than the wrap. This is the one number the maths can\'t know: calibrate it on a test strip. See <a href="#g-calibrate">Calibrating wet stretch</a>.'],
+  ['Dye and finish build-up', 'What dye, finish and wax add to each surface. It is added to the inside sizes of the fittings so the metal still slides on.'],
+  ['Trim margin, each edge', 'Extra leather outside the exact fit line, to trim off after forming.'],
+  ['Back seam', '<b>Butted:</b> the edges meet at the back and are closed with a stitch. <b>Flange:</b> the edges stand out and are stitched together.'],
+  ['Flange width, each side', 'Flange seam only. How far each edge stands out from the back.'],
+  ['Stitch spacing', 'The distance between stitch holes.'],
+  ['Stitch line from the seam', 'How far the line of holes sits in from the seam edge.'],
+  ['Stitch hole size', 'The diameter of the holes for the laser to cut or for you to punch.'],
+  ['First stitch below the mouth', 'Where the back stitching starts.'],
+  ['Fold-over at the mouth', 'Leather left above the mouth to turn down inside it.'],
+  ['Extra past the tip', 'Leather left beyond the end of the core, to close over the tip.'],
+])}`,
+    },
+    {
+      id: 'design', title: 'Design group and Design tab', group: 'Design', views: ['design'],
+      html: `
+<p>Lay the art out on the Design tab exactly as the finished scabbard looks from the front or the back. The tool
+unrolls it onto the flat leather pattern for you, so art near the edges is spread out on the flat leather and pulled
+back to what you drew once it is wrapped.</p>
+${fields([
+  ['Border lines along the edges', 'Tooled lines running along both edges of the face.'],
+  ['Border in from the edge', 'How far the border sits from the scabbard edge, measured on the leather round the curve.'],
+  ['Second border line', 'Adds a second line inside the first.'],
+  ['Gap between the lines', 'The distance between the two border lines.'],
+  ['Panel dividers', 'Distances from the mouth where a line crosses the face, separated by commas, for example 320, 560. Fittings, leather pieces and risers divide the panels too.'],
+  ['Leather colour', 'The colour of the leather in the design views and the 3D preview. It changes nothing in the files.'],
+])}
+<h4>Adding art</h4>
+${fields([
+  ['Import SVG', 'Outline art from a drawing program. Only outlines come in: convert text to paths first. It comes in at its own size if a panel has room, otherwise it is scaled to fit one.'],
+  ['Import image', 'A picture, to engrave as a picture or to trace over.'],
+  ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
+  ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
+  ['Add a motif', 'Built-in shapes: heater shield, quatrefoil, cross pattée, lozenge and roundel. Each is placed in the first empty panel.'],
+])}
+<h4>Each piece of art</h4>
+<p>Click art on the drawing, or its name in the list, to select it and show its settings.</p>
+${fields([
+  ['Name', 'Shown in the list and on the design sheet.'],
+  ['From the mouth', 'Where its centre sits along the scabbard.'],
+  ['Off centre', 'How far its centre is from the scabbard\'s centre line. Plus moves it down the screen, minus up.'],
+  ['Width', 'Its width along the scabbard. The height follows.'],
+  ['Turn', 'Rotation in degrees.'],
+  ['Face', 'Front or back of the scabbard. <b>Front</b> and <b>Back</b> in the tab\'s bar choose which face you\'re looking at.'],
+  ['Mirror', 'Flips it left to right.'],
+  ['Smooth into curves', 'Drawn lines only. Turns the corners into smooth curves.'],
+  ['Tracing reference only', 'Pictures only. Shows the picture to draw over but leaves it out of every file.'],
+  ['Fit to panel', 'Scales and centres it to fill the chosen panel.'],
+  ['Duplicate and Remove', 'Copies it a little way along, or deletes it.'],
+])}
+<h4>Lettering</h4>
+<p>Lettering is unrolled onto the pattern like any other art, so it reads straight on the finished scabbard. To run it
+across the scabbard instead of along it, set <b>Turn</b> to 90 or -90.</p>
+${fields([
+  ['Text', 'The words. Press Enter for a second line; each line is centred under the one above.'],
+  ['Font', '<b>Built-in capitals</b> are plain letters drawn for tooling; lower-case letters are set as smaller capitals and accents are left off. <b>Load a font file (.ttf)</b> uses any TrueType font on your computer, with its own capitals and lower case. The font is kept in the project, so save the project to keep it with the job. Fonts ending .otf, .ttc or .woff can\'t be read: look for the .ttf version.'],
+  ['Style', 'Built-in capitals only. <b>Outlined letters</b> gives the outline of each letter, to cut with a swivel knife and bevel. <b>Single line</b> gives one line down the middle of each stroke, to trace and stamp along or to engrave as a fine line.'],
+  ['Letter height', 'The height of a capital letter. Lower-case letters and punctuation follow from it.'],
+  ['Letter spacing', 'The extra gap between letters. Words are spaced by the same amount plus a space.'],
+  ['Stroke width', 'Outlined built-in capitals only. How wide each letter\'s stroke is, outside line to outside line. Keep it to at least twice the width of your bevel.'],
+])}
+<p>Width, Turn, Mirror and Fit to panel work on lettering as on other art. Checks warns when the text has a character the
+font doesn't have, or when a loaded font wasn't kept in the browser.</p>
+<p>With art selected: drag to move it, arrow keys nudge it 1 mm (10 mm with Shift), Delete removes it, Esc lets go of it.</p>
+<p>Checks warns when art runs under a fitting, over a riser, past the edge or near the back stitching. Art placed over
+a leather throat, band or chape goes onto that piece's pattern instead of the main piece.</p>`,
+    },
+    {
+      id: 'suspension', title: 'Suspension group and tab', group: 'Suspension', views: ['belt'],
+      html: `
+<p>Plans how the scabbard hangs from the belt, with full-size patterns for the straps, bands or laces. The tab draws
+the hang and the patterns; the bar above it lists the strap or lace lengths.</p>
+${fields([
+  ['Plan a belt suspension', 'Tick to plan one. The other fields appear once it is ticked.'],
+  ['Style', '<b>Two straps to two bands:</b> straps hang from the belt to bands round the scabbard. <b>One strap at the throat:</b> frog style, one band. <b>Belt laced across the scabbard:</b> the belt runs over the front and laces through slits in it, round the back of the scabbard.'],
+  ['Upper band, from the mouth', 'Straps: the centre of the top band.'],
+  ['Belt crosses at, from the mouth', 'Laced: where the middle of the belt crosses the scabbard.'],
+  ['Lower band, from the mouth', 'Two straps: the centre of the lower band.'],
+  ['Lean from vertical', 'How far the scabbard leans back from upright when worn. About 20 to 40 degrees on foot.'],
+  ['Mouth below the belt', 'Straps: how far the mouth hangs below the bottom of the belt.'],
+  ['Belt width and thickness', 'The belt it will hang from.'],
+  ['Laces through the belt', 'Laced: how many laces.'],
+  ['Lace width', 'Laced: the width of each lace, which sets the slit length.'],
+  ['Slits out from the scabbard', 'Laced: belt left between each slit and the scabbard edge.'],
+  ['Lace left for the knot', 'Laced: extra length on each lace to tie it.'],
+  ['Strap width and thickness', 'Straps: the strap leather.'],
+  ['Band width', 'Straps: the width of each band round the scabbard.'],
+  ['Band closes with', 'Straps: lacing at the back, or a stitched overlap.'],
+  ['Stitched length at each strap end', 'Straps: how much of each strap end is folded and stitched.'],
+])}
+<p>A laced belt slides down unless something stops it: Checks asks for a riser just below the laces, and warns if one sits under them.</p>`,
+    },
+    {
+      id: 'risers', title: 'Risers group', group: 'Risers',
+      html: `
+<p>Risers are cords or leather strips glued round the core before the leather goes on. The wet leather is pressed
+down either side to make raised lines between the panels. Each riser widens the pattern where it crosses, and takes
+up some length, so everything below it moves down the pattern.</p>
+${fields([
+  ['Add riser', 'Adds a riser 120 mm below the last one.'],
+  ['Kind', 'Round cord, or a flat leather strip.'],
+  ['Centre, from the mouth', 'Where the middle of the riser sits.'],
+  ['Cord diameter or strip thickness', 'How far it raises the leather.'],
+  ['Strip width', 'Strips only. Its width along the scabbard.'],
+  ['Widen the pattern over each riser', 'Adds the extra leather the riser needs to get round the scabbard. Untick it if you prefer to stretch the leather over.'],
+])}
+<p>Riser positions are marked on the core parts so the cord goes on in the right place. Checks warns when risers are too
+close to press the leather down between them, when one is under a fitting, or off the scabbard.</p>`,
+    },
+    {
+      id: 'fittings', title: 'Fittings group', group: 'Fittings',
+      html: `
+<p>Throat, bands and chape. Each one is either metal, made by your jeweller, or a leather piece stitched over the
+finished scabbard. A leather-only scabbard can have a leather chape, a metal chape, or none.</p>
+${fields([
+  ['Clearance inside fittings', 'Added all round to the finished leather size, so metal fittings slide on.'],
+  ['Throat and Chape', 'Quick choices for the two ends: None, Metal or Leather.'],
+  ['Name', 'Shown on the drawings, job sheet and jeweller pack.'],
+  ['Type', 'Throat (locket) at the mouth, chape at the tip, or a band anywhere between.'],
+  ['Made from', 'Metal or leather.'],
+  ['Length', 'Along the scabbard.'],
+  ['Top edge below mouth', 'Bands only. Where the band starts.'],
+  ['Metal thickness', 'The sheet the jeweller will use. It sets the flat sheet size.'],
+  ['Leather thickness', 'Leather pieces. Usually the same as the main leather.'],
+  ['Bottom end, Top end or Ends', 'Leather pieces. The shape of the visible end: straight, pointed or rounded. A pointed or rounded end reaches its full length at the front centre and the back, and is set back at the edges.'],
+  ['Point depth', 'How far a pointed or rounded end is set back at the edges.'],
+  ['Fold over the mouth', 'Leather throats. Leather left above the mouth to fold over into it. The top stitches move to just below the mouth, through both layers.'],
+  ['Sink core so it sits flush', 'Metal. The core is made thinner under the fitting by the metal\'s thickness, so the metal sits level with the leather. The core files and leather pattern follow.'],
+  ['Leather runs under it', 'Metal. Untick when the fitting goes straight on the core with no leather beneath.'],
+  ['Add band and Add leather band', 'Adds a metal or leather band.'],
+  ['×', 'Removes that fitting.'],
+])}`,
+    },
+    {
+      id: 'views', title: 'Side view, Cross-section, 3D and Numbers', views: ['elevation', 'section', '3d', 'numbers'],
+      html: `
+${fields([
+  ['Side view', 'The sword and scabbard side by side, with the core and leather outlines. Click along the scabbard to pick a cross-section; double-click to open it.'],
+  ['Cross-section', 'The scabbard cut across at one point: blade, channel, core, leather and any fitting. Move along with the slider or type a distance. <b>Previous station</b> and <b>Next station</b> jump between your measuring points.'],
+  ['3D preview', 'The finished scabbard with the design, fittings, leather pieces and risers. Drag to turn it, Shift-drag to pan, scroll to zoom. The buttons give set views, the menu changes the leather colour, and <b>Save picture</b> downloads a PNG for the customer.'],
+  ['Numbers', 'Every size the patterns are drawn from, at each station. <b>Download CSV</b> opens it in a spreadsheet.'],
+])}`,
+    },
+    {
+      id: 'coretab', title: 'Core parts tab', views: ['core'],
+      html: `
+${fields([
+  ['Laser-cut laminate', 'Every layer laid out on your laser bed (the grey frames). The menu shows one sheet at a time. Each sheet is one thickness of stock.'],
+  ['Carved two-shell', 'The paper template for one shell: outline, channel and thickness at every station. Make two; the second is the mirror image.'],
+  ['3D-printed sleeve', 'A plan view of each printed piece. The blue dashed line is the blade channel; the narrow end is the joint sleeve.'],
+])}
+<p>Riser positions show as black marks on the core parts. The 3D-print files can't carry marks, so print the
+<b>Riser marks PDF</b> from Export at full size and mark each printed piece from it.</p>`,
+    },
+    {
+      id: 'leathertab', title: 'Leather pattern tab', views: ['leather'],
+      html: `
+<p>The flat pattern at full size, with the leather pieces drawn below the main piece. The ticks in the bar show or hide
+each kind of line:</p>
+${fields([
+  ['Cut line (red)', 'Cut through.'],
+  ['Exact fit line (blue)', 'The leather\'s exact size before trimming. Score or mark it.'],
+  ['Stitch holes (green)', 'Holes to cut or punch.'],
+  ['Marks and labels (black)', 'Centre line, scabbard edges, fittings, risers and labels.'],
+  ['Design (magenta)', 'The unrolled art, to engrave lightly or trace.'],
+])}
+<p>The pattern bulges where it crosses a riser, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
+    },
+    {
+      id: 'fittingstab', title: 'Fittings tab (for the jeweller)', views: ['fittings'],
+      html: `
+<p>What the jeweller needs for each metal fitting: inside sizes, full-size sections, and the flat sheet to cut. Leather
+pieces aren't shown here; they are on the Leather pattern tab. The <b>Jeweller pack</b> in Export puts it all in one
+PDF, and each fitting has a <b>Buck STL</b>: the exact finished shape to print and form the metal over, with gauge rings
+for its open edges.</p>`,
+    },
+    {
+      id: 'shop', title: 'Workshop tab', views: ['shop'],
+      html: `
+<h4>This job</h4>
+${fields([
+  ['Customer, Order reference, Due', 'Printed at the top of the job sheet.'],
+  ['Notes for the bench', 'Anything to remember while making it. Printed on the job sheet.'],
+])}
+<h4>Sword library</h4>
+${fields([
+  ['Name in the library and Save this sword', 'Saves the open project\'s sword measurements for next time.'],
+  ['Search', 'Finds a sword by name or note.'],
+  ['Use', 'Loads that sword\'s measurements into the open project. Everything else in the project stays.'],
+  ['Remove', 'Deletes it from the library.'],
+])}
+<h4>Calibration log</h4>
+<p>After wetting and wrapping, and before stitching, measure the back seam and log it with this job's project open.</p>
+${fields([
+  ['From the mouth', 'Where you measured the seam.'],
+  ['Gap (+) or overlap (-)', 'A gap left at the seam is plus; leather you had to trim off the overlap is minus.'],
+  ['Sword in the scabbard', 'How the sword fitted: good, tight or loose. This builds up advice on clearances.'],
+  ['Notes and Add to the log', 'Saves the result. The log suggests a wet stretch for this leather and thickness; <b>Use</b> applies it.'],
+])}
+<h4>Workshop file</h4>
+<p>The library and log are kept in this browser, apart from your projects. <b>Save workshop file</b> backs them up or
+moves them to another computer; <b>Open workshop file</b> adds anything new and keeps what is already here.</p>
+<p><b>Job sheet PDF</b> in the bar prints the sizes, materials, fittings, a step checklist and a calibration record to fill in.</p>`,
+    },
+    {
+      id: 'checks', title: 'Key numbers and Checks',
+      html: `
+<p><b>Key numbers</b> on the right are the sizes you will reach for most: core length and size at the mouth, the
+spacer stack, leather piece size and area (including leather pieces), stitch count and thread, and each fitting.</p>
+<p><b>Checks</b> lists problems with the current settings. Red means something won't work as set, for example a
+fitting that runs off the scabbard. Amber is a warning worth reading. Blue is information. Each one says what to
+change.</p>`,
+    },
+    {
+      id: 'export', title: 'Exporting and printing',
+      html: `
+${fields([
+  ['Printer paper', 'The paper size for every PDF. Big patterns are split into pages.'],
+  ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
+  ['Job sheet', 'Sizes, materials, fittings, a step checklist and a calibration record for the bench.'],
+  ['Leather pattern', 'PDF to print and trace, or SVG and DXF for the laser. <b>Include the design</b> adds the art on its own layer.'],
+  ['Design', 'A scaled sheet of the front and back for the customer to approve. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
+  ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF.'],
+  ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
+  ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
+  ['Jeweller pack', 'Shown when there are metal fittings. Sizes, sections and flat sheets, plus a buck STL per fitting.'],
+  ['Suspension straps', 'Shown when a suspension is planned. Bands, straps or the laced belt section at full size.'],
+  ['Numbers', 'Every size as a CSV file.'],
+])}
+<p><b>Printing at full size:</b> always print at 100% or "Actual size", never "Fit to page". Every page has a 100 mm
+bar: measure it with a ruler before you cut anything.</p>`,
+    },
+    {
+      id: 'calibrate', title: 'Calibrating wet stretch',
+      html: `
+<p>Wet stretch depends on your leather, so set it from a test before cutting a hide.</p>
+<ol>
+  <li>Export the <b>Test strip</b>. Cut the core slice and the leather strip from scrap.</li>
+  <li>Case the leather the way you will for the real job, and wrap it on the test core.</li>
+  <li>If the seam won't close, lower <b>Wet stretch</b>; if it overlaps, raise it. Cut again until it closes.</li>
+  <li>Log the result on the Workshop tab, naming the leather. Use that value for that leather from then on.</li>
+</ol>
+<p>Every real job you log makes the suggestion better.</p>`,
+    },
+    {
+      id: 'saving', title: 'Saving, projects and undo',
+      html: `
+<p>Every change is kept in this browser as you go, so closing the window loses nothing. The browser only keeps one
+project at a time, though, and pictures can be too big for it: when that happens you'll be told, and the pictures are
+only kept in a saved file.</p>
+${fields([
+  ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included. Keep one per job.'],
+  ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first.'],
+  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back Start blank, Load example and Open project. The history lasts until you close or reload the page.'],
+  ['Workshop file', 'The sword library and calibration log are shared by every project and saved separately, on the Workshop tab.'],
+])}`,
+    },
+    {
+      id: 'sizes', title: 'How the sizes are worked out',
+      html: `
+${fields([
+  ['Blade channel', 'Blade width + 2 × (edge clearance + lining); thickness + 2 × (face clearance + lining).'],
+  ['Laminate spacers', 'The smallest mix of your stock sheets at least as thick as the thickest point of the channel, kept the same all the way down.'],
+  ['Core outside', 'Channel + 2 × edge wall wide; spacers + 2 × face skin thick.'],
+  ['Leather wrap', 'Core perimeter + π × leather thickness: the leather\'s length round the core at the middle of its thickness.'],
+  ['Flat fit width', 'Wrap × (1 − wet stretch %).'],
+  ['Cut width', 'Fit width + 2 × flange (flange seam only) + 2 × trim margin.'],
+  ['Pattern layout', 'The front centre of the scabbard is the pattern\'s centre line. The scabbard edges sit a quarter of the wrap either side, and the back seam is at the pattern\'s edges.'],
+  ['Metal fitting inside', 'Core + 2 × (leather + finish, if the leather runs under it) + 2 × clearance. The flat sheet is the inside perimeter + π × metal thickness.'],
+  ['Leather piece', 'Its wrap goes over the finished scabbard: core perimeter + 2π × (leather + finish) + π × its own thickness, then the same stretch, seam and trim as the main piece.'],
+  ['Riser', 'The leather is raised by the cord diameter or strip thickness. The wrap grows by 2π × that over the riser, and the path over it takes up a little length.'],
+])}`,
+    },
+    {
+      id: 'laser', title: 'Laser layers',
+      html: `
+<p>SVG and DXF files use these layers and colours, which LightBurn picks up as separate layers:</p>
+${fields([
+  ['CUT, red', 'Cut through.'],
+  ['FIT_LINE, blue', 'The exact fit line, to score or mark.'],
+  ['STITCH, green', 'Stitch holes.'],
+  ['MARK, black', 'Reference marks, riser marks and labels. Turn it off if you don\'t want them engraved.'],
+  ['GUIDE, grey', 'Laser bed outlines. Never cut.'],
+  ['ART, magenta', 'The design, to engrave lightly or trace. Pictures go on ART_IMAGE.'],
+])}`,
+    },
+  ];
+
+  // Which section to open for each tab, and for each sidebar group's "?" button.
+  const forView = (v) => (SECTIONS.find((s) => (s.views || []).includes(v)) || SECTIONS[0]).id;
+  const forGroup = (g) => (SECTIONS.find((s) => s.group === g) || SECTIONS[0]).id;
+
+  const SU = { SECTIONS, forView, forGroup };
+  if (typeof module !== 'undefined' && module.exports) module.exports = SU;
+  else root.SU = SU;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — user interface. */
 (function () {
   'use strict';
@@ -4457,9 +5426,68 @@ void main() {
   const getPath = (p) => p.split('.').reduce((o, k) => (o ? o[k] : undefined), project);
   const setPath = (p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], project)[last] = v; };
 
+  /* ---------- undo and redo ----------
+   * Snapshots of the whole project. Typing in one field, or one drag, makes one step: a change is
+   * committed once things have been quiet for a moment. Pictures are stored once and referred to,
+   * so a long history doesn't hold many copies of the same photo. */
+  const hist = { past: [], future: [], cur: null, timer: 0, restoring: false, pics: new Map(), ids: [] };
+  const HIST_MAX = 100;
+  const snap = () => JSON.stringify(project, (k, v) => {
+    if (typeof v !== 'string' || v.length < 2048 || !v.startsWith('data:')) return v;
+    let id = hist.pics.get(v);
+    if (id === undefined) { id = hist.ids.length; hist.ids.push(v); hist.pics.set(v, id); }
+    return '\u0000pic:' + id;
+  });
+  const unsnap = (str) => JSON.parse(str, (k, v) => (typeof v === 'string' && v.startsWith('\u0000pic:') ? hist.ids[+v.slice(5)] : v));
+  function commitChange() {
+    clearTimeout(hist.timer); hist.timer = 0;
+    const now = snap();
+    if (now === hist.cur) return;
+    if (hist.cur !== null) { hist.past.push(hist.cur); if (hist.past.length > HIST_MAX) hist.past.shift(); }
+    hist.cur = now; hist.future = [];
+    syncUndo();
+  }
+  function noteChange() {
+    if (hist.restoring) return;
+    clearTimeout(hist.timer);
+    hist.timer = setTimeout(commitChange, 500);
+    syncUndo(true);
+  }
+  function syncUndo(pending) {
+    const u = document.getElementById('btnUndo'), r = document.getElementById('btnRedo');
+    if (u) u.disabled = !(hist.past.length || pending || hist.timer);
+    if (r) r.disabled = !hist.future.length || !!pending;
+  }
+  function restore(str, msg) {
+    hist.restoring = true;
+    project = unsnap(str);
+    if (ui.sel && !project.design.art.some((a) => a.id === ui.sel)) ui.sel = null;
+    ui.drawMode = false; ui.draft = null; ui.measMode = null; ui.prevStations = null;
+    buildInputs(); render(); persist();
+    if (ui.g3) ui.g3.setColors(colours3d());
+    hist.restoring = false;
+    syncUndo();
+    if (msg) toast(msg);
+  }
+  function undo() {
+    if (hist.timer) commitChange();
+    if (!hist.past.length) return;
+    hist.future.push(hist.cur);
+    hist.cur = hist.past.pop();
+    restore(hist.cur, 'Undone');
+  }
+  function redo() {
+    if (hist.timer) commitChange();
+    if (!hist.future.length) return;
+    hist.past.push(hist.cur);
+    hist.cur = hist.future.pop();
+    restore(hist.cur, 'Redone');
+  }
+
   let saveTimer = null;
   let quotaWarned = false;
   const persist = () => {
+    noteChange();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try { localStorage.setItem(STORE, JSON.stringify(project)); } catch (e) {
@@ -4585,7 +5613,9 @@ void main() {
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
       g.fields.forEach((f) => box.append(f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.photoLink ? photoLink() : fieldEl(f)));
-      root.append(h('details', { class: 'group', open: true }, h('summary', {}, g.title, h('small', {}, g.note)), box));
+      const help = h('button', { type: 'button', class: 'g-help', title: `What the ${g.title} fields mean`, 'aria-label': `Guide to the ${g.title} fields`,
+        onclick: (e) => { e.preventDefault(); e.stopPropagation(); openGuide(SU.forGroup(g.title)); } }, '?');
+      root.append(h('details', { class: 'group', open: true }, h('summary', {}, g.title, h('small', {}, g.note), help), box));
     });
     syncVisibility();
   }
@@ -4986,14 +6016,14 @@ void main() {
     if (msg) toast(msg);
   }
   /* Put new art in the first panel that has nothing in it yet. */
-  function placeInPanel(el) {
+  function placeInPanel(el, maxScale) {
     const P = SA.panels(model, project.design);
     if (!P.length) { el.x = model.coreLen / 3; el.y = 0; return 'Placed on the front'; }
     const used = new Set(project.design.art.filter((a) => (a.face || 'front') === 'front').map((a) => P.findIndex((pp) => a.x >= pp.x0 && a.x <= pp.x1)));
     let idx = P.findIndex((_, i) => !used.has(i));
     if (idx < 0) idx = 0;
-    SA.fitToPanel(model, project.design, el, idx, 4);
-    return `Scaled to fit panel ${idx + 1}`;
+    SA.fitToPanel(model, project.design, el, idx, 4, maxScale);
+    return maxScale ? `Placed in panel ${idx + 1}` : `Scaled to fit panel ${idx + 1}`;
   }
   async function importSVGFile(file) {
     let r;
@@ -5040,10 +6070,40 @@ void main() {
     const n = project.design.art.filter((a) => a.kind === 'drawn').length + 1;
     addArt(SA.makeElement('drawn', { name: `Line ${n}`, face: ui.face, x: cx, y: cy, smooth: false, paths: [{ closed: !!closed && pts.length > 2, pts: pts.map(([x, y]) => [Math.round((x - cx) * 100) / 100, Math.round((y - cy) * 100) / 100]) }] }));
   }
+  /* Lettering: new text goes in an empty panel at no more than 12 mm capitals. */
+  function addLettering() {
+    const el = SA.textElement('Lettering');
+    addArt(el, placeInPanel(el, 1.2) + '. Type your own words in the Text box');
+    const box = document.querySelector('.art-row.sel textarea');
+    if (box) { box.focus(); box.select(); }
+  }
+  // Drop loaded fonts that no lettering uses any more, so they don't fill the browser's storage.
+  function pruneFonts() {
+    const d = project.design;
+    d.fonts = (d.fonts || []).filter((f) => d.art.some((a) => a.kind === 'text' && a.font === f.id));
+  }
+  function loadFont(file, el) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = reader.result;
+      try { SF.parseFont(SF.base64Bytes(src)); } catch (err) { toast(`Could not use ${file.name}: ${err.message}.`); artRedraw(); return; }
+      const d = project.design;
+      d.fonts = d.fonts || [];
+      let f = d.fonts.find((x) => x.src && x.src.length === src.length && x.name === file.name.replace(/\.ttf$/i, ''));
+      if (!f) { f = { id: SA.newId(), name: file.name.replace(/\.ttf$/i, ''), src }; d.fonts.push(f); }
+      el.font = f.id;
+      pruneFonts();
+      update(); artRedraw();
+      toast(file.size > 3e6 ? `Using ${f.name}. It is a large font file, so it may not be kept in the browser: use Save project to keep it.` : `Using ${f.name}`);
+    };
+    reader.onerror = () => toast(`Could not read ${file.name}`);
+    reader.readAsDataURL(file);
+  }
   function removeArt(id) {
     const i = project.design.art.findIndex((a) => a.id === id);
     if (i < 0) return;
     const [gone] = project.design.art.splice(i, 1);
+    if (gone.kind === 'text') pruneFonts();
     if (ui.sel === id) ui.sel = null;
     update(); artRedraw();
     toast(`Removed ${gone.name}`);
@@ -5059,13 +6119,14 @@ void main() {
         h('button', { type: 'button', class: 'small', onclick: () => pickFile('.svg,image/svg+xml', importSVGFile) }, 'Import SVG'),
         h('button', { type: 'button', class: 'small', onclick: () => pickFile('image/*', importImageFile) }, 'Import image'),
         h('button', { type: 'button', class: 'small', onclick: startDraw }, 'Draw lines'),
+        h('button', { type: 'button', class: 'small', onclick: addLettering }, 'Add lettering'),
         motif));
       const art = project.design.art;
-      if (!art.length) wrap.append(h('div', { class: 'hint' }, 'No art yet. Add a motif, import an SVG or picture, or draw lines on the front view.'));
+      if (!art.length) wrap.append(h('div', { class: 'hint' }, 'No art yet. Add a motif or lettering, import an SVG or picture, or draw lines on the front view.'));
       art.forEach((el) => {
         const sel = el.id === ui.sel;
         const head = h('button', { type: 'button', class: 'art-head', 'aria-expanded': sel ? 'true' : 'false', onclick: () => selectArt(sel ? null : el.id, { show: !sel }) },
-          h('span', { class: 'nm' }, el.name), h('span', { class: 'face' }, `${el.face === 'back' ? 'back' : 'front'}${el.kind === 'image' ? (el.ref ? ', reference' : ', picture') : ''}`));
+          h('span', { class: 'nm' }, el.name), h('span', { class: 'face' }, `${el.face === 'back' ? 'back' : 'front'}${el.kind === 'image' ? (el.ref ? ', reference' : ', picture') : el.kind === 'text' ? ', lettering' : ''}`));
         const row = h('div', { class: 'art-row' + (sel ? ' sel' : '') }, head);
         if (sel) row.append(artProps(el));
         wrap.append(row);
@@ -5095,12 +6156,50 @@ void main() {
         num('Width', 'mm', () => nativeW() * el.scale, (v) => { if (v > 0) el.scale = v / nativeW(); }, 0.5),
         num('Turn', '°', () => el.rot || 0, (v) => { el.rot = v; }, 5)),
       h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Face'), face, chk('mirror', 'Mirror')),
+      el.kind === 'text' ? textProps(el, num) : null,
       el.kind === 'drawn' ? h('div', { class: 'fit-checks' }, chk('smooth', 'Smooth into curves')) : null,
       el.kind === 'image' ? h('div', { class: 'fit-checks' }, chk('ref', 'Tracing reference only (not exported)')) : null,
       P.length ? h('div', { class: 'row2' }, panelSel, h('button', { type: 'button', class: 'small', onclick: () => { if (SA.fitToPanel(model, project.design, el, +panelSel.value, 4)) { ui.face = 'front'; update(); artRedraw(); } } }, 'Fit to panel')) : null,
       h('div', { class: 'row2' },
         h('button', { type: 'button', class: 'small', onclick: () => { const c = JSON.parse(JSON.stringify(el)); c.id = SA.newId(); c.name = `${el.name} copy`; c.x += 15; c.y += 5; addArt(c); } }, 'Duplicate'),
         h('button', { type: 'button', class: 'small ghost', onclick: () => removeArt(el.id) }, 'Remove')));
+  }
+
+  function textProps(el, num) {
+    const fonts = project.design.fonts || [];
+    const text = h('textarea', { rows: 2, 'aria-label': `Text for ${el.name}`, spellcheck: 'false', oninput: (e) => {
+      const v = e.target.value;
+      if (el.name === el.text || el.name === (el.text || '').split('\n')[0] || !el.name) {
+        el.name = v.split('\n')[0] || 'Lettering';
+        const nm = document.querySelector('.art-row.sel .art-head .nm'), ni = document.querySelector('.art-row.sel .art-body > .inwrap input');
+        if (nm) nm.textContent = el.name;
+        if (ni) ni.value = el.name;
+      }
+      el.text = v; update();
+    }, onchange: () => artRedraw() });
+    text.value = el.text || '';
+    const font = h('select', { 'aria-label': `Font for ${el.name}`, onchange: (e) => {
+      const v = e.target.value;
+      if (v === '__load') { e.target.value = el.font || 'builtin'; pickFile('.ttf,font/ttf,application/x-font-ttf', (f) => loadFont(f, el)); return; }
+      el.font = v; pruneFonts(); update(); artRedraw();
+    } },
+      h('option', { value: 'builtin' }, 'Built-in capitals'),
+      fonts.map((f) => h('option', { value: f.id }, f.name + (f.src ? '' : ' (not loaded)'))),
+      h('option', { value: '__load' }, 'Load a font file (.ttf)…'));
+    const builtin = !el.font || el.font === 'builtin' || !fonts.some((f) => f.id === el.font);
+    font.value = builtin ? 'builtin' : el.font;
+    const style = h('select', { 'aria-label': `Letter style for ${el.name}`, onchange: (e) => { el.style = e.target.value; update(); artRedraw(); } },
+      h('option', { value: 'outline' }, 'Outlined letters'), h('option', { value: 'line' }, 'Single line'));
+    style.value = el.style === 'line' ? 'line' : 'outline';
+    const sc = () => el.scale || 1;
+    return h('div', { class: 'text-props' },
+      h('label', { class: 'mini' }, 'Text', text),
+      h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Font'), font),
+      builtin ? h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Style'), style) : null,
+      h('div', { class: 'fit-grid' },
+        num('Letter height', 'mm', () => SF.CAP * sc(), (v) => { if (v > 0) el.scale = v / SF.CAP; }, 0.5),
+        num('Letter spacing', 'mm', () => (el.spacing == null ? 2 : el.spacing) * sc(), (v) => { el.spacing = v / sc(); }, 0.25),
+        builtin && el.style !== 'line' ? num('Stroke width', 'mm', () => (el.weight || 1.2) * sc(), (v) => { if (v >= 0.2) el.weight = v / sc(); }, 0.1) : null));
   }
 
   /* ---------- canvas: pan and zoom ---------- */
@@ -5209,6 +6308,15 @@ void main() {
     else if (ui.view === 'design' && ui.drawMode) finishDraw(false);
   });
   document.addEventListener('keydown', (e) => {
+    const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+    if (mod && (k === 'z' || k === 'y') && !$('#guide').open) {
+      // Leave typing fields to the browser's own undo while they hold the focus.
+      const t = e.target, typing = t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/checkbox|radio|range|button|file/.test(t.type)));
+      if (typing) return;
+      e.preventDefault();
+      if (k === 'y' || e.shiftKey) redo(); else undo();
+      return;
+    }
     if (ui.view === 'photo' && e.key === 'Escape' && ui.measMode) { ui.measMode = null; render(); return; }
     if (ui.view !== 'design' || /input|select|textarea/i.test((e.target.tagName || ''))) return;
     if (ui.drawMode) {
@@ -5866,7 +6974,7 @@ void main() {
 
   /* ---------- top bar ---------- */
   $('#projName').addEventListener('input', (e) => { project.name = e.target.value; persist(); });
-  const replaceProject = (p, msg) => { project = p; ui.fitNext = true; buildInputs(); render(); persist(); if (msg) toast(msg); };
+  const replaceProject = (p, msg) => { if (hist.timer) commitChange(); project = p; ui.fitNext = true; buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.'); };
   $('#btnExample').addEventListener('click', () => { ui.sel = null; replaceProject(exampleProject(), 'Example loaded'); });
   $('#btnNew').addEventListener('click', () => {
     const p = SG.defaultProject();
@@ -5891,8 +6999,80 @@ void main() {
     e.target.value = '';
   });
 
+  $('#btnUndo').addEventListener('click', undo);
+  $('#btnRedo').addEventListener('click', redo);
+
+  /* ---------- guide ---------- */
+  const GUIDE_SEEN = 'scabbard-guide-seen';
+  function buildGuide() {
+    const nav = $('#guideNav'), text = $('#guideText');
+    if (text.childElementCount) return;
+    SU.SECTIONS.forEach((s) => {
+      nav.append(h('a', { href: `#g-${s.id}`, 'data-id': s.id, onclick: (e) => { e.preventDefault(); showSection(s.id); } }, s.title));
+      const sec = h('section', { id: `g-${s.id}`, 'data-id': s.id });
+      sec.innerHTML = `<h3>${s.title}</h3>${s.html}`;
+      text.append(sec);
+    });
+    // Links inside the text jump to other sections.
+    text.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#g-"]');
+      if (a) { e.preventDefault(); showSection(a.getAttribute('href').slice(3)); }
+    });
+    text.addEventListener('scroll', () => {
+      if (ui.guideJump) return;
+      const top = text.getBoundingClientRect().top + 40;
+      let cur = null;
+      text.querySelectorAll('section:not([hidden])').forEach((sec) => { if (sec.getBoundingClientRect().top <= top) cur = sec.dataset.id; });
+      markNav(cur || (text.querySelector('section:not([hidden])') || {}).dataset?.id);
+    });
+    $('#guideSearch').addEventListener('input', (e) => filterGuide(e.target.value));
+    $('#guideClose').addEventListener('click', () => $('#guide').close());
+    $('#guide').addEventListener('click', (e) => { if (e.target === $('#guide')) $('#guide').close(); });
+  }
+  function markNav(id) { $('#guideNav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.dataset.id === id ? 'true' : 'false')); }
+  function showSection(id) {
+    const sec = $('#guideText').querySelector(`section[data-id="${id}"]`);
+    if (!sec) return;
+    if (sec.hidden) { $('#guideSearch').value = ''; filterGuide(''); }
+    ui.guideJump = true;
+    $('#guideText').scrollTop = sec.offsetTop - $('#guideText').offsetTop;
+    markNav(id);
+    setTimeout(() => { ui.guideJump = false; }, 80);
+  }
+  function filterGuide(q) {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    let first = null, shown = 0;
+    $('#guideText').querySelectorAll('section').forEach((sec) => {
+      const hit = !words.length || words.every((w) => sec.textContent.toLowerCase().includes(w));
+      sec.hidden = !hit;
+      $('#guideNav').querySelector(`a[data-id="${sec.dataset.id}"]`).hidden = !hit;
+      if (hit) { shown++; if (!first) first = sec.dataset.id; }
+    });
+    let none = $('#guideText').querySelector('.g-none');
+    if (!shown) {
+      if (!none) { none = h('p', { class: 'g-none' }); $('#guideText').append(none); }
+      none.textContent = `Nothing in the guide matches "${q}". Try a shorter word, such as "stretch" or "chape".`;
+    } else if (none) none.remove();
+    $('#guideText').scrollTop = 0;
+    markNav(first);
+  }
+  function openGuide(id) {
+    buildGuide();
+    const dlg = $('#guide');
+    if (!dlg.open) dlg.showModal();
+    showSection(id || SU.forView(ui.view));
+    $('#guideText').focus({ preventScroll: true });
+    try { localStorage.setItem(GUIDE_SEEN, '1'); } catch (e) { /* private window */ }
+  }
+  $('#btnGuide').addEventListener('click', () => openGuide());
+
   buildInputs();
   setView('elevation');
+  hist.cur = snap();
+  syncUndo();
+  let seen = true;
+  try { seen = !!localStorage.getItem(GUIDE_SEEN); } catch (e) { /* private window */ }
+  if (!seen) openGuide('start');
 })();
 
 </script>
