@@ -518,6 +518,30 @@ dialog.pop .exp-dialog .unit { color: var(--ink-3); }
 .first-card button:not(.primary):hover { background: var(--paper-2); }
 .empty-note { margin: 0; color: var(--muted); font-size: var(--fs-ui); }
 
+/* ---------- suggested values and More settings ---------- */
+.field .lab { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sugg { display: inline-flex; }
+.sugg-q { width: 16px; height: 16px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--seam-hi); background: transparent; color: var(--muted); font-size: var(--fs-small); line-height: 14px; font-weight: 600; cursor: help; }
+.sugg:hover .sugg-q, .sugg:focus-within .sugg-q { border-color: var(--brass); color: var(--brass); background: transparent; }
+.sugg-pop { display: none; position: absolute; z-index: 30; top: 100%; left: 0; width: 250px; max-width: calc(100vw - 32px); margin-top: 0; padding: 10px 12px; border: 1px solid var(--seam-hi); border-radius: var(--r); background: var(--hide-3); color: var(--text); font-size: var(--fs-ui); line-height: 1.45; box-shadow: 0 8px 24px var(--shadow); }
+/* A bridge over the gap so the pointer can move onto the buttons. */
+.sugg-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.sugg:hover .sugg-pop, .sugg:focus-within .sugg-pop { display: grid; gap: 6px; }
+.sugg-pop .sv { font-weight: 600; color: var(--brass-hi); }
+.sugg-pop .sv.mine { color: var(--ok); }
+.sugg-pop p { margin: 0; color: var(--text); }
+.sugg-pop p.using { color: var(--muted); }
+.sugg-pop .row { display: flex; gap: 6px; flex-wrap: wrap; }
+details.more { margin: 2px 0 4px; border-top: 1px dashed var(--seam); }
+details.more > summary { cursor: pointer; padding: 8px 0 4px; color: var(--muted); font-size: var(--fs-ui); list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "›"; display: inline-block; width: 12px; transition: transform .15s; }
+details.more[open] > summary::before { transform: rotate(90deg); }
+details.more > summary:hover { color: var(--text); }
+details.more > .fields { padding-top: 4px; }
+@media (prefers-reduced-motion: reduce) { details.more > summary::before { transition: none; } }
+.shop h4 { margin: 4px 0 0; font-size: var(--fs-ui); color: var(--ink-2); }
+
 </style>
 </head>
 <body>
@@ -4482,26 +4506,36 @@ ${groups}
    * The maker's own equipment and habits. Every new project, and the example, starts from these;
    * each project can still change its own copy in the sidebar. Shared by every project, like the library. */
   const PREF_FIELDS = [
-    { key: 'bedW', path: 'core.bedW', label: 'Laser bed width', unit: 'mm', step: 10, hint: 'The longest way across the bed' },
-    { key: 'bedH', path: 'core.bedH', label: 'Laser bed depth', unit: 'mm', step: 10, hint: 'Front to back' },
-    { key: 'stitchPitch', path: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'From one stitch hole to the next' },
+    { key: 'bedW', path: 'core.bedW', label: 'Laser bed width', unit: 'mm', step: 10, hint: 'The longest way across the bed', section: 'Laser' },
+    { key: 'bedH', path: 'core.bedH', label: 'Laser bed depth', unit: 'mm', step: 10, hint: 'Front to back', section: 'Laser' },
+    { key: 'kerf', path: 'core.kerf', label: 'Laser kerf', unit: 'mm', step: 0.01, hint: 'Measure it on a test cut', section: 'Laser' },
+    { key: 'stock', path: 'core.stock', label: 'Spacer sheets you stock', unit: 'mm', type: 'text', hint: 'Comma separated, e.g. 1.5, 3, 4, 6', section: 'Core' },
+    { key: 'dowelD', path: 'core.dowelD', label: 'Pin diameter', unit: 'mm', step: 0.1, hint: 'The alignment pins you use', section: 'Core' },
+    { key: 'printZ', path: 'core.printZ', label: 'Printer build height', unit: 'mm', step: 10, hint: 'The tallest piece your printer makes', section: 'Core' },
+    { key: 'stitchPitch', path: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'From one stitch hole to the next', section: 'Stitching' },
+    { key: 'holeD', path: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1, hint: 'Your iron or punch', section: 'Stitching' },
   ];
   const getPath = (o, path) => path.split('.').reduce((a, k) => (a ? a[k] : undefined), o);
   const setPath = (o, path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
   const PREF_DEFAULTS = (() => { const d = G.defaultProject(), o = {}; PREF_FIELDS.forEach((f) => { o[f.key] = getPath(d, f.path); }); return o; })();
-  const goodPref = (v) => Number.isFinite(+v) && +v > 0;
+  // A number must be above 0; a list of sheets must hold at least one such number.
+  const goodPref = (v, f) => (f && f.type === 'text'
+    ? String(v || '').split(/[\s,;]+/).some((x) => Number.isFinite(+x) && +x > 0)
+    : v !== '' && v !== null && Number.isFinite(+v) && +v > 0);
+  const prefValue = (v, f) => (f.type === 'text' ? String(v).trim() : +v);
+  const prefField = (k) => PREF_FIELDS.find((f) => f.key === k);
   function prefs() {
     let saved = {};
     try {
       saved = typeof localStorage === 'undefined' ? memory.prefs || {} : JSON.parse(localStorage.getItem(KEYS.prefs)) || {};
     } catch (e) { saved = {}; }
     const o = {};
-    PREF_FIELDS.forEach((f) => { o[f.key] = goodPref(saved[f.key]) ? +saved[f.key] : PREF_DEFAULTS[f.key]; });
+    PREF_FIELDS.forEach((f) => { o[f.key] = goodPref(saved[f.key], f) ? prefValue(saved[f.key], f) : PREF_DEFAULTS[f.key]; });
     return o;
   }
   function setPrefs(changes) {
     const o = prefs();
-    Object.keys(changes || {}).forEach((k) => { if (k in o && goodPref(changes[k])) o[k] = +changes[k]; });
+    Object.keys(changes || {}).forEach((k) => { const f = prefField(k); if (f && goodPref(changes[k], f)) o[k] = prefValue(changes[k], f); });
     if (typeof localStorage === 'undefined') memory.prefs = o;
     else try { localStorage.setItem(KEYS.prefs, JSON.stringify(o)); } catch (e) { return null; }
     return o;
@@ -4509,7 +4543,62 @@ ${groups}
   // Copy your workshop's values into a project. Returns the project.
   function applyPrefs(p, o = prefs()) { PREF_FIELDS.forEach((f) => setPath(p, f.path, o[f.key])); return p; }
   // The settings where this project differs from your workshop.
-  function prefsDiffer(p, o = prefs()) { return PREF_FIELDS.filter((f) => +getPath(p, f.path) !== o[f.key]); }
+  function prefsDiffer(p, o = prefs()) {
+    return PREF_FIELDS.filter((f) => (f.type === 'text'
+      ? String(getPath(p, f.path)).replace(/\s+/g, '') !== String(o[f.key]).replace(/\s+/g, '')
+      : +getPath(p, f.path) !== o[f.key]));
+  }
+
+  /* ---------- suggested values ----------
+   * Fields whose number is a starting value rather than a measurement or a matter of taste. The
+   * suggestion is the app's own starting value (or yours, for the Your workshop fields), with the
+   * reason the Guide and Checks already give, and, where the calibration log has results, yours. */
+  const SUGGEST = {
+    'fit.clearW': { why: 'Room for an easy draw. Under 0.3 mm will likely bind once the leather is wet-formed.', log: 'clearW' },
+    'fit.clearT': { why: 'This mostly decides how firmly the scabbard grips. Under 0.2 mm will likely bind.', log: 'clearT' },
+    'fit.mouthGap': { why: 'The scabbard starts this far down the blade, so the cross does not sit hard on the mouth.' },
+    'fit.tipClear': { why: 'Extra channel past the point, so the point never bottoms out.' },
+    'core.rail': { why: 'Wood beside each blade edge. With alignment pins it needs to be at least 2 mm wider than the pin.' },
+    'core.faceT': { why: 'The sheet over each face of the blade. It must stay thicker than the face skin at the tip.' },
+    'core.faceMin': { why: 'How thin each face skin is sanded at the tip. It must stay under the face skin thickness.' },
+    'core.shellWall': { why: 'Carved walls under 1.5 mm are fragile; printed walls under 1.6 mm crack easily.' },
+    'core.tipBlock': { why: 'Solid core past the channel protects the point and gives the chape something to grip.' },
+    'core.jointLen': { why: 'How far each printed piece slides into the next. A longer joint is stronger but needs more height.' },
+    'core.jointClear': { why: 'The gap in each printed joint, for glue and print tolerance.' },
+    'core.dowelSpacing': { why: 'Pins this far apart along the core keep the layers lined up while the glue sets.' },
+    'fittings.clear': { why: 'Added all round to the finished leather size, so metal fittings slide on.' },
+    'leather.stretch': { why: 'A common starting figure for veg-tan, which usually stretches 1 to 6%. This is the one number the maths cannot know: cut a test strip, wet and wrap it, and log the seam on the Workshop tab to find yours.', log: 'stretch' },
+    'leather.finish': { why: 'What dye, finish and wax add to each surface. It goes into the fittings\' inside sizes so the metal still slides on.' },
+    'leather.trim': { why: 'Extra leather outside the fit line, to trim off after forming. Under 2 mm leaves no room for error.' },
+    'leather.flange': { why: 'How far each edge stands out from the back on a flange seam.' },
+    'leather.stitchOffset': { why: 'How far the line of holes sits in from the seam edge.' },
+    'leather.stitchStart': { why: 'Where the back stitching starts below the mouth.' },
+    'leather.topFold': { why: 'Leather left above the mouth to turn down inside it.' },
+    'leather.tipExtra': { why: 'Leather left past the end of the core, to close over the tip.' },
+    'belt.angle': { why: 'About 20 to 40 degrees suits wearing it on foot. Over 55 it rides almost flat, which suits horseback.' },
+    'design.bg.clear': { why: '1 mm suits most bevellers.' },
+  };
+  PREF_FIELDS.forEach((f) => { SUGGEST[f.path] = { workshop: f.key }; });
+  /* The suggestion for one field: { value, why, from: 'start' | 'workshop', mine: your own value with a note } or null. */
+  function suggest(path, p, opts = {}) {
+    const s = SUGGEST[path];
+    if (!s) return null;
+    if (s.workshop) {
+      const o = opts.prefs || prefs(), v = o[s.workshop], set = String(v) !== String(PREF_DEFAULTS[s.workshop]);
+      return { value: v, from: 'workshop', why: set ? 'Your own, from Your workshop on the Workshop tab. Every new project starts with it.'
+        : 'The app\'s starting value. Set your own once in Your workshop on the Workshop tab, and every new project starts with it.' };
+    }
+    const out = { value: getPath(G.defaultProject(), path), from: 'start', why: s.why };
+    const log = opts.log || read('log');
+    if (s.log === 'stretch') {
+      const sg = suggestion(log, getPath(p, 'leather.t'), getPath(p, 'leather.name'));
+      if (sg.n) out.mine = { value: Math.round(sg.stretch * 10) / 10, note: `Your calibration log, from ${sg.basis}.` };
+    } else if (s.log) {
+      const adv = clearanceAdvice(log);
+      if (adv && adv.good && Number.isFinite(adv[s.log])) out.mine = { value: Math.round(adv[s.log] * 100) / 100, note: `Your calibration log: the median of ${adv.good} good fit${adv.good === 1 ? '' : 's'}.` };
+    }
+    return out;
+  }
 
   /* ---------- sword library ---------- */
   function swordEntry(p, o = {}) {
@@ -5061,7 +5150,7 @@ ${groups}
     return { swords: add('library', o.library), results: add('log', o.log), prefs: hadPrefs };
   }
 
-  const L = { today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
+  const L = { today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else root.SL = L;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5808,6 +5897,8 @@ ${fig('screen', 'The parts of the screen.')}
 ${fields([
   ['Left: measurements and settings', 'Only the settings for the tab you are on: the Sword and Fit groups on Side view, the Design group on Design, and so on. Click a group\'s title to fold it away. The <b>?</b> beside a title opens this guide at that group.'],
   ['Fold a panel away', 'The <b>‹</b> at the top of the settings and the <b>›</b> beside Key numbers fold that side to a thin strip, so the drawing gets the room. Click the strip (<b>Settings</b> or <b>Results</b>) to open it again. The app remembers which sides you folded. <b>Show me</b> in this guide opens the settings again if it needs them.'],
+  ['More settings', 'Each group shows the fields a first build needs. The rest are folded under <b>More settings</b>, with the number of them, already filled in with working values. Open it to change them. <b>Show me</b> and Checks\' <b>Go to</b> open it for you. The app remembers which you leave open.'],
+  ['The ? beside a field', 'Fields with a suggested value have a small <b>?</b>. Hover over it (or tab to it) to see the suggestion and why. Where your calibration log has results, it shows yours too, such as your own wet stretch. If the field differs, a <b>Use</b> button puts that value in. Measurements like blade length and leather thickness have no <b>?</b>: only you can supply them. Choices of style, like the border, have none either.'],
   ['Show all settings', 'At the top of the left side. Shows every group at once, in the order of the job: Sword, Fit, Core, Fittings, Suspension, Risers, Leather and Design. Click it again to go back to just the tab\'s own groups. The app remembers your choice.'],
   ['Middle: drawings', 'The four numbered steps along the top follow the job, and under them are that step\'s tabs, which choose what is drawn. A step opens on the tab you last used in it. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
   ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings, each with a <b>Go to</b> link to the setting that fixes it. <b>Export</b> holds the paper size, <b>Everything for this job</b> and the job sheet. Each tab\'s own files are under the <b>Export</b> button at the right of its bar.'],
@@ -5916,17 +6007,17 @@ ${fields([
   ['Face skin thickness', 'Laminate only. The sheet over each face of the blade.'],
   ['Sand the faces thinner towards the tip', 'Laminate only. The face skins are sanded down along the length, so the scabbard slims towards the point.'],
   ['Face skin at the tip', 'How thin each face skin ends up at the tip when sanding thinner.'],
-  ['Spacer sheets you stock', 'The sheet thicknesses you have, separated by commas. The tool picks the smallest mix of these that is at least as thick as the thickest point of the blade (plus clearance and lining).'],
+  ['Spacer sheets you stock', 'The sheet thicknesses you have, separated by commas. The tool picks the smallest mix of these that is at least as thick as the thickest point of the blade (plus clearance and lining). New projects start with yours from Your workshop on the Workshop tab.'],
   ['Wall over the blade faces', 'Carved and printed cores. The thickness of core left over each face of the blade.'],
   ['Solid tip block', 'The length of solid core beyond the end of the channel. It protects the point and gives the chape something to grip.'],
   ['Width at the very tip', 'How wide the rounded end of the core is.'],
-  ['Laser kerf', 'The width the laser burns away. Parts are drawn half a kerf oversize so they come out at the true size. Measure it on a test cut.'],
-  ['Printer build height', 'Printed only. The tallest piece your printer can make. Pieces stand mouth-end down, so the core is split into pieces no taller than this.'],
+  ['Laser kerf', 'The width the laser burns away. Parts are drawn half a kerf oversize so they come out at the true size. Measure it on a test cut. New projects start with yours from Your workshop on the Workshop tab.'],
+  ['Printer build height', 'Printed only. The tallest piece your printer can make. Pieces stand mouth-end down, so the core is split into pieces no taller than this. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Joint length', 'Printed only. How far each piece\'s sleeve slides into the next.'],
   ['Joint clearance', 'Printed only. The gap in each joint, for glue and print tolerance.'],
   ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers. New projects start with your own bed from the Workshop tab.'],
   ['Holes for alignment pins', 'Laminate only. Cuts matching holes in every layer so pins line the stack up while it is glued.'],
-  ['Pin diameter and spacing', 'The size of the pins you use and how far apart the holes are along the core.'],
+  ['Pin diameter and spacing', 'The size of the pins you use and how far apart the holes are along the core. New projects start with your pin diameter from Your workshop on the Workshop tab.'],
 ])}`,
     },
     {
@@ -5944,7 +6035,7 @@ ${fields([
   ['Flange width, each side', 'Flange seam only. How far each edge stands out from the back.'],
   ['Stitch spacing', 'The distance between stitch holes. New projects start with your own spacing from the Workshop tab; change it here for this project only.'],
   ['Stitch line from the seam', 'How far the line of holes sits in from the seam edge.'],
-  ['Stitch hole size', 'The diameter of the holes for the laser to cut or for you to punch.'],
+  ['Stitch hole size', 'The diameter of the holes for the laser to cut or for you to punch. New projects start with yours from Your workshop on the Workshop tab.'],
   ['First stitch below the mouth', 'Where the back stitching starts.'],
   ['Fold-over at the mouth', 'Leather left above the mouth to turn down inside it.'],
   ['Extra past the tip', 'Leather left beyond the end of the core, to close over the tip.'],
@@ -6183,10 +6274,11 @@ for its open edges.</p>`,
       html: `
 <h4>Your workshop</h4>
 <p>Your own equipment and habits. Every new project, <b>Start blank</b> and the example start with these, so you
-set them once. Each project can still change its own in the sidebar, for example a one-off stitch spacing.</p>
+set them once. In the sidebar they sit under <b>More settings</b>, and their <b>?</b> shows your value. Each project can still change its own in the sidebar, for example a one-off stitch spacing.</p>
 ${fields([
-  ['Your laser bed width and depth', 'The size of your laser\'s bed. Laminate core layers longer than this are cut in pieces.'],
-  ['Your stitch spacing', 'Your usual distance between stitch holes.'],
+  ['Laser: bed width, depth and kerf', 'The size of your laser\'s bed, and the width it burns away. Laminate core layers longer than the bed are cut in pieces.'],
+  ['Core: spacer sheets, pin diameter, printer height', 'The spacer thicknesses you keep, the alignment pins you use, and the tallest piece your 3D printer makes.'],
+  ['Stitching: spacing and hole size', 'Your usual distance between stitch holes, and the size your iron or punch makes.'],
   ['Use my workshop settings here', 'Shown when the open project differs from your workshop, for example one made before you set them. It copies yours into this project. Undo takes it back.'],
 ])}
 <h4>This job</h4>
@@ -6450,12 +6542,19 @@ ${fields([
     b.push(rect(0, 36, 160, H - 36, { fill: side }));
     b.push(rect(0, 36, 160, 24, { fill: dark }), text(10, 52, 'Settings for this tab', { size: 8.5, fill: '#9aa094' }));
     let y = 78;
-    [['Risers', 2], ['Leather', 6]].forEach(([g, n]) => {
+    // Each group shows the fields a first build needs; a field with a suggested value has a small ?,
+    // and the rest fold under More settings.
+    [['Risers', 1, -1], ['Leather', 4, 2]].forEach(([g, n, q]) => {
       b.push(text(12, y, g, { fill: LIGHT, bold: true, size: 11.5 }), circ(146, y - 4, 7, { stroke: '#6a7468' }), text(146, y - 0.5, '?', { a: 'middle', size: 9.5, fill: LIGHT }));
       y += 12;
-      for (let i = 0; i < n; i++) { b.push(rect(12, y + 2, 64, 5, { fill: '#4a544a', rx: 2 }), rect(92, y - 3, 58, 15, { fill: fld, rx: 3 })); y += 19; }
+      for (let i = 0; i < n; i++) {
+        b.push(rect(12, y + 2, 64, 5, { fill: '#4a544a', rx: 2 }), rect(92, y - 3, 58, 15, { fill: fld, rx: 3 }));
+        if (i === q) b.push(circ(84, y + 4.5, 4.5, { stroke: brass }), text(84, y + 7.5, '?', { a: 'middle', size: 7, fill: brass, bold: true }));
+        y += 19;
+      }
       y += 8;
     });
+    b.push(line([[12, y - 4], [150, y - 4]], { stroke: '#3f483f', dash: '2 2' }), text(12, y + 9, '›  More settings (8)', { size: 9, fill: '#9aa094' }));
     // Middle: the steps, that step's tabs, the tab's own bar, the drawing and the status line.
     b.push(rect(168, 36, 344, 44, { fill: '#252b25' }));
     let sx = 176;
@@ -6494,8 +6593,9 @@ ${fields([
     b.push(line([[300, 80], [312, 147]], { stroke: LEAD }), pill(316, 156, "That step's tabs"));
     b.push(line([[400, 56], [400, 117]], { stroke: LEAD }), pill(400, 126, 'Steps of the job, in order'));
     b.push(line([[482, 98], [500, 98], [500, 177]], { stroke: LEAD }), pill(430, 186, 'That tab\'s own controls'));
-    b.push(line([[146, 132], [190, 196]], { stroke: brass }), pill(250, 210, 'The ? opens the guide\nat that group'));
-    b.push(pill(80, 300, 'Only the settings\nfor this tab'));
+    b.push(line([[146, 113], [190, 196]], { stroke: brass }), pill(250, 210, 'The ? opens the guide\nat that group'));
+    b.push(line([[84, 176], [84, 238]], { stroke: brass }), pill(80, 250, 'A field\'s ? shows its\nsuggested value'));
+    b.push(pill(80, 300, 'The rest are under\nMore settings'));
     b.push(pill(340, 262, 'The drawing: scroll to zoom, drag to pan'));
     b.push(line([[330, 343], [330, 318]], { stroke: LEAD }), pill(330, 310, 'Pointer position and colour key'));
     b.push(line([[348, 19], [372, 19]], { stroke: LEAD }), pill(300, 20, 'Undo and redo'));
@@ -6843,7 +6943,7 @@ ${fields([
   }
   let project = load();
   let model = null;
-  const ui = { measMode: null, measBusy: false, measHide: false, prevStations: null, view: 'elevation', lastInStep: { measure: 'elevation', build: 'section', leather: 'leather', workshop: 'numbers' }, ...(() => { try { const u = JSON.parse(localStorage.getItem('scabbard-ui-v1') || '{}'); return { allGroups: !!u.allGroups, hideLeft: !!u.hideLeft, hideRight: !!u.hideRight }; } catch (e) { return { allGroups: false, hideLeft: false, hideRight: false }; } })(), selX: 100, sheet: 'all', hidden: {}, vb: null, fitNext: true, face: 'front', sel: null, drawMode: false, draft: null, hover: null, g3: null, g3key: null };
+  const ui = { measMode: null, measBusy: false, measHide: false, prevStations: null, view: 'elevation', lastInStep: { measure: 'elevation', build: 'section', leather: 'leather', workshop: 'numbers' }, ...(() => { try { const u = JSON.parse(localStorage.getItem('scabbard-ui-v1') || '{}'); return { allGroups: !!u.allGroups, hideLeft: !!u.hideLeft, hideRight: !!u.hideRight, moreOpen: u.moreOpen && typeof u.moreOpen === 'object' ? u.moreOpen : {} }; } catch (e) { return { allGroups: false, hideLeft: false, hideRight: false, moreOpen: {} }; } })(), selX: 100, sheet: 'all', hidden: {}, vb: null, fitNext: true, face: 'front', sel: null, drawMode: false, draft: null, hover: null, g3: null, g3key: null };
 
   const getPath = (p) => p.split('.').reduce((o, k) => (o ? o[k] : undefined), project);
   const setPath = (p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], project)[last] = v; };
@@ -6937,25 +7037,25 @@ ${fields([
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const GROUPS = [
     { title: 'Sword', views: ['elevation', 'photo', 'shop'], note: 'measure with calipers', fields: [
-      { p: 'sword.name', label: 'Sword', type: 'text', wide: true },
+      { p: 'sword.name', key: true, label: 'Sword', type: 'text', wide: true },
       { photoLink: true },
-      { p: 'sword.bladeLength', label: 'Blade length', unit: 'mm', hint: 'Underside of the cross to the point' },
-      { p: 'sword.section', label: 'Blade cross-section', type: 'select', options: SG.BLADE_SECTIONS },
+      { p: 'sword.bladeLength', key: true, label: 'Blade length', unit: 'mm', hint: 'Underside of the cross to the point' },
+      { p: 'sword.section', key: true, label: 'Blade cross-section', type: 'select', options: SG.BLADE_SECTIONS },
       { p: 'sword.guardSpan', label: 'Cross width', unit: 'mm', hint: 'Only used for the side view' },
       { p: 'sword.guardHeight', label: 'Cross depth at the blade', unit: 'mm' },
       { stations: true },
     ] },
     { title: 'Fit', views: ['elevation', 'section'], note: 'room around the blade', fields: [
-      { p: 'fit.clearW', label: 'Edge clearance, each side', unit: 'mm', step: 0.05 },
-      { p: 'fit.clearT', label: 'Face clearance, each side', unit: 'mm', step: 0.05 },
+      { p: 'fit.clearW', key: true, label: 'Edge clearance, each side', unit: 'mm', step: 0.05 },
+      { p: 'fit.clearT', key: true, label: 'Face clearance, each side', unit: 'mm', step: 0.05 },
       { p: 'fit.lining', label: 'Lining thickness', unit: 'mm', step: 0.1, hint: 'Felt or fleece on each inside face. 0 for none.' },
       { p: 'fit.mouthGap', label: 'Gap below the cross', unit: 'mm', step: 0.5 },
       { p: 'fit.tipClear', label: 'Room past the point', unit: 'mm', step: 0.5 },
     ] },
     { title: 'Core', views: ['core', 'section'], note: 'wood or ply sleeve', fields: [
-      { p: 'core.method', label: 'Construction', type: 'select', options: SG.METHODS },
-      { p: 'core.shape', label: 'Outside cross-section', type: 'select', options: shapeOpts },
-      { p: 'core.customN', label: 'Roundness', step: 0.1, hint: '2 is an ellipse, 4 is boxy', when: (p) => p.core.shape === 'custom' },
+      { p: 'core.method', key: true, label: 'Construction', type: 'select', options: SG.METHODS },
+      { p: 'core.shape', key: true, label: 'Outside cross-section', type: 'select', options: shapeOpts },
+      { p: 'core.customN', key: true, label: 'Roundness', step: 0.1, hint: '2 is an ellipse, 4 is boxy', when: (p) => p.core.shape === 'custom' },
       { p: 'core.rail', label: 'Edge wall width', unit: 'mm', step: 0.5, hint: 'Wood beside each blade edge' },
       { p: 'core.faceT', label: 'Face skin thickness', unit: 'mm', step: 0.1, when: lam },
       { p: 'core.taperOuter', label: 'Sand the faces thinner towards the tip', type: 'check', when: lam },
@@ -6968,7 +7068,7 @@ ${fields([
       { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Pieces print standing up, mouth end down', when: printed },
       { p: 'core.jointLen', label: 'Joint length', unit: 'mm', step: 1, hint: 'Each piece has a sleeve that slides into the next', when: printed },
       { p: 'core.jointClear', label: 'Joint clearance', unit: 'mm', step: 0.05, when: printed },
-      { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', hint: 'New projects start with your own bed, set on the Workshop tab', when: lam },
+      { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', when: lam },
       { p: 'core.bedH', label: 'Laser bed depth', unit: 'mm', when: lam },
       { p: 'core.dowels', label: 'Holes for alignment pins', type: 'check', when: lam },
       { p: 'core.dowelD', label: 'Pin diameter', unit: 'mm', step: 0.1, when: (p) => lam(p) && p.core.dowels },
@@ -6979,11 +7079,11 @@ ${fields([
       { fittings: true },
     ] },
     { title: 'Suspension', views: ['belt'], note: 'belt straps or lacing', fields: [
-      { p: 'belt.on', label: 'Plan a belt suspension', type: 'check' },
-      { p: 'belt.style', label: 'Style', type: 'select', options: SL.BELT_STYLES, when: (p) => p.belt.on },
-      { p: 'belt.upper', label: 'Upper band, from the mouth', unit: 'mm', hint: 'Centre of the band', when: straps },
-      { p: 'belt.upper', label: 'Belt crosses at, from the mouth', unit: 'mm', hint: 'Where the middle of the belt crosses the scabbard', when: wrapped },
-      { p: 'belt.lower', label: 'Lower band, from the mouth', unit: 'mm', when: (p) => straps(p) && p.belt.style === 'two' },
+      { p: 'belt.on', key: true, label: 'Plan a belt suspension', type: 'check' },
+      { p: 'belt.style', key: true, label: 'Style', type: 'select', options: SL.BELT_STYLES, when: (p) => p.belt.on },
+      { p: 'belt.upper', key: true, label: 'Upper band, from the mouth', unit: 'mm', hint: 'Centre of the band', when: straps },
+      { p: 'belt.upper', key: true, label: 'Belt crosses at, from the mouth', unit: 'mm', hint: 'Where the middle of the belt crosses the scabbard', when: wrapped },
+      { p: 'belt.lower', key: true, label: 'Lower band, from the mouth', unit: 'mm', when: (p) => straps(p) && p.belt.style === 'two' },
       { p: 'belt.angle', label: 'Lean from vertical', unit: 'deg', hint: 'About 20 to 40 on foot', when: (p) => p.belt.on },
       { p: 'belt.drop', label: 'Mouth below the belt', unit: 'mm', when: straps },
       { p: 'belt.beltW', label: 'Belt width', unit: 'mm', when: (p) => p.belt.on },
@@ -7003,14 +7103,14 @@ ${fields([
       { p: 'risers.widen', label: 'Widen the pattern over each riser', type: 'check', hint: 'Adds the extra leather the riser needs round the scabbard. Untick if you stretch it over.', when: (p) => p.risers.items.length > 0 },
     ] },
     { title: 'Leather', views: ['leather', 'section', 'shop'], note: 'wet-formed wrap', fields: [
-      { p: 'leather.name', label: 'Leather', type: 'text', wide: true, hint: 'Hide and tannage, e.g. veg-tan shoulder. The calibration log matches on this.' },
-      { p: 'leather.t', label: 'Leather thickness', unit: 'mm', step: 0.1 },
-      { p: 'leather.stretch', label: 'Wet stretch', unit: '%', step: 0.5, hint: 'How far cased leather stretches round the core. Calibrate with a test strip.' },
+      { p: 'leather.name', key: true, label: 'Leather', type: 'text', wide: true, hint: 'Hide and tannage, e.g. veg-tan shoulder. The calibration log matches on this.' },
+      { p: 'leather.t', key: true, label: 'Leather thickness', unit: 'mm', step: 0.1 },
+      { p: 'leather.stretch', key: true, label: 'Wet stretch', unit: '%', step: 0.5, hint: 'How far cased leather stretches round the core. Calibrate with a test strip.' },
       { p: 'leather.finish', label: 'Dye and finish build-up', unit: 'mm', step: 0.05, hint: 'Per surface. Adds to the sizes the jeweller needs.' },
       { p: 'leather.trim', label: 'Trim margin, each edge', unit: 'mm', step: 0.5 },
-      { p: 'leather.seam', label: 'Back seam', type: 'select', options: { butted: 'Butted, closing stitch', flange: 'Flange, edges stitched together' } },
-      { p: 'leather.flange', label: 'Flange width, each side', unit: 'mm', step: 0.5, when: (p) => p.leather.seam === 'flange' },
-      { p: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'New projects start with your own, set on the Workshop tab' },
+      { p: 'leather.seam', key: true, label: 'Back seam', type: 'select', options: { butted: 'Butted, closing stitch', flange: 'Flange, edges stitched together' } },
+      { p: 'leather.flange', key: true, label: 'Flange width, each side', unit: 'mm', step: 0.5, when: (p) => p.leather.seam === 'flange' },
+      { p: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5 },
       { p: 'leather.stitchOffset', label: 'Stitch line from the seam', unit: 'mm', step: 0.5 },
       { p: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1 },
       { p: 'leather.stitchStart', label: 'First stitch below the mouth', unit: 'mm', step: 1 },
@@ -7018,16 +7118,16 @@ ${fields([
       { p: 'leather.tipExtra', label: 'Extra past the tip', unit: 'mm', step: 1 },
     ] },
     { title: 'Design', views: ['design', '3d'], note: 'tooling and art', fields: [
-      { p: 'design.border.on', label: 'Border lines along the edges', type: 'check' },
+      { p: 'design.border.on', key: true, label: 'Border lines along the edges', type: 'check' },
       { p: 'design.border.inset', label: 'Border in from the edge', unit: 'mm', step: 0.5, hint: 'Measured on the leather, round the curve', when: (p) => p.design.border.on },
       { p: 'design.border.second', label: 'Second border line', type: 'check', when: (p) => p.design.border.on },
       { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
       { p: 'design.border.panels', label: 'Panels with a border', type: 'text', hint: 'Panel numbers, e.g. 1, 3-5. Leave empty for every panel.', when: (p) => p.design.border.on },
       { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
-      { p: 'design.dividers', label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
-      { p: 'design.color', label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
-      { p: 'design.bg.on', label: 'Tooled background', type: 'check' },
-      { p: 'design.bg.style', label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
+      { p: 'design.dividers', key: true, label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
+      { p: 'design.color', key: true, label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
+      { p: 'design.bg.on', key: true, label: 'Tooled background', type: 'check' },
+      { p: 'design.bg.style', key: true, label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
       { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
       { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
       { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.bg.on },
@@ -7042,7 +7142,19 @@ ${fields([
     fieldEls.length = 0;
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
-      g.fields.forEach((f) => box.append(f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.photoLink ? photoLink() : fieldEl(f)));
+      const make = (f) => (f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.photoLink ? photoLink() : fieldEl(f));
+      // The fields a first build needs stay in view; the rest, already filled in, fold under More settings.
+      const more = g.fields.filter((f) => f.p && !f.key);
+      const moreBox = h('div', { class: 'fields' });
+      g.fields.forEach((f) => (more.includes(f) ? moreBox : box).append(make(f)));
+      if (more.length) {
+        const d = h('details', { class: 'more', 'data-more': g.title, open: !!(ui.moreOpen || {})[g.title] },
+          h('summary', {}, 'More settings ', h('span', { class: 'n' })), moreBox);
+        d.addEventListener('toggle', () => { ui.moreOpen = Object.assign({}, ui.moreOpen, { [g.title]: d.open }); saveUiPrefs(); });
+        // Keep the art list last in the Design group, after the fold.
+        const art = box.querySelector(':scope > .art-list, :scope > [data-art-editor]');
+        if (art) box.insertBefore(d, art); else box.append(d);
+      }
       const help = h('button', { type: 'button', class: 'g-help', title: `What the ${g.title} fields mean`, 'aria-label': `Guide to the ${g.title} fields`,
         onclick: (e) => { e.preventDefault(); e.stopPropagation(); openGuide(SU.forGroup(g.title)); } }, '?');
       root.append(h('details', { class: 'group', open: true, 'data-group': g.title }, h('summary', {}, g.title, h('small', {}, g.note), help), box));
@@ -7069,7 +7181,7 @@ ${fields([
     if (own.length) bar.append(h('button', { type: 'button', class: 'small', 'aria-pressed': all ? 'true' : 'false',
       onclick: () => { ui.allGroups = !ui.allGroups; saveUiPrefs(); syncGroups(); } }, all ? `Only ${name}` : 'Show all settings'));
   }
-  function saveUiPrefs() { try { localStorage.setItem('scabbard-ui-v1', JSON.stringify({ allGroups: !!ui.allGroups, hideLeft: !!ui.hideLeft, hideRight: !!ui.hideRight })); } catch (e) { /* storage off: the choice lasts this visit */ } }
+  function saveUiPrefs() { try { localStorage.setItem('scabbard-ui-v1', JSON.stringify({ allGroups: !!ui.allGroups, hideLeft: !!ui.hideLeft, hideRight: !!ui.hideRight, moreOpen: ui.moreOpen || {} })); } catch (e) { /* storage off: the choice lasts this visit */ } }
 
   /* Either side panel folds to a thin strip so the drawing gets the room. The choice is remembered. */
   function syncPanels() {
@@ -7107,7 +7219,7 @@ ${fields([
           oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { setPath(f.p, v); update(); } } });
       }
       el = h('div', { class: 'field' + (f.wide ? ' wide' : '') },
-        h('label', { for: id }, f.label),
+        h('div', { class: 'lab' }, h('label', { for: id }, f.label), suggestEl(f, input)),
         h('div', { class: 'inwrap' }, input, f.unit ? h('span', { class: 'unit' }, f.unit) : null),
         f.hint ? h('div', { class: 'hint' }, f.hint) : null);
     }
@@ -7115,8 +7227,44 @@ ${fields([
     return el;
   }
 
+  /* A small ? beside a field with a suggested value. Hovering it, or tabbing to it, shows the suggestion,
+   * why, your own value from the calibration log when there is one, and a button to use either. */
+  function suggestEl(f, input) {
+    if (!SL.SUGGEST[f.p]) return null;
+    const pop = h('div', { class: 'sugg-pop', role: 'tooltip', id: `sg-${f.p.replace(/\./g, '-')}` });
+    const unit = f.unit ? (f.unit === '%' ? '%' : ` ${f.unit}`) : '';
+    const use = (v) => {
+      setPath(f.p, v);
+      input.value = v;
+      update();
+      fill();
+      toast(`${f.label}: ${v}${unit}`);
+    };
+    const fill = () => {
+      const sg = SL.suggest(f.p, project);
+      const cur = getPath(f.p), same = (v) => String(v).replace(/\s+/g, '') === String(cur).replace(/\s+/g, '');
+      pop.innerHTML = '';
+      pop.append(h('div', { class: 'sv' }, `${sg.from === 'workshop' ? 'Your workshop' : 'Suggested'}: ${sg.value}${unit}`), h('p', {}, sg.why));
+      if (sg.mine) pop.append(h('div', { class: 'sv mine' }, `Yours: ${sg.mine.value}${unit}`), h('p', {}, sg.mine.note));
+      const btns = [];
+      if (sg.mine && !same(sg.mine.value)) btns.push(h('button', { type: 'button', class: 'small primary', onclick: () => use(sg.mine.value) }, `Use ${sg.mine.value}${unit}`));
+      if (!same(sg.value)) btns.push(h('button', { type: 'button', class: 'small', onclick: () => use(sg.value) }, `Use ${sg.value}${unit}`));
+      if (btns.length) pop.append(h('div', { class: 'row' }, btns));
+      else pop.append(h('p', { class: 'using' }, 'This project uses it.'));
+    };
+    const wrap = h('span', { class: 'sugg', onmouseenter: fill, onfocusin: fill },
+      h('button', { type: 'button', class: 'sugg-q', 'aria-label': `Suggested value for ${f.label}`, 'aria-describedby': pop.id }, '?'), pop);
+    return wrap;
+  }
+
   function syncVisibility() {
     fieldEls.forEach(({ f, el }) => { el.hidden = f.when ? !f.when(project) : false; });
+    // Each More settings fold counts the fields it holds that apply now, and hides when there are none.
+    document.querySelectorAll('#inputs details.more').forEach((d) => {
+      const n = [...d.querySelectorAll(':scope > .fields > .field')].filter((e) => !e.hidden).length;
+      d.hidden = !n;
+      d.querySelector('summary .n').textContent = `(${n})`;
+    });
   }
 
   /* Blade stations: distance from the cross, width, thickness. */
@@ -7840,7 +7988,7 @@ ${fields([
   }
 
   function artEditor() {
-    const wrap = h('div', { class: 'field wide' });
+    const wrap = h('div', { class: 'field wide', 'data-art-editor': '' });
     const draw = () => {
       wrap.innerHTML = '';
       const motif = h('select', { 'aria-label': 'Add a motif', onchange: (e) => { const k = e.target.value; e.target.value = ''; if (!k) return; const el = SA.motifElement(k); addArt(el, el.along ? placeAlong(el) : placeInPanel(el)); } },
@@ -8779,14 +8927,17 @@ ${fields([
     const sbtn = (label, fn, primary) => h('button', { type: 'button', class: 'small' + (primary ? ' primary' : ''), onclick: fn }, label);
     const refresh = () => { box.querySelectorAll('input,select,textarea').forEach((e) => e.blur()); renderShop(); checks(); };
 
-    // Your workshop: the maker's own bed size and stitch spacing, the start for every new project.
+    // Your workshop: the maker's own equipment and habits, the start for every new project.
     const mine = SL.prefs(), differ = SL.prefsDiffer(project, mine);
     const prefIn = (f) => h('div', { class: 'inwrap' },
-      h('input', { type: 'number', min: 0, step: f.step, value: mine[f.key], 'aria-label': `Your ${f.label.toLowerCase()}`,
+      h('input', { type: f.type === 'text' ? 'text' : 'number', min: f.type === 'text' ? undefined : 0, step: f.step, value: mine[f.key], 'aria-label': `Your ${f.label.toLowerCase()}`,
         onchange: (e) => {
-          const v = parseFloat(e.target.value);
-          if (!(v > 0)) { toast(`${f.label} must be more than 0 ${f.unit}.`); e.target.value = SL.prefs()[f.key]; return; }
-          SL.setPrefs({ [f.key]: v });
+          const before = SL.prefs()[f.key], after = SL.setPrefs({ [f.key]: e.target.value });
+          if (!after || String(after[f.key]) === String(before) && String(e.target.value).trim() !== String(before)) {
+            toast(f.type === 'text' ? `${f.label}: list at least one sheet thickness in mm, e.g. 1.5, 3, 4.` : `${f.label} must be more than 0 ${f.unit}.`);
+            e.target.value = before;
+            return;
+          }
           refresh();
         } }),
       h('span', { class: 'unit' }, f.unit));
@@ -8797,18 +8948,19 @@ ${fields([
       toast('This project now uses your workshop settings');
       refresh();
     };
-    // "a 600 × 400 mm laser bed and 4 mm stitch spacing": the bed reads as one size.
+    // "laser bed 600 × 400 mm, laser kerf 0.15 mm and stitch spacing 4 mm": the bed reads as one size.
     const differText = () => {
       const keys = differ.map((f) => f.key), parts = [];
-      if (keys.includes('bedW') || keys.includes('bedH')) parts.push(`a ${getPath('core.bedW')} × ${getPath('core.bedH')} mm laser bed`);
-      differ.filter((f) => f.key !== 'bedW' && f.key !== 'bedH').forEach((f) => parts.push(`${getPath(f.path)} ${f.unit} ${f.label.toLowerCase()}`));
-      return parts.join(' and ');
+      if (keys.includes('bedW') || keys.includes('bedH')) parts.push(`laser bed ${getPath('core.bedW')} × ${getPath('core.bedH')} mm`);
+      differ.filter((f) => f.key !== 'bedW' && f.key !== 'bedH').forEach((f) => parts.push(`${f.label.toLowerCase()} ${getPath(f.path)} ${f.unit}`));
+      return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
     };
+    const sections = [...new Set(SL.PREF_FIELDS.map((f) => f.section))];
     box.append(h('section', {}, h('h3', {}, 'Your workshop'),
-      h('p', {}, 'Your own laser bed and stitch spacing. Every new project and the example start with these. Each project can still change its own in the sidebar. Kept in this browser for every project, and in the workshop file.'),
-      h('div', { class: 'sgrid' }, SL.PREF_FIELDS.map((f) => field(f.label, prefIn(f), f.hint))),
+      h('p', {}, 'Your own equipment and habits. Set them once: every new project and the example start with these. Each project can still change its own under More settings in the sidebar. Kept in this browser for every project, and in the workshop file.'),
+      sections.flatMap((sec) => [h('h4', {}, sec), h('div', { class: 'sgrid' }, SL.PREF_FIELDS.filter((f) => f.section === sec).map((f) => field(f.label, prefIn(f), f.hint)))]),
       differ.length ? h('div', { class: 'suggest' },
-        h('span', {}, `This project uses ${differText()}.`),
+        h('span', {}, `This project has its own ${differText()}.`),
         sbtn('Use my workshop settings here', useMine)) : h('p', { class: 'ok-note' }, 'This project uses your workshop settings.')));
 
     // Job
@@ -9045,13 +9197,15 @@ ${fields([
     if (!it) return;
     $('#guide').close();
     if (ui.hideLeft) setPanels(false);
-    let det = it.el.closest('details');
+    let det = it.el.closest('details.group');
     if (det && det.hidden) {
       const g = GROUPS.find((x) => x.title === det.dataset.group);
       if (g && g.views && g.views.length) setView(g.views[0]); // a group's first tab is its main one
-      det = it.el.closest('details');
+      det = it.el.closest('details.group');
     }
     if (det) det.open = true;
+    const fold = it.el.closest('details.more');
+    if (fold) fold.open = true;
     if (it.el.hidden) {
       const box = det || it.el;
       box.scrollIntoView({ block: 'start', behavior: 'smooth' });
