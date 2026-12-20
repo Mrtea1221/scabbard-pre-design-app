@@ -713,6 +713,8 @@ details.more > .fields { padding-top: 4px; }
         dowels: true,
         dowelD: 2,
         dowelSpacing: 150,
+        printX: 220,
+        printY: 220,
         printZ: 250,
         jointLen: 10,
         jointClear: 0.2,
@@ -4512,7 +4514,9 @@ ${groups}
     { key: 'kerf', path: 'core.kerf', label: 'Laser kerf', unit: 'mm', step: 0.01, hint: 'Measure it on a test cut', section: 'Laser' },
     { key: 'stock', path: 'core.stock', label: 'Spacer sheets you stock', unit: 'mm', type: 'text', hint: 'Comma separated, e.g. 1.5, 3, 4, 6', section: 'Core' },
     { key: 'dowelD', path: 'core.dowelD', label: 'Pin diameter', unit: 'mm', step: 0.1, hint: 'The alignment pins you use', section: 'Core' },
-    { key: 'printZ', path: 'core.printZ', label: 'Printer build height', unit: 'mm', step: 10, hint: 'The tallest piece your printer makes', section: 'Core' },
+    { key: 'printX', path: 'core.printX', label: 'Printer bed width', unit: 'mm', step: 10, hint: 'Left to right', section: '3D printer' },
+    { key: 'printY', path: 'core.printY', label: 'Printer bed depth', unit: 'mm', step: 10, hint: 'Front to back', section: '3D printer' },
+    { key: 'printZ', path: 'core.printZ', label: 'Printer build height', unit: 'mm', step: 10, hint: 'The tallest piece your printer makes', section: '3D printer' },
     { key: 'stitchPitch', path: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'From one stitch hole to the next', section: 'Stitching' },
     { key: 'holeD', path: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1, hint: 'Your iron or punch', section: 'Stitching' },
   ];
@@ -5393,22 +5397,75 @@ ${groups}
 
   const shiftTris = (tris, dx, dy, dz) => tris.map(([nx, ny, nz, A, B, C]) => [nx, ny, nz, [A[0] + dx, A[1] + dy, A[2] + dz], [B[0] + dx, B[1] + dy, B[2] + dz], [C[0] + dx, C[1] + dy, C[2] + dz]]);
 
-  /* The buck plus a 4 mm gauge ring for each open edge, side by side on the bed. */
-  function fittingSet(m, fd) {
-    const buck = fittingBuck(m, fd);
-    const bb = bounds(buck);
-    const out = shiftTris(buck, -bb.x0, 0, -bb.z0);
-    let x = bb.x1 - bb.x0 + 10;
-    ['top', 'bottom'].forEach((w) => {
-      if (w === 'bottom' && fd.closesTip) return;
-      const e = w === 'top' ? fd.top : fd.bottom;
-      for (const t of gaugeRing(m, fd, w, [x + (e.inW + 10) / 2, 0, 0])) out.push(t);
-      x += e.inW + 18;
+  /* ---------- fitting your printer's bed ----------
+   * Sizes are worked out from the same sections the meshes use, without building them. */
+  const bedOf = (m) => ({ X: G.num(m.p.core.printX, 220), Y: G.num(m.p.core.printY, 220), Z: G.num(m.p.core.printZ, 250) });
+  // Fits flat on the bed one way round or turned a quarter turn.
+  const fitsBed = (w, d, bed) => (w <= bed.X && d <= bed.Y) || (w <= bed.Y && d <= bed.X);
+
+  function buckSize(m, fd) {
+    const f = fd.f, a = Math.max(0, f.x0 - 10), b = Math.min(m.capStart - m.z0, f.x1 + 10);
+    let W = 0, T = 0;
+    zSamples(m, a, b, 1.5).forEach((x) => {
+      const inZone = x >= f.x0 - 1e-6 && x <= f.x1 + 1e-6, edge = Math.abs(x - f.x0) < 1e-6 || Math.abs(x - f.x1) < 1e-6;
+      [inZone, edge ? !inZone : inZone].forEach((z) => { const [w, t] = finishedSize(m, fd, x, z); W = Math.max(W, w); T = Math.max(T, t); });
+    });
+    return { W, T, H: b - a };
+  }
+
+  /* Where the buck and its gauge rings go: in one row, or the rings in a second row if one row is
+   * too wide for the bed. fits is false when neither suits, and the export then gives two files. */
+  const GAP = 10;
+  function setLayout(m, fd) {
+    const bed = bedOf(m), buck = buckSize(m, fd);
+    const rings = ['top', 'bottom'].filter((w) => !(w === 'bottom' && fd.closesTip)).map((w) => ({ which: w, W: fd[w].inW + 10, T: fd[w].inT + 10 }));
+    const ringsW = rings.reduce((t, r) => t + r.W, 0) + GAP * Math.max(0, rings.length - 1), ringsT = Math.max(0, ...rings.map((r) => r.T));
+    const one = { rows: 1, W: buck.W + (rings.length ? GAP + ringsW : 0), D: Math.max(buck.T, ringsT) };
+    const two = { rows: 2, W: Math.max(buck.W, ringsW), D: buck.T + (rings.length ? GAP + ringsT : 0) };
+    const pick = [one, two].find((l) => fitsBed(l.W, l.D, bed));
+    return Object.assign({}, pick || one, { fits: !!pick, buck, rings, bed });
+  }
+
+  /* The buck plus a 4 mm gauge ring for each open edge, laid out for the bed.
+   * part 'buck' or 'rings' gives one of them alone. */
+  function fittingSet(m, fd, part) {
+    const lay = setLayout(m, fd), out = [];
+    let x = 0;
+    if (part !== 'rings') {
+      const buck = fittingBuck(m, fd), bb = bounds(buck);
+      shiftTris(buck, -bb.x0, 0, -bb.z0).forEach((t) => out.push(t));
+      if (lay.rows === 1 && !part) x = lay.buck.W + GAP;
+    }
+    let y = lay.rows === 2 && !part ? lay.buck.T / 2 + GAP + Math.max(...lay.rings.map((r) => r.T)) / 2 : 0;
+    // Rings on their own that are too wide in a row go one above the other.
+    const ringsW = lay.rings.reduce((t, r) => t + r.W, 0) + GAP * Math.max(0, lay.rings.length - 1);
+    const stack = part === 'rings' && !fitsBed(ringsW, Math.max(0, ...lay.rings.map((r) => r.T)), lay.bed);
+    if (part !== 'buck') lay.rings.forEach((r, i) => {
+      if (stack && i) y += lay.rings[i - 1].T / 2 + GAP + r.T / 2;
+      gaugeRing(m, fd, r.which, [(stack ? 0 : x) + r.W / 2, y, 0]).forEach((t) => out.push(t));
+      x += r.W + GAP;
     });
     return out;
   }
 
-  const M = { N, outerLoop, innerLoop, sweep, toSTL, bounds, printSegments, printedSegment, printedCore, fittingBuck, gaugeRing, fittingSet };
+  /* Checks against your printer: the printed core's widest section, and each fitting's buck. */
+  function printWarnings(m) {
+    const out = [], bed = bedOf(m), sz = (a, b) => `${Math.round(a)} × ${Math.round(b)} mm`, bedTxt = sz(bed.X, bed.Y);
+    if (m.printed) {
+      let W = 0, T = 0;
+      zSamples(m, 0, m.coreLen, 5).forEach((x) => { const z = x + m.z0; W = Math.max(W, 2 * m.ho(z)); T = Math.max(T, m.to(z)); });
+      if (!fitsBed(W, T, bed)) out.push({ level: 'error', text: `The printed core is ${sz(W, T)} at its widest, too big to stand on your ${bedTxt} printer bed.`, fix: 'core.printX' });
+    }
+    m.fittings.forEach((f) => {
+      const lay = setLayout(m, m.fittingData(f)), name = f.name || 'fitting';
+      if (lay.buck.H > bed.Z) out.push({ level: 'warn', text: `The ${name} buck is ${Math.round(lay.buck.H)} mm tall, more than your ${bed.Z} mm build height. Cut it in two in your slicer and glue it.`, fix: 'core.printZ' });
+      if (!fitsBed(lay.buck.W, lay.buck.T, bed)) out.push({ level: 'warn', text: `The ${name} buck is ${sz(lay.buck.W, lay.buck.T)} across, too big for your ${bedTxt} printer bed.`, fix: 'core.printX' });
+      else if (!lay.fits) out.push({ level: 'info', text: `The ${name} buck and its gauge rings need ${sz(lay.W, lay.D)} together, more than your ${bedTxt} printer bed, so the Jeweller pack gives them as two files.`, fix: 'core.printX' });
+    });
+    return out;
+  }
+
+  const M = { N, outerLoop, innerLoop, sweep, toSTL, bounds, printSegments, printedSegment, printedCore, fittingBuck, gaugeRing, fittingSet, setLayout, printWarnings };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else root.SM = M;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6013,7 +6070,8 @@ ${fields([
   ['Solid tip block', 'The length of solid core beyond the end of the channel. It protects the point and gives the chape something to grip.'],
   ['Width at the very tip', 'How wide the rounded end of the core is.'],
   ['Laser kerf', 'The width the laser burns away. Parts are drawn half a kerf oversize so they come out at the true size. Measure it on a test cut. New projects start with yours from Your workshop on the Workshop tab.'],
-  ['Printer build height', 'Printed only. The tallest piece your printer can make. Pieces stand mouth-end down, so the core is split into pieces no taller than this. New projects start with yours from Your workshop on the Workshop tab.'],
+  ['Printer bed width and depth', 'Shown when something goes to the 3D printer: a printed core, or a forming buck for a metal fitting. Checks warns if a piece is too big for the bed, either way round. A buck and its gauge rings are laid out to fit: side by side, or the rings in a second row. If they still don\'t fit together, the Jeweller pack gives them as two files. New projects start with yours from Your workshop on the Workshop tab.'],
+  ['Printer build height', 'The tallest piece your printer can make. Core pieces stand mouth-end down, so the core is split into pieces no taller than this. Checks warns if a fitting\'s buck is taller. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Joint length', 'Printed only. How far each piece\'s sleeve slides into the next.'],
   ['Joint clearance', 'Printed only. The gap in each joint, for glue and print tolerance.'],
   ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers. New projects start with your own bed from the Workshop tab.'],
@@ -6275,7 +6333,7 @@ ${fields([
 <p>What the jeweller needs for each metal fitting: inside sizes, full-size sections, and the flat sheet to cut. Leather
 pieces aren't shown here; they are on the Leather pattern tab. The <b>Jeweller pack</b> under this tab's Export puts it all in one
 PDF, and each fitting has a <b>Buck STL</b>: the exact finished shape to print and form the metal over, with gauge rings
-for its open edges.</p>`,
+for its open edges, laid out to fit your printer\'s bed. If they can\'t fit together, there is a <b>Buck STL</b> and a <b>Rings STL</b>.</p>`,
     },
     {
       id: 'shop', title: 'Workshop tab', views: ['shop'],
@@ -6285,7 +6343,8 @@ for its open edges.</p>`,
 set them once. In the sidebar they sit under <b>More settings</b>, and their <b>?</b> shows your value. Each project can still change its own in the sidebar, for example a one-off stitch spacing.</p>
 ${fields([
   ['Laser: bed width, depth and kerf', 'The size of your laser\'s bed, and the width it burns away. Laminate core layers longer than the bed are cut in pieces.'],
-  ['Core: spacer sheets, pin diameter, printer height', 'The spacer thicknesses you keep, the alignment pins you use, and the tallest piece your 3D printer makes.'],
+  ['Core: spacer sheets and pin diameter', 'The spacer thicknesses you keep and the alignment pins you use.'],
+  ['3D printer: bed width, depth and build height', 'The size your printer can make, for the printed core and the fitting bucks.'],
   ['Stitching: spacing and hole size', 'Your usual distance between stitch holes, and the size your iron or punch makes.'],
   ['Use my workshop settings here', 'Shown when the open project differs from your workshop, for example one made before you set them. It copies yours into this project. Undo takes it back.'],
 ])}
@@ -7104,6 +7163,8 @@ ${fields([
   const wrapped = (p) => p.belt.on && p.belt.style === 'wrap';
   const straps = (p) => p.belt.on && p.belt.style !== 'wrap';
   const printed = (p) => p.core.method === 'printed';
+  // Something goes to the 3D printer: a printed core, or a forming buck for a metal fitting.
+  const prints = (p) => printed(p) || (p.fittings.items || []).some((it) => it.material !== 'leather' && +it.length > 0.5);
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const GROUPS = [
     { title: 'Sword', views: ['elevation', 'photo', 'shop'], note: 'measure with calipers', fields: [
@@ -7135,7 +7196,9 @@ ${fields([
       { p: 'core.tipBlock', label: 'Solid tip block', unit: 'mm', step: 1 },
       { p: 'core.endWidth', label: 'Width at the very tip', unit: 'mm', step: 0.5 },
       { p: 'core.kerf', label: 'Laser kerf', unit: 'mm', step: 0.01, when: (p) => !printed(p) },
-      { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Pieces print standing up, mouth end down', when: printed },
+      { p: 'core.printX', label: 'Printer bed width', unit: 'mm', when: prints },
+      { p: 'core.printY', label: 'Printer bed depth', unit: 'mm', when: prints },
+      { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Core pieces print standing up, mouth end down', when: prints },
       { p: 'core.jointLen', label: 'Joint length', unit: 'mm', step: 1, hint: 'Each piece has a sleeve that slides into the next', when: printed },
       { p: 'core.jointClear', label: 'Joint clearance', unit: 'mm', step: 0.05, when: printed },
       { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', when: lam },
@@ -8579,6 +8642,7 @@ ${fields([
     const order = { error: 0, warn: 1, info: 2 };
     const extra = [];
     if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
+    if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
     if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
     const list = !model.measured ? model.warnings.filter((w) => w.level === 'error')
@@ -8901,12 +8965,14 @@ ${fields([
 
     if (model.fittings.length) {
       const jPDF = () => jewellerPDF(undefined, 'jeweller-pack'), shSVG = () => fileSVG(sheetsDrawing(), 'fitting-sheets', 'Fitting flat sheets'), shDXF = () => fileDXF(sheetsDrawing(), 'fitting-sheets');
-      const buck = (f) => () => fileSTL(SM.fittingSet(model, model.fittingData(f)), `${slug(f.name)}-buck`, `${f.name} buck`);
+      const buck = (f, part) => () => fileSTL(SM.fittingSet(model, model.fittingData(f), part), `${slug(f.name)}-${part === 'rings' ? 'gauge-rings' : 'buck'}`, `${f.name} ${part === 'rings' ? 'gauge rings' : 'buck'}`);
+      // A buck and its rings that will not fit your printer's bed together come as two files.
+      const stl = (f) => (SM.setLayout(model, model.fittingData(f)).fits ? [['Buck STL', buck(f)]] : [['Buck STL', buck(f, 'buck')], ['Rings STL', buck(f, 'rings')]]);
       sets.push({ id: 'jeweller', title: 'Jeweller pack', tabs: ['fittings'],
         note: 'Sizes and full-size sections for every fitting, plus the flat sheet. Each fitting also has a forming buck to print: the exact finished shape, with gauge rings for its open edges.',
         buttons: [['Jeweller PDF', jPDF, true], ['Flat sheets SVG', shSVG], ['DXF', shDXF]],
-        list: model.fittings.map((f) => [f.name, [['PDF', () => jewellerPDF(f, `${slug(f.name)}-sizes`)], ['Buck STL', buck(f)]]]),
-        bundle: [['jeweller', jPDF], ['jeweller', shSVG], ['jeweller', shDXF]].concat(model.fittings.map((f) => ['jeweller', buck(f)])) });
+        list: model.fittings.map((f) => [f.name, [['PDF', () => jewellerPDF(f, `${slug(f.name)}-sizes`)]].concat(stl(f))]),
+        bundle: [['jeweller', jPDF], ['jeweller', shSVG], ['jeweller', shDXF]].concat(...model.fittings.map((f) => stl(f).map(([, fn]) => ['jeweller', fn]))) });
     }
     if (project.belt.on) {
       const bp = () => SL.beltDrawing(model, project.belt, { diagram: false }).d;
