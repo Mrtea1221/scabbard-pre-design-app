@@ -81,6 +81,11 @@ button.ghost { background: transparent; }
 .side { border-left: 1px solid var(--seam); }
 
 /* ---------- inputs ---------- */
+.for-tab {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  padding: 8px 14px; background: var(--hide); border-bottom: 1px solid var(--seam); color: var(--muted); font-size: 12.5px;
+}
+.for-tab button[aria-pressed="true"] { border-color: var(--brass); }
 details.group { border-bottom: 1px solid var(--seam); }
 details.group > summary {
   list-style: none; cursor: pointer; padding: 12px 16px 10px;
@@ -127,7 +132,21 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 
 /* ---------- stage ---------- */
 .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--hide); }
-.tabs { display: flex; gap: 2px; padding: 10px 14px 0; border-bottom: 1px solid var(--seam); overflow-x: auto; scrollbar-width: none; }
+/* Steps of the job, then the tabs for that step. */
+.steps { display: flex; align-items: center; gap: 4px; padding: 10px 14px 0; }
+.steps button {
+  display: flex; align-items: center; gap: 7px; background: transparent; border: 0; border-radius: var(--r);
+  padding: 5px 10px 5px 6px; color: var(--muted); font-weight: 600;
+}
+.steps button + button::before { content: "›"; color: var(--seam); font-weight: 400; margin: 0 6px 0 -6px; font-size: 16px; }
+.steps button:hover { color: var(--text); }
+.steps .n {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid var(--seam); font-size: 12px; font-weight: 600;
+}
+.steps button[aria-current="step"] { color: var(--text); }
+.steps button[aria-current="step"] .n { background: var(--brass); border-color: var(--brass); color: var(--hide); }
+.tabs { display: flex; gap: 2px; padding: 6px 14px 0; border-bottom: 1px solid var(--seam); overflow-x: auto; scrollbar-width: none; }
 .tabs button {
   background: transparent; border: 1px solid transparent; border-bottom: 0;
   border-radius: var(--r) var(--r) 0 0; padding: 7px 14px; color: var(--muted);
@@ -432,18 +451,24 @@ button.claude { border-color: var(--brass); }
   <aside class="inputs" id="inputs" aria-label="Measurements and settings"></aside>
 
   <section class="stage" aria-label="Drawing">
-    <div class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-view="photo">Photo</button>
-      <button role="tab" data-view="elevation">Side view</button>
-      <button role="tab" data-view="section">Cross-section</button>
-      <button role="tab" data-view="core">Core parts</button>
-      <button role="tab" data-view="leather">Leather pattern</button>
-      <button role="tab" data-view="design">Design</button>
-      <button role="tab" data-view="fittings">Fittings</button>
-      <button role="tab" data-view="3d">3D preview</button>
-      <button role="tab" data-view="belt">Suspension</button>
-      <button role="tab" data-view="numbers">Numbers</button>
-      <button role="tab" data-view="shop">Workshop</button>
+    <nav class="steps" id="steps" aria-label="Steps of the job">
+      <button type="button" data-step="measure"><span class="n">1</span>Measure</button>
+      <button type="button" data-step="build"><span class="n">2</span>Build</button>
+      <button type="button" data-step="leather"><span class="n">3</span>Leather and design</button>
+      <button type="button" data-step="workshop"><span class="n">4</span>Workshop</button>
+    </nav>
+    <div class="tabs" role="tablist" id="tabs" aria-label="Drawings for this step">
+      <button role="tab" data-step="measure" data-view="photo">Photo</button>
+      <button role="tab" data-step="measure" data-view="elevation">Side view</button>
+      <button role="tab" data-step="build" data-view="section">Cross-section</button>
+      <button role="tab" data-step="build" data-view="core">Core parts</button>
+      <button role="tab" data-step="build" data-view="fittings">Fittings</button>
+      <button role="tab" data-step="build" data-view="belt">Suspension</button>
+      <button role="tab" data-step="leather" data-view="leather">Leather pattern</button>
+      <button role="tab" data-step="leather" data-view="design">Design</button>
+      <button role="tab" data-step="leather" data-view="3d">3D preview</button>
+      <button role="tab" data-step="workshop" data-view="numbers">Numbers</button>
+      <button role="tab" data-step="workshop" data-view="shop">Workshop</button>
     </div>
     <div class="toolbar" id="toolbar"></div>
     <div class="canvas-wrap" id="canvasWrap">
@@ -5630,7 +5655,7 @@ distances along the scabbard are measured from the mouth.</p>
 anything. When you're ready, choose <b>Start blank</b> at the top and enter your own sword, or keep the example and
 change its numbers.</p>
 <p>The pictures in this guide are drawn from the example sword by the app itself. Beside each setting the guide
-explains, <b>Show me</b> closes the guide and points at that setting in the sidebar.</p>
+explains, <b>Show me</b> closes the guide and points at that setting on the left, opening a tab that uses it if needed.</p>
 <p>Your work is kept in this browser as you go. To keep a job safely, or to move it to another computer, use
 <b>Save project</b>. See <a href="#g-saving">Saving, projects and undo</a>.</p>`,
     },
@@ -5640,9 +5665,17 @@ explains, <b>Show me</b> closes the guide and points at that setting in the side
 <p>The window has three columns.</p>
 ${fig('screen', 'The parts of the screen.')}
 ${fields([
-  ['Left: measurements and settings', 'Grouped by Sword, Fit, Core, Leather, Design, Suspension, Risers and Fittings. Click a group\'s title to fold it away. The <b>?</b> beside a title opens this guide at that group.'],
-  ['Middle: drawings', 'The tabs along the top choose what is drawn. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
+  ['Left: measurements and settings', 'Only the settings for the tab you are on: the Sword and Fit groups on Side view, the Design group on Design, and so on. Click a group\'s title to fold it away. The <b>?</b> beside a title opens this guide at that group.'],
+  ['Show all settings', 'At the top of the left side. Shows every group at once, in the order of the job: Sword, Fit, Core, Fittings, Suspension, Risers, Leather and Design. Click it again to go back to just the tab\'s own groups. The app remembers your choice.'],
+  ['Middle: drawings', 'The four numbered steps along the top follow the job, and under them are that step\'s tabs, which choose what is drawn. A step opens on the tab you last used in it. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
   ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings. <b>Export</b> makes the files to print, laser or send.'],
+])}
+<h4>The steps and their tabs</h4>
+${fields([
+  ['1 Measure', '<b>Photo</b> and <b>Side view</b>. Settings: Sword and Fit.'],
+  ['2 Build', '<b>Cross-section</b>, <b>Core parts</b>, <b>Fittings</b> and <b>Suspension</b>. Settings: Fit, Core, Leather (on Cross-section), Fittings and Suspension.'],
+  ['3 Leather and design', '<b>Leather pattern</b>, <b>Design</b> and <b>3D preview</b>. Settings: Leather, Risers and Design.'],
+  ['4 Workshop', '<b>Numbers</b>, which shows every group, and <b>Workshop</b>, with the Sword and Leather groups beside the sword library and calibration log.'],
 ])}
 <h4>Moving round a drawing</h4>
 ${fields([
@@ -5664,7 +5697,7 @@ ${fields([
     {
       id: 'workflow', title: 'Working through a scabbard',
       html: `
-<p>This is the order that wastes the least time and material.</p>
+<p>This is the order that wastes the least time and material. The four steps along the top of the drawing follow it.</p>
 ${fig('workflow', 'The order of work. Each job you log after forming improves the stretch for the next.')}
 <ol>
   <li><b>Measure the sword.</b> Blade length and a width and thickness every 50 to 100 mm, in the Sword group. A photo can give the widths: see <a href="#g-photo">Measuring from a photo</a>.</li>
@@ -6251,29 +6284,37 @@ ${fields([
     b.push(text(14, 23, 'Scabbard Pre-Design', { fill: brass, bold: true, size: 13 }));
     const btn = (x, w, s, hi) => rect(x, 9, w, 19, { fill: hi ? brass : '#343c34', rx: 4 }) + text(x + w / 2, 22, s, { a: 'middle', size: 10, fill: hi ? dark : LIGHT });
     b.push(btn(372, 40, 'Undo'), btn(416, 40, 'Redo'), btn(462, 44, 'Guide'), btn(512, 66, 'Open project'), btn(584, 84, 'Save project', true));
-    // Sidebar.
+    // Sidebar: the groups for the tab on show (Leather pattern), under the "Settings for" bar.
     b.push(rect(0, 36, 160, H - 36, { fill: side }));
-    let y = 54;
-    [['Sword', 3], ['Fit', 2], ['Core', 2], ['Leather', 2], ['Design', 1]].forEach(([g, n]) => {
+    b.push(rect(0, 36, 160, 24, { fill: dark }), text(10, 52, 'Settings for this tab', { size: 8.5, fill: '#9aa094' }));
+    let y = 78;
+    [['Risers', 2], ['Leather', 6]].forEach(([g, n]) => {
       b.push(text(12, y, g, { fill: LIGHT, bold: true, size: 11.5 }), circ(146, y - 4, 7, { stroke: '#6a7468' }), text(146, y - 0.5, '?', { a: 'middle', size: 9.5, fill: LIGHT }));
       y += 12;
       for (let i = 0; i < n; i++) { b.push(rect(12, y + 2, 64, 5, { fill: '#4a544a', rx: 2 }), rect(92, y - 3, 58, 15, { fill: fld, rx: 3 })); y += 19; }
       y += 8;
     });
-    // Middle: tabs, the tab's own bar, the drawing and the status line.
-    b.push(rect(168, 36, 344, 22, { fill: '#252b25' }));
-    let tx = 176;
-    ['Photo', 'Side view', 'Section', 'Core parts', 'Leather pattern', 'Design'].forEach((t) => {
-      const w = t.length * 5.3 + 4, on = t === 'Leather pattern';
-      b.push(text(tx, 51, t, { size: 9.5, fill: on ? LIGHT : '#9aa094', bold: on }));
-      if (on) b.push(rect(tx - 2, 55, w, 2.5, { fill: brass }));
-      tx += w + 8;
+    // Middle: the steps, that step's tabs, the tab's own bar, the drawing and the status line.
+    b.push(rect(168, 36, 344, 44, { fill: '#252b25' }));
+    let sx = 176;
+    [['1', 'Measure'], ['2', 'Build'], ['3', 'Leather and design'], ['4', 'Workshop']].forEach(([n, t]) => {
+      const on = n === '3';
+      b.push(circ(sx + 6, 47, 6, on ? { fill: brass } : { stroke: '#5b655b' }), text(sx + 6, 50, n, { a: 'middle', size: 8, fill: on ? dark : '#9aa094', bold: true }));
+      b.push(text(sx + 16, 50.5, t, { size: 9.5, fill: on ? LIGHT : '#9aa094', bold: true }));
+      sx += 16 + t.length * 5.2 + 14;
     });
-    b.push(rect(168, 60, 344, 22, { fill: '#2a312a' }));
-    [[176, 46], [228, 56], [290, 40], [460, 44]].forEach(([x, w]) => b.push(rect(x, 65, w, 12, { fill: '#3e483e', rx: 3 })));
-    b.push(rect(168, 84, 344, 246, { fill: card }));
-    for (let gx = 188; gx < 512; gx += 24) b.push(line([[gx, 84], [gx, 330]], { stroke: '#dde0d6' }));
-    for (let gy = 100; gy < 330; gy += 24) b.push(line([[168, gy], [512, gy]], { stroke: '#dde0d6' }));
+    let tx = 176;
+    ['Leather pattern', 'Design', '3D preview'].forEach((t) => {
+      const w = t.length * 5.3 + 4, on = t === 'Leather pattern';
+      b.push(text(tx, 73, t, { size: 9.5, fill: on ? LIGHT : '#9aa094', bold: on }));
+      if (on) b.push(rect(tx - 2, 77, w, 2.5, { fill: brass }));
+      tx += w + 10;
+    });
+    b.push(rect(168, 82, 344, 20, { fill: '#2a312a' }));
+    [[176, 46], [228, 56], [290, 40], [460, 44]].forEach(([x, w]) => b.push(rect(x, 86, w, 12, { fill: '#3e483e', rx: 3 })));
+    b.push(rect(168, 104, 344, 226, { fill: card }));
+    for (let gx = 188; gx < 512; gx += 24) b.push(line([[gx, 104], [gx, 330]], { stroke: '#dde0d6' }));
+    for (let gy = 120; gy < 330; gy += 24) b.push(line([[168, gy], [512, gy]], { stroke: '#dde0d6' }));
     const pat = []; for (let i = 0; i <= 20; i++) { const x = 196 + i * 14.5; pat.push([x, 30 - 22 * Math.pow(i / 20, 1.4)]); }
     b.push(poly(pat.map(([x, h]) => [x, 222 - h]).concat(pat.slice().reverse().map(([x, h]) => [x, 208 + h])), { stroke: '#e0261e', w: 1.4 }));
     b.push(rect(168, 332, 344, 22, { fill: '#252b25' }), text(176, 347, 'x 312.0 mm   y 4.2 mm', { size: 9.5, fill: '#9aa094' }), text(500, 347, 'Red = cut, blue = fit', { size: 9.5, fill: '#9aa094', a: 'end' }));
@@ -6286,14 +6327,17 @@ ${fields([
     b.push(text(530, 254, 'Export', { fill: LIGHT, bold: true, size: 11.5 }));
     [266, 292, 318].forEach((yy) => b.push(rect(530, yy, 78, 18, { fill: brass, rx: 4 })));
     // Labels.
-    b.push(line([[146, 50], [250, 162]], { stroke: brass }), pill(262, 170, 'The ? opens the guide at that group'));
-    b.push(pill(80, 326, 'Measurements and\nsettings, in groups'));
-    b.push(line([[300, 55], [300, 104]], { stroke: LEAD }), pill(300, 112, 'Tabs choose the drawing'));
-    b.push(line([[482, 77], [496, 100], [496, 190]], { stroke: LEAD }), pill(436, 198, 'That tab\'s own controls'));
-    b.push(pill(340, 278, 'The drawing: scroll to zoom, drag to pan'));
+    b.push(rect(112, 41, 42, 14, { fill: '#343c34', rx: 3 }), text(133, 51, 'Show all', { a: 'middle', size: 8, fill: LIGHT }));
+    b.push(line([[154, 50], [200, 117]], { stroke: LEAD }), pill(232, 126, 'Show all settings'));
+    b.push(line([[300, 80], [312, 147]], { stroke: LEAD }), pill(316, 156, "That step's tabs"));
+    b.push(line([[400, 56], [400, 117]], { stroke: LEAD }), pill(400, 126, 'Steps of the job, in order'));
+    b.push(line([[482, 98], [500, 98], [500, 177]], { stroke: LEAD }), pill(430, 186, 'That tab\'s own controls'));
+    b.push(line([[146, 132], [190, 196]], { stroke: brass }), pill(250, 210, 'The ? opens the guide\nat that group'));
+    b.push(pill(80, 300, 'Only the settings\nfor this tab'));
+    b.push(pill(340, 262, 'The drawing: scroll to zoom, drag to pan'));
     b.push(line([[330, 343], [330, 318]], { stroke: LEAD }), pill(330, 310, 'Pointer position and colour key'));
-    b.push(line([[392, 28], [452, 136]], { stroke: LEAD }), line([[436, 28], [452, 136]], { stroke: LEAD }), pill(452, 142, 'Undo and redo'));
-    return svg(W, H, 'The screen: settings on the left, drawings in the middle, results on the right', b);
+    b.push(line([[348, 19], [372, 19]], { stroke: LEAD }), pill(300, 20, 'Undo and redo'));
+    return svg(W, H, 'The screen: the settings for this tab on the left, the steps and drawings in the middle, results on the right', b);
   };
 
   FIG.workflow = () => {
@@ -6636,7 +6680,7 @@ ${fields([
   }
   let project = load();
   let model = null;
-  const ui = { measMode: null, measBusy: false, measHide: false, prevStations: null, view: 'elevation', selX: 100, sheet: 'all', hidden: {}, vb: null, fitNext: true, face: 'front', sel: null, drawMode: false, draft: null, hover: null, g3: null, g3key: null };
+  const ui = { measMode: null, measBusy: false, measHide: false, prevStations: null, view: 'elevation', lastInStep: { measure: 'elevation', build: 'section', leather: 'leather', workshop: 'numbers' }, allGroups: (() => { try { return !!JSON.parse(localStorage.getItem('scabbard-ui-v1') || '{}').allGroups; } catch (e) { return false; } })(), selX: 100, sheet: 'all', hidden: {}, vb: null, fitNext: true, face: 'front', sel: null, drawMode: false, draft: null, hover: null, g3: null, g3key: null };
 
   const getPath = (p) => p.split('.').reduce((o, k) => (o ? o[k] : undefined), project);
   const setPath = (p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], project)[last] = v; };
@@ -6728,7 +6772,7 @@ ${fields([
   const printed = (p) => p.core.method === 'printed';
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const GROUPS = [
-    { title: 'Sword', note: 'measure with calipers', fields: [
+    { title: 'Sword', views: ['elevation', 'photo', 'shop'], note: 'measure with calipers', fields: [
       { p: 'sword.name', label: 'Sword', type: 'text', wide: true },
       { photoLink: true },
       { p: 'sword.bladeLength', label: 'Blade length', unit: 'mm', hint: 'Underside of the cross to the point' },
@@ -6737,14 +6781,14 @@ ${fields([
       { p: 'sword.guardHeight', label: 'Cross depth at the blade', unit: 'mm' },
       { stations: true },
     ] },
-    { title: 'Fit', note: 'room around the blade', fields: [
+    { title: 'Fit', views: ['elevation', 'section'], note: 'room around the blade', fields: [
       { p: 'fit.clearW', label: 'Edge clearance, each side', unit: 'mm', step: 0.05 },
       { p: 'fit.clearT', label: 'Face clearance, each side', unit: 'mm', step: 0.05 },
       { p: 'fit.lining', label: 'Lining thickness', unit: 'mm', step: 0.1, hint: 'Felt or fleece on each inside face. 0 for none.' },
       { p: 'fit.mouthGap', label: 'Gap below the cross', unit: 'mm', step: 0.5 },
       { p: 'fit.tipClear', label: 'Room past the point', unit: 'mm', step: 0.5 },
     ] },
-    { title: 'Core', note: 'wood or ply sleeve', fields: [
+    { title: 'Core', views: ['core', 'section'], note: 'wood or ply sleeve', fields: [
       { p: 'core.method', label: 'Construction', type: 'select', options: SG.METHODS },
       { p: 'core.shape', label: 'Outside cross-section', type: 'select', options: shapeOpts },
       { p: 'core.customN', label: 'Roundness', step: 0.1, hint: '2 is an ellipse, 4 is boxy', when: (p) => p.core.shape === 'custom' },
@@ -6766,38 +6810,11 @@ ${fields([
       { p: 'core.dowelD', label: 'Pin diameter', unit: 'mm', step: 0.1, when: (p) => lam(p) && p.core.dowels },
       { p: 'core.dowelSpacing', label: 'Pin spacing', unit: 'mm', when: (p) => lam(p) && p.core.dowels },
     ] },
-    { title: 'Leather', note: 'wet-formed wrap', fields: [
-      { p: 'leather.name', label: 'Leather', type: 'text', wide: true, hint: 'Hide and tannage, e.g. veg-tan shoulder. The calibration log matches on this.' },
-      { p: 'leather.t', label: 'Leather thickness', unit: 'mm', step: 0.1 },
-      { p: 'leather.stretch', label: 'Wet stretch', unit: '%', step: 0.5, hint: 'How far cased leather stretches round the core. Calibrate with a test strip.' },
-      { p: 'leather.finish', label: 'Dye and finish build-up', unit: 'mm', step: 0.05, hint: 'Per surface. Adds to the sizes the jeweller needs.' },
-      { p: 'leather.trim', label: 'Trim margin, each edge', unit: 'mm', step: 0.5 },
-      { p: 'leather.seam', label: 'Back seam', type: 'select', options: { butted: 'Butted, closing stitch', flange: 'Flange, edges stitched together' } },
-      { p: 'leather.flange', label: 'Flange width, each side', unit: 'mm', step: 0.5, when: (p) => p.leather.seam === 'flange' },
-      { p: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5 },
-      { p: 'leather.stitchOffset', label: 'Stitch line from the seam', unit: 'mm', step: 0.5 },
-      { p: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1 },
-      { p: 'leather.stitchStart', label: 'First stitch below the mouth', unit: 'mm', step: 1 },
-      { p: 'leather.topFold', label: 'Fold-over at the mouth', unit: 'mm', step: 1 },
-      { p: 'leather.tipExtra', label: 'Extra past the tip', unit: 'mm', step: 1 },
+    { title: 'Fittings', views: ['fittings'], note: 'metal or leather throat, bands, chape', fields: [
+      { p: 'fittings.clear', label: 'Clearance inside fittings', unit: 'mm', step: 0.05, hint: 'Added all round to the finished leather size' },
+      { fittings: true },
     ] },
-    { title: 'Design', note: 'tooling and art', fields: [
-      { p: 'design.border.on', label: 'Border lines along the edges', type: 'check' },
-      { p: 'design.border.inset', label: 'Border in from the edge', unit: 'mm', step: 0.5, hint: 'Measured on the leather, round the curve', when: (p) => p.design.border.on },
-      { p: 'design.border.second', label: 'Second border line', type: 'check', when: (p) => p.design.border.on },
-      { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
-      { p: 'design.border.panels', label: 'Panels with a border', type: 'text', hint: 'Panel numbers, e.g. 1, 3-5. Leave empty for every panel.', when: (p) => p.design.border.on },
-      { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
-      { p: 'design.dividers', label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
-      { p: 'design.color', label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
-      { p: 'design.bg.on', label: 'Tooled background', type: 'check' },
-      { p: 'design.bg.style', label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
-      { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
-      { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
-      { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.bg.on },
-      { art: true },
-    ] },
-    { title: 'Suspension', note: 'belt straps or lacing', fields: [
+    { title: 'Suspension', views: ['belt'], note: 'belt straps or lacing', fields: [
       { p: 'belt.on', label: 'Plan a belt suspension', type: 'check' },
       { p: 'belt.style', label: 'Style', type: 'select', options: SL.BELT_STYLES, when: (p) => p.belt.on },
       { p: 'belt.upper', label: 'Upper band, from the mouth', unit: 'mm', hint: 'Centre of the band', when: straps },
@@ -6817,13 +6834,40 @@ ${fields([
       { p: 'belt.closure', label: 'Band closes with', type: 'select', options: { laced: 'Lacing at the back', stitched: 'A stitched overlap' }, when: straps },
       { p: 'belt.attach', label: 'Stitched length at each strap end', unit: 'mm', when: straps },
     ] },
-    { title: 'Risers', note: 'raised lines under the leather', fields: [
+    { title: 'Risers', views: ['leather'], note: 'raised lines under the leather', fields: [
       { risers: true },
       { p: 'risers.widen', label: 'Widen the pattern over each riser', type: 'check', hint: 'Adds the extra leather the riser needs round the scabbard. Untick if you stretch it over.', when: (p) => p.risers.items.length > 0 },
     ] },
-    { title: 'Fittings', note: 'metal or leather throat, bands, chape', fields: [
-      { p: 'fittings.clear', label: 'Clearance inside fittings', unit: 'mm', step: 0.05, hint: 'Added all round to the finished leather size' },
-      { fittings: true },
+    { title: 'Leather', views: ['leather', 'section', 'shop'], note: 'wet-formed wrap', fields: [
+      { p: 'leather.name', label: 'Leather', type: 'text', wide: true, hint: 'Hide and tannage, e.g. veg-tan shoulder. The calibration log matches on this.' },
+      { p: 'leather.t', label: 'Leather thickness', unit: 'mm', step: 0.1 },
+      { p: 'leather.stretch', label: 'Wet stretch', unit: '%', step: 0.5, hint: 'How far cased leather stretches round the core. Calibrate with a test strip.' },
+      { p: 'leather.finish', label: 'Dye and finish build-up', unit: 'mm', step: 0.05, hint: 'Per surface. Adds to the sizes the jeweller needs.' },
+      { p: 'leather.trim', label: 'Trim margin, each edge', unit: 'mm', step: 0.5 },
+      { p: 'leather.seam', label: 'Back seam', type: 'select', options: { butted: 'Butted, closing stitch', flange: 'Flange, edges stitched together' } },
+      { p: 'leather.flange', label: 'Flange width, each side', unit: 'mm', step: 0.5, when: (p) => p.leather.seam === 'flange' },
+      { p: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5 },
+      { p: 'leather.stitchOffset', label: 'Stitch line from the seam', unit: 'mm', step: 0.5 },
+      { p: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1 },
+      { p: 'leather.stitchStart', label: 'First stitch below the mouth', unit: 'mm', step: 1 },
+      { p: 'leather.topFold', label: 'Fold-over at the mouth', unit: 'mm', step: 1 },
+      { p: 'leather.tipExtra', label: 'Extra past the tip', unit: 'mm', step: 1 },
+    ] },
+    { title: 'Design', views: ['design', '3d'], note: 'tooling and art', fields: [
+      { p: 'design.border.on', label: 'Border lines along the edges', type: 'check' },
+      { p: 'design.border.inset', label: 'Border in from the edge', unit: 'mm', step: 0.5, hint: 'Measured on the leather, round the curve', when: (p) => p.design.border.on },
+      { p: 'design.border.second', label: 'Second border line', type: 'check', when: (p) => p.design.border.on },
+      { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
+      { p: 'design.border.panels', label: 'Panels with a border', type: 'text', hint: 'Panel numbers, e.g. 1, 3-5. Leave empty for every panel.', when: (p) => p.design.border.on },
+      { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
+      { p: 'design.dividers', label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
+      { p: 'design.color', label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
+      { p: 'design.bg.on', label: 'Tooled background', type: 'check' },
+      { p: 'design.bg.style', label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
+      { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
+      { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
+      { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.bg.on },
+      { art: true },
     ] },
   ];
 
@@ -6837,10 +6881,30 @@ ${fields([
       g.fields.forEach((f) => box.append(f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.photoLink ? photoLink() : fieldEl(f)));
       const help = h('button', { type: 'button', class: 'g-help', title: `What the ${g.title} fields mean`, 'aria-label': `Guide to the ${g.title} fields`,
         onclick: (e) => { e.preventDefault(); e.stopPropagation(); openGuide(SU.forGroup(g.title)); } }, '?');
-      root.append(h('details', { class: 'group', open: true }, h('summary', {}, g.title, h('small', {}, g.note), help), box));
+      root.append(h('details', { class: 'group', open: true, 'data-group': g.title }, h('summary', {}, g.title, h('small', {}, g.note), help), box));
     });
+    root.prepend(h('div', { class: 'for-tab', id: 'forTab' }));
     syncVisibility();
+    syncGroups();
   }
+
+  /* The left panel follows the tab: only the groups that tab uses, unless "Show all settings" is on. */
+  const VIEW_NAMES = { photo: 'Photo', elevation: 'Side view', section: 'Cross-section', core: 'Core parts', fittings: 'Fittings', belt: 'Suspension', leather: 'Leather pattern', design: 'Design', '3d': '3D preview', numbers: 'Numbers', shop: 'Workshop' };
+  const groupsFor = (v) => GROUPS.filter((g) => (g.views || []).includes(v));
+  function syncGroups() {
+    const bar = $('#forTab');
+    if (!bar) return;
+    const own = groupsFor(ui.view), all = ui.allGroups || !own.length;
+    document.querySelectorAll('#inputs details.group').forEach((d) => { d.hidden = !all && !own.some((g) => g.title === d.dataset.group); });
+    bar.innerHTML = '';
+    const name = VIEW_NAMES[ui.view] || '';
+    const label = !own.length ? `${name} has no settings of its own. Every group is shown.`
+      : all ? 'Showing every group.' : `Settings for ${name}`;
+    bar.append(h('span', {}, label));
+    if (own.length) bar.append(h('button', { type: 'button', class: 'small', 'aria-pressed': all ? 'true' : 'false',
+      onclick: () => { ui.allGroups = !ui.allGroups; saveUiPrefs(); syncGroups(); } }, all ? `Only ${name}` : 'Show all settings'));
+  }
+  function saveUiPrefs() { try { localStorage.setItem('scabbard-ui-v1', JSON.stringify({ allGroups: !!ui.allGroups })); } catch (e) { /* storage off: the choice lasts this visit */ } }
 
   function fieldEl(f) {
     const id = 'f-' + f.p.replace(/\./g, '-');
@@ -7859,10 +7923,16 @@ ${fields([
     if (v !== 'photo') ui.measMode = null;
     ui.view = v;
     ui.fitNext = true;
-    document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false'));
+    const step = stepOf(v);
+    ui.lastInStep[step] = v;
+    document.querySelectorAll('#tabs button').forEach((b) => { b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false'); b.hidden = b.dataset.step !== step; });
+    document.querySelectorAll('#steps button').forEach((b) => { if (b.dataset.step === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    syncGroups();
     render();
   }
+  const stepOf = (v) => ($(`#tabs button[data-view="${v}"]`) || {}).dataset?.step || 'measure';
   document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('#steps button').forEach((b) => b.addEventListener('click', () => setView(ui.lastInStep[b.dataset.step])));
 
   function fitBtn() { return h('button', { type: 'button', class: 'small', onclick: () => { ui.fitNext = true; render(); } }, 'Fit to window'); }
 
@@ -8609,7 +8679,12 @@ ${fields([
     const it = fieldEls.find((x) => x.f === f);
     if (!it) return;
     $('#guide').close();
-    const det = it.el.closest('details');
+    let det = it.el.closest('details');
+    if (det && det.hidden) {
+      const g = GROUPS.find((x) => x.title === det.dataset.group);
+      if (g && g.views && g.views.length) setView(g.views[0]); // a group's first tab is its main one
+      det = it.el.closest('details');
+    }
     if (det) det.open = true;
     if (it.el.hidden) {
       const box = det || it.el;
