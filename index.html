@@ -424,6 +424,20 @@ dialog.pop label.tog { display: flex; gap: 6px; align-items: center; font-size: 
 button.claude { border-color: var(--brass); }
 .banner { display: flex; align-items: center; gap: 12px; justify-content: center; padding: 7px 14px; background: #4a3b1c; color: #f3e6c4; font-size: 13px; border-bottom: 1px solid var(--brass); }
 
+/* ---------- export: per-tab dialog and the short right-hand panel ---------- */
+.exp .tog { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; font-size: 12.5px; }
+.exp p + .row { margin-top: 2px; }
+button.linkish { background: none; border: 0; padding: 2px 0; color: var(--brass-hi); text-decoration: underline; text-underline-offset: 2px; font-size: 12.5px; justify-self: start; cursor: pointer; }
+button.linkish:hover { color: var(--text); background: none; }
+.exp-dialog { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px 24px; align-items: start; }
+.exp-dialog .paper { grid-column: 1 / -1; max-width: 420px; margin-bottom: 0; }
+dialog.pop .exp-dialog .exp { margin: 0; padding-top: 12px; border-top: 1px solid #d6dacf; }
+dialog.pop .exp-dialog .exp p, dialog.pop .exp-dialog .paper label, dialog.pop .exp-dialog .exp .mini, dialog.pop .sheet-list span { color: #4a4f44; }
+dialog.pop .exp-dialog .exp p { font-size: 12.5px; }
+dialog.pop .exp-dialog .inwrap { background: #fff; border-color: #c3c8bb; }
+dialog.pop .exp-dialog .inwrap select { border: 0; padding: 5px 7px; }
+dialog.pop .exp-dialog .unit { color: #5b5f53; }
+
 </style>
 </head>
 <body>
@@ -5668,7 +5682,7 @@ ${fields([
   ['Left: measurements and settings', 'Only the settings for the tab you are on: the Sword and Fit groups on Side view, the Design group on Design, and so on. Click a group\'s title to fold it away. The <b>?</b> beside a title opens this guide at that group.'],
   ['Show all settings', 'At the top of the left side. Shows every group at once, in the order of the job: Sword, Fit, Core, Fittings, Suspension, Risers, Leather and Design. Click it again to go back to just the tab\'s own groups. The app remembers your choice.'],
   ['Middle: drawings', 'The four numbered steps along the top follow the job, and under them are that step\'s tabs, which choose what is drawn. A step opens on the tab you last used in it. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
-  ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings. <b>Export</b> makes the files to print, laser or send.'],
+  ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings. <b>Export</b> holds the paper size, <b>Everything for this job</b> and the job sheet. Each tab\'s own files are under the <b>Export</b> button at the right of its bar.'],
 ])}
 <h4>The steps and their tabs</h4>
 ${fields([
@@ -5708,7 +5722,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
   <li><b>Add fittings or leather pieces, and risers.</b> Throat, chape and bands; raised lines.</li>
   <li><b>Lay out the design</b> on the Design tab, and plan the <b>suspension</b>.</li>
   <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber.</li>
-  <li><b>Export:</b> core files, leather pattern, jeweller pack, suspension pattern and the job sheet.</li>
+  <li><b>Export:</b> <b>Everything for this job</b> on the right saves every file at once, or use <b>Export</b> on each tab for just its files.</li>
   <li><b>After forming,</b> measure the back seam and log it on the Workshop tab, so the next job's stretch is better.</li>
 </ol>`,
     },
@@ -6010,7 +6024,7 @@ ${fields([
   ['3D-printed sleeve', 'A plan view of each printed piece. The blue dashed line is the blade channel; the narrow end is the joint sleeve.'],
 ])}
 <p>Riser positions show as black marks on the core parts. The 3D-print files can't carry marks, so print the
-<b>Riser marks PDF</b> from Export at full size and mark each printed piece from it.</p>`,
+<b>Riser marks PDF</b> from this tab's Export at full size and mark each printed piece from it.</p>`,
     },
     {
       id: 'leathertab', title: 'Leather pattern tab', views: ['leather'],
@@ -6032,7 +6046,7 @@ ${fields([
       id: 'fittingstab', title: 'Fittings tab (for the jeweller)', views: ['fittings'],
       html: `
 <p>What the jeweller needs for each metal fitting: inside sizes, full-size sections, and the flat sheet to cut. Leather
-pieces aren't shown here; they are on the Leather pattern tab. The <b>Jeweller pack</b> in Export puts it all in one
+pieces aren't shown here; they are on the Leather pattern tab. The <b>Jeweller pack</b> under this tab's Export puts it all in one
 PDF, and each fitting has a <b>Buck STL</b>: the exact finished shape to print and form the metal over, with gauge rings
 for its open edges.</p>`,
     },
@@ -6076,6 +6090,14 @@ change.</p>`,
     {
       id: 'export', title: 'Exporting and printing',
       html: `
+<p>Each tab has an <b>Export</b> button at the right of its bar with the files that tab draws: the core sheets on
+Core parts, the jeweller pack on Fittings, and so on. The Photo and Workshop tabs have none.</p>
+${fields([
+  ['Export', 'The button at the right of a tab\'s bar. It opens that tab\'s files, with the paper size at the top.'],
+  ['Everything for this job', 'On the right. Saves every file in one zip, with a folder for each part (leather, design, core, test strip, gauges, jeweller, suspension), the job sheet, the numbers and a copy of the project. One save instead of dozens.'],
+  ['See every file one by one', 'On the right. Every file from every tab in one list, to save just the ones you need.'],
+])}
+<h4>The files</h4>
 ${fields([
   ['Printer paper', 'The paper size for every PDF. Big patterns are split into pages.'],
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
@@ -6098,7 +6120,7 @@ bar: measure it with a ruler before you cut anything.</p>`,
 <p>Wet stretch depends on your leather, so set it from a test before cutting a hide.</p>
 ${fig('calibrate', 'Measure the gap left at the back seam once the strip is formed and dry.')}
 <ol>
-  <li>Export the <b>Test strip</b>. Cut the core slice and the leather strip from scrap.</li>
+  <li>Export the <b>Test strip</b> (Export on the Cross-section or Leather pattern tab). Cut the core slice and the leather strip from scrap.</li>
   <li>Case the leather the way you will for the real job, and wrap it on the test core.</li>
   <li>If the seam won't close, lower <b>Wet stretch</b>; if it overlaps, raise it. Cut again until it closes.</li>
   <li>Log the result on the Workshop tab, naming the leather. Use that value for that leather from then on.</li>
@@ -6760,6 +6782,7 @@ ${fields([
   const update = () => { persist(); cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
 
   function toast(msg) {
+    if (ui.quiet) return;
     const t = h('div', { class: 'toast', role: 'status' }, msg);
     document.body.append(t);
     setTimeout(() => t.remove(), 2200);
@@ -8019,9 +8042,10 @@ ${fields([
       tb.append(h('span', { class: 'note' }, 'Job details, the sword library and the calibration log.'), h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'small', onclick: jobSheetPDF }, 'Job sheet PDF'));
     } else {
-      tb.append(h('span', { class: 'note' }, 'Every number the patterns are drawn from, in millimetres.'), h('span', { class: 'spacer' }),
-        h('button', { type: 'button', class: 'small', onclick: exportCSV }, 'Download CSV'));
+      tb.append(h('span', { class: 'note' }, 'Every number the patterns are drawn from, in millimetres.'), h('span', { class: 'spacer' }));
     }
+    const eb = exportTabBtn();
+    if (eb) tb.append(eb);
   }
 
   function currentDrawing() {
@@ -8373,89 +8397,157 @@ ${fields([
     return h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' }, input, unit ? h('span', { class: 'unit' }, unit) : null));
   }
 
-  function exportsPanel() {
-    const box = $('#exports');
-    box.innerHTML = '';
-    const paperSel = h('select', { 'aria-label': 'Paper size', onchange: (e) => { project.output.paper = e.target.value; persist(); } }, Object.keys(SX.PAPERS).map((k) => h('option', { value: k }, k)));
-    paperSel.value = project.output.paper;
-    box.append(h('div', { class: 'paper' },
-      h('label', {}, 'Printer paper', h('div', { class: 'inwrap' }, paperSel)),
-      h('label', {}, 'Page overlap', h('div', { class: 'inwrap' }, h('input', { type: 'number', value: project.output.overlap, oninput: (e) => { project.output.overlap = parseFloat(e.target.value) || 0; persist(); } }), h('span', { class: 'unit' }, 'mm')))));
+  /* Every file the app makes, in sets. Each set names the tabs whose Export button offers it, and the files it
+   * adds to "Everything for this job" (folder, function). The right-hand panel and each tab draw from this list. */
+  function exportSets() {
+    const sets = [];
+    const designSheetPDF = () => {
+      const r = SX.pagesPDF([{ d: designSheet(), title: 'Design', scaled: true, landscape: true }], { paper: project.output.paper, title: `${project.name}: design` });
+      SX.download(`${name()}-design-sheet.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf))); toast('Design sheet saved');
+    };
+    const leatherPDF = async () => filePDF(await leatherForExport(true), 'leather-pattern', 'Leather pattern');
+    const leatherSVG = async () => fileSVG(await leatherForExport(false), 'leather-pattern', 'Leather pattern');
+    const leatherDXF = async () => fileDXF(await leatherForExport(false), 'leather-pattern');
 
-    box.append(h('div', { class: 'exp' }, h('h3', {}, 'Job sheet'),
-      h('p', {}, 'Sizes, materials, fittings, a step checklist and a calibration record to fill in at the bench.'),
-      buttons([['Job sheet PDF', jobSheetPDF, true]])));
+    sets.push({ id: 'job', title: 'Job sheet', tabs: ['elevation', 'numbers'],
+      note: 'Sizes, materials, fittings, a step checklist and a calibration record to fill in at the bench.',
+      buttons: [['Job sheet PDF', jobSheetPDF, true]], bundle: [['', jobSheetPDF]] });
 
     const withD = h('input', { type: 'checkbox', onchange: (e) => { project.output.withDesign = e.target.checked; persist(); } });
     withD.checked = project.output.withDesign !== false;
-    box.append(h('div', { class: 'exp' }, h('h3', {}, 'Leather pattern'),
-      h('p', {}, 'Print at 1:1 to trace, or send to the laser. The design goes on its own ART layer (magenta) to engrave lightly or trace. Turn off MARK if you do not want marks engraved.'),
-      h('label', { class: 'tog', style: 'display:flex;gap:6px;align-items:center;margin:0 0 6px;font-size:12.5px' }, withD, 'Include the design'),
-      buttons([['PDF to print', async () => filePDF(await leatherForExport(true), 'leather-pattern', 'Leather pattern'), true], ['SVG', async () => fileSVG(await leatherForExport(false), 'leather-pattern', 'Leather pattern')], ['DXF', async () => fileDXF(await leatherForExport(false), 'leather-pattern')]])));
+    sets.push({ id: 'leather', title: 'Leather pattern', tabs: ['leather', 'design'],
+      note: 'Print at 1:1 to trace, or send to the laser. The design goes on its own ART layer (magenta) to engrave lightly or trace. Turn off MARK if you do not want marks engraved.',
+      opts: h('label', { class: 'tog' }, withD, 'Include the design'),
+      buttons: [['PDF to print', leatherPDF, true], ['SVG', leatherSVG], ['DXF', leatherDXF]],
+      bundle: [['leather', leatherPDF], ['leather', leatherSVG], ['leather', leatherDXF]] });
 
-    const designBtns = [['Design sheet PDF', () => {
-      const r = SX.pagesPDF([{ d: designSheet(), title: 'Design', scaled: true, landscape: true }], { paper: project.output.paper, title: `${project.name}: design` });
-      SX.download(`${name()}-design-sheet.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf))); toast('Design sheet saved');
-    }, true], ['Front view SVG', () => fileSVG(designSheet(), 'design-views', 'Design, front and back')]];
-    if (hasPictures()) designBtns.push(['Engrave picture PNG', async () => {
+    const engrave = async () => {
       const r = await patternRaster();
       if (!r) return;
       SX.download(`${name()}-engrave-picture.png`, await pngWithDensity(r.canvas, r.ppm));
       toast(`PNG saved at ${Math.round(r.ppm * 25.4)} dpi. Its top-left corner is ${f1(r.x)} mm from the mouth line and ${f1(r.y)} mm from the centre line (the pattern SVG has it placed for you).`);
-    }]);
-    box.append(h('div', { class: 'exp' }, h('h3', {}, 'Design'),
-      h('p', {}, 'A scaled sheet of the front and back for the customer to approve. The full-size art comes with the leather pattern above.'),
-      buttons(designBtns)));
+    };
+    const frontSVG = () => fileSVG(designSheet(), 'design-views', 'Design, front and back');
+    sets.push({ id: 'design', title: 'Design', tabs: ['design', '3d'],
+      note: 'A scaled sheet of the front and back for the customer to approve. The full-size art comes with the leather pattern.',
+      buttons: [['Design sheet PDF', designSheetPDF, true], ['Front view SVG', frontSVG]].concat(hasPictures() ? [['Engrave picture PNG', engrave]] : []),
+      bundle: [['design', designSheetPDF]].concat(hasPictures() ? [['design', engrave]] : []) });
 
     if (model.laminate) {
       const L = SD.laminateSheets(model);
-      const list = h('div', { class: 'sheet-list' }, L.sheets.map((s, i) => h('div', {}, h('span', {}, `Sheet ${i + 1}, ${s.t} mm`),
-        buttons([['SVG', () => fileSVG(s.d, `core-sheet${i + 1}-${s.t}mm`, s.title)], ['DXF', () => fileDXF(s.d, `core-sheet${i + 1}-${s.t}mm`)]]))));
-      box.append(h('div', { class: 'exp' }, h('h3', {}, 'Core, laser-cut laminate'),
-        h('p', {}, `${L.pieceCount} pieces. One file per sheet suits LightBurn best; the combined file shows every sheet in a grey frame.`),
-        buttons([['All sheets SVG', () => fileSVG(L.all, 'core-all-sheets', 'Laminated core'), true], ['DXF', () => fileDXF(L.all, 'core-all-sheets')], ['PDF', () => filePDF(L.all, 'core-all-sheets', 'Laminated core parts')]]),
-        list));
+      const per = L.sheets.map((sh, i) => ({ sh, i, svg: () => fileSVG(sh.d, `core-sheet${i + 1}-${sh.t}mm`, sh.title), dxf: () => fileDXF(sh.d, `core-sheet${i + 1}-${sh.t}mm`) }));
+      const allPDF = () => filePDF(L.all, 'core-all-sheets', 'Laminated core parts');
+      sets.push({ id: 'core', title: 'Core, laser-cut laminate', tabs: ['core'],
+        note: `${L.pieceCount} pieces. One file per sheet suits LightBurn best; the combined file shows every sheet in a grey frame.`,
+        buttons: [['All sheets SVG', () => fileSVG(L.all, 'core-all-sheets', 'Laminated core'), true], ['DXF', () => fileDXF(L.all, 'core-all-sheets')], ['PDF', allPDF]],
+        list: per.map((q) => [`Sheet ${q.i + 1}, ${q.sh.t} mm`, [['SVG', q.svg], ['DXF', q.dxf]]]),
+        bundle: [['core', allPDF]].concat(per.flatMap((q) => [['core', q.svg], ['core', q.dxf]])) });
     } else if (model.printed) {
       const sg = SM.printSegments(model);
-      box.append(h('div', { class: 'exp' }, h('h3', {}, 'Core, 3D-printed sleeve'),
-        h('p', {}, `${sg.n} pieces that stand mouth-end down on the bed. Each slides ${sg.jl} mm into the next. Print in PETG or PLA with 4 or more perimeters.`),
-        buttons([['All pieces STL', () => fileSTL(SM.printedCore(model).all, 'printed-core-all', 'printed core'), true]].concat(model.risers.length ? [['Riser marks PDF', () => filePDF(SD.printedLayout(model, sg), 'core-riser-marks', 'Printed core with riser marks')]] : [])),
-        model.risers.length ? h('p', {}, 'The STL pieces carry no marks. Print the riser marks PDF at full size and mark the risers onto each piece from it.') : null,
-        h('div', { class: 'sheet-list' }, Array.from({ length: sg.n }, (_, j) => h('div', {}, h('span', {}, `Piece ${j + 1}${j === 0 ? ' (mouth)' : j === sg.n - 1 ? ' (tip)' : ''}`),
-          buttons([['STL', () => fileSTL(SM.printedSegment(model, j), `printed-core-piece${j + 1}`, `core piece ${j + 1}`)]]))))));
+      const marks = () => filePDF(SD.printedLayout(model, sg), 'core-riser-marks', 'Printed core with riser marks');
+      const piece = (j) => () => fileSTL(SM.printedSegment(model, j), `printed-core-piece${j + 1}`, `core piece ${j + 1}`);
+      sets.push({ id: 'core', title: 'Core, 3D-printed sleeve', tabs: ['core'],
+        note: `${sg.n} pieces that stand mouth-end down on the bed. Each slides ${sg.jl} mm into the next. Print in PETG or PLA with 4 or more perimeters.` + (model.risers.length ? ' The STL pieces carry no marks: print the riser marks PDF at full size and mark the risers onto each piece from it.' : ''),
+        buttons: [['All pieces STL', () => fileSTL(SM.printedCore(model).all, 'printed-core-all', 'printed core'), true]].concat(model.risers.length ? [['Riser marks PDF', marks]] : []),
+        list: Array.from({ length: sg.n }, (_, j) => [`Piece ${j + 1}${j === 0 ? ' (mouth)' : j === sg.n - 1 ? ' (tip)' : ''}`, [['STL', piece(j)]]]),
+        bundle: Array.from({ length: sg.n }, (_, j) => ['core', piece(j)]).concat(model.risers.length ? [['core', marks]] : []) });
     } else {
       const ct = () => SD.carvedTemplate(model);
-      box.append(h('div', { class: 'exp' }, h('h3', {}, 'Core, carved shell template'),
-        h('p', {}, 'Outline, blade channel and thickness at every station. Glue the print to the blank and carve to the lines.'),
-        buttons([['PDF to print', () => filePDF(ct(), 'core-template', 'Carved core shell template'), true], ['SVG', () => fileSVG(ct(), 'core-template', 'Carved core template')], ['DXF', () => fileDXF(ct(), 'core-template')]])));
+      const pdf = () => filePDF(ct(), 'core-template', 'Carved core shell template'), svgF = () => fileSVG(ct(), 'core-template', 'Carved core template'), dxf = () => fileDXF(ct(), 'core-template');
+      sets.push({ id: 'core', title: 'Core, carved shell template', tabs: ['core'],
+        note: 'Outline, blade channel and thickness at every station. Glue the print to the blank and carve to the lines.',
+        buttons: [['PDF to print', pdf, true], ['SVG', svgF], ['DXF', dxf]], bundle: [['core', pdf], ['core', svgF], ['core', dxf]] });
     }
 
     const cp = () => SD.coupon(model, +project.output.couponAt || 0, Math.max(20, +project.output.couponLen || 60));
-    box.append(h('div', { class: 'exp' }, h('h3', {}, 'Test strip'),
-      h('p', {}, 'A short slice of core and leather, cut from scrap before committing the hide. Wrap it wet and check the seam closes.'),
-      h('div', { class: 'opts' }, optInput('output.couponAt', 'Start, from mouth', 'mm'), optInput('output.couponLen', 'Length', 'mm')),
-      buttons([['PDF', () => filePDF(cp(), 'test-strip', 'Test strip')], ['SVG', () => fileSVG(cp(), 'test-strip', 'Test strip'), true], ['DXF', () => fileDXF(cp(), 'test-strip')]])));
+    const cpPDF = () => filePDF(cp(), 'test-strip', 'Test strip'), cpSVG = () => fileSVG(cp(), 'test-strip', 'Test strip'), cpDXF = () => fileDXF(cp(), 'test-strip');
+    sets.push({ id: 'strip', title: 'Test strip', tabs: ['section', 'leather'],
+      note: 'A short slice of core and leather, cut from scrap before committing the hide. Wrap it wet and check the seam closes.',
+      opts: h('div', { class: 'opts' }, optInput('output.couponAt', 'Start, from mouth', 'mm'), optInput('output.couponLen', 'Length', 'mm')),
+      buttons: [['PDF', cpPDF], ['SVG', cpSVG, true], ['DXF', cpDXF]], bundle: [['test-strip', cpPDF], ['test-strip', cpSVG], ['test-strip', cpDXF]] });
 
     const gg = () => SD.sectionGauges(model, gaugeXs());
-    box.append(h('div', { class: 'exp' }, h('h3', {}, 'Section gauges'),
-      h('p', {}, 'Cards with the core shape cut out. Slide one on from the tip: it should stop at its station mark.'),
-      h('div', { class: 'opts', style: 'grid-template-columns:1fr' }, optInput('output.gauges', 'Stations, mm from mouth', '', 'text')),
-      buttons([['PDF', () => filePDF(gg(), 'section-gauges', 'Section gauges')], ['SVG', () => fileSVG(gg(), 'section-gauges', 'Section gauges'), true], ['DXF', () => fileDXF(gg(), 'section-gauges')]])));
+    const ggPDF = () => filePDF(gg(), 'section-gauges', 'Section gauges'), ggSVG = () => fileSVG(gg(), 'section-gauges', 'Section gauges'), ggDXF = () => fileDXF(gg(), 'section-gauges');
+    sets.push({ id: 'gauges', title: 'Section gauges', tabs: ['section', 'core'],
+      note: 'Cards with the core shape cut out. Slide one on from the tip: it should stop at its station mark.',
+      opts: h('div', { class: 'opts', style: 'grid-template-columns:1fr' }, optInput('output.gauges', 'Stations, mm from mouth', '', 'text')),
+      buttons: [['PDF', ggPDF], ['SVG', ggSVG, true], ['DXF', ggDXF]], bundle: [['gauges', ggPDF], ['gauges', ggSVG], ['gauges', ggDXF]] });
 
     if (model.fittings.length) {
-      box.append(h('div', { class: 'exp' }, h('h3', {}, 'Jeweller pack'),
-        h('p', {}, 'Sizes and full-size sections for every fitting, plus the flat sheet. Each fitting also has a forming buck to print: the exact finished shape, with gauge rings for its open edges.'),
-        buttons([['Jeweller PDF', () => jewellerPDF(undefined, 'jeweller-pack'), true], ['Flat sheets SVG', () => fileSVG(sheetsDrawing(), 'fitting-sheets', 'Fitting flat sheets')], ['DXF', () => fileDXF(sheetsDrawing(), 'fitting-sheets')]]),
-        h('div', { class: 'sheet-list' }, model.fittings.map((f) => h('div', {}, h('span', {}, f.name),
-          buttons([['PDF', () => jewellerPDF(f, `${slug(f.name)}-sizes`)], ['Buck STL', () => fileSTL(SM.fittingSet(model, model.fittingData(f)), `${slug(f.name)}-buck`, `${f.name} buck`)]]))))));
+      const jPDF = () => jewellerPDF(undefined, 'jeweller-pack'), shSVG = () => fileSVG(sheetsDrawing(), 'fitting-sheets', 'Fitting flat sheets'), shDXF = () => fileDXF(sheetsDrawing(), 'fitting-sheets');
+      const buck = (f) => () => fileSTL(SM.fittingSet(model, model.fittingData(f)), `${slug(f.name)}-buck`, `${f.name} buck`);
+      sets.push({ id: 'jeweller', title: 'Jeweller pack', tabs: ['fittings'],
+        note: 'Sizes and full-size sections for every fitting, plus the flat sheet. Each fitting also has a forming buck to print: the exact finished shape, with gauge rings for its open edges.',
+        buttons: [['Jeweller PDF', jPDF, true], ['Flat sheets SVG', shSVG], ['DXF', shDXF]],
+        list: model.fittings.map((f) => [f.name, [['PDF', () => jewellerPDF(f, `${slug(f.name)}-sizes`)], ['Buck STL', buck(f)]]]),
+        bundle: [['jeweller', jPDF], ['jeweller', shSVG], ['jeweller', shDXF]].concat(model.fittings.map((f) => ['jeweller', buck(f)])) });
     }
     if (project.belt.on) {
       const bp = () => SL.beltDrawing(model, project.belt, { diagram: false }).d;
-      box.append(h('div', { class: 'exp' }, h('h3', {}, 'Suspension straps'),
-        h('p', {}, 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.'),
-        buttons([['PDF to print', () => filePDF(bp(), 'suspension', 'Suspension straps'), true], ['SVG', () => fileSVG(bp(), 'suspension', 'Suspension straps')], ['DXF', () => fileDXF(bp(), 'suspension')]])));
+      const bPDF = () => filePDF(bp(), 'suspension', 'Suspension straps'), bSVG = () => fileSVG(bp(), 'suspension', 'Suspension straps'), bDXF = () => fileDXF(bp(), 'suspension');
+      sets.push({ id: 'belt', title: 'Suspension straps', tabs: ['belt'],
+        note: 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.',
+        buttons: [['PDF to print', bPDF, true], ['SVG', bSVG], ['DXF', bDXF]], bundle: [['suspension', bPDF], ['suspension', bSVG], ['suspension', bDXF]] });
     }
-    box.append(h('div', { class: 'exp' }, h('h3', {}, 'Numbers'), buttons([['Download CSV', exportCSV]])));
+    sets.push({ id: 'numbers', title: 'Numbers', tabs: ['numbers', 'elevation'], note: 'Every size at every station, as a spreadsheet file.',
+      buttons: [['Download CSV', exportCSV]], bundle: [['', exportCSV]] });
+    return sets;
+  }
+
+  function exportBlock(set) {
+    return h('div', { class: 'exp' }, h('h3', {}, set.title), set.note ? h('p', {}, set.note) : null, set.opts || null, buttons(set.buttons),
+      set.list ? h('div', { class: 'sheet-list' }, set.list.map(([label, btns]) => h('div', {}, h('span', {}, label), buttons(btns)))) : null);
+  }
+  function paperOpts() {
+    const paperSel = h('select', { 'aria-label': 'Paper size', onchange: (e) => { project.output.paper = e.target.value; persist(); } }, Object.keys(SX.PAPERS).map((k) => h('option', { value: k }, k)));
+    paperSel.value = project.output.paper;
+    return h('div', { class: 'paper' },
+      h('label', {}, 'Printer paper', h('div', { class: 'inwrap' }, paperSel)),
+      h('label', {}, 'Page overlap', h('div', { class: 'inwrap' }, h('input', { type: 'number', value: project.output.overlap, oninput: (e) => { project.output.overlap = parseFloat(e.target.value) || 0; persist(); } }), h('span', { class: 'unit' }, 'mm'))));
+  }
+  const exportsFor = (v) => exportSets().filter((st) => st.tabs.includes(v));
+  function exportDialog(v) {
+    const sets = v ? exportsFor(v) : exportSets();
+    const title = v ? `Export from ${VIEW_NAMES[v]}` : 'Every file for this job';
+    modal(title, h('div', { class: 'exp-dialog' }, paperOpts(), sets.map(exportBlock)), [{ label: 'Close', value: null }], { wide: true });
+  }
+  function exportTabBtn() {
+    if (!exportsFor(ui.view).length) return null;
+    return h('button', { type: 'button', class: 'small primary', title: `Files from ${VIEW_NAMES[ui.view]}: print, laser or send`, onclick: () => exportDialog(ui.view) }, 'Export');
+  }
+
+  /* "Everything for this job": every file in one zip, in a folder per part. One save instead of dozens. */
+  async function exportEverything() {
+    const files = [], skipped = [], real = SX.download;
+    let folder = '';
+    toast('Making every file for this job…');
+    SX.download = (n, content) => { files.push({ name: (folder ? folder + '/' : '') + n, content }); };
+    ui.quiet = true;
+    try {
+      for (const st of exportSets()) {
+        for (const [f, fn] of st.bundle || []) {
+          folder = f;
+          try { await fn(); } catch (err) { skipped.push(st.title); }
+        }
+      }
+      folder = '';
+      SX.download(`${name()}.scabbard.json`, JSON.stringify(project, null, 2), 'application/json');
+    } finally { SX.download = real; ui.quiet = false; }
+    const data = await Promise.all(files.map(async (f) => ({ name: f.name, data: f.content instanceof Blob ? new Uint8Array(await f.content.arrayBuffer()) : String(f.content) })));
+    SX.download(`${name()}-all-files.zip`, new Blob([SX.zip(data)], { type: 'application/zip' }));
+    const miss = [...new Set(skipped)];
+    toast(`Saved ${files.length} files in one zip, a folder for each part.` + (miss.length ? ` Could not make: ${miss.join(', ')}.` : ''));
+  }
+
+  function exportsPanel() {
+    const box = $('#exports');
+    box.innerHTML = '';
+    box.append(paperOpts(),
+      h('div', { class: 'exp' },
+        h('p', {}, 'Each tab\'s own files are under Export at the right of its bar.'),
+        buttons([['Everything for this job', exportEverything, true], ['Job sheet PDF', jobSheetPDF]]),
+        h('p', {}, 'Everything for this job saves every file in one zip, with a folder for each part and a copy of the project.'),
+        h('button', { type: 'button', class: 'linkish', onclick: () => exportDialog(null) }, 'See every file one by one')));
   }
 
   /* ---------- workshop ---------- */
