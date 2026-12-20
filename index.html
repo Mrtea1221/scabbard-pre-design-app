@@ -513,6 +513,7 @@ button.claude { border-color: var(--brass); }
   const METHODS = { laminate: 'Laser-cut laminate', carved: 'Carved two-shell', printed: '3D-printed sleeve' };
   const FITTING_TYPES = { throat: 'Throat (locket)', chape: 'Chape', band: 'Band or suspension mount' };
   const FITTING_MATERIALS = { metal: 'Metal, made by the jeweller', leather: 'Leather, stitched over the scabbard' };
+  const BORDER_FRAMES = { each: 'Each panel on its own', joined: 'Neighbouring panels as one' };
   const PIECE_EDGES = { straight: 'Straight', point: 'Pointed', arch: 'Rounded' };
   const RISER_KINDS = { cord: 'Round cord', strip: 'Flat leather strip' };
 
@@ -596,7 +597,7 @@ button.claude { border-color: var(--brass); }
         tipExtra: 10,
       },
       design: {
-        border: { on: true, inset: 5, second: true, gap: 2.5 },
+        border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each' },
         dividers: '320, 560',
         color: 'tan',
         bg: { on: false, style: 'pebble', size: 1.6, clear: 1, panels: '' },
@@ -1149,7 +1150,7 @@ button.claude { border-color: var(--brass); }
   const G = {
     SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, RISER_KINDS, defaultProject, compute, riserProfile,
     perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
-    sortStations, interp, parseList, clamp, num,
+    sortStations, interp, parseList, clamp, num, BORDER_FRAMES,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = G;
   else root.SG = G;
@@ -2536,11 +2537,43 @@ button.claude { border-color: var(--brass); }
     return out;
   }
 
+  /* Panel numbers as typed: "1, 3-5" -> [0, 2, 3, 4] (zero-based). Empty means none listed. */
+  function parsePanels(text) {
+    const out = [];
+    String(text || '').split(/[,;\s]+/).forEach((part) => {
+      const m = /^(\d+)(?:\s*(?:-|–|to)\s*(\d+))?$/.exec(part.trim());
+      if (!m) return;
+      const a = +m[1], b = m[2] ? +m[2] : a;
+      for (let v = Math.min(a, b); v <= Math.max(a, b) && v - Math.min(a, b) < 200; v++) out.push(v - 1);
+    });
+    return [...new Set(out)].sort((u, v) => u - v);
+  }
+  // Panel numbers typed for the border or background that don't exist (one-based).
+  function missingPanels(text, count) {
+    return parsePanels(text).filter((v) => v < 0 || v >= count).map((v) => v + 1);
+  }
+
+  /* The border's frames: each bordered panel on its own, or neighbouring bordered panels joined
+     into one frame. A fitting or riser always ends a frame, since it covers the leather. */
+  function frames(m, design) {
+    const B = borderInfo(design);
+    if (!B.on) return [];
+    const P = panels(m, design), want = parsePanels((design.border || {}).panels);
+    const sel = want.length ? P.filter((pp) => want.includes(pp.i)) : P;
+    const joined = (design.border || {}).frame === 'joined';
+    const out = [];
+    sel.forEach((pp) => {
+      const last = out[out.length - 1];
+      if (joined && last && last.span === pp.span && last.i1 === pp.i - 1) { last.x1 = pp.x1; last.i1 = pp.i; last.len = last.x1 - last.x0; } else out.push({ x0: pp.x0, x1: pp.x1, i0: pp.i, i1: pp.i, span: pp.span, len: pp.len });
+    });
+    return out;
+  }
+
   function panelLines(m, design) {
     const mp = mapper(m), B = borderInfo(design);
     if (!B.on) return [];
     const lines = [];
-    panels(m, design).forEach((P) => {
+    frames(m, design).forEach((P) => {
       const offs = B.second ? [B.inset, B.inset + B.gap] : [B.inset];
       offs.forEach((o, k) => {
         const e = o - B.inset; // the inner line sits in from the ends as well
@@ -2550,7 +2583,7 @@ button.claude { border-color: var(--brass); }
         for (let x = a; x < b; x += 2) xs.push(x);
         xs.push(b);
         const h = (x) => Math.max(0.5, mp.quarter(x) - o);
-        lines.push({ closed: true, pts: xs.map((x) => [x, -h(x)]).concat(xs.slice().reverse().map((x) => [x, h(x)])), panel: P.i, line: k });
+        lines.push({ closed: true, pts: xs.map((x) => [x, -h(x)]).concat(xs.slice().reverse().map((x) => [x, h(x)])), panel: P.i0, line: k });
       });
     });
     return lines;
@@ -2903,8 +2936,20 @@ button.claude { border-color: var(--brass); }
   const BG_STYLES = { pebble: 'Pebble', dots: 'Stipple dots', lines: 'Lines', cross: 'Cross-hatch' };
   let bgCache = { key: null, val: null };
   function bgPanels(m, design) {
-    const P = panels(m, design), want = G.parseList((design.bg || {}).panels).map((v) => Math.round(v) - 1);
+    const P = panels(m, design), want = parsePanels((design.bg || {}).panels);
     return want.length ? P.filter((pp) => want.includes(pp.i)) : P;
+  }
+  /* The areas the background fills: each chosen panel, kept inside its frame if it has one.
+     Neighbouring chosen panels inside one joined frame are filled as one area. */
+  function bgRegions(m, design) {
+    const F = frames(m, design);
+    const out = [];
+    bgPanels(m, design).forEach((pp) => {
+      const fr = F.find((f) => pp.i >= f.i0 && pp.i <= f.i1) || null;
+      const last = out[out.length - 1];
+      if (fr && last && last.frame === fr && last.i1 === pp.i - 1) { last.x1 = pp.x1; last.i1 = pp.i; } else out.push({ x0: pp.x0, x1: pp.x1, i: pp.i, i1: pp.i, frame: fr });
+    });
+    return out;
   }
   function background(m, design) {
     const bg = design.bg || {};
@@ -2916,11 +2961,13 @@ button.claude { border-color: var(--brass); }
     const style = BG_STYLES[bg.style] ? bg.style : 'pebble';
     const nBorder = panelLines(m, design).length;
     const art = patternArt(m, design).lines.slice(nBorder);
-    const offEdge = B.on ? B.inner : B.inset, e = B.on ? B.inner - B.inset : 0;
+
     const area = [], marks = [];
     let seed = 1;
     const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    bgPanels(m, design).forEach((P) => {
+    bgRegions(m, design).forEach((P) => {
+      // Inside a frame the ground stops short of the inner border line; elsewhere at the border inset.
+      const offEdge = P.frame ? B.inner : B.inset, e = P.frame ? B.inner - B.inset : 0;
       const xa = P.x0 + e, xb = P.x1 - e;
       let ymax = 0;
       for (let x = xa; x <= xb; x += 2) ymax = Math.max(ymax, mp.quarter(x) - offEdge);
@@ -3033,12 +3080,17 @@ button.claude { border-color: var(--brass); }
     report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.` }));
     const bgOn = design.bg && design.bg.on;
     if (bgOn) {
-      const want = G.parseList(design.bg.panels).map((v) => Math.round(v)), have = panels(m, design).length;
-      const bad = want.filter((v) => v < 1 || v > have);
+      const have = panels(m, design).length, bad = missingPanels(design.bg.panels, have);
       if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the background. The panels are numbered 1 to ${have} on the Design tab.` });
     }
-    const divs = G.parseList(design.dividers);
-    if (borderInfo(design).on && divs.length) (design.art || []).filter((el) => !el.hidden && el.face !== 'back').forEach((el) => {
+    if (borderInfo(design).on) {
+      const have = panels(m, design).length, bad = missingPanels(design.border.panels, have);
+      if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the border. The panels are numbered 1 to ${have} on the Design tab.` });
+    }
+    // Dividers where a border frame ends (inside a joined frame there is no line across).
+    const B0 = borderInfo(design), F0 = frames(m, design);
+    const divs = G.parseList(design.dividers).filter((v) => F0.some((f) => Math.abs(f.x0 - B0.inset - v) < 0.6 || Math.abs(f.x1 + B0.inset - v) < 0.6));
+    if (B0.on && divs.length) (design.art || []).filter((el) => !el.hidden && el.face !== 'back').forEach((el) => {
       const b = bboxOf(elementPaths(el, m));
       const cross = divs.filter((v) => v > b.x + 1 && v < b.x + b.w - 1);
       if (cross.length) w.push({ level: 'info', text: `Design: "${el.name}" crosses the panel ${cross.length > 1 ? 'dividers' : 'divider'} at ${cross.join(' and ')} mm, so the border lines cut across it. For one continuous panel, take ${cross.length > 1 ? 'them' : 'it'} out of Panel dividers.` });
@@ -3134,6 +3186,14 @@ button.claude { border-color: var(--brass); }
     }
     // Panels and borders (front only), mapped back from the pattern.
     if (face === 'front') {
+      // Every panel's area, dashed and screen only: for planning, never tooled or exported.
+      if (!o.print) panels(m, design).forEach((P) => {
+        const xs = [];
+        for (let x = P.x0; x < P.x1; x += 2) xs.push(x);
+        xs.push(P.x1);
+        const h = (x) => mp.toFront(x, Math.max(0.5, mp.quarter(x) - borderInfo(design).inset)).y;
+        d.poly(xs.map((x) => [x, -h(x)]).concat(xs.slice().reverse().map((x) => [x, h(x)])), { layer: VL, closed: true, stroke: '#9a9a8a', dash: [1.5, 1.5] });
+      });
       panelLines(m, design).forEach((l) => d.poly(l.pts.map(([x, py]) => [x, mp.toFront(x, py).y]), { layer: 'art', closed: true }));
       panels(m, design).forEach((P) => d.text(P.x0, -mp.trueHalf(P.x0) - ts * 0.6, `Panel ${P.i + 1}: ${Math.round(P.len)} mm`, { size: ts * 0.7, layer: VL, fill: '#6b6b6b' }));
     }
@@ -3539,7 +3599,7 @@ button.claude { border-color: var(--brass); }
   }
 
   const A = {
-    LEATHER, MOTIFS, mapper, panels, panelLines, freeSpans, borderInfo,
+    LEATHER, MOTIFS, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
@@ -5719,17 +5779,22 @@ ${fig('seam', 'The two back seams, end-on. The front of the scabbard is at the t
     {
       id: 'design', title: 'Design group and Design tab', group: 'Design', views: ['design'],
       html: `
+<p><b>Panels and borders are different things.</b> Panels are planning areas: the face between fittings, risers and
+dividers, shown as grey dashed outlines on the Design tab and never tooled or exported. The border is a tooled frame
+of one or two lines round the panels you choose; it goes on the pattern with the rest of the design.</p>
 <p>Lay the art out on the Design tab exactly as the finished scabbard looks from the front or the back. The tool
 unrolls it onto the flat leather pattern for you, so art near the edges is spread out on the flat leather and pulled
 back to what you drew once it is wrapped.</p>
 ${fig('unroll', 'A roundel drawn on the front view, and the same roundel on the leather pattern. The tool does the unrolling.')}
-${fig('panels', 'The example\'s front view: border lines, a divider and the fittings split the face into numbered panels.')}
+${fig('panels', 'The example\'s front view: the fittings and a divider split the face into numbered panels (grey dashed, for planning only), and a tooled border frames each one.')}
 ${fields([
   ['Border lines along the edges', 'Tooled lines running along both edges of the face.'],
   ['Border in from the edge', 'How far the border sits from the scabbard edge, measured on the leather round the curve.'],
   ['Second border line', 'Adds a second line inside the first.'],
   ['Gap between the lines', 'The distance between the two border lines.'],
-  ['Panel dividers', 'Distances from the mouth where a line crosses the face, separated by commas, for example 320, 560. Fittings, leather pieces and risers divide the panels too.'],
+  ['Panels with a border', 'Which panels get a border, by the numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Panels without a border are still there for placing art; they just have no tooled frame.'],
+  ['Border round', '<b>Each panel on its own</b> frames every bordered panel separately, with a line across each end. <b>Neighbouring panels as one</b> joins bordered panels that sit next to each other into one long frame, with no line across where a panel divider is. With every panel bordered and joined, one frame runs the length of the scabbard. A fitting or riser always ends a frame, because it covers the leather there.'],
+  ['Panel dividers', 'Distances from the mouth that split the face into panels, separated by commas, for example 320, 560. Fittings, leather pieces and risers divide the panels too. A divider is only tooled where a border frame ends at it.'],
   ['Leather colour', 'The colour of the leather in the design views and the 3D preview. It changes nothing in the files.'],
 ])}
 <h4>Tooled background</h4>
@@ -5743,7 +5808,7 @@ ${fields([
   ['Texture', '<b>Pebble</b>: rounded pebbles of mixed size, like a pebble or seeder stamp. <b>Stipple dots</b>: fine dots. <b>Lines</b>: parallel lines at 45 degrees. <b>Cross-hatch</b>: lines both ways.'],
   ['Texture size', 'How far apart the pebbles or dots are, or the lines. Match it to your stamp.'],
   ['Space round the design', 'Plain leather left between the background and every design line and border line, so there is room for the bevel. 1 mm suits most bevellers.'],
-  ['Panels to fill', 'The panel numbers shown on the Design tab, separated by commas. Leave it empty to fill every panel.'],
+  ['Panels to fill', 'The panel numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty to fill every panel. Inside a frame the background stops short of the border; neighbouring panels inside one joined frame are filled as one area.'],
 ])}
 <p>While you drag art, the background is hidden so the drawing keeps up; it comes back when you let go.</p>
 <h4>Adding art</h4>
@@ -6721,13 +6786,15 @@ ${fields([
       { p: 'design.border.inset', label: 'Border in from the edge', unit: 'mm', step: 0.5, hint: 'Measured on the leather, round the curve', when: (p) => p.design.border.on },
       { p: 'design.border.second', label: 'Second border line', type: 'check', when: (p) => p.design.border.on },
       { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
+      { p: 'design.border.panels', label: 'Panels with a border', type: 'text', hint: 'Panel numbers, e.g. 1, 3-5. Leave empty for every panel.', when: (p) => p.design.border.on },
+      { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
       { p: 'design.dividers', label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
       { p: 'design.color', label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
       { p: 'design.bg.on', label: 'Tooled background', type: 'check' },
       { p: 'design.bg.style', label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
       { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
       { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
-      { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3. Leave empty for every panel.', when: (p) => p.design.bg.on },
+      { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.bg.on },
       { art: true },
     ] },
     { title: 'Suspension', note: 'belt straps or lacing', fields: [
