@@ -462,6 +462,17 @@ dialog.pop .exp-dialog .inwrap select { border: 0; padding: 5px 7px; }
 dialog.pop .exp-dialog .unit { color: #5b5f53; }
 .for-tab .fold { order: 3; margin-right: -6px; }
 
+/* ---------- first step: shown until the blade is measured ---------- */
+.first-step { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--card); color: var(--ink); padding: 24px; }
+.first-card { max-width: 520px; display: grid; gap: 12px; }
+.first-card h2 { margin: 0; font-family: var(--cond); font-weight: 600; font-size: 24px; }
+.first-card p { margin: 0; font-size: 15px; line-height: 1.5; }
+.first-card p.small { font-size: 13px; color: #4a4f44; }
+.first-card .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.first-card button:not(.primary) { background: #fff; color: var(--ink); border: 1px solid #c3c8bb; }
+.first-card button:not(.primary):hover { background: #f4f5f0; }
+.empty-note { margin: 0; color: var(--muted); font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -523,6 +534,7 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
       <div id="measPanel" class="meas-panel" hidden></div>
       <div id="numbersView" class="numbers" hidden></div>
       <div id="shopView" class="numbers shop" hidden></div>
+      <div id="firstStep" class="first-step" hidden></div>
     </div>
     <footer class="status"><span id="cursor">Scroll to zoom, drag to pan</span><span id="legend"></span></footer>
   </section>
@@ -890,8 +902,10 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
     const rail = Math.max(1, num(c.rail, 6));
     const n = shapeN(c);
 
-    if (st.length < 2) warn('error', 'Enter at least two blade stations (guard and point).');
     if (!(L > 0)) warn('error', 'Enter the blade length.');
+    if (st.length < 2) warn('error', 'Enter at least two blade stations: one at the cross and one at the point.');
+    // Until the blade is measured every size is meaningless, so the app shows a first step instead.
+    const measured = L > 0 && st.length >= 2 && st.some((s) => s.w > 0);
 
     const bw = (z) => (z > L ? 0 : Math.max(0, interp(st, z, 'w')));
     const bt = (z) => Math.max(0, interp(st, Math.min(z, L), 't'));
@@ -1208,7 +1222,7 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
       S, combo, tMax,
       bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, seamSide, trim, clampZ,
-      rows, summary, warnings,
+      rows, summary, warnings, measured,
     };
   }
 
@@ -5694,6 +5708,9 @@ distances along the scabbard are measured from the mouth.</p>
 <p>The first time you open it you'll see an example longsword, so you can look round every tab before measuring
 anything. When you're ready, choose <b>Start blank</b> at the top and enter your own sword, or keep the example and
 change its numbers.</p>
+<p>A blank project starts with <b>Measure the sword first</b> where the drawing goes. Type the blade length and caliper
+readings on the left, read the widths from a photo, or use a sword from your library. As soon as there is a blade
+length and a station at the cross and the point, every drawing, size and file appears.</p>
 <p>The pictures in this guide are drawn from the example sword by the app itself. Beside each setting the guide
 explains, <b>Show me</b> closes the guide and points at that setting on the left, opening a tab that uses it if needed.</p>
 <p>Your work is kept in this browser as you go. To keep a job safely, or to move it to another computer, use
@@ -5729,7 +5746,7 @@ ${fields([
   ['Project', 'The job\'s name. It is used for file names and on the job sheet. Click it to type a new one.'],
   ['Undo and Redo', 'Step back and forward through your changes. Ctrl+Z and Ctrl+Shift+Z (Cmd on a Mac) do the same.'],
   ['Guide', 'Opens this guide at the part for the tab you are on.'],
-  ['Start blank', 'A new project with three placeholder stations to replace with your own.'],
+  ['Start blank', 'A new project with nothing made up: the blade length and the stations start empty, with the first row at the cross. Until there is a blade length and two stations, the drawing shows <b>Measure the sword first</b> instead of sizes, and the key numbers and files wait.'],
   ['Load example', 'The example longsword with art, fittings and a suspension, to explore.'],
   ['Open project…', 'Opens a project file you saved earlier.'],
   ['Save project', 'Downloads the project as a <i>.scabbard.json</i> file, pictures included.'],
@@ -7039,8 +7056,10 @@ ${fields([
         h('div', { class: 'st-actions' },
           h('button', { type: 'button', class: 'small', onclick: () => {
             const st = project.sword.stations;
-            const last = st.length ? st.reduce((a, b) => (b.z > a.z ? b : a)) : { z: -50, w: 50, t: 7 };
-            st.push({ z: last.z + 50, w: last.w, t: last.t });
+            const zs = st.map((q) => +q.z).filter(Number.isFinite);
+            const last = zs.length ? st.find((q) => +q.z === Math.max(...zs)) : null;
+            // The next row 50 mm on, copying the last width and thickness when there are any.
+            st.push(last ? { z: +last.z + 50, w: last.w, t: last.t } : { z: 0 });
             draw(); update();
           } }, 'Add station'),
           h('button', { type: 'button', class: 'small', onclick: () => {
@@ -8213,6 +8232,7 @@ ${fields([
 
   /* ---------- side panels ---------- */
   function keyNumbers() {
+    if (!model.measured) { const dl = $('#keyNumbers'); dl.innerHTML = ''; dl.append(h('p', { class: 'empty-note' }, 'These appear once the blade is measured.')); return; }
     const s = model.summary, p = project;
     const items = [
       ['Core length', `${f1(s.coreLen)} mm`, true],
@@ -8246,7 +8266,8 @@ ${fields([
     if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}` }));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
     if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. See the Workshop tab.` });
-    const list = model.warnings.concat(SA.warnings(model, project.design), extra).sort((a, b) => order[a.level] - order[b.level]);
+    const list = !model.measured ? model.warnings.filter((w) => w.level === 'error')
+      : model.warnings.concat(SA.warnings(model, project.design), extra).sort((a, b) => order[a.level] - order[b.level]);
     if (!list.length) ul.append(h('li', { class: 'ok' }, 'No problems found with these numbers.'));
     list.forEach((w) => ul.append(h('li', { class: w.level }, w.text)));
   }
@@ -8556,7 +8577,7 @@ ${fields([
     modal(title, h('div', { class: 'exp-dialog' }, paperOpts(), sets.map(exportBlock)), [{ label: 'Close', value: null }], { wide: true });
   }
   function exportTabBtn() {
-    if (!exportsFor(ui.view).length) return null;
+    if (!model.measured || !exportsFor(ui.view).length) return null;
     return h('button', { type: 'button', class: 'small primary', title: `Files from ${VIEW_NAMES[ui.view]}: print, laser or send`, onclick: () => exportDialog(ui.view) }, 'Export');
   }
 
@@ -8586,6 +8607,7 @@ ${fields([
   function exportsPanel() {
     const box = $('#exports');
     box.innerHTML = '';
+    if (!model.measured) { box.append(h('p', { class: 'empty-note' }, 'Files appear once the blade is measured.')); return; }
     box.append(paperOpts(),
       h('div', { class: 'exp' },
         h('p', {}, 'Each tab\'s own files are under Export at the right of its bar.'),
@@ -8596,6 +8618,7 @@ ${fields([
 
   /* ---------- workshop ---------- */
   function jobSheetPDF() {
+    if (!model.measured) { toast('Measure the blade first: the job sheet is made from its sizes.'); return; }
     const r = SL.jobSheet(model, project, { paper: project.output.paper, suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name), beltPlan: project.belt.on ? SL.beltPlan(model, project.belt) : null });
     const bytes = new Uint8Array(r.pdf.length);
     for (let i = 0; i < r.pdf.length; i++) bytes[i] = r.pdf.charCodeAt(i) & 255;
@@ -8705,11 +8728,39 @@ ${fields([
   }
 
   /* ---------- main render ---------- */
+  /* Until the blade is measured, the drawing area shows the first step instead of sizes made from nothing.
+   * The Photo and Workshop tabs stay open: they are how a sword gets measured or brought in. */
+  function firstStep() {
+    const box = $('#firstStep');
+    const show = !model.measured && ui.view !== 'photo' && ui.view !== 'shop';
+    box.hidden = !show;
+    if (!show) return;
+    const L = +project.sword.bladeLength > 0, n = SG.sortStations(project.sword.stations).length;
+    const lib = SL.read('library').length;
+    const todo = [!L ? 'the blade length' : null, n < 2 ? (n ? 'one more station, at the point (width 0)' : 'a station at the cross and one at the point') : null].filter(Boolean);
+    const typeIt = () => {
+      if (ui.hideLeft) setPanels(false);
+      if (ui.view !== 'elevation' && ui.view !== 'photo') setView('elevation');
+      const first = !L ? $('#f-sword-bladeLength') : [...document.querySelectorAll('.stations input')].find((i) => i.value === '');
+      if (first) { first.scrollIntoView({ block: 'center' }); first.focus(); }
+    };
+    box.innerHTML = '';
+    box.append(h('div', { class: 'first-card' },
+      h('h2', {}, 'Measure the sword first'),
+      h('p', {}, 'Every size comes from the blade. ' + (todo.length ? `Still needed: ${todo.join(', and ')}.` : 'Give the stations a width.')),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'primary', onclick: typeIt }, 'Type caliper readings'),
+        h('button', { type: 'button', onclick: () => setView('photo') }, 'Measure widths from a photo'),
+        lib ? h('button', { type: 'button', onclick: () => setView('shop') }, `Use a sword from the library (${lib})`) : null),
+      h('p', { class: 'small' }, 'Measure every 50 to 100 mm from the underside of the cross, and once at the point with width 0. The drawings, sizes and files appear as soon as there are two stations and a blade length.')));
+  }
+
   function render() {
     model = SG.compute(project);
     $('#projName').value === project.name || ($('#projName').value = project.name);
     toolbar();
     draw();
+    firstStep();
     renderMeasPanel();
     keyNumbers();
     checks();
@@ -8724,11 +8775,14 @@ ${fields([
     const p = SG.defaultProject();
     p.name = 'New scabbard';
     p.sword.name = '';
-    p.sword.stations = [{ z: 0, w: 50, t: 7 }, { z: 100, w: 47, t: 6.5 }, { z: 800, w: 0, t: 2 }];
-    p.sword.bladeLength = 800;
+    // Nothing made up: the blade length and the stations start empty, with the first row at the cross.
+    p.sword.stations = [{ z: 0 }];
+    p.sword.bladeLength = '';
     p.design.dividers = '';
     ui.sel = null;
-    replaceProject(p, 'Blank project. Enter your measurements on the left.');
+    if (ui.hideLeft) { ui.hideLeft = false; saveUiPrefs(); syncPanels(); }
+    replaceProject(p, 'Blank project. Start with the blade length and stations on the left.');
+    setView('elevation');
   });
   $('#btnSave').addEventListener('click', () => { SX.download(`${name()}.scabbard.json`, JSON.stringify(project, null, 2), 'application/json'); toast('Project saved'); });
   $('#btnOpen').addEventListener('click', () => $('#fileOpen').click());
