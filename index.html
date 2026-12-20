@@ -75,7 +75,30 @@ button.small { padding: 3px 9px; font-size: 12.5px; }
 button.ghost { background: transparent; }
 
 /* ---------- three columns ---------- */
-.layout { flex: 1; display: grid; grid-template-columns: 330px minmax(0, 1fr) 300px; min-height: 0; }
+.layout { flex: 1; display: grid; grid-template-columns: 330px minmax(0, 1fr) 300px; grid-template-areas: "left stage right"; min-height: 0; }
+.layout > .inputs, .layout > .rail-left { grid-area: left; }
+.layout > .stage { grid-area: stage; }
+.layout > .side, .layout > .rail-right { grid-area: right; }
+.layout.hide-left { grid-template-columns: 36px minmax(0, 1fr) 300px; }
+.layout.hide-right { grid-template-columns: 330px minmax(0, 1fr) 36px; }
+.layout.hide-left.hide-right { grid-template-columns: 36px minmax(0, 1fr) 36px; }
+.layout.hide-left > .inputs, .layout.hide-right > .side { display: none; }
+.layout:not(.hide-left) > .rail-left, .layout:not(.hide-right) > .rail-right { display: none; }
+/* The folded panel: a strip the height of the window that opens it again. */
+.rail {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0; border-radius: 0;
+  background: var(--hide-2); border: 0; color: var(--muted); font-weight: 600; font-size: 13px;
+  writing-mode: vertical-rl; text-orientation: mixed;
+}
+.rail-left { border-right: 1px solid var(--seam); }
+.rail-right { border-left: 1px solid var(--seam); }
+.rail span { writing-mode: horizontal-tb; font-size: 16px; color: var(--brass); }
+.rail:hover { background: var(--hide-3); color: var(--text); border-color: var(--seam); }
+button.fold { padding: 0 8px; font-size: 16px; line-height: 22px; background: transparent; color: var(--muted); }
+button.fold:hover { color: var(--text); }
+.panel h2.with-fold { display: flex; align-items: center; justify-content: space-between; }
+.for-tab > span { margin-right: auto; }
+.for-tab { justify-content: flex-start; }
 .inputs, .side { overflow-y: auto; background: var(--hide-2); }
 .inputs { border-right: 1px solid var(--seam); }
 .side { border-left: 1px solid var(--seam); }
@@ -437,6 +460,7 @@ dialog.pop .exp-dialog .exp p { font-size: 12.5px; }
 dialog.pop .exp-dialog .inwrap { background: #fff; border-color: #c3c8bb; }
 dialog.pop .exp-dialog .inwrap select { border: 0; padding: 5px 7px; }
 dialog.pop .exp-dialog .unit { color: #5b5f53; }
+.for-tab .fold { order: 3; margin-right: -6px; }
 
 </style>
 </head>
@@ -461,8 +485,9 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
   </div>
 </header>
 
-<main class="layout">
+<main class="layout" id="layout">
   <aside class="inputs" id="inputs" aria-label="Measurements and settings"></aside>
+  <button type="button" class="rail rail-left" id="railLeft" title="Show the settings" aria-label="Show the settings panel"><span aria-hidden="true">›</span>Settings</button>
 
   <section class="stage" aria-label="Drawing">
     <nav class="steps" id="steps" aria-label="Steps of the job">
@@ -502,9 +527,10 @@ dialog.pop .exp-dialog .unit { color: #5b5f53; }
     <footer class="status"><span id="cursor">Scroll to zoom, drag to pan</span><span id="legend"></span></footer>
   </section>
 
+  <button type="button" class="rail rail-right" id="railRight" title="Show the results" aria-label="Show the results panel"><span aria-hidden="true">‹</span>Results</button>
   <aside class="side" aria-label="Results">
     <section class="panel">
-      <h2>Key numbers</h2>
+      <h2 class="with-fold">Key numbers <button type="button" class="fold" id="foldRight" title="Hide the results to give the drawing more room" aria-label="Hide the results panel">›</button></h2>
       <dl id="keyNumbers" class="keys"></dl>
     </section>
     <section class="panel">
@@ -5680,6 +5706,7 @@ explains, <b>Show me</b> closes the guide and points at that setting on the left
 ${fig('screen', 'The parts of the screen.')}
 ${fields([
   ['Left: measurements and settings', 'Only the settings for the tab you are on: the Sword and Fit groups on Side view, the Design group on Design, and so on. Click a group\'s title to fold it away. The <b>?</b> beside a title opens this guide at that group.'],
+  ['Fold a panel away', 'The <b>‹</b> at the top of the settings and the <b>›</b> beside Key numbers fold that side to a thin strip, so the drawing gets the room. Click the strip (<b>Settings</b> or <b>Results</b>) to open it again. The app remembers which sides you folded. <b>Show me</b> in this guide opens the settings again if it needs them.'],
   ['Show all settings', 'At the top of the left side. Shows every group at once, in the order of the job: Sword, Fit, Core, Fittings, Suspension, Risers, Leather and Design. Click it again to go back to just the tab\'s own groups. The app remembers your choice.'],
   ['Middle: drawings', 'The four numbered steps along the top follow the job, and under them are that step\'s tabs, which choose what is drawn. A step opens on the tab you last used in it. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
   ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings. <b>Export</b> holds the paper size, <b>Everything for this job</b> and the job sheet. Each tab\'s own files are under the <b>Export</b> button at the right of its bar.'],
@@ -6349,8 +6376,8 @@ ${fields([
     b.push(text(530, 254, 'Export', { fill: LIGHT, bold: true, size: 11.5 }));
     [266, 292, 318].forEach((yy) => b.push(rect(530, yy, 78, 18, { fill: brass, rx: 4 })));
     // Labels.
-    b.push(rect(112, 41, 42, 14, { fill: '#343c34', rx: 3 }), text(133, 51, 'Show all', { a: 'middle', size: 8, fill: LIGHT }));
-    b.push(line([[154, 50], [200, 117]], { stroke: LEAD }), pill(232, 126, 'Show all settings'));
+    b.push(rect(102, 41, 42, 14, { fill: '#343c34', rx: 3 }), text(123, 51, 'Show all', { a: 'middle', size: 8, fill: LIGHT }), text(152, 52, '‹', { a: 'middle', size: 12, fill: '#9aa094' }), text(668, 56, '›', { a: 'middle', size: 12, fill: '#9aa094' }));
+    b.push(line([[144, 50], [200, 117]], { stroke: LEAD }), pill(232, 126, 'Show all settings'));
     b.push(line([[300, 80], [312, 147]], { stroke: LEAD }), pill(316, 156, "That step's tabs"));
     b.push(line([[400, 56], [400, 117]], { stroke: LEAD }), pill(400, 126, 'Steps of the job, in order'));
     b.push(line([[482, 98], [500, 98], [500, 177]], { stroke: LEAD }), pill(430, 186, 'That tab\'s own controls'));
@@ -6702,7 +6729,7 @@ ${fields([
   }
   let project = load();
   let model = null;
-  const ui = { measMode: null, measBusy: false, measHide: false, prevStations: null, view: 'elevation', lastInStep: { measure: 'elevation', build: 'section', leather: 'leather', workshop: 'numbers' }, allGroups: (() => { try { return !!JSON.parse(localStorage.getItem('scabbard-ui-v1') || '{}').allGroups; } catch (e) { return false; } })(), selX: 100, sheet: 'all', hidden: {}, vb: null, fitNext: true, face: 'front', sel: null, drawMode: false, draft: null, hover: null, g3: null, g3key: null };
+  const ui = { measMode: null, measBusy: false, measHide: false, prevStations: null, view: 'elevation', lastInStep: { measure: 'elevation', build: 'section', leather: 'leather', workshop: 'numbers' }, ...(() => { try { const u = JSON.parse(localStorage.getItem('scabbard-ui-v1') || '{}'); return { allGroups: !!u.allGroups, hideLeft: !!u.hideLeft, hideRight: !!u.hideRight }; } catch (e) { return { allGroups: false, hideLeft: false, hideRight: false }; } })(), selX: 100, sheet: 'all', hidden: {}, vb: null, fitNext: true, face: 'front', sel: null, drawMode: false, draft: null, hover: null, g3: null, g3key: null };
 
   const getPath = (p) => p.split('.').reduce((o, k) => (o ? o[k] : undefined), project);
   const setPath = (p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], project)[last] = v; };
@@ -6924,10 +6951,27 @@ ${fields([
     const label = !own.length ? `${name} has no settings of its own. Every group is shown.`
       : all ? 'Showing every group.' : `Settings for ${name}`;
     bar.append(h('span', {}, label));
+    bar.append(h('button', { type: 'button', class: 'fold', title: 'Hide the settings to give the drawing more room', 'aria-label': 'Hide the settings panel', onclick: () => setPanels(true, undefined, '#railLeft') }, '‹'));
     if (own.length) bar.append(h('button', { type: 'button', class: 'small', 'aria-pressed': all ? 'true' : 'false',
       onclick: () => { ui.allGroups = !ui.allGroups; saveUiPrefs(); syncGroups(); } }, all ? `Only ${name}` : 'Show all settings'));
   }
-  function saveUiPrefs() { try { localStorage.setItem('scabbard-ui-v1', JSON.stringify({ allGroups: !!ui.allGroups })); } catch (e) { /* storage off: the choice lasts this visit */ } }
+  function saveUiPrefs() { try { localStorage.setItem('scabbard-ui-v1', JSON.stringify({ allGroups: !!ui.allGroups, hideLeft: !!ui.hideLeft, hideRight: !!ui.hideRight })); } catch (e) { /* storage off: the choice lasts this visit */ } }
+
+  /* Either side panel folds to a thin strip so the drawing gets the room. The choice is remembered. */
+  function syncPanels() {
+    const L = $('#layout');
+    L.classList.toggle('hide-left', !!ui.hideLeft);
+    L.classList.toggle('hide-right', !!ui.hideRight);
+  }
+  function setPanels(left, right, focusRail) {
+    if (left !== undefined) ui.hideLeft = left;
+    if (right !== undefined) ui.hideRight = right;
+    saveUiPrefs();
+    syncPanels();
+    ui.fitNext = true;
+    render();
+    if (focusRail) { const r = $(focusRail); if (r && r.offsetParent) r.focus(); }
+  }
 
   function fieldEl(f) {
     const id = 'f-' + f.p.replace(/\./g, '-');
@@ -8771,6 +8815,7 @@ ${fields([
     const it = fieldEls.find((x) => x.f === f);
     if (!it) return;
     $('#guide').close();
+    if (ui.hideLeft) setPanels(false);
     let det = it.el.closest('details');
     if (det && det.hidden) {
       const g = GROUPS.find((x) => x.title === det.dataset.group);
@@ -8828,6 +8873,10 @@ ${fields([
   $('#btnGuide').addEventListener('click', () => openGuide());
 
   buildInputs();
+  $('#railLeft').addEventListener('click', () => { setPanels(false); const b = $('#forTab .fold'); if (b) b.focus(); });
+  $('#railRight').addEventListener('click', () => { setPanels(undefined, false); $('#foldRight').focus(); });
+  $('#foldRight').addEventListener('click', () => setPanels(undefined, true, '#railRight'));
+  syncPanels();
   setView('elevation');
   hist.cur = snap();
   syncUndo();
