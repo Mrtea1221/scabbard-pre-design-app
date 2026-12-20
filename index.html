@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scabbard Pre-Design</title>
+<meta name="claude:search" content="A design tool for wet-formed leather sword scabbards. From one measured blade profile it draws the inner core, the leather wrap pattern, fitting specs and a tooling design, and exports print, laser and 3D-print files. A CAD-style workbench with a sidebar of settings, tabbed drawings and a built-in guide.">
 <style>
 /* Scabbard Pre-Design
  * Chrome in the dark green-grey of a bench hide, brass for what is active,
@@ -370,6 +371,39 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
 /* Art spread along the scabbard */
 .art-body .along { display: grid; gap: 6px; padding: 6px 0 2px 10px; border-left: 2px solid var(--seam); }
 .art-body .panels-fit select { flex: 1 1 0; }
+
+/* Small dialogs: questions, tracing, drawing with Claude */
+dialog.pop { width: min(460px, 92vw); padding: 0; border: 1px solid var(--seam); border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: 0 18px 60px rgba(0,0,0,.5); }
+dialog.pop.wide { width: min(980px, 94vw); }
+dialog.pop::backdrop { background: rgba(12, 15, 12, 0.62); }
+dialog.pop h2 { margin: 0; padding: 12px 18px; font-family: var(--cond); font-weight: 600; font-size: 19px; background: var(--hide-2); color: var(--text); border-bottom: 1px solid var(--seam); }
+.pop-body { padding: 16px 18px; max-height: 72vh; overflow: auto; }
+.pop-body p { margin: 0 0 8px; max-width: 64ch; }
+.pop-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px 14px; }
+dialog.pop button:not(.primary) { background: #fff; color: var(--ink); border: 1px solid #c3c8bb; }
+dialog.pop button:not(.primary):hover { background: #f4f5f0; }
+dialog.pop button:disabled { opacity: .45; }
+dialog.pop .hint { color: #5d6255; font-size: 12.5px; }
+dialog.pop .status { font-size: 13px; margin-top: 8px; color: #3c4237; background: none; border: 0; padding: 0; }
+dialog.pop .status.warn { color: #9a3b1f; }
+dialog.pop textarea, dialog.pop select { width: 100%; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid #c3c8bb; border-radius: var(--r); padding: 6px 8px; }
+dialog.pop label.mini { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #4a4f44; margin-bottom: 10px; }
+dialog.pop label.tog { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 4px 0; }
+.trace { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
+.trace-view { width: 100%; height: auto; background: #fff; border: 1px solid #c3c8bb; border-radius: var(--r); }
+.trace-ctl { display: flex; flex-direction: column; gap: 8px; }
+.trace-ctl .slide { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; color: #4a4f44; }
+.trace-ctl .slide input { grid-column: 1 / -1; accent-color: #8b6a2b; }
+.trace-ctl .slide .val { grid-row: 1; grid-column: 2; font-weight: 600; color: var(--ink); }
+.trace-ctl button.small { align-self: flex-start; }
+.ai { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ai-ref { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12.5px; }
+.ai-ref img { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #c3c8bb; }
+.ai-out { min-height: 220px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #fff; border: 1px solid #c3c8bb; border-radius: var(--r); padding: 12px; }
+.ai-prev { width: 100%; max-height: 360px; fill: none; stroke: #7a1fa2; stroke-linejoin: round; }
+.ai-prev * { vector-effect: non-scaling-stroke; stroke-width: 1.4px; }
+button.claude { border-color: var(--brass); }
+.banner { display: flex; align-items: center; gap: 12px; justify-content: center; padding: 7px 14px; background: #4a3b1c; color: #f3e6c4; font-size: 13px; border-bottom: 1px solid var(--brass); }
 
 </style>
 </head>
@@ -3343,6 +3377,157 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
     }
   }
 
+
+  /* ---------- Tracing a picture into outlines, on the device ---------- */
+  // The darkness cut-off that best splits a picture into ink and paper (Otsu's method),
+  // set midway between the two, so a clean black-and-white drawing cuts at 50% grey.
+  function otsu(gray) {
+    const hist = new Float64Array(256);
+    for (let i = 0; i < gray.length; i++) hist[Math.max(0, Math.min(255, Math.round(gray[i])))]++;
+    const n = gray.length;
+    let sum = 0;
+    for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sumB = 0, wB = 0, best = -1, thr = 128;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t];
+      if (!wB) continue;
+      const wF = n - wB;
+      if (!wF) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB, mF = (sum - sumB) / wF;
+      const between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > best) { best = between; thr = (mB + mF) / 2; }
+    }
+    return thr;
+  }
+  function boxBlur(gray, w, h) {
+    const out = new Float32Array(gray.length);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let s = 0, c = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx;
+            if (xx < 0 || xx >= w) continue;
+            s += gray[yy * w + xx]; c++;
+          }
+        }
+        out[y * w + x] = s / c;
+      }
+    }
+    return out;
+  }
+  // A closed loop simplified without collapsing: split at the point farthest from the start.
+  function simplifyLoop(pts, tol) {
+    if (pts.length < 8 || !(tol > 0)) return pts;
+    let far = 0, fd = -1;
+    pts.forEach(([x, y], i) => { const d = (x - pts[0][0]) ** 2 + (y - pts[0][1]) ** 2; if (d > fd) { fd = d; far = i; } });
+    const a = douglas(pts.slice(0, far + 1), tol);
+    const b = douglas(pts.slice(far).concat([pts[0]]), tol);
+    return a.concat(b.slice(1, -1));
+  }
+  const loopArea = (pts) => { let a = 0; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += (pts[j][0] + pts[i][0]) * (pts[j][1] - pts[i][1]); return a / 2; };
+
+  /* Outlines round the dark parts of a picture (or the light parts with invert).
+     gray: luminance 0-255, w x h pixels. Returns closed loops in pixel units, where the
+     picture's top-left corner is 0,0 and its bottom-right is w,h. Marching squares on the
+     grey values gives edges to a fraction of a pixel. */
+  function traceOutlines(gray, w, h, o = {}) {
+    let g = gray;
+    for (let i = 0; i < (o.blur || 0); i++) g = boxBlur(g, w, h);
+    const thr = Number.isFinite(o.threshold) ? o.threshold : otsu(g);
+    const inv = !!o.invert;
+    // Darkness: higher is more "ink". Outside the picture counts as paper.
+    const W = w + 2, H = h + 2;
+    const v = new Float32Array(W * H);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const l = g[y * w + x]; v[(y + 1) * W + x + 1] = inv ? l : 255 - l; }
+    const T = inv ? thr : 255 - thr;
+    const inside = (i, j) => v[j * W + i] > T;
+    const val = (i, j) => v[j * W + i];
+    // Edge points, keyed by the grid edge they sit on. Sample i,j is pixel (i-1, j-1); its centre is at (i-0.5, j-0.5).
+    const pt = new Map();
+    const hEdge = (i, j) => { const k = 'h' + (j * W + i); if (!pt.has(k)) { const a = val(i, j), b = val(i + 1, j); const t = (T - a) / (b - a); pt.set(k, [i + t - 0.5, j - 0.5]); } return k; };
+    const vEdge = (i, j) => { const k = 'v' + (j * W + i); if (!pt.has(k)) { const a = val(i, j), b = val(i, j + 1); const t = (T - a) / (b - a); pt.set(k, [i - 0.5, j + t - 0.5]); } return k; };
+    const links = new Map();
+    const link = (a, b) => { (links.get(a) || links.set(a, []).get(a)).push(b); (links.get(b) || links.set(b, []).get(b)).push(a); };
+    for (let j = 0; j < H - 1; j++) {
+      for (let i = 0; i < W - 1; i++) {
+        const tl = inside(i, j), tr = inside(i + 1, j), br = inside(i + 1, j + 1), bl = inside(i, j + 1);
+        if (tl === tr && tr === br && br === bl) continue;
+        const E = { t: tl !== tr ? hEdge(i, j) : null, r: tr !== br ? vEdge(i + 1, j) : null, b: bl !== br ? hEdge(i, j + 1) : null, l: tl !== bl ? vEdge(i, j) : null };
+        const on = ['t', 'r', 'b', 'l'].filter((k) => E[k]);
+        if (on.length === 2) { link(E[on[0]], E[on[1]]); continue; }
+        // Saddle: the cell's middle decides which corners join.
+        const mid = (val(i, j) + val(i + 1, j) + val(i + 1, j + 1) + val(i, j + 1)) / 4 > T;
+        if (tl === mid) { link(E.t, E.r); link(E.b, E.l); } else { link(E.l, E.t); link(E.r, E.b); }
+      }
+    }
+    const used = new Set(), loops = [];
+    links.forEach((_, start) => {
+      if (used.has(start)) return;
+      const ids = [start];
+      used.add(start);
+      let prev = null, cur = start;
+      for (;;) {
+        const nb = links.get(cur);
+        const next = nb[0] !== prev && !(nb[0] === cur) ? nb[0] : nb[1];
+        if (next === undefined || next === start || used.has(next)) break;
+        used.add(next); ids.push(next); prev = cur; cur = next;
+      }
+      if (ids.length >= 3) loops.push(ids.map((k) => pt.get(k)));
+    });
+    const minA = o.minArea || 0;
+    let out = loops.map((pts) => ({ pts, area: Math.abs(loopArea(pts)) })).filter((l) => l.area >= minA);
+    out.sort((a, b) => b.area - a.area);
+    if (o.maxLoops && out.length > o.maxLoops) out = out.slice(0, o.maxLoops);
+    return { threshold: thr, loops: out.map((l) => ({ closed: true, pts: simplifyLoop(l.pts, o.tol || 0) })) };
+  }
+
+  /* ---------- A drawing from Claude, cut down to plain line geometry ---------- */
+  // Only these elements and attributes survive, and only with number-like values, so nothing
+  // in the returned text can run as a script or load anything.
+  const SAFE_SVG = {
+    g: ['transform'], path: ['d', 'transform'], line: ['x1', 'y1', 'x2', 'y2', 'transform'], polyline: ['points', 'transform'], polygon: ['points', 'transform'],
+    rect: ['x', 'y', 'width', 'height', 'rx', 'ry', 'transform'], circle: ['cx', 'cy', 'r', 'transform'], ellipse: ['cx', 'cy', 'rx', 'ry', 'transform'],
+  };
+  const SAFE_VAL = {
+    d: /^[MmLlHhVvCcSsQqTtAaZz0-9eE\s,.+-]*$/, points: /^[0-9eE\s,.+-]*$/, transform: /^(\s*(matrix|translate|scale|rotate|skewX|skewY)\s*\([0-9eE\s,.+-]*\)\s*,?)*\s*$/,
+  };
+  const NUM_RE = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/;
+  const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function cleanSVG(text) {
+    const m = /<svg[\s\S]*<\/svg>/i.exec(String(text || ''));
+    if (!m) throw new Error('no drawing came back');
+    const doc = new DOMParser().parseFromString(m[0], 'image/svg+xml');
+    const src = doc.documentElement;
+    if (!src || src.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('the drawing came back in a form the app cannot read');
+    const vb = String(src.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    if (vb.length !== 4 || !vb.every(Number.isFinite) || !(vb[2] > 0) || !(vb[3] > 0)) throw new Error('the drawing has no size');
+    let count = 0;
+    const walk = (node) => [...node.children].map((c) => {
+      const tag = c.nodeName.toLowerCase();
+      if (!SAFE_SVG[tag]) return '';
+      const attrs = SAFE_SVG[tag].map((a) => {
+        const v = c.getAttribute(a);
+        if (v === null) return '';
+        const ok = SAFE_VAL[a] ? SAFE_VAL[a].test(v) : NUM_RE.test(v);
+        return ok ? ` ${a}="${escAttr(v)}"` : '';
+      }).join('');
+      if (tag !== 'g') count++;
+      return tag === 'g' ? `<g${attrs}>${walk(c)}</g>` : `<${tag}${attrs}/>`;
+    }).join('');
+    const body = walk(src);
+    if (!count) throw new Error('the drawing had no lines in it');
+    const title = (src.querySelector('title') || {}).textContent || '';
+    return {
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2]}mm" height="${vb[3]}mm" viewBox="${vb.join(' ')}" fill="none" stroke="#000">${body}</svg>`,
+      title: title.replace(/[^\w\s'&,.-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48),
+      w: vb[2], h: vb[3], shapes: count,
+    };
+  }
+
   /* Example art for the demo project: a shield at the mouth and motifs down the blade. */
   function addExampleArt(p) {
     const m = G.compute(p);
@@ -3356,7 +3541,7 @@ dialog.guide::backdrop { background: rgba(12, 15, 12, 0.62); }
   const A = {
     LEATHER, MOTIFS, mapper, panels, panelLines, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
-    patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull,
+    patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.SA = A;
@@ -4021,6 +4206,40 @@ ${groups}
     return { pdf: buildPDF(pages), pages: pages.length };
   }
 
+
+  /* A plain (uncompressed) zip of text or byte files: [{ name, data }] -> Uint8Array. */
+  let crcTable = null;
+  function crc32(bytes) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+    }
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function zip(files) {
+    const enc = (t) => (typeof t === 'string' ? new TextEncoder().encode(t) : t);
+    const parts = [], central = [];
+    let off = 0;
+    const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    files.forEach((f) => {
+      const name = enc(f.name), data = enc(f.data), crc = crc32(data);
+      const common = [...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)];
+      const local = new Uint8Array([...u32(0x04034b50), ...common, ...name]);
+      central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off), ...name]));
+      parts.push(local, data);
+      off += local.length + data.length;
+    });
+    const cdSize = central.reduce((s, c) => s + c.length, 0);
+    const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(off), ...u16(0)]);
+    const all = parts.concat(central, [end]);
+    const out = new Uint8Array(all.reduce((s, c) => s + c.length, 0));
+    let p = 0;
+    all.forEach((c) => { out.set(c, p); p += c.length; });
+    return out;
+  }
+
   function download(name, content, mime) {
     const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
     const a = document.createElement('a');
@@ -4031,7 +4250,7 @@ ${groups}
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
-  const X = { screenSVG, toSVG, toDXF, tiledPDF, pagesPDF, buildPDF, Page, download, PAPERS, ascii };
+  const X = { screenSVG, toSVG, toDXF, tiledPDF, pagesPDF, buildPDF, Page, download, zip, crc32, PAPERS, ascii };
   if (typeof module !== 'undefined' && module.exports) module.exports = X;
   else root.SX = X;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5534,6 +5753,7 @@ ${fields([
   ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
   ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
   ['Add a motif', 'Built-in shapes: heater shield, quatrefoil, cross pattée, lozenge and roundel. Each is placed in the first empty panel. <b>Running vine</b> is a stem with leaves and curls that is spread along the longest run of panels between fittings, narrowing with the scabbard.'],
+  ['Draw with Claude', 'Only when the app is opened inside Claude. Describe a design, add a reference picture if you have one, and Claude draws it as tooling lines for the panel you choose. See <a href="#g-claude">Using the app inside Claude</a>.'],
 ])}
 <h4>Each piece of art</h4>
 <p>Click art on the drawing, or its name in the list, to select it and show its settings.</p>
@@ -5547,8 +5767,28 @@ ${fields([
   ['Mirror', 'Flips it left to right.'],
   ['Smooth into curves', 'Drawn lines only. Turns the corners into smooth curves.'],
   ['Tracing reference only', 'Pictures only. Shows the picture to draw over but leaves it out of every file.'],
+  ['Trace into lines', 'Pictures only. Turns the dark parts of the picture into outlines you can tool or carve, on this computer. See <b>Tracing a picture</b> below.'],
+  ['Draw with Claude from this', 'Pictures only, inside Claude. Opens Draw with Claude with this picture as the reference.'],
   ['Fit to panels', 'Choose the first and last panel, then press the button. The art is scaled and centred to fill that panel or run of panels. Art spread along the scabbard is stretched from the start of the first panel to the end of the last, inside the border.'],
   ['Duplicate and Remove', 'Copies it a little way along, or deletes it.'],
+])}
+<h4>Tracing a picture</h4>
+<p>Select a picture and press <b>Trace into lines</b>. The app finds the edges of the dark parts and shows them in red
+over the picture; nothing is added until you press <b>Add tooling lines</b>. The lines land exactly over the picture,
+at the same place, size and turn, as one piece of drawn art you can move, resize, smooth or spread along like any
+other. It works best on a clean drawing: a pencil or ink sketch on white paper, a printed pattern or a stamp
+impression. A photo of a tooled scabbard traces roughly, because shadows and leather grain count as dark too; trace
+over it by hand with Draw lines instead, or ask Claude for a clean version. A thick inked line traces as both of its
+edges, which is how a swivel knife cuts it. A picture spread along the scabbard can't be traced: turn off Spread along
+first, trace it, then spread the traced lines.</p>
+${fields([
+  ['Darkness cut-off', 'How dark a part has to be to count as ink. Raise it to pick up fainter pencil, lower it to drop shadows and smudges.'],
+  ['Auto cut-off', 'Sets the cut-off midway between the picture\'s ink and paper. It is where the dialog starts.'],
+  ['Smoothing', 'Softens the picture before tracing, to steady wobbly or grainy edges. 0 is none.'],
+  ['Ignore specks under', 'Leaves out dots and smudges smaller across than this.'],
+  ['Allowed wander', 'How far a traced line may stray from the true edge to save points. Smaller follows every wiggle; larger gives smoother, simpler lines.'],
+  ['Trace the light parts instead', 'For a pale drawing on a dark ground.'],
+  ['Make the picture a tracing reference', 'Ticks Tracing reference only on the picture once the lines are added, so the picture stays on screen but leaves every file.'],
 ])}
 <h4>One design across several panels</h4>
 <p>For a single design that runs the length of the scabbard, like a vine or a knotwork band, tick <b>Spread along the
@@ -5778,6 +6018,33 @@ ${fields([
   ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first.'],
   ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back Start blank, Load example and Open project. The history lasts until you close or reload the page.'],
   ['Workshop file', 'The sword library and calibration log are shared by every project and saved separately, on the Workshop tab.'],
+])}`,
+    },
+    {
+      id: 'claude', title: 'Using the app inside Claude',
+      html: `
+<p>The same app can be opened two ways. As the saved file or the website it works entirely on this computer and sends
+nothing anywhere. Opened inside Claude, as a private Claude artifact, it works the same way and adds <b>Draw with
+Claude</b>, which uses your Claude plan. Only you can see the artifact unless you share it.</p>
+<h4>Draw with Claude</h4>
+<p>Press <b>Draw with Claude</b> on the Design tab's art list, or <b>Draw with Claude from this</b> on a picture.</p>
+${fields([
+  ['What to draw', 'Describe the design in your own words: the motif, the style, anything to include. For example: a running oak-leaf vine with acorns, Celtic style.'],
+  ['Where it goes', 'A panel, or the longest run of panels for a design that runs down the scabbard and narrows with it. Claude is told the size of that area.'],
+  ['Add a reference picture', 'Optional. A scabbard, carving or motif you like. Claude draws a design in its spirit as clean lines; it does not copy the photo.'],
+  ['Mirror-symmetric', 'Asks for a design that matches above and below the centre line.'],
+  ['Take more care', 'Uses Claude\'s most capable level. Slower, and uses more of your plan.'],
+  ['Draw it', 'Sends the request. The drawing appears in the dialog; press <b>Draw again</b> for another version, or <b>Stop</b> to cancel.'],
+  ['Add to design', 'Adds the drawing to your design, fitted to the area you chose. It is ordinary art from then on: move it, resize it, spread it, or undo it.'],
+])}
+<p>What you type and the reference picture are sent to Claude, and each drawing counts towards your plan's usage like a
+message in a chat. The first time, Claude asks your permission. Claude only draws: it never changes a measurement,
+the core, the leather pattern or a fitting size. Every line comes back as plain outlines with nothing else in them.</p>
+<h4>What else is different inside Claude</h4>
+${fields([
+  ['Saving files', 'Every PDF, SVG, STL, picture and project file is offered through Claude, which asks you to confirm each save.'],
+  ['DXF files', 'Claude can\'t hand out DXF files directly, so they come inside a zip. Unzip it before loading it into your laser software.'],
+  ['Keeping your work', 'Your project is kept in the browser between visits, as on the website. If a bar at the top says it can\'t be kept, use Save project before you close the page and Open project to carry on.'],
 ])}`,
     },
     {
@@ -6814,7 +7081,7 @@ ${fields([
     // 4. Edges
     const st = ms.stations, nFlag = st.filter((s) => s.flag).length, nMan = st.filter((s) => s.manual && !s.tip).length;
     const kids4 = [h('div', { class: 'grid2' }, numIn('step', 'Every', 'mm', 5, markStale), numIn('start', 'Starting at', 'mm', 1, markStale)),
-      h('div', { class: 'btns' }, btn(ui.measBusy ? 'Measuring…' : st.length ? 'Find edges again' : 'Find edges', () => { if (!nMan || confirm(`Find the edges again? This replaces the ${nMan} edges you moved by hand.`)) runEdges(); }, { disabled: !ax || ui.measBusy, primary: !st.length || ms.stale }))];
+      h('div', { class: 'btns' }, btn(ui.measBusy ? 'Measuring…' : st.length ? 'Find edges again' : 'Find edges', async () => { if (!nMan || await ask(`Find the edges again? This replaces the ${nMan} edges you moved by hand.`, 'Find again')) runEdges(); }, { disabled: !ax || ui.measBusy, primary: !st.length || ms.stale }))];
     if (ms.stale) kids4.push(h('div', { class: 'status warn' }, 'The scale or blade points changed since the edges were found. Find them again.'));
     if (st.length) {
       kids4.push(h('div', { class: 'status' }, `${st.length - 1} stations.${nFlag ? ` ${nFlag} to check.` : ' None look doubtful.'}`),
@@ -6860,7 +7127,7 @@ ${fields([
     }
   }
 
-  function copyToSword() {
+  async function copyToSword() {
     const ms = MS();
     const { ax } = measState();
     if (!ax) return;
@@ -6869,7 +7136,7 @@ ${fields([
     const thickAt = ms.thick === 'taper' ? (z) => ms.t0 + ((ms.t1 - ms.t0) * z) / L : (z) => SG.interp(old, (z / L) * (old.length ? old[old.length - 1].z : L), 't');
     const st = SP.toSwordStations(ms, thickAt);
     if (st.length < 2) { toast('No widths to copy yet'); return; }
-    if (!confirm(`Replace your ${old.length} blade stations with ${st.length} from the photo, and set the blade length to ${f1(L)} mm?`)) return;
+    if (!(await ask(`Replace your ${old.length} blade stations with ${st.length} from the photo, and set the blade length to ${f1(L)} mm?`))) return;
     ui.prevStations = { st: project.sword.stations, len: project.sword.bladeLength };
     project.sword.stations = st;
     project.sword.bladeLength = Math.round(L * 10) / 10;
@@ -6944,6 +7211,256 @@ ${fields([
     };
     reader.readAsDataURL(file);
   }
+  /* ---------- Small dialogs ----------
+   * Inside Claude the browser's own confirm box is switched off, so questions use the page's own dialog. */
+  function modal(title, body, actions, opts = {}) {
+    const dlg = h('dialog', { class: 'pop' + (opts.wide ? ' wide' : ''), 'aria-label': title });
+    let done = false;
+    const close = (v) => { if (done) return; done = true; if (dlg.open) dlg.close(); dlg.remove(); if (opts.onClose) opts.onClose(v); };
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
+    const foot = h('div', { class: 'pop-foot' }, actions.map((a) => (a.nodeType ? a : h('button', { type: 'button', class: a.primary ? 'primary' : '', onclick: () => close(a.value) }, a.label))));
+    dlg.append(h('h2', {}, title), h('div', { class: 'pop-body' }, body), foot);
+    document.body.append(dlg);
+    dlg.showModal();
+    return { dlg, close };
+  }
+  function ask(msg, ok = 'Replace') {
+    return new Promise((res) => modal('Check before going on', h('p', {}, msg), [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: true }], { onClose: (v) => res(v === true) }));
+  }
+
+  /* ---------- Running inside Claude ----------
+   * Opened as a Claude artifact, the page saves files through Claude and can ask Claude to draw.
+   * Opened anywhere else (the file itself, or the website) these stay off and nothing is sent anywhere. */
+  const host = { sample: null, images: false, downloads: null, zipNoted: false, tried: false };
+  function connectClaude() {
+    const c = self.claude;
+    if (host.tried || !c || typeof c.use !== 'function') return;
+    host.tried = true;
+    c.use('downloads').then((d) => { if (d) { host.downloads = d; SX.download = saveViaClaude; } }).catch(() => {});
+    c.use('sample').then(async (s) => {
+      if (!s) return;
+      host.sample = s;
+      try { host.images = !!(await s.limits()).images; } catch (e) { host.images = false; }
+      artRedraw();
+    }).catch(() => {});
+  }
+  function saveViaClaude(name, content, mime) {
+    let filename = name;
+    let data = content instanceof Blob ? content : new Blob([content], { type: mime || 'application/octet-stream' });
+    // Claude hands out a fixed list of file types, and DXF isn't on it, so DXF comes in a zip.
+    if (/\.dxf$/i.test(name) && typeof content === 'string') {
+      filename = `${name}.zip`;
+      data = new Blob([SX.zip([{ name, data: content }])], { type: 'application/zip' });
+      if (!host.zipNoted) { host.zipNoted = true; setTimeout(() => toast('Inside Claude, DXF files come in a zip. Unzip it before loading it into your laser software.'), 2300); }
+    }
+    host.downloads.save({ filename, data }).catch((e) => {
+      const code = e && e.code;
+      if (code === 'declined') toast(`${filename} was not saved`);
+      else if (code === 'rate_limited') toast('Another save is still waiting for you. Finish that one first.');
+      else if (code === 'host_unavailable') toast('This Claude app cannot save files. Open the page in a browser on a computer to save it.');
+      else toast(`Could not save ${filename}. Try again, or use the website copy of the app.`);
+    });
+  }
+  function storageWorks() {
+    try { localStorage.setItem('scabbard-probe', '1'); const ok = localStorage.getItem('scabbard-probe') === '1'; localStorage.removeItem('scabbard-probe'); return ok; } catch (e) { return false; }
+  }
+  function banner(msg) {
+    const b = h('div', { class: 'banner', role: 'status' }, h('span', {}, msg), h('button', { type: 'button', class: 'small', onclick: () => b.remove() }, 'Close'));
+    document.body.prepend(b);
+  }
+  // Shrink a picture before sending it, so it uses less of the plan.
+  function shrunkJPEG(src, max) {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.88));
+      };
+      im.onerror = () => rej(new Error('That picture could not be opened'));
+      im.src = src;
+    });
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  function pathsPreview(paths, cls) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', cls || 'ai-prev');
+    const bb = SA.bboxOf(paths), pad = Math.max(bb.w, bb.h) * 0.04 + 1;
+    svg.setAttribute('viewBox', `${bb.x - pad} ${bb.y - pad} ${bb.w + 2 * pad} ${bb.h + 2 * pad}`);
+    paths.forEach((p) => {
+      const e = document.createElementNS(NS, p.closed ? 'polygon' : 'polyline');
+      e.setAttribute('points', p.pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' '));
+      svg.append(e);
+    });
+    return svg;
+  }
+
+  /* ---------- Trace a picture into tooling lines (on this computer) ---------- */
+  function traceDialog(img) {
+    const im = new Image();
+    im.onerror = () => toast('This picture could not be opened for tracing');
+    im.onload = () => {
+      const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+      const pw = Math.max(1, Math.round(im.naturalWidth * k)), ph = Math.max(1, Math.round(im.naturalHeight * k));
+      const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph); g.drawImage(im, 0, 0, pw, ph);
+      const px = g.getImageData(0, 0, pw, ph).data, gray = new Float32Array(pw * ph);
+      for (let i = 0; i < pw * ph; i++) gray[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+      const wmm = Number(img.wmm) || 60, hmm = (wmm * (Number(img.ph) || ph)) / Math.max(1, Number(img.pw) || pw);
+      const mmPx = wmm / pw;
+      const st = { thr: Math.round(SA.otsu(gray)), invert: false, speck: 1.5, blur: 1, detail: 0.15, ref: true, loops: [] };
+      const view = h('canvas', { class: 'trace-view', width: Math.min(620, pw), height: Math.round((Math.min(620, pw) * ph) / pw) });
+      const status = h('div', { class: 'hint' });
+      const run = () => {
+        st.loops = SA.traceOutlines(gray, pw, ph, { threshold: st.thr, invert: st.invert, blur: st.blur, minArea: Math.PI * (st.speck / 2 / mmPx) ** 2, tol: st.detail / mmPx, maxLoops: 800 }).loops;
+        const vg = view.getContext('2d'), s = view.width / pw;
+        vg.clearRect(0, 0, view.width, view.height);
+        vg.globalAlpha = 0.35; vg.drawImage(im, 0, 0, view.width, view.height); vg.globalAlpha = 1;
+        vg.strokeStyle = '#c0392b'; vg.lineWidth = 1.2;
+        st.loops.forEach((l) => { vg.beginPath(); l.pts.forEach(([x, y], i) => (i ? vg.lineTo(x * s, y * s) : vg.moveTo(x * s, y * s))); vg.closePath(); vg.stroke(); });
+        const n = st.loops.reduce((a, l) => a + l.pts.length, 0);
+        status.textContent = st.loops.length ? `${st.loops.length} outline${st.loops.length > 1 ? 's' : ''}, ${n.toLocaleString()} points.${st.loops.length >= 800 ? ' Only the 800 largest are kept: raise the cut-off or ignore bigger specks.' : ''}` : 'No outlines at this cut-off. Move the slider, or tick Trace the light parts.';
+        addBtn.disabled = !st.loops.length;
+      };
+      let tmr = 0;
+      const later = () => { clearTimeout(tmr); tmr = setTimeout(run, 90); };
+      const slider = (label, key, min, max, step, unit) => {
+        const out = h('span', { class: 'val' }, `${st[key]}${unit}`);
+        const r = h('input', { type: 'range', min, max, step, value: st[key], 'aria-label': label, oninput: (e) => { st[key] = +e.target.value; out.textContent = `${st[key]}${unit}`; later(); } });
+        return h('label', { class: 'slide' }, h('span', {}, label), r, out);
+      };
+      const tick = (label, key, after) => { const cb = h('input', { type: 'checkbox', onchange: (e) => { st[key] = e.target.checked; if (after) later(); } }); cb.checked = st[key]; return h('label', { class: 'tog' }, cb, label); };
+      const addBtn = h('button', { type: 'button', class: 'primary', onclick: () => {
+        const paths = st.loops.map((l) => ({ closed: true, pts: l.pts.map(([x, y]) => [Math.round((x / pw - 0.5) * wmm * 100) / 100, Math.round((y / ph - 0.5) * hmm * 100) / 100]) }));
+        if (st.ref) img.ref = true;
+        const el = SA.makeElement('drawn', { name: `${img.name} lines`, face: img.face || 'front', x: img.x, y: img.y, scale: img.scale, rot: img.rot || 0, mirror: !!img.mirror, smooth: false, paths });
+        dlg.close();
+        addArt(el, `Traced ${paths.length} outline${paths.length > 1 ? 's' : ''} over ${img.name}${st.ref ? ', now a tracing reference' : ''}`);
+      } }, 'Add tooling lines');
+      const body = h('div', { class: 'trace' }, view,
+        h('div', { class: 'trace-ctl' },
+          slider('Darkness cut-off', 'thr', 1, 254, 1, ''),
+          h('button', { type: 'button', class: 'small', onclick: () => { st.thr = Math.round(SA.otsu(gray)); body.querySelector('input[type=range]').value = st.thr; body.querySelector('.val').textContent = String(st.thr); run(); } }, 'Auto cut-off'),
+          slider('Smoothing', 'blur', 0, 3, 1, ''),
+          slider('Ignore specks under', 'speck', 0, 6, 0.5, ' mm'),
+          slider('Allowed wander', 'detail', 0.05, 0.6, 0.05, ' mm'),
+          tick('Trace the light parts instead', 'invert', true),
+          tick('Make the picture a tracing reference', 'ref', false),
+          status,
+          h('p', { class: 'hint' }, 'Red lines are what will be added. A thick inked line traces as both of its edges, which is how a swivel knife cuts it.')));
+      const dlg = modal(`Trace ${img.name}`, body, [{ label: 'Cancel', value: null }, addBtn], { wide: true });
+      run();
+    };
+    im.src = img.src;
+  }
+
+  /* ---------- Draw with Claude ---------- */
+  function drawArea(target) {
+    const P = SA.panels(model, project.design), M = SA.mapper(model);
+    if (target === 'along' && P.length) {
+      const runs = new Map();
+      P.forEach((pp) => { const r = runs.get(pp.span) || { a: pp.i, b: pp.i, len: 0 }; r.b = pp.i; r.len = pp.x1 - P[r.a].x0; runs.set(pp.span, r); });
+      const best = [...runs.values()].sort((u, v) => v.len - u.len)[0];
+      return { L: Math.round(best.len - 8), H: Math.round(2 * M.halfW(P[best.a].x0) - 10), along: true };
+    }
+    const pp = P[+target];
+    if (!pp) return { L: 120, H: 30 };
+    return { L: Math.round(pp.len - 8), H: Math.max(10, Math.round(2 * M.halfW(pp.x1) - 10)), panel: pp.i };
+  }
+  function drawPrompt(o) {
+    const a = o.area;
+    return [
+      'You draw tooling and carving designs for a leatherworker who makes high-end wet-formed leather sword scabbards.',
+      `Draw a design for an area ${a.L} mm long and ${a.H} mm high. ${a.along
+        ? 'It will run down the scabbard front and be bent to follow the blade\'s taper, so draw it as a straight band. The left end is nearest the hilt.'
+        : 'It is one panel on the front of the scabbard. The left end is nearest the hilt.'}`,
+      `The customer's request: ${o.text || 'a traditional tooling design that suits a sword scabbard'}`,
+      o.image ? 'A reference picture is attached. Draw a design in its spirit (its motif, rhythm and composition) as clean tooling lines. Do not copy photographic detail, shading or texture.' : '',
+      o.sym ? 'Make the design mirror-symmetric about its horizontal centre line.' : '',
+      'How to draw it:',
+      `- Reply with one SVG document and nothing else. Use viewBox="0 0 ${a.L} ${a.H}"; one unit is one millimetre. Fill most of the box, leaving about 2 mm clear at the edges.`,
+      '- Start the SVG with a <title> of two to five words naming the design.',
+      '- Use only <path> elements with fill="none" and a stroke. No text, images, fills, gradients, filters, masks, clip paths, styles or scripts.',
+      '- Every line will be cut with a swivel knife or traced with a stylus: draw clean, confident curves, close the outline of every leaf, petal and shape, keep lines at least 1.5 mm apart, and leave out hatching, shading and details under 1.5 mm.',
+      '- Keep it to about 80 paths or fewer.',
+    ].filter(Boolean).join('\n');
+  }
+  function claudeDialog(fromImg) {
+    if (!host.sample) { toast('Draw with Claude works when the app is opened inside Claude'); return; }
+    const P = SA.panels(model, project.design);
+    const used = new Set(project.design.art.filter((a) => (a.face || 'front') === 'front').map((a) => P.findIndex((pp) => a.x >= pp.x0 && a.x <= pp.x1)));
+    const st = { ref: null, busy: false, result: null, ctrl: null };
+    const target = h('select', { 'aria-label': 'Where it goes' },
+      P.map((pp) => h('option', { value: pp.i }, `Panel ${pp.i + 1} (${Math.round(pp.len)} mm long)`)),
+      P.length ? h('option', { value: 'along' }, 'Spread along the longest run of panels') : h('option', { value: 'free' }, 'On the front'));
+    const free = P.findIndex((_, i) => !used.has(i));
+    target.value = P.length ? String(free < 0 ? 0 : free) : 'free';
+    const text = h('textarea', { rows: 3, placeholder: 'For example: a running oak-leaf vine with acorns, in a Celtic style', 'aria-label': 'What to draw' });
+    const sym = h('input', { type: 'checkbox' }), care = h('input', { type: 'checkbox' });
+    const thumb = h('div', { class: 'ai-ref' });
+    const setRef = (src, name) => {
+      st.ref = src ? { src, name } : null;
+      thumb.innerHTML = '';
+      if (st.ref) thumb.append(h('img', { src, alt: '' }), h('span', {}, name), h('button', { type: 'button', class: 'small ghost', onclick: () => setRef(null) }, 'Remove'));
+      else thumb.append(h('button', { type: 'button', class: 'small', disabled: !host.images, onclick: () => pickFile('image/*', (f) => { const rd = new FileReader(); rd.onload = () => setRef(rd.result, f.name); rd.readAsDataURL(f); }) }, 'Add a reference picture'),
+        h('span', { class: 'hint' }, host.images ? 'Optional: a scabbard or motif you like.' : 'Pictures can\'t be sent to Claude from here.'));
+    };
+    setRef(fromImg && fromImg.src && host.images ? fromImg.src : null, fromImg ? fromImg.name : '');
+    const prev = h('div', { class: 'ai-out' }, h('p', { class: 'hint' }, 'The drawing appears here. Nothing is added to your design until you press Add to design.'));
+    const status = h('div', { class: 'status' });
+    const goBtn = h('button', { type: 'button', class: 'primary', onclick: () => go() }, 'Draw it');
+    const addBtn = h('button', { type: 'button', disabled: true, onclick: () => add() }, 'Add to design');
+    const go = async () => {
+      if (st.busy) { st.ctrl.abort(); return; }
+      const area = drawArea(target.value);
+      st.busy = true; st.ctrl = new AbortController(); st.result = null;
+      goBtn.textContent = 'Stop'; addBtn.disabled = true; status.className = 'status'; status.textContent = 'Asking Claude…';
+      try {
+        const opts = { modelTier: care.checked ? 'complex' : 'default', signal: st.ctrl.signal, onText: ({ text: t }) => { status.textContent = t ? `Claude is drawing… ${(t.match(/<path/g) || []).length} lines so far` : 'Claude is thinking…'; } };
+        if (st.ref) opts.images = [dataURLBlob(await shrunkJPEG(st.ref.src, 1568))];
+        const r = await host.sample(drawPrompt({ area, text: text.value.trim(), image: !!st.ref, sym: sym.checked }), opts);
+        const c = SA.cleanSVG(r.text);
+        const imp = SA.importSVG(c.svg);
+        st.result = { paths: imp.paths, name: c.title || 'Claude design', area, w: imp.w, h: imp.h };
+        prev.innerHTML = '';
+        prev.append(pathsPreview(imp.paths), h('div', { class: 'hint' }, `${st.result.name}: ${imp.paths.length} lines, drawn ${f1(imp.w)} x ${f1(imp.h)} mm. It will be fitted to the area you chose.`));
+        status.textContent = r.truncated ? 'The drawing was cut short, so parts may be missing. Try again with a simpler request.' : 'Check the drawing. Draw again for another version.';
+        addBtn.disabled = false; goBtn.textContent = 'Draw again';
+      } catch (e) {
+        const code = e && e.code;
+        status.className = 'status warn';
+        status.textContent = e && e.name === 'AbortError' || code === 'aborted' ? 'Stopped.'
+          : code === 'not_granted' ? 'Claude isn\'t allowed for this page. Allow it when Claude asks, then try again.'
+            : code === 'rate_limited' ? 'You have reached your plan\'s usage limit for now. Try again later.'
+              : e instanceof Error && !code ? `Claude's drawing could not be used: ${e.message}. Draw again, or describe it more simply.`
+                : 'Claude could not draw that just now. Try again in a moment.';
+        goBtn.textContent = st.result ? 'Draw again' : 'Draw it';
+      } finally { st.busy = false; if (goBtn.textContent === 'Stop') goBtn.textContent = 'Draw it'; }
+    };
+    const add = () => {
+      const r = st.result;
+      if (!r) return;
+      const el = SA.makeElement('svg', { name: r.name, paths: r.paths });
+      let msg;
+      if (r.area.along) { Object.assign(el, { along: true, fill: 0.9, shrink: false }); msg = placeAlong(el); el.repeat = 1; } else if (Number.isFinite(r.area.panel)) { SA.fitToPanel(model, project.design, el, r.area.panel, 4); msg = `Placed in panel ${r.area.panel + 1}`; } else msg = placeInPanel(el);
+      dlg.close();
+      addArt(el, msg);
+    };
+    const body = h('div', { class: 'ai' },
+      h('div', { class: 'ai-form' },
+        h('label', { class: 'mini' }, 'What to draw', text),
+        h('label', { class: 'mini' }, 'Where it goes', target),
+        thumb,
+        h('label', { class: 'tog' }, sym, 'Mirror-symmetric'),
+        h('label', { class: 'tog' }, care, 'Take more care (slower, uses more of your plan)'),
+        h('p', { class: 'hint' }, 'Your words and the picture go to Claude and count towards your Claude plan\'s usage. Claude only draws the design: your measurements and pattern sizes never change.')),
+      h('div', {}, prev, status));
+    const dlg = modal('Draw with Claude', body, [h('button', { type: 'button', onclick: () => { if (st.ctrl) st.ctrl.abort(); dlg.close(); } }, 'Cancel'), goBtn, addBtn], { wide: true, onClose: () => { if (st.ctrl) st.ctrl.abort(); } });
+    text.focus();
+  }
+
   function startDraw() {
     ui.drawMode = true; ui.draft = []; ui.hover = null; ui.sel = null;
     if (ui.view !== 'design') setView('design'); else render();
@@ -7019,6 +7536,7 @@ ${fields([
         h('button', { type: 'button', class: 'small', onclick: () => pickFile('image/*', importImageFile) }, 'Import image'),
         h('button', { type: 'button', class: 'small', onclick: startDraw }, 'Draw lines'),
         h('button', { type: 'button', class: 'small', onclick: addLettering }, 'Add lettering'),
+        host.sample ? h('button', { type: 'button', class: 'small claude', onclick: () => claudeDialog(null) }, 'Draw with Claude') : null,
         motif));
       const art = project.design.art;
       if (!art.length) wrap.append(h('div', { class: 'hint' }, 'No art yet. Add a motif or lettering, import an SVG or picture, or draw lines on the front view.'));
@@ -7086,6 +7604,9 @@ ${fields([
       el.kind === 'text' ? textProps(el, num) : null,
       el.kind === 'drawn' ? h('div', { class: 'fit-checks' }, chk('smooth', 'Smooth into curves')) : null,
       el.kind === 'image' ? h('div', { class: 'fit-checks' }, chk('ref', 'Tracing reference only (not exported)')) : null,
+      el.kind === 'image' ? h('div', { class: 'row2' },
+        h('button', { type: 'button', class: 'small', disabled: !!el.along || !el.src, title: el.along ? 'Turn off Spread along to trace this picture' : undefined, onclick: () => traceDialog(el) }, 'Trace into lines'),
+        host.sample && host.images && el.src ? h('button', { type: 'button', class: 'small claude', onclick: () => claudeDialog(el) }, 'Draw with Claude from this') : null) : null,
       h('div', { class: 'fit-checks' }, h('label', { class: 'tog' }, along, 'Spread along the scabbard, following its taper')),
       alongBox,
       P.length ? h('div', { class: 'row2 panels-fit' }, fromSel, h('span', { class: 'hint' }, 'to'), toSel, h('button', { type: 'button', class: 'small', onclick: fit }, P.length > 1 ? 'Fit to panels' : 'Fit to panel')) : null,
@@ -7831,19 +8352,19 @@ ${fields([
     const lib = SL.findSwords(shopUI.q);
     const all = SL.read('library');
     const nameIn = h('input', { type: 'text', value: project.sword.name || '', 'aria-label': 'Name in the library' });
-    const save = () => {
+    const save = async () => {
       const nm = nameIn.value.trim() || project.sword.name || 'Unnamed sword';
       let r = SL.saveSword(project, { name: nm });
       if (r.clash) {
         SL.removeSword(r.entry.id);
-        if (!confirm(`"${nm}" is already in the library. Replace it with these measurements?`)) { renderShop(); return; }
+        if (!(await ask(`"${nm}" is already in the library. Replace it with these measurements?`))) { renderShop(); return; }
         r = SL.saveSword(project, { name: nm, replace: true });
       }
       toast(r.ok ? `${nm} ${r.replaced ? 'updated in' : 'saved to'} the library` : 'The browser is full. Save a workshop file, then remove old entries.');
       refresh();
     };
-    const useSword = (e) => {
-      if (!confirm(`Replace this project's sword measurements with "${e.name}"?`)) return;
+    const useSword = async (e) => {
+      if (!(await ask(`Replace this project's sword measurements with "${e.name}"?`))) return;
       ui.prevStations = { st: project.sword.stations, len: project.sword.bladeLength };
       project.sword = JSON.parse(JSON.stringify(e.sword));
       ui.fitNext = true;
@@ -7858,7 +8379,7 @@ ${fields([
       all.length ? search : null,
       lib.length ? h('table', {}, h('thead', {}, h('tr', {}, ['Sword', 'Blade', 'At the cross', 'Measured', 'Saved', ''].map((t) => h('th', {}, t)))),
         h('tbody', {}, lib.map((e) => h('tr', {}, h('td', {}, e.name), h('td', {}, `${f1(e.bladeLength)} mm`), h('td', {}, `${f1(e.crossW)} x ${f2(e.crossT)}`), h('td', {}, e.source), h('td', {}, e.saved),
-          h('td', { class: 'acts' }, sbtn('Use', () => useSword(e)), sbtn('Remove', () => { if (confirm(`Remove "${e.name}" from the library?`)) { SL.removeSword(e.id); refresh(); } }))))))
+          h('td', { class: 'acts' }, sbtn('Use', () => useSword(e)), sbtn('Remove', async () => { if (await ask(`Remove "${e.name}" from the library?`, 'Remove')) { SL.removeSword(e.id); refresh(); } }))))))
         : h('p', { class: 'empty' }, all.length ? 'No sword matches that search.' : 'No swords saved yet. Save this one to start the library.')));
 
     // Calibration
@@ -7900,7 +8421,7 @@ ${fields([
       h('div', { class: 'row' }, sbtn('Add to the log', addResult, true)),
       log.length ? h('table', {}, h('thead', {}, h('tr', {}, ['Date', 'Project', 'Leather', 'At', 'Cut', 'Gap', 'Stretch', 'Fit', ''].map((t) => h('th', {}, t)))),
         h('tbody', {}, log.map((e) => h('tr', {}, h('td', {}, e.date), h('td', {}, e.project), h('td', {}, `${e.leatherName ? `${e.leatherName}, ` : ''}${f1(e.t)} mm`), h('td', {}, `${f1(e.x)}`), h('td', {}, f1(e.cut)), h('td', {}, `${e.gap >= 0 ? '+' : ''}${f1(e.gap)}`), h('td', {}, `${f1(e.stretch)}%`), h('td', {}, e.swordFit || ''),
-          h('td', { class: 'acts' }, sbtn('Remove', () => { if (confirm('Remove this result from the log?')) { SL.removeLog(e.id); refresh(); } })))))) : null));
+          h('td', { class: 'acts' }, sbtn('Remove', async () => { if (await ask('Remove this result from the log?', 'Remove')) { SL.removeLog(e.id); refresh(); } })))))) : null));
 
     // Backup
     box.append(h('section', {}, h('h3', {}, 'Workshop file'),
@@ -8076,6 +8597,10 @@ ${fields([
   setView('elevation');
   hist.cur = snap();
   syncUndo();
+  if (!storageWorks()) banner('This browser won\'t keep your project between visits. Use Save project before you close the page, and Open project to carry on.');
+  connectClaude();
+  addEventListener('load', connectClaude);
+  setTimeout(connectClaude, 1500);
   let seen = true;
   try { seen = !!localStorage.getItem(GUIDE_SEEN); } catch (e) { /* private window */ }
   if (!seen) openGuide('start');
