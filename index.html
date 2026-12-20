@@ -1757,7 +1757,7 @@ details.more > .fields { padding-top: 4px; }
       const list = groups[key].slice().sort((p, q) => q.bb.w - p.bb.w);
       let sheet = null, cx = 0, cy = 0, rowH = 0;
       const newSheet = () => {
-        sheet = { t: +key, d: new Drawing(), w: bedL, h: bedS, parts: [] };
+        sheet = { t: +key, d: new Drawing(), w: bedL, h: bedS, parts: [], placed: [] };
         sheets.push(sheet); cx = margin; cy = margin; rowH = 0;
       };
       newSheet();
@@ -1766,6 +1766,7 @@ details.more > .fields { padding-top: 4px; }
         if (cy + pc.bb.h > bedS - margin) { newSheet(); }
         sheet.d.append(pc.d, cx - pc.bb.x, cy - pc.bb.y);
         sheet.parts.push(pc.label);
+        sheet.placed.push({ label: pc.label, kind: pc.layer.kind, a: pc.a, b: pc.b, x: cx, y: cy, w: pc.bb.w, h: pc.bb.h, ox: cx - pc.bb.x, oy: cy - pc.bb.y });
         cx += pc.bb.w + gap; rowH = Math.max(rowH, pc.bb.h);
       });
     });
@@ -6237,6 +6238,13 @@ ${fields([
     {
       id: 'coretab', title: 'Core parts tab', views: ['core'],
       html: `
+<p>For a laser-cut laminate, this tab is the cutting layout: every piece of every layer, already laid out on
+sheets the size of your laser bed. Each sheet is one thickness of stock, and the <b>Show</b> menu picks one sheet or all of them.</p>
+${fig('coresheets', 'The example\'s laminate: the five layers in pieces along the core, the 3 mm sheet with each kind of piece named, and a close look at one rail.')}
+<p>Each piece carries a label engraved lightly so you can sort the pile: <b>S2-1/2L MOUTH</b> is Spacer 2, piece 1 of 2,
+left rail, mouth end. <b>F</b> is a face skin and <b>S</b> a spacer, numbered from Face A. Beside the blade a spacer is just
+two rails, so each is cut as a left (<b>L</b>) and a right (<b>R</b>) strip; past the point it becomes the solid tip block.
+Glue the layers with pins through the holes so they line up, then shape and sand the outside.</p>
 ${fields([
   ['Laser-cut laminate', 'Every layer laid out on your laser bed (the grey frames). The menu shows one sheet at a time. Each sheet is one thickness of stock.'],
   ['Carved two-shell', 'The paper template for one shell: outline, channel and thickness at every station. Make two; the second is the mirror image.'],
@@ -6737,6 +6745,68 @@ ${fields([
     b.push(text(cx, cy + 34, 'Glued up and sanded\nto the outside shape', { a: 'middle', size: 11.5, v: 'top' }));
     b.push(dim(470, 70, 474 + 0, 70, { one: true, color: LEAD }), line([[440, 70], [470, 70]], { stroke: LEAD }));
     return svg(W, H, 'A laser-cut laminate core: face skins and spacer sheets, exploded and glued up', b);
+  };
+
+  // The example's laminate cutting layout: where each layer's joints fall along the core, one sheet
+  // as the Core parts tab draws it, and a close look at a rail's mouth end.
+  FIG.coresheets = () => {
+    const { m } = example(), W = 680, b = [], L = root.SD.laminateSheets(m);
+    const all = [].concat(...L.sheets.map((sh) => sh.placed));
+    // 1. Along the core: every layer's pieces, mouth on the left.
+    const x0 = 112, len = 440, k = len / m.coreLen, X = (x) => x0 + x * k;
+    b.push(text(12, 18, 'Along the core: each layer in pieces', { bold: true, size: 12.5 }));
+    b.push(text(X(0), 34, 'Mouth', { size: 10.5, fill: MUTED }), text(X(m.coreLen), 34, 'Tip', { size: 10.5, fill: MUTED, a: 'end' }));
+    let y = 42;
+    L.layers.forEach((ly) => {
+      const cuts = [...new Set(all.filter((q) => q.label.split('-')[0] === ly.key).map((q) => q.a + ',' + q.b))].map((c) => c.split(',').map(Number)).sort((p, q) => p[0] - q[0]);
+      const h = ly.kind === 'face' ? 11 : 4 + ly.t * 2.2;
+      b.push(text(x0 - 10, y + h / 2, `${ly.label}, ${ly.t} mm`, { a: 'end', v: 'mid', size: 11 }));
+      cuts.forEach(([a, e], i) => {
+        b.push(rect(X(a) + (i ? 1.5 : 0), y, (e - a) * k - (i ? 1.5 : 0) - (i < cuts.length - 1 ? 1.5 : 0), h, { fill: COL.wood, stroke: COL.woodEdge }));
+        b.push(text(X((a + e) / 2), y + h / 2, `${i + 1}/${cuts.length}`, { a: 'middle', v: 'mid', size: 8.5, fill: COL.woodEdge }));
+      });
+      y += h + 4;
+    });
+    b.push(text(X(m.coreLen) + 14, 62, 'Your bed is shorter\nthan the core, so\neach layer is cut\nin lengths. The joints\nshift from layer to\nlayer, so no two\nneighbours share one.', { size: 10.5, fill: MUTED, v: 'top' }));
+    // 2. One sheet, as the Core parts tab shows it.
+    const sh = L.sheets.find((q) => q.parts.some((l) => l.startsWith('F'))) || L.sheets[0];
+    const s = 0.6, tx = 20, ty = 150, SX = (x) => tx + x * s, SY = (yy) => ty + yy * s;
+    b.push(text(12, ty - 10, `Sheet ${L.sheets.indexOf(sh) + 1} of ${L.sheets.length}: everything cut from ${sh.t} mm stock`, { bold: true, size: 12.5 }));
+    b.push(rect(SX(0), SY(0), sh.w * s, sh.h * s, { fill: '#fbfaf6', stroke: '#8c8c8c', dash: '5 3' }));
+    b.push(embed(sh.d, { s, tx, ty }));
+    const pl = (pred) => sh.placed.find(pred) || sh.placed[0];
+    const face = pl((q) => q.kind === 'face' && /MOUTH/.test(q.label));
+    const rail = pl((q) => q.kind === 'spacer' && q.a === 0);
+    const tip = pl((q) => q.kind === 'spacer' && q.b >= m.coreLen - 0.5);
+    b.push(text(SX(face.x + face.w / 2), SY(face.y + face.h / 2), face.label, { a: 'middle', v: 'mid', size: 10, fill: '#2a2a2a' }));
+    // A pin hole on the right of the last face piece, so its leader crosses nothing.
+    const lastFace = sh.placed.filter((q) => q.kind === 'face').pop() || face;
+    const hole = sh.d.items.filter((it) => it.type === 'circle' && it.y > lastFace.y && it.y < lastFace.y + lastFace.h).reduce((bst, it) => (!bst || it.x > bst.x ? it : bst), null);
+    const RX = 400;
+    b.push(lead(SX(sh.w) - 2, SY(6), RX, 160, 'Grey frame: your laser bed', 'r'));
+    b.push(lead(SX(face.x + face.w * 0.82), SY(face.y + face.h * 0.3), RX, 196, 'Face skin: solid, the full\nwidth of the core', 'r'));
+    b.push(lead(SX(rail.x + rail.w * 0.6), SY(rail.y + rail.h / 2), RX, 240, 'Spacer rails: the walls each\nside of the blade, cut as a\nleft and a right strip', 'r'));
+    b.push(lead(SX(tip.x + tip.w - 6), SY(tip.y + tip.h / 2), RX, 290, 'The last spacer piece joins\nthe rails into the solid tip', 'r'));
+    if (hole) b.push(lead(SX(hole.x), SY(hole.y), RX, 336, 'Pin holes, for lining the\nlayers up when gluing', 'r'));
+    b.push(text(RX + 4, 370, 'Red lines are cut. The labels are\nengraved lightly, in black.', { size: 10.5, fill: MUTED, v: 'top' }));
+    // 3. Close up: the mouth end of one rail, with its engraved label.
+    const span = 61, zs = 3.4, inBox = (x, yy) => x >= rail.x - 1 && x <= rail.x + span && yy >= rail.y - 1 && yy <= rail.y + rail.h + 1;
+    const ys = [].concat(...sh.d.items.filter((it) => it.type === 'poly' && it.layer === 'cut').map((it) => it.pts.filter(([x, yy]) => inBox(x, yy)).map(([, yy]) => yy)));
+    const top = Math.min(...ys), bot = Math.max(...ys), pad = 3;
+    const zx = 20, zy = SY(sh.h) + 30, zw = (span + pad) * zs, zh = (bot - top + 2 * pad) * zs;
+    const ZX = (x) => zx + (x - rail.x + pad) * zs, ZY = (yy) => zy + (yy - top + pad) * zs;
+    b.push(embed(sh.d, { s: zs, tx: ZX(0), ty: ZY(0), keep: (it) => it.type !== 'poly' || it.pts.some(([x, yy]) => inBox(x, yy)), clip: [zx, zy, zw, zh] }));
+    const lab = sh.d.items.find((it) => it.type === 'text' && inBox(it.x, it.y));
+    if (lab) b.push(`<text x="${r(ZX(lab.x))}" y="${r(ZY(lab.y))}" font-size="${r(lab.size * zs)}" fill="#2a2a2a">${esc(lab.str)}</text>`);
+    b.push(rect(zx, zy, zw, zh, { stroke: LEAD, dash: '3 2' }));
+    // Mark the same spot on the sheet and join the two down the left margin.
+    b.push(rect(SX(rail.x) - 1, SY(top) - 1, span * s + 2, (bot - top) * s + 2, { stroke: LEAD, w: 1.5 }));
+    b.push(line([[SX(rail.x) - 1, SY((top + bot) / 2)], [10, SY((top + bot) / 2)], [10, zy + zh / 2], [zx, zy + zh / 2]], { stroke: LEAD, dash: '3 2' }));
+    const mm = lab && /^(\w+?)(\d*)-(\d+)\/(\d+)([LR]?)/.exec(lab.str);
+    const ly = mm && L.layers.find((q) => q.key === mm[1] + mm[2]);
+    b.push(text(zx + zw + 14, zy + 2, `Close up: the mouth end of ${lab ? lab.str : rail.label}`, { size: 11, v: 'top' }));
+    if (ly) b.push(text(zx + zw + 14, zy + 18, `${ly.label}, piece ${mm[3]} of ${mm[4]}${mm[5] ? `, ${mm[5] === 'L' ? 'left' : 'right'} rail` : ''}${/MOUTH/.test(lab.str) ? ',\nthe end that goes at the mouth.' : '.'}\nThe circle is a pin hole.`, { size: 10.5, fill: MUTED, v: 'top' }));
+    return svg(W, Math.ceil(Math.max(zy + zh, zy + 62) + 8), 'The example\'s laminate core parts: each layer in pieces along the core, one sheet laid out on the laser bed, and a close look at a labelled rail', b);
   };
 
   FIG.pattern = () => {
