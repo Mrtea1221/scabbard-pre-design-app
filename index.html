@@ -387,8 +387,23 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .shop .live { font-size: var(--fs-ui); color: var(--ok-ink); background: var(--ok-wash); border-radius: var(--r); padding: 8px 10px; }
 .shop .suggest { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--brass-wash); border: 1px solid var(--brass-line); border-radius: var(--r); padding: 10px 12px; }
 .shop .ok-note { margin: 0; color: var(--ok-ink); font-size: var(--fs-ui); }
+.shop .warn-note { margin: 0; color: var(--error-ink); font-size: var(--fs-ui); }
+.shop .form-err { color: var(--error-ink); font-size: var(--fs-ui); min-height: 1.4em; }
+.shop .sgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shop .sgrid input, .shop .sgrid select { width: 100%; box-sizing: border-box; }
+.shop input[type=checkbox] { width: auto; }
+.shop table.proofs td:nth-child(3) { white-space: normal; }
+.shop table.proofs th, .shop table.proofs td, .shop table.stamps th, .shop table.stamps td { text-align: left; }
+.shop table.proofs td.acts, .shop table.stamps td.acts { display: table-cell; text-align: right; }
+.shop table.stamps td.acts button { margin: 0 0 4px 6px; }
+.shop table.stamps td { vertical-align: top; }
+.shop table.stamps td:nth-child(2) { white-space: normal; text-align: left; min-width: 160px; }
+.shop table.stamps td small { display: block; color: var(--ink-3); }
+.shop table.stamps td.acts { white-space: normal; }
+.shop table.stamps img, .stamp-pic img { width: 48px; height: 48px; object-fit: cover; border-radius: var(--r); display: block; }
+.stamp-pic { font-size: var(--fs-small); color: var(--ink-3); }
 .shop .suggest .ok { color: var(--ok-ink); font-size: var(--fs-ui); }
-@media (max-width: 900px) { .shop .sgrid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .shop .sgrid, .shop .sgrid.two { grid-template-columns: 1fr; } }
 .shop button:not(.primary) { background: var(--paper); color: var(--ink); border: 1px solid var(--line-2); }
 .shop button:not(.primary):hover { border-color: var(--line-hi); background: var(--paper-2); }
 
@@ -874,7 +889,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       // The hide the leather is cut from (hide.js). edge, back and each flaw's pts are in photo pixels, or mm on a plain sheet;
       // place holds where each piece lies, in mm: { key: { x, y, rot } }; use says which pieces come from this hide.
       hide: { source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
-      job: { customer: '', ref: '', due: '', notes: '' },
+      // proofs: each client proof saved from this project and its approval; stamps: which of your stamps it uses (records.js).
+      job: { customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], stamps: [] },
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120 },
       output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, gauges: '0, 200, 400, 600', withDesign: true },
     };
@@ -4456,7 +4472,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     });
 
     // Fillers under raised art (relief.js), on screen and on the printed design sheet.
-    if (root.SR && m.relief) root.SR.seen(m, face).forEach((q) => d.items.push({ type: 'area', loops: q.loops, layer: VL, fill: '#fff6e2', opacity: 0.85 }));
+    if (root.SR && m.relief) root.SR.seen(m, face).forEach((q) => d.items.push({ type: 'area', loops: q.loops, layer: VL, fill: o.reliefFill || '#fff6e2', opacity: o.reliefOpacity || 0.85 }));
 
     // Dyes, paints and gilt, under the tooling lines and the matted background.
     if (!o.noPaint) paintAreas(m, design).forEach((A_) => {
@@ -5728,6 +5744,14 @@ ${groups}
     stroke(hex) { return this.op(`${hexRGB(hex)} RG`); }
     fill(hex) { return this.op(`${hexRGB(hex)} rg`); }
     lw(mm) { return this.op(`${n3(mm)} w`); }
+    /* See-through fills and lines: 1 is solid. */
+    alpha(v) {
+      const a = Math.round(v * 100) / 100;
+      this.alphas = this.alphas || [];
+      if (a === 1 && !this.alphas.length) return this;
+      if (!this.alphas.includes(a)) this.alphas.push(a);
+      return this.op(`/A${Math.round(a * 100)} gs`);
+    }
     dash(arr) { return this.op(arr && arr.length ? `[${arr.map(n3).join(' ')}] 0 d` : '[] 0 d'); }
     path(pts, closed) {
       this.op(`${n3(pts[0][0])} ${n3(pts[0][1])} m`);
@@ -5746,7 +5770,7 @@ ${groups}
       return this.op(`${n3(x + r)} ${n3(y)} m ${n3(x + r)} ${n3(y + k)} ${n3(x + k)} ${n3(y + r)} ${n3(x)} ${n3(y + r)} c ${n3(x - k)} ${n3(y + r)} ${n3(x - r)} ${n3(y + k)} ${n3(x - r)} ${n3(y)} c ${n3(x - r)} ${n3(y - k)} ${n3(x - k)} ${n3(y - r)} ${n3(x)} ${n3(y - r)} c ${n3(x + k)} ${n3(y - r)} ${n3(x + r)} ${n3(y - k)} ${n3(x + r)} ${n3(y)} c ${mode}`);
     }
     text(x, y, s, size, o = {}) {
-      const w = D.textWidth(ascii(s), size) * 0.93;
+      const w = D.textWidth(ascii(s), size) * (o.bold ? 0.985 : 0.93);
       const sx = o.anchor === 'middle' ? x - w / 2 : o.anchor === 'end' ? x - w : x;
       return this.op(`BT /${o.bold ? 'F2' : 'F1'} ${n3(size)} Tf 1 0 0 -1 ${n3(sx)} ${n3(y)} Tm ${pdfStr(s)} Tj ET`);
     }
@@ -5779,7 +5803,7 @@ ${groups}
         }
         return `/Im${k} ${imgIds.get(img)} 0 R`;
       }).join(' ');
-      objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n3(pg.w * PT)} ${n3(pg.h * PT)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo ? ` /XObject << ${xo} >>` : ''} >> /Contents ${cid} 0 R >>`;
+      objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n3(pg.w * PT)} ${n3(pg.h * PT)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo ? ` /XObject << ${xo} >>` : ''}${pg.alphas ? ` /ExtGState << ${pg.alphas.map((a) => `/A${Math.round(a * 100)} << /ca ${a} /CA ${a} >>`).join(' ')} >>` : ''} >> /Contents ${cid} 0 R >>`;
       objs[cid] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
     });
     objs[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
@@ -5916,7 +5940,7 @@ ${groups}
       const sc = Math.min(1, avW / bb.w, avH / bb.h);
       const pg = new Page(PW, PH);
       const oy = m + (sc < 1 ? 6 : 0);
-      if (sc < 1 && it.scaled) pg.fill('#444444').text(m, m + 3, `${it.note || 'Shown'} at 1:${(1 / sc).toFixed(1)}${it.note ? '' : ' for approval'}. Cut from the full-size pattern, not this sheet.`, 3.2, { bold: true });
+      if (sc < 1 && it.scaled) pg.fill('#444444').text(m, m + 3, `${it.note || 'Shown'} at 1:${(1 / sc).toFixed(1)}. Cut from the full-size pattern, not this sheet.`, 3.2, { bold: true });
       else if (sc < 1) pg.fill('#cc0000').text(m, m + 3, `REDUCED TO ${Math.round(sc * 100)}% TO FIT: NOT FULL SIZE. Use the SVG or DXF, or larger paper.`, 3.2, { bold: true });
       drawInto(pg, it.d, (x, y) => [m + (x - bb.x) * sc, oy + (y - bb.y) * sc], sc);
       const fy = PH - 7;
@@ -5983,7 +6007,7 @@ ${groups}
 <script>
 /* Scabbard Pre-Design — the workshop: sword library, calibration log, belt suspension and job sheets.
  *
- * The library and the log belong to the workshop, not to one project, so they live in their
+ * The library, the log and your stamps (records.js) belong to the workshop, not to one project, so they live in their
  * own browser stores and travel in a "workshop file". Everything here is plain data in and
  * plain data out; app.js does the screens.
  */
@@ -6001,7 +6025,7 @@ ${groups}
   const median = (a) => { const s = a.slice().sort((p, q) => p - q); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
 
   /* ---------- stores ---------- */
-  const KEYS = { library: 'scabbard-library-v1', log: 'scabbard-calibration-v1', prefs: 'scabbard-workshop-v1' };
+  const KEYS = { library: 'scabbard-library-v1', log: 'scabbard-calibration-v1', stamps: 'scabbard-stamps-v1', prefs: 'scabbard-workshop-v1' };
   const memory = {};
   function read(kind) {
     try {
@@ -6030,15 +6054,17 @@ ${groups}
     { key: 'stitchPitch', path: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'From one stitch hole to the next', section: 'Stitching' },
     { key: 'holeD', path: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1, hint: 'Your iron or punch', section: 'Stitching' },
     { key: 'minGap', path: 'design.minGap', label: 'Closest cut lines', unit: 'mm', step: 0.1, hint: 'The least space your bevellers need between two cuts', section: 'Tooling' },
+    // No path: this one is the workshop's own and is not copied into projects. It may be left empty.
+    { key: 'maker', label: 'Your name or workshop', type: 'name', hint: 'Printed on the client proof sheet', section: 'Proof sheet' },
   ];
   const getPath = (o, path) => path.split('.').reduce((a, k) => (a ? a[k] : undefined), o);
   const setPath = (o, path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
-  const PREF_DEFAULTS = (() => { const d = G.defaultProject(), o = {}; PREF_FIELDS.forEach((f) => { o[f.key] = getPath(d, f.path); }); return o; })();
+  const PREF_DEFAULTS = (() => { const d = G.defaultProject(), o = {}; PREF_FIELDS.forEach((f) => { o[f.key] = f.path ? getPath(d, f.path) : ''; }); return o; })();
   // A number must be above 0; a list of sheets must hold at least one such number.
-  const goodPref = (v, f) => (f && f.type === 'text'
+  const goodPref = (v, f) => (f && f.type === 'name' ? typeof v === 'string' : f && f.type === 'text'
     ? String(v || '').split(/[\s,;]+/).some((x) => Number.isFinite(+x) && +x > 0)
     : v !== '' && v !== null && Number.isFinite(+v) && +v > 0);
-  const prefValue = (v, f) => (f.type === 'text' ? String(v).trim() : +v);
+  const prefValue = (v, f) => (f.type ? String(v).trim() : +v);
   const prefField = (k) => PREF_FIELDS.find((f) => f.key === k);
   function prefs() {
     let saved = {};
@@ -6057,10 +6083,10 @@ ${groups}
     return o;
   }
   // Copy your workshop's values into a project. Returns the project.
-  function applyPrefs(p, o = prefs()) { PREF_FIELDS.forEach((f) => setPath(p, f.path, o[f.key])); return p; }
+  function applyPrefs(p, o = prefs()) { PREF_FIELDS.forEach((f) => { if (f.path) setPath(p, f.path, o[f.key]); }); return p; }
   // The settings where this project differs from your workshop.
   function prefsDiffer(p, o = prefs()) {
-    return PREF_FIELDS.filter((f) => (f.type === 'text'
+    return PREF_FIELDS.filter((f) => f.path && (f.type === 'text'
       ? String(getPath(p, f.path)).replace(/\s+/g, '') !== String(o[f.key]).replace(/\s+/g, '')
       : +getPath(p, f.path) !== o[f.key]));
   }
@@ -6095,7 +6121,7 @@ ${groups}
     'belt.angle': { why: 'About 20 to 40 degrees suits wearing it on foot. Over 55 it rides almost flat, which suits horseback.' },
     'design.bg.clear': { why: '1 mm suits most bevellers.' },
   };
-  PREF_FIELDS.forEach((f) => { SUGGEST[f.path] = { workshop: f.key }; });
+  PREF_FIELDS.forEach((f) => { if (f.path) SUGGEST[f.path] = { workshop: f.key }; });
   /* The suggestion for one field: { value, why, from: 'start' | 'workshop', mine: your own value with a note } or null. */
   function suggest(path, p, opts = {}) {
     const s = SUGGEST[path];
@@ -6457,7 +6483,8 @@ ${groups}
     const core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved;
     const metal = m ? m.fittings.length > 0 : true, pieces = m ? (m.pieces || []).length > 0 : false, risers = m ? (m.risers || []).length > 0 : false;
     const plan = G.toolPlan(p.design);
-    const steps = (metal ? STEP_SETS.early : STEP_SETS.early.slice(1)).concat(core);
+    const signed = ((p.job || {}).proofs || []).some((q) => q && q.approved);
+    const steps = (signed ? [] : ['Send the customer the proof sheet and get it signed']).concat(metal ? STEP_SETS.early : STEP_SETS.early.slice(1), core);
     if (risers) steps.push('Mark the riser lines on the core and glue the risers round it; let them set hard');
     const fills = m && m.relief && m.relief.fillers.length;
     if (fills) steps.push('Cut the raised relief fillers, bevel their top edges and glue them to the core through the placing sheet; let them set hard');
@@ -6538,6 +6565,7 @@ ${groups}
       ['Order', job.ref || '________________'],
       ['Due', job.due || '________________'],
       ['Printed', today()],
+      ...(o.proof ? [['Client proof', o.proof]] : []),
     ]);
 
     head('Sword');
@@ -6638,6 +6666,7 @@ ${groups}
     const cords = (s.risers || []).filter((r) => r.kind === 'cord');
     if (cords.length) mats.push(['Riser cord', `about ${f1(cords.reduce((t, r) => t + r.len + 20, 0))} mm in all (${cords.length} risers, with 20 mm spare each)`]);
     kv(mats, 1);
+    if ((o.stamps || []).length) { head('Stamps'); kv(o.stamps, 1); }
     if (o.hide) { head('Hide layout'); kv(o.hide, 1); }
 
     head('Steps');
@@ -6676,7 +6705,7 @@ ${groups}
 
   /* ---------- workshop file ---------- */
   function exportWorkshop() {
-    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), prefs: prefs(), library: read('library'), log: read('log') }, null, 1);
+    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), prefs: prefs(), library: read('library'), log: read('log'), stamps: read('stamps') }, null, 1);
   }
   function importWorkshop(text) {
     const o = JSON.parse(text);
@@ -6690,12 +6719,370 @@ ${groups}
     // A workshop file restores your workshop's settings too (older files have none).
     const hadPrefs = !!(o.prefs && typeof o.prefs === 'object');
     if (hadPrefs) setPrefs(o.prefs);
-    return { swords: add('library', o.library), results: add('log', o.log), prefs: hadPrefs };
+    return { swords: add('library', o.library), results: add('log', o.log), stamps: add('stamps', o.stamps), prefs: hadPrefs };
   }
 
   const L = { today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else root.SL = L;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Scabbard Pre-Design — two small records: the client proof sheet and the log of your own stamps.
+ *
+ * The proof sheet is the customer's copy: the finished scabbard in colour, what it is made of in plain words,
+ * and a place to sign. Each project remembers the proofs saved from it (project.job.proofs) with a short
+ * mark for each part the customer sees, so the app can say what changed after one was approved.
+ *
+ * The stamps belong to the workshop, like the sword library: they are kept in their own browser store and
+ * travel in the workshop file. A project keeps only which ones it uses (project.job.stamps).
+ */
+(function (root) {
+  'use strict';
+  const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), A = need('SA', './design.js'), X = need('SX', './export.js'), L = need('SL', './shop.js');
+  const { num } = G;
+  const mm = (v) => `${Math.round(v * 10) / 10} mm`;
+  const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+  const hash = (o) => { const s = JSON.stringify(o); let c = 0x811c9dc5; for (let i = 0; i < s.length; i++) c = Math.imul(c ^ s.charCodeAt(i), 0x01000193) >>> 0; return c.toString(36) + s.length.toString(36); };
+
+  /* ---------- what the customer sees, part by part ---------- */
+  const PARTS = { size: 'the size', leather: 'the leather colour', design: 'the design', words: 'the lettering', colours: 'the colours', fittings: 'the fittings', risers: 'the raised lines', belt: 'the suspension' };
+  const shownArt = (p) => p.design.art.filter((a) => !a.hidden && !(a.kind === 'image' && a.ref));
+  function proofKey(m, p) {
+    const ds = p.design, art = shownArt(p), s = m.summary;
+    const without = (o, ...ks) => { const c = Object.assign({}, o); ks.forEach((k) => delete c[k]); return c; };
+    // Where a part is tooled, its name in the list, the picture's data and the words themselves are not "the design".
+    const el = (a) => without(a, 'name', 'tooled', 'src', 'text');
+    const paints = new Map((ds.paints || []).map((q) => [q.id, q]));
+    const fills = (ds.fills || []).filter((f) => paints.has(f.paint) && (f.el === undefined || art.some((a) => a.id === f.el)))
+      .map((f) => { const q = paints.get(f.paint); return [without(f, 'paint'), q.color, q.kind]; });
+    return {
+      size: [m.coreLen, s.mouthFinished[0], s.mouthFinished[1]].map((v) => Math.round(v * 10) / 10),
+      leather: hash(ds.color),
+      design: hash([ds.border.on ? without(ds.border, 'tooled') : 0, ds.border.on ? ds.dividers : 0, ds.bg && ds.bg.on ? without(ds.bg, 'tooled') : 0, art.map(el)]),
+      words: hash(art.filter((a) => a.kind === 'text').map((a) => a.text)),
+      colours: hash(fills),
+      fittings: hash(p.fittings.items),
+      risers: hash((p.risers || {}).items || []),
+      belt: hash(p.belt.on ? without(p.belt, 'lacePitch', 'tie', 'slitGap') : 0),
+    };
+  }
+  // The parts that differ. A finished size within 2 mm in length and 1 mm across is the same scabbard to a customer.
+  function changedParts(a, b) {
+    return Object.keys(PARTS).filter((k) => (k === 'size' ? !a.size || a.size.some((v, i) => Math.abs(v - b.size[i]) > (i ? 1 : 2)) : a[k] !== b[k]));
+  }
+  const proofs = (p) => ((p.job || {}).proofs || []).filter((q) => q && q.no && q.key);
+  /* Where the job stands: the last proof, whether it matches the design now, and the approval that counts. */
+  function proofStatus(m, p) {
+    const all = proofs(p), key = proofKey(m, p), last = all[all.length - 1] || null;
+    const approved = all.filter((q) => q.approved).pop() || null;
+    return {
+      all, last, approved, next: last ? (changedParts(last.key, key).length ? last.no + 1 : last.no) : 1,
+      current: !!last && !changedParts(last.key, key).length,
+      changed: approved ? changedParts(approved.key, key) : [],
+    };
+  }
+  function recordProof(m, p) {
+    const st = proofStatus(m, p);
+    if (st.current) { if (!st.last.approved) st.last.date = L.today(); return st.last; }
+    const q = { no: st.next, date: L.today(), key: proofKey(m, p), approved: null };
+    p.job.proofs = st.all.concat([q]);
+    return q;
+  }
+  const changedText = (ks) => list(ks.map((k) => PARTS[k]));
+  function warnings(m, p) {
+    const st = proofStatus(m, p), w = [];
+    if (st.approved && st.changed.length) w.push({ level: 'warn', text: `Proof: ${changedText(st.changed)} changed after proof ${st.approved.no} was approved${st.approved.approved.by ? ` by ${st.approved.approved.by}` : ''}. ${st.current ? `Proof ${st.last.no} shows it as it is now: wait for that one to be approved before you cut.` : 'Send a new proof before you cut.'}`, fix: 'proof' });
+    else if (st.last && !st.approved) w.push({ level: 'info', text: `Proof ${st.last.no} is waiting for the customer's approval. Record it on the Workshop tab when it comes back.`, fix: 'proof' });
+    return w;
+  }
+
+  /* ---------- the proof in the customer's words ---------- */
+  function proofLines(m, p) {
+    const ds = p.design, s = m.summary, art = shownArt(p), out = [];
+    const faceOf = (a) => (a.face === 'back' ? 'back' : 'front');
+    out.push(['Sword', p.sword.name || '-']);
+    out.push(['Scabbard', `${Math.round(m.coreLen)} mm from mouth to tip, ${mm(s.mouthFinished[0])} wide and ${mm(s.mouthFinished[1])} thick at the mouth`]);
+    out.push(['Leather', (A.LEATHER[ds.color] || A.LEATHER.tan).label]);
+    m.fittings.forEach((f) => out.push([f.name, `Metal, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
+    (m.pieces || []).forEach((f) => out.push([f.name, `Leather, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
+    if ((m.risers || []).length) out.push(['Raised lines', `${m.risers.length} round the scabbard, ${list(m.risers.map((r) => String(Math.round(r.at))))} mm from the mouth`]);
+    const n = A.panels(m, ds).length;
+    if (ds.border.on) out.push(['Border', `${ds.border.second ? 'Double' : 'Single'} tooled line, ${n > 1 && !ds.border.panels ? `round ${n} panels` : ds.border.panels ? `round panel${/[,-]/.test(ds.border.panels) ? 's' : ''} ${ds.border.panels}` : 'round the front'}`]);
+    if (ds.bg && ds.bg.on) out.push(['Background', `${A.BG_STYLES[ds.bg.style] || 'Pebble'} texture round the design`]);
+    art.filter((a) => a.kind === 'text').forEach((a) => out.push(['Lettering', `"${String(a.text || '').replace(/\s*\n\s*/g, ' / ')}" on the ${faceOf(a)}`]));
+    const other = art.filter((a) => a.kind !== 'text');
+    if (other.length) out.push(['Design', other.map((a) => { const b = A.bboxOf(A.elementPaths(a, m)); return `${a.name}, ${Math.round(b.w)} x ${Math.round(b.h)} mm, ${faceOf(a)}`; }).join('; ')]);
+    const up = m.relief ? m.relief.items.filter((q) => q.fillers.length) : [];
+    if (up.length) out.push(['Raised', `${list(up.map((q) => q.name))}: ${up.length > 1 ? 'stand' : 'stands'} proud of the leather by ${list([...new Set(up.map((q) => mm(q.h)))])}`]);
+    if (p.belt.on) out.push(['Suspension', `${L.BELT_STYLES[p.belt.style] || L.BELT_STYLES.two}, for a ${mm(num(p.belt.beltW, 40))} belt`]);
+    if (art.some((a) => a.kind === 'image')) out.push(['Pictures', 'Shown as supplied. Engraved in the leather they come out in one dark shade.']);
+    return out;
+  }
+  function proofPaints(m, p) {
+    const seen = new Map();
+    A.paintAreas(m, p.design).forEach((a) => { if (!seen.has(a.paint)) seen.set(a.paint, []); seen.get(a.paint).push(a.where); });
+    return [...seen.keys()].map((q) => ({ name: q.name, kind: A.PAINT_KINDS[q.kind] || 'Paint', color: q.color }));
+  }
+
+  /* ---------- drawing the scabbard in its real colours ---------- */
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (h, to, k) => { const a = rgb(h), b = rgb(to); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+  const bright = (h) => { const [r, g, b] = rgb(h); return (0.3 * r + 0.59 * g + 0.11 * b) / 255; };
+  const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
+  function faceDrawing(m, p, face) {
+    const lc = (A.LEATHER[p.design.color] || A.LEATHER.tan).color;
+    const d = A.frontDrawing(m, p.design, { face, print: true, fill: lc, pieceFill: mix(lc, '#000000', 0.38), reliefFill: '#ffffff', reliefOpacity: 0.2 });
+    // Tooled lines are darker than the leather, or lighter where the leather itself is nearly black.
+    const line = bright(lc) > 0.24 ? mix(lc, '#1a0d05', 0.78) : mix(lc, '#ffffff', 0.55);
+    return { items: d.items.filter((it) => it.type !== 'text' && it.type !== 'image' && it.layer !== 'guide' && it.layer !== 'view'), lc, line };
+  }
+  /* F: a faceDrawing. tf: mm to page. o: { picture, marks, lw, x0, x1 }. */
+  function drawFace(pg, F, tf, sc, o = {}) {
+    const inside = (pts) => o.x0 === undefined || (pts.some(([x]) => x >= o.x0) && pts.some(([x]) => x <= o.x1));
+    const T = (pts) => pts.map(([x, y]) => tf(x, y));
+    // The leather first, then the back seam, so the fittings cover it as they do on the scabbard.
+    const skin = F.items.find((it) => it.layer === 'mark' && it.type === 'poly'), at = (it) => (it === skin ? -2 : it.layer === 'stitch' ? -1 : D.LAYER_ORDER.indexOf(it.layer));
+    F.items.map((it, i) => [it, i]).sort((q, r) => at(q[0]) - at(r[0]) || q[1] - r[1]).forEach(([it]) => {
+      const k = it.layer;
+      if (it.type === 'area') {
+        const loops = it.loops.filter((l) => l.length > 2 && inside(l));
+        if (!loops.length || !isHex(it.fill)) return;
+        pg.alpha(it.opacity === undefined ? 1 : it.opacity).fill(it.fill).fillLoops(loops.map(T)).alpha(1);
+        return;
+      }
+      if (it.type === 'circle') {
+        if (!o.marks || !inside([[it.x, it.y]])) return;
+        const [x, y] = tf(it.x, it.y);
+        pg.fill(F.line).alpha(0.4).circle(x, y, it.r * sc, 'f').alpha(1);
+        return;
+      }
+      if (it.type !== 'poly' || it.pts.length < 2 || !inside(it.pts)) return;
+      if (k === 'tex') { if (o.marks) pg.alpha(0.45).stroke(F.line).lw(0.15).dash(null).path(T(it.pts), it.closed).alpha(1); return; }
+      if (k === 'bg') return; // drawn as one shaded area below
+      if (it.closed && isHex(it.fill)) pg.fill(it.fill).fillLoops([T(it.pts)]);
+      if (it === skin && o.picture) { const q = o.picture, [ax, ay] = tf(q.x, q.y); pg.image(q, ax, ay, q.w * sc, q.h * sc); }
+      const own = k === 'mark' && isHex(it.stroke);
+      pg.stroke(own ? it.stroke : F.line).lw(k === 'art' ? (o.lw || 0.22) : k === 'stitch' ? 0.18 : 0.25).dash(it.dash ? it.dash.map((v) => v * Math.max(sc, 0.4)) : null).path(T(it.pts), it.closed);
+      pg.dash(null);
+    });
+  }
+  // The matted ground goes over the colours but under the lines, as one even shade.
+  function shadeGround(F) {
+    const loops = F.items.filter((it) => it.layer === 'bg' && it.type === 'poly' && it.closed).map((it) => it.pts);
+    if (loops.length) F.items.push({ type: 'area', loops, layer: 'mark', fill: bright(F.lc) > 0.24 ? '#3c2616' : '#000000', opacity: 0.32 });
+    return F;
+  }
+
+  /* The proof sheet: landscape pages of the chosen paper.
+   * o: { no, date, maker, paper, view3d: { jpeg, pw, ph }, pictures: { front, back } }.
+   * A picture is a face's engraved pictures as one JPEG placed at x, y, w, h in face mm. */
+  function proofSheet(m, p, o = {}) {
+    const [a, b] = X.PAPERS[o.paper] || X.PAPERS.A4, PW = Math.max(a, b), PH = Math.min(a, b);
+    const M = 14, CW = PW - 2 * M, INK = '#1f1b17', SOFT = '#5c554c', RULE = '#b9b1a4', job = p.job || {};
+    const pages = [], pics = o.pictures || {};
+    const no = o.no || 1, date = o.date || L.today();
+    let pg, y;
+    const newPage = () => {
+      pg = new X.Page(PW, PH); pages.push(pg);
+      pg.fill(INK).text(M, M + 4, p.name || 'Scabbard', 6.4, { bold: true });
+      pg.text(PW - M, M + 4, `Proof ${no}`, 6.4, { bold: true, anchor: 'end' });
+      pg.stroke(INK).lw(0.35).dash(null).line(M, M + 7.5, PW - M, M + 7.5);
+      y = M + 13;
+    };
+    const F = { front: shadeGround(faceDrawing(m, p, 'front')), back: shadeGround(faceDrawing(m, p, 'back')) };
+    const len = m.coreLen;
+    // The widest point of a face between two places. Only the outlines count: a texture has tens of thousands of marks.
+    const halfOf = (f, xa = -Infinity, xb = Infinity) => { let v = 0; F[f].items.forEach((it) => { if (it.type === 'poly' && it.layer === 'mark') it.pts.forEach(([x, yy]) => { if (x >= xa && x <= xb) v = Math.max(v, Math.abs(yy)); }); }); return v; };
+    const H = { front: halfOf('front'), back: halfOf('back') };
+
+    /* Page 1: the whole scabbard. */
+    newPage();
+    const who = [job.customer ? `For ${job.customer}` : '', job.ref ? `Order ${job.ref}` : '', o.maker ? `Made by ${o.maker}` : '', date].filter(Boolean);
+    who.forEach((t, i) => pg.fill(SOFT).text(M + (CW / who.length) * i, y, t, 3.4));
+    y += 6;
+    const sc = Math.min(1, CW / len, (PH - y - 34) / (2 * H.front + 2 * H.back));
+    const drawn = 2 * (H.front + H.back) * sc + 26;
+    if (o.view3d) {
+      const w = CW, hh = Math.min((w * o.view3d.ph) / o.view3d.pw, PH - 16 - y - drawn), k = hh / ((w * o.view3d.ph) / o.view3d.pw);
+      if (hh > 25) { pg.image(o.view3d, M + (w - w * k) / 2, y, w * k, hh); y += hh + 2; }
+    }
+    ['front', 'back'].forEach((f) => {
+      const x0 = M + (CW - len * sc) / 2;
+      pg.fill(INK).text(M, y + 2, f === 'front' ? 'Front' : 'Back, turned over', 3.6, { bold: true });
+      const cy = y + 4 + H[f] * sc;
+      drawFace(pg, F[f], (x, yy) => [x0 + x * sc, cy + yy * sc], sc, { picture: pics[f] });
+      y = cy + H[f] * sc + 4;
+      if (f === 'front') {
+        const names = m.fittings.concat(m.pieces || []).slice().sort((q, r) => q.x0 - r.x0);
+        let end = -Infinity;
+        names.forEach((q) => {
+          const c = x0 + ((q.x0 + Math.min(q.x1, len)) / 2) * sc, w = D.textWidth(q.name, 2.9);
+          const tx = Math.max(end + 3, Math.min(Math.max(c - w / 2, M), PW - M - w));
+          pg.fill(SOFT).text(tx, y, q.name, 2.9); end = tx + w;
+        });
+        y += names.length ? 6 : 2;
+      } else {
+        pg.stroke(SOFT).lw(0.2).line(x0, y, x0 + len * sc, y).line(x0, y - 1.4, x0, y + 1.4).line(x0 + len * sc, y - 1.4, x0 + len * sc, y + 1.4);
+        pg.fill(SOFT).text(x0 + (len * sc) / 2, y + 4, `${Math.round(len)} mm from mouth to tip. Drawn at 1:${(1 / sc).toFixed(1)}`, 2.9, { anchor: 'middle' });
+      }
+    });
+
+    /* Closer views, in two halves, of the front and of a back that carries any design. */
+    const busy = ['front'].concat(shownArt(p).some((q) => q.face === 'back') ? ['back'] : []);
+    if (sc < 0.55) busy.forEach((f) => {
+      newPage();
+      // Cut the view near the middle, where it splits the least art.
+      const lap = 10, boxes = shownArt(p).filter((q) => (q.face === 'back' ? 'back' : 'front') === f).map((q) => A.bboxOf(A.elementPaths(q, m)));
+      let cut = len / 2, best = Infinity;
+      for (let c = len * 0.35; c <= len * 0.65; c += 2) {
+        const cost = Math.abs(c - len / 2) + 1000 * boxes.filter((q) => q.x < c + lap / 2 && q.x + q.w > c - lap / 2).length;
+        if (cost < best) { best = cost; cut = c; }
+      }
+      const views = [[0, cut + lap / 2], [cut - lap / 2, len]], parts = 2, span = Math.max(...views.map((v) => v[1] - v[0]));
+      const k = Math.min(1, CW / span, (PH - y - 30) / parts / (2 * H[f] + 4));
+      const Hv = views.map((v) => halfOf(f, v[0], v[1]));
+      pg.fill(INK).text(M, y, `${f === 'front' ? 'Front' : 'Back'}, closer`, 4.2, { bold: true });
+      pg.fill(SOFT).text(PW - M, y, `Drawn at 1:${(1 / k).toFixed(1)}. The two views overlap by ${lap} mm.`, 3, { anchor: 'end' });
+      y += 6;
+      const gap = Math.max(6, Math.min(26, (PH - y - 24 - 2 * (Hv[0] + Hv[1]) * k) / (parts + 1)));
+      for (let i = 0; i < parts; i++) {
+        const [xa, xb] = views[i], x0 = M + (CW - span * k) / 2, cy = y + gap + Hv[i] * k;
+        pg.op('q').clip(x0 - 0.3, cy - Hv[i] * k - 0.4, (xb - xa) * k + 0.6, 2 * Hv[i] * k + 0.8);
+        drawFace(pg, F[f], (x, yy) => [x0 + (x - xa) * k, cy + yy * k], k, { picture: pics[f], marks: true, lw: 0.3, x0: xa - 2, x1: xb + 2 });
+        pg.op('Q');
+        pg.fill(SOFT).text(x0, cy + Hv[i] * k + 5, i ? `From ${Math.round(xa)} mm to the tip` : `From the mouth to ${Math.round(xb)} mm`, 3);
+        y = cy + Hv[i] * k + 5;
+      }
+    });
+
+    /* The words, then the approval block, which is never split across pages. */
+    newPage();
+    const FOOT = PH - 16, room = (h) => { if (y + h > FOOT) newPage(); };
+    const head = (t) => { room(16); pg.fill(INK).text(M, y + 1, t, 4.4, { bold: true }); y += 7; };
+    // Two columns, as even as the rows allow; a long list carries on over the page.
+    const labW = 31, colW = (CW - 8) / 2, LH = 4.7, GAP = 1;
+    let rows = proofLines(m, p).map(([k, v]) => ({ ks: L.wrapText(k, 3.4, labW - 2), vs: L.wrapText(v, 3.4, colW - labW) }));
+    rows.forEach((r) => { r.h = Math.max(r.ks.length, r.vs.length) * LH + GAP; });
+    head('What will be made');
+    while (rows.length) {
+      const full = FOOT - y, tall = Math.max(Math.min(full, rows.reduce((t, r) => t + r.h, 0) / 2), rows[0].h);
+      let end = y;
+      for (let c = 0; c < 2 && rows.length; c++) {
+        let yy = y;
+        while (rows.length && (yy === y || (c === 0 ? yy - y + rows[0].h / 2 <= tall : true) && yy - y + rows[0].h <= full)) {
+          const r = rows.shift(), x = M + c * (colW + 8);
+          r.ks.forEach((t, i) => pg.fill(SOFT).text(x, yy + i * LH, t, 3.4));
+          r.vs.forEach((t, i) => pg.fill(INK).text(x + labW, yy + i * LH, t, 3.4));
+          yy += r.h;
+        }
+        end = Math.max(end, yy);
+      }
+      y = end;
+      if (rows.length) newPage();
+    }
+    y += 1;
+    const paints = proofPaints(m, p);
+    if (paints.length) {
+      room(8);
+      pg.fill(SOFT).text(M, y, 'Colours', 3.4);
+      let x = M + labW;
+      paints.forEach((q) => {
+        const said = q.name.toLowerCase().split(/\s+/), t = q.kind.toLowerCase().split(/\s+/).some((s) => said.includes(s)) ? q.name : `${q.name} (${q.kind.toLowerCase()})`, w = 6 + D.textWidth(t, 3.4) + 6;
+        if (x + w > PW - M && x > M + labW) { x = M + labW; y += 5.6; room(6); }
+        pg.fill(q.color).stroke(SOFT).lw(0.15).rect(x, y - 3.2, 4, 4, 'B');
+        pg.fill(INK).text(x + 6, y, t, 3.4); x += w;
+      });
+      y += 5.6;
+    }
+    const para = (t, size, col) => L.wrapText(t, size, CW).forEach((ln) => { room(5); pg.fill(col).text(M, y, ln, size); y += size * 1.38; });
+    if (job.proofNote) { y += 2; head('Notes'); String(job.proofNote).split(/\n+/).forEach((t) => para(t, 3.4, INK)); }
+    y += 1.5;
+    para('Colours on a screen or on paper are a guide. Leather is a natural material and the tooling is done by hand, so shade, grain and line vary a little from this drawing.', 3, SOFT);
+
+    const blockH = 66;
+    room(blockH + 4); y += 4;
+    const top = y;
+    pg.stroke(INK).lw(0.4).rect(M, top, CW, blockH);
+    pg.fill(INK).text(M + 5, top + 8, `Your approval of proof ${no}`, 4.4, { bold: true });
+    pg.fill(INK).text(M + 5, top + 14.5, 'Please check the spelling of any lettering, the sizes, the colours and which side each part is on. Then tick one box, sign and return this page.', 3.2);
+    const tick = (x, yy, t) => { pg.stroke(INK).lw(0.3).rect(x, yy - 3.4, 4, 4); pg.fill(INK).text(x + 6.5, yy, t, 3.5); };
+    tick(M + 5, top + 23, 'Make it as shown'); tick(M + 5 + CW * 0.25, top + 23, 'Make it with the changes below'); tick(M + 5 + CW * 0.6, top + 23, 'Send me a new proof');
+    pg.fill(SOFT).text(M + 5, top + 31, 'Changes', 3.2);
+    pg.stroke(RULE).lw(0.2).line(M + 22, top + 31.6, PW - M - 5, top + 31.6).line(M + 5, top + 39, PW - M - 5, top + 39).line(M + 5, top + 46.4, PW - M - 5, top + 46.4);
+    const ly = top + 59, W3 = (CW - 10 - 16) / 3;
+    ['Name', 'Signature', 'Date'].forEach((t, i) => { const x = M + 5 + i * (W3 + 8); pg.stroke(INK).lw(0.3).line(x, ly, x + W3, ly); pg.fill(SOFT).text(x, ly + 4, t, 3); });
+
+    pages.forEach((q, i) => {
+      q.fill(SOFT).text(M, PH - 8, `${p.name || 'Scabbard'}, proof ${no}, ${date}`, 2.7);
+      q.text(PW - M, PH - 8, `Page ${i + 1} of ${pages.length}`, 2.7, { anchor: 'end' });
+    });
+    return { pdf: X.buildPDF(pages), pages: pages.length, scale: sc };
+  }
+
+  /* ---------- your stamps ---------- */
+  // bg: the background texture this kind of stamp makes.
+  const STAMP_KINDS = {
+    bevel: { label: 'Beveller' },
+    pebble: { label: 'Pebble or seeder', bg: 'pebble' },
+    dots: { label: 'Matting, dots', bg: 'dots' },
+    lines: { label: 'Matting, lines', bg: 'lines' },
+    cross: { label: 'Matting, checks', bg: 'cross' },
+    border: { label: 'Border or basketweave' },
+    shape: { label: 'Flower, leaf or veiner' },
+    letter: { label: 'Letters and numbers' },
+    mark: { label: 'Maker\'s mark' },
+    other: { label: 'Other' },
+  };
+  const kindOrder = Object.keys(STAMP_KINDS);
+  const stamps = () => L.read('stamps').filter((s) => s && s.id);
+  const pos = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+  /* Tidy what was typed. Returns { stamp } or { error }. */
+  function stampEntry(o) {
+    const name = String(o.name || '').trim();
+    if (!name) return { error: 'Give the stamp a name you will know it by.' };
+    const kind = STAMP_KINDS[o.kind] ? o.kind : 'other';
+    for (const [k, t] of [['w', 'Width'], ['h', 'Height'], ['grain', 'Grain size']]) if (o[k] !== undefined && o[k] !== null && String(o[k]).trim() !== '' && pos(o[k]) === null) return { error: `${t} must be more than 0 mm, or left empty.` };
+    return { stamp: {
+      id: o.id || `st${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, kind,
+      w: pos(o.w), h: pos(o.h), grain: STAMP_KINDS[kind].bg ? pos(o.grain) : null,
+      ref: String(o.ref || '').trim(), notes: String(o.notes || '').trim(),
+      pic: typeof o.pic === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.pic) ? o.pic : null, added: o.added || L.today(),
+    } };
+  }
+  function saveStamp(o) {
+    const r = stampEntry(o);
+    if (r.error) return r;
+    const all = stamps(), i = all.findIndex((s) => s.id === r.stamp.id);
+    if (i < 0) all.push(r.stamp); else all[i] = r.stamp;
+    all.sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+    return L.write('stamps', all) ? { stamp: r.stamp } : { error: 'The browser is full. Save a workshop file, then remove pictures or old entries.' };
+  }
+  const removeStamp = (id) => L.write('stamps', stamps().filter((s) => s.id !== id));
+  function findStamps(q = '', kind = '') {
+    const ws = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+    return stamps().filter((s) => (!kind || s.kind === kind) && ws.every((w) => `${s.name} ${s.ref} ${s.notes} ${STAMP_KINDS[s.kind] ? STAMP_KINDS[s.kind].label : ''}`.toLowerCase().includes(w)));
+  }
+  const stampSize = (s) => [s.w && s.h ? `${s.w} x ${s.h} mm` : s.w ? `${s.w} mm wide` : s.h ? `${s.h} mm high` : '', s.grain ? `grain ${s.grain} mm` : ''].filter(Boolean).join(', ');
+  // A job keeps the stamp's own words too, so its job sheet still reads right on another computer.
+  const keep = (s) => ({ id: s.id, name: s.name, kind: s.kind, w: s.w, h: s.h, grain: s.grain, ref: s.ref });
+  function jobStamps(p) { const now = new Map(stamps().map((s) => [s.id, s])); return ((p.job || {}).stamps || []).filter((s) => s && s.id).map((s) => now.get(s.id) || s); }
+  const usesStamp = (p, id) => ((p.job || {}).stamps || []).some((s) => s && s.id === id);
+  function setJobStamp(p, s, on) { p.job.stamps = ((p.job || {}).stamps || []).filter((q) => q && q.id !== s.id).concat(on ? [keep(s)] : []); }
+  const canGround = (s) => !!(STAMP_KINDS[s.kind] || {}).bg && s.grain > 0;
+  function groundWith(p, s) {
+    if (!canGround(s)) return false;
+    Object.assign(p.design.bg, { on: true, style: STAMP_KINDS[s.kind].bg, size: s.grain });
+    setJobStamp(p, s, true);
+    return true;
+  }
+  const stampLines = (p) => jobStamps(p).map((s) => [(STAMP_KINDS[s.kind] || STAMP_KINDS.other).label, [s.name, stampSize(s), s.ref].filter(Boolean).join(', ')]);
+
+  const K = { PARTS, proofKey, changedParts, changedText, proofStatus, recordProof, warnings, proofLines, proofPaints, proofSheet, STAMP_KINDS, stamps, stampEntry, saveStamp, removeStamp, findStamps, stampSize, jobStamps, usesStamp, setJobStamp, canGround, groundWith, stampLines };
+  if (typeof module !== 'undefined' && module.exports) module.exports = K;
+  else root.SK = K;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7789,7 +8176,9 @@ void main() {
 
   const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
 
-  function init(canvas) {
+  function init(canvas, opts = {}) {
+    // opts.size [w, h]: draw at this many pixels with nothing on screen, for the proof sheet's picture.
+    const box = () => (opts.size ? { width: opts.size[0], height: opts.size[1] } : canvas.getBoundingClientRect());
     const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
     if (!gl) return null;
     const uintIdx = gl.getExtension('OES_element_index_uint');
@@ -7819,21 +8208,38 @@ void main() {
     };
     const free = () => { bufs.forEach((o) => { if (!o) return; o.attrs.forEach((a) => gl.deleteBuffer(a.b)); gl.deleteBuffer(o.ib); }); bufs = []; };
 
+    // Fill the picture with the whole scabbard at this angle, both ends the same distance from the sides.
+    function frame(asp) {
+      const R = mul(rotY(cam.yaw), rotX(cam.roll)), pts = [];
+      [-0.5, 0.5].forEach((e) => [-1, 1].forEach((sy) => [-1, 1].forEach((sz) => {
+        const v = [e * scene.len, sy * 0.045 * scene.len, sz * 0.02 * scene.len];
+        pts.push([0, 1, 2].map((r) => R[r] * v[0] + R[4 + r] * v[1] + R[8 + r] * v[2]));
+      })));
+      const t = Math.tan(cam.fov / 2);
+      for (let i = 0; i < 40; i++) {
+        const xs = pts.map((p) => (p[0] + cam.panX) / ((cam.dist - p[2]) * t * asp)), ys = pts.map((p) => (p[1] + cam.panY) / ((cam.dist - p[2]) * t));
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        cam.panX -= ((x0 + x1) / 2) * cam.dist * t * asp; cam.panY -= ((y0 + y1) / 2) * cam.dist * t;
+        cam.dist = Math.max(scene.len * 0.6, cam.dist * Math.max((x1 - x0) / 2, (y1 - y0) / 2) / 0.97);
+      }
+    }
+
     function fit() {
-      const r = canvas.getBoundingClientRect();
+      const r = box();
       const asp = r.width / Math.max(1, r.height);
       const L = scene ? scene.len : 900;
       cam.dist = (L * 0.56) / (Math.tan(cam.fov / 2) * Math.min(asp, 2.4));
       cam.panX = 0; cam.panY = 0;
+      if (opts.size && scene) frame(asp);
     }
 
     function draw() {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const r = canvas.getBoundingClientRect();
+      const dpr = opts.size ? 1 : Math.min(2, window.devicePixelRatio || 1);
+      const r = box();
       const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h);
-      gl.clearColor(0.925, 0.933, 0.906, 1);
+      if (opts.size) gl.clearColor(1, 1, 1, 1); else gl.clearColor(0.925, 0.933, 0.906, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (!scene) return;
       const R = mul(rotY(cam.yaw), rotX(cam.roll));
@@ -7909,7 +8315,8 @@ void main() {
       setScene, draw,
       view(k) { const v = VIEWS[k] || VIEWS.angle; cam.yaw = v[0]; cam.roll = v[1]; fit(); draw(); },
       setColors(c) { colors = c; draw(); },
-      snapshot() { draw(); return canvas.toDataURL('image/png'); },
+      snapshot(type = 'image/png', q) { draw(); return canvas.toDataURL(type, q); },
+      dispose() { free(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     };
   }
 
@@ -8034,7 +8441,7 @@ ${fields([
   ['1 Measure', '<b>Photo</b> and <b>Side view</b>. Settings: Sword and Fit.'],
   ['2 Build', '<b>Cross-section</b>, <b>Core parts</b>, <b>Fittings</b> and <b>Suspension</b>. Settings: Fit, Core, Leather (on Cross-section), Fittings and Suspension.'],
   ['3 Leather and design', '<b>Leather pattern</b>, <b>Design</b>, <b>3D preview</b> and <b>Hide layout</b>. Settings: Leather, Risers and Design.'],
-  ['4 Workshop', '<b>Numbers</b>, which shows every group, and <b>Workshop</b>, with the Sword and Leather groups beside the sword library and calibration log.'],
+  ['4 Workshop', '<b>Numbers</b>, which shows every group, and <b>Workshop</b>, with the Sword and Leather groups beside the client proof, sword library, stamp log and calibration log.'],
 ])}
 <h4>Moving round a drawing</h4>
 ${fields([
@@ -8067,6 +8474,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
   <li><b>Add fittings or leather pieces, and risers.</b> Throat, chape and bands; raised lines.</li>
   <li><b>Lay out the design</b> on the Design tab, and plan the <b>suspension</b>.</li>
   <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber. <b>Go to</b> under each one takes you to the setting.</li>
+  <li><b>Send the customer a proof</b> from the Workshop tab, and record their approval before you cut.</li>
   <li><b>Export:</b> <b>Everything for this job</b> on the right saves every file at once, or use <b>Export</b> on each tab for just its files.</li>
   <li><b>After forming,</b> measure the back seam and log it on the Workshop tab, so the next job's stretch is better.</li>
 </ol>`,
@@ -8281,8 +8689,8 @@ ${fields([
   ['Widen the pattern over raised parts', 'Shown when something is raised. Adds the extra leather to the width of the pattern beside each raised shape, eased in and out so the edge stays smooth. Untick it if you would rather stretch the leather over.'],
 ])}
 <h4>Colours: dyes, paints and gilt</h4>
-<p>Colour any panel or shape, then see it on the front view and in the 3D preview, send the customer a proof in
-colour, and print a paint map for the bench. Click <b>Paint</b>, pick a colour in the bar above the drawing, then
+<p>Colour any panel or shape, then see it on the front view and in the 3D preview, send the customer a
+<a href="#g-shop">client proof</a> in colour, and print a paint map for the bench. Click <b>Paint</b>, pick a colour in the bar above the drawing, then
 click. Clicking inside a closed shape colours that shape; a shape inside another is its own area, so the ring of a
 roundel and its middle take different colours. Clicking on the plain part of a panel colours the panel's field: the
 front of the panel inside its border lines, the same area a tooled background fills. Tooling lines and the matted
@@ -8542,6 +8950,7 @@ ${fields([
   ['3D printer: bed width, depth and build height', 'The size your printer can make, for the printed core and the fitting bucks.'],
   ['Stitching: spacing and hole size', 'Your usual distance between stitch holes, and the size your iron or punch makes.'],
   ['Tooling: closest cut lines', 'The least space your bevellers need between two cuts. Checks flags design lines closer than this.'],
+  ['Your name or workshop', 'Printed on the client proof. Leave it empty to print no name.'],
   ['Use my workshop settings here', 'Shown when the open project differs from your workshop, for example one made before you set them. It copies yours into this project. Undo takes it back.'],
 ])}
 <h4>This job</h4>
@@ -8549,12 +8958,35 @@ ${fields([
   ['Customer, Order reference, Due', 'Printed at the top of the job sheet.'],
   ['Notes for the bench', 'Anything to remember while making it. Printed on the job sheet.'],
 ])}
+<h4>Client proof</h4>
+<p>A PDF for the customer to sign before you cut. It shows the finished scabbard in 3D and flat, front and back, in
+your leather and colours, with closer views of a long scabbard. The last page says what will be made in plain words,
+followed by a box to approve it or ask for changes. Your workshop numbers, such as the wet stretch, are left off.</p>
+${fields([
+  ['Notes for the customer', 'Anything the drawing can\'t show, such as the metal, the finish or the delivery date. Printed on the proof.'],
+  ['Save proof PDF', 'Saves the proof and notes its number and date with the project. If nothing the customer can see has changed, it keeps the same number; after a change it takes the next one, so you both know which drawing you mean.'],
+  ['Record approval', 'Who approved it, when, and what they said. <b>Change</b> corrects it, or takes the approval off again.'],
+])}
+<p>Once a proof is approved, <b>Checks</b> warns if you change the size, leather, design, lettering, colours, fittings,
+risers or belt, and names what changed. Undo never takes back a proof you have saved or an approval you have recorded.
+The proof and its approval are printed on the job sheet.</p>
 <h4>Sword library</h4>
 ${fields([
   ['Name in the library and Save this sword', 'Saves the open project\'s sword measurements for next time.'],
   ['Search', 'Finds a sword by name or note.'],
   ['Use', 'Loads that sword\'s measurements into the open project. Everything else in the project stays.'],
   ['Remove', 'Deletes it from the library.'],
+])}
+<h4>Stamp log</h4>
+<p>Your own stamps and the size of the mark each one leaves, for every job. Press the stamp into damp scrap, let it dry
+and measure the mark, not the stamp.</p>
+${fig('stamps', 'Measure the mark in the leather: width, height and, for a background stamp, the grain.')}
+${fields([
+  ['Add a stamp', 'Its name, kind, width and height, maker and number, notes and a picture. Only the name is needed.'],
+  ['Grain size', 'For pebble, seeder and matting stamps: the distance from one pebble, dot or line to the next.'],
+  ['This job', 'Tick the stamps this scabbard uses. They are printed on its job sheet and saved in its project, so you can match the work years later.'],
+  ['Use for the background', 'For stamps with a grain size. Sets the design\'s tooled background to that texture and size, so the drawing and the proof look like your own stamp.'],
+  ['Change and Remove', 'Changes a stamp or takes it out of the log. Jobs that used it still list it.'],
 ])}
 <h4>Calibration log</h4>
 <p>After wetting and wrapping, and before stitching, measure the back seam and log it with this job's project open.</p>
@@ -8565,10 +8997,10 @@ ${fields([
   ['Notes and Add to the log', 'Saves the result. The log suggests a wet stretch for this leather and thickness; <b>Use</b> applies it.'],
 ])}
 <h4>Workshop file</h4>
-<p>The library, log and your workshop settings are kept in this browser, apart from your projects. <b>Save workshop
-file</b> backs them up or moves them to another computer; <b>Open workshop file</b> adds any new swords and results,
+<p>The sword library, stamps, calibration log and your workshop settings are kept in this browser, apart from your projects. <b>Save workshop
+file</b> backs them up or moves them to another computer; <b>Open workshop file</b> adds any new swords, stamps and results,
 keeps what is already here, and sets your workshop settings from the file.</p>
-<p><b>Job sheet PDF</b> in the bar prints the sizes, materials, fittings, a step checklist and a calibration record to fill in.</p>`,
+<p><b>Job sheet PDF</b> in the bar prints the sizes, materials, fittings, stamps, the proof it was approved on, a step checklist and a calibration record to fill in.</p>`,
     },
     {
       id: 'checks', title: 'Key numbers and Checks',
@@ -8596,11 +9028,12 @@ ${fields([
 ${fields([
   ['Printer paper', 'The paper size for every PDF. Big patterns are split into pages.'],
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
-  ['Job sheet', 'Sizes, materials, fittings, a step checklist and a calibration record for the bench.'],
+  ['Client proof', 'The colour proof for the customer to sign, the same as <b>Save proof PDF</b> on the Workshop tab. It joins <b>Everything for this job</b> once you have saved a proof of the design as it is now.'],
+  ['Job sheet', 'Sizes, materials, fittings, stamps, a step checklist and a calibration record for the bench.'],
   ['Leather pattern', 'PDF to print and trace, or SVG and DXF for the laser. <b>Include the design</b> adds the art on its own layer.'],
   ['Raised relief fillers', 'Shown when a piece of art is raised. The fillers at full size, as a PDF, SVG or DXF, and a placing sheet with a window for each one, as a PDF or SVG.'],
   ['Paper wrap', 'Shown when part of the design is tooled on the scabbard. Full-size paper to tape round the wrapped leather and trace through, as a PDF to print or an SVG.'],
-  ['Design', 'A scaled sheet of the front and back, in colour, for the customer to approve. Once areas are coloured, <b>Paint map PDF</b> shows both faces with every coloured area numbered, and a key giving each number\'s colour, kind, place and area on the leather, with a total for each colour. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
+  ['Design', 'A scaled sheet of the front and back, in colour, for your own file; the customer\'s copy is the client proof. Once areas are coloured, <b>Paint map PDF</b> shows both faces with every coloured area numbered, and a key giving each number\'s colour, kind, place and area on the leather, with a total for each colour. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
   ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF.'],
   ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
   ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
@@ -8634,8 +9067,8 @@ only kept in a saved file.</p>
 ${fields([
   ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included. Keep one per job.'],
   ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first.'],
-  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back Start blank, Load example and Open project. The history lasts until you close or reload the page.'],
-  ['Workshop file', 'The sword library, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
+  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back Start blank, Load example and Open project, but never a saved proof or its approval. The history lasts until you close or reload the page.'],
+  ['Workshop file', 'The sword library, stamp log, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
 ])}`,
     },
     {
@@ -9291,6 +9724,26 @@ ${fields([
     return svg(W, H, 'Calibrating wet stretch from the seam gap on a test strip', b);
   };
 
+  FIG.stamps = () => {
+    const W = 680, H = 210, b = [], tan = '#b4845a', deep = '#8a5d38';
+    // A beveller's mark: deep along one edge, fading out.
+    b.push(rect(20, 24, 250, 150, { fill: tan, stroke: '#8a5d38', rx: 4 }));
+    for (let i = 0; i < 8; i++) b.push(rect(95 + i * 9, 62, 9.4, 74, { fill: deep, op: r(0.95 - i * 0.115) }));
+    b.push(rect(95, 62, 72, 74, { stroke: '#5c3a1f', dash: '3 3' }));
+    b.push(dim(95, 50, 167, 50), text(131, 42, 'Width', { a: 'middle', size: 11.5 }), dim(181, 62, 181, 136), text(189, 99, 'Height', { v: 'mid', size: 11.5 }));
+    b.push(text(145, 196, 'Beveller', { a: 'middle', bold: true, size: 11.5 }));
+    // A seeder's mark: rows of round dots.
+    b.push(rect(330, 24, 330, 150, { fill: tan, stroke: '#8a5d38', rx: 4 }));
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) b.push(circ(405 + x * 24, 60 + y * 24, 9, { fill: deep }));
+    b.push(rect(393, 48, 96, 96, { stroke: '#5c3a1f', dash: '3 3' }));
+    [453, 477].forEach((x) => b.push(line([[x, 132], [x, 164]], { stroke: INK })));
+    b.push(dim(453, 158, 477, 158), text(485, 158, 'Grain: one dot to the next', { v: 'mid', size: 11.5 }));
+    b.push(dim(393, 38, 489, 38), text(497, 38, 'Width', { v: 'mid', size: 11.5 }), dim(503, 48, 503, 144), text(511, 96, 'Height', { v: 'mid', size: 11.5 }));
+    b.push(text(495, 196, 'Seeder', { a: 'middle', bold: true, size: 11.5 }));
+    b.push(text(W - 8, 14, 'Schematic, larger than life', { a: 'end', size: 10.5, fill: MUTED, italic: true }));
+    return svg(W, H, 'Where to measure a stamp mark: its width, its height, and for a seeder the distance from one dot to the next', b);
+  };
+
   FIG.layers = () => {
     const S = root.SD.LAYERS, keys = ['cut', 'fit', 'stitch', 'mark', 'guide', 'art', 'bg', 'tex'];
     const W = 680, H = 20 + Math.ceil(keys.length / 2) * 28, b = [];
@@ -9366,15 +9819,16 @@ ${fields([
    * Snapshots of the whole project. Typing in one field, or one drag, makes one step: a change is
    * committed once things have been quiet for a moment. Pictures are stored once and referred to,
    * so a long history doesn't hold many copies of the same photo. */
-  const hist = { past: [], future: [], cur: null, timer: 0, restoring: false, pics: new Map(), ids: [] };
+  // Each snapshot starts with the number of the project it belongs to (opening another one starts a new number).
+  const hist = { doc: 1, docs: 1, past: [], future: [], cur: null, timer: 0, restoring: false, pics: new Map(), ids: [] };
   const HIST_MAX = 100;
-  const snap = () => JSON.stringify(project, (k, v) => {
+  const snap = () => `${hist.doc}|` + JSON.stringify(project, (k, v) => {
     if (typeof v !== 'string' || v.length < 2048 || !v.startsWith('data:')) return v;
     let id = hist.pics.get(v);
     if (id === undefined) { id = hist.ids.length; hist.ids.push(v); hist.pics.set(v, id); }
     return '\u0000pic:' + id;
   });
-  const unsnap = (str) => JSON.parse(str, (k, v) => (typeof v === 'string' && v.startsWith('\u0000pic:') ? hist.ids[+v.slice(5)] : v));
+  const unsnap = (str) => JSON.parse(str.slice(str.indexOf('|') + 1), (k, v) => (typeof v === 'string' && v.startsWith('\u0000pic:') ? hist.ids[+v.slice(5)] : v));
   function commitChange() {
     clearTimeout(hist.timer); hist.timer = 0;
     const now = snap();
@@ -9396,7 +9850,11 @@ ${fields([
   }
   function restore(str, msg) {
     hist.restoring = true;
+    // A proof that has gone to the customer can't be taken back, so its record and approval outlast undo.
+    const sent = project.job.proofs, doc = parseInt(str, 10);
     project = unsnap(str);
+    if (doc === hist.doc) project.job.proofs = sent;
+    hist.doc = doc;
     if (ui.sel && !project.design.art.some((a) => a.id === ui.sel)) ui.sel = null;
     ui.drawMode = false; ui.draft = null; ui.measMode = null; ui.prevStations = null;
     ui.hideMode = null; ui.hideDraft = []; ui.hidePins = null; ui.hideShowScale = false;
@@ -9419,6 +9877,14 @@ ${fields([
     hist.past.push(hist.cur);
     hist.cur = hist.future.pop();
     restore(hist.cur, 'Redone');
+  }
+
+  // Save a change to the proofs without making it a step to undo.
+  function persistRecord() {
+    if (hist.timer) commitChange();
+    hist.cur = snap();
+    hist.restoring = true; persist(); hist.restoring = false;
+    syncUndo();
   }
 
   let saveTimer = null;
@@ -11345,7 +11811,7 @@ ${fields([
         : pl.items.map((it) => `${it.name} ${f1(it.strapLen)} mm`).join(', ') + (pl.items.length === 2 ? `; ${f1(pl.spacing)} mm apart on the belt.` : '.');
       tb.append(h('span', { class: 'note' }, msg), h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'shop') {
-      tb.append(h('span', { class: 'note' }, 'Job details, the sword library and the calibration log.'), h('span', { class: 'spacer' }),
+      tb.append(h('span', { class: 'note' }, 'Job details, the client proof, the sword library, your stamps and the calibration log.'), h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'small', onclick: jobSheetPDF }, 'Job sheet PDF'));
     } else {
       tb.append(h('span', { class: 'note' }, 'Every number the patterns are drawn from, in millimetres.'), h('span', { class: 'spacer' }));
@@ -11520,6 +11986,7 @@ ${fields([
     if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
     if (model.measured) SR.warnings(model).forEach((w) => extra.push(w));
     if (model.measured && hidePlaced()) hideLayout().warnings.forEach((w) => extra.push(w));
+    if (model.measured) SK.warnings(model, project).forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
     if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
     // The design checks before cutting also ring each spot on the Design tab.
@@ -11546,6 +12013,7 @@ ${fields([
     belt: { group: 'Suspension', name: 'Suspension' },
     design: { group: 'Design', name: 'Design' },
     hide: { name: 'Hide layout' },
+    proof: { name: 'Client proof' },
   };
   function fixName(fix) {
     if (!fix) return '';
@@ -11555,6 +12023,7 @@ ${fields([
     return it ? it.f.label : '';
   }
   function goFix(fix, w = {}) {
+    if (fix === 'proof') { setView('shop'); requestAnimationFrame(() => { const s = $('#proofBox'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); return; }
     if (fix === 'hide') { ui.hideMode = null; ui.hideShowScale = false; ui.hidePanelOff = false; ui.hideSel = w.key || null; setView('hide'); return; }
     if (typeof fix === 'object') {
       if (!fix.art) return;
@@ -11889,9 +12358,13 @@ ${fields([
       SX.download(`${name()}-paint-map.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf))); toast('Paint map saved');
     };
     sets.push({ id: 'design', title: 'Design', tabs: ['design', '3d'],
-      note: 'A scaled sheet of the front and back, in colour, for the customer to approve; the paint map numbers every coloured area for the bench. The full-size art comes with the leather pattern.',
+      note: 'A scaled sheet of the front and back, in colour, for your own file; the paint map numbers every coloured area for the bench. The full-size art comes with the leather pattern.',
       buttons: [['Design sheet PDF', designSheetPDF, true]].concat(painted ? [['Paint map PDF', paintMapPDF]] : [], [['Front view SVG', frontSVG]], hasPictures() ? [['Engrave picture PNG', engrave]] : []),
       bundle: [['design', designSheetPDF]].concat(painted ? [['design', paintMapPDF]] : [], hasPictures() ? [['design', engrave]] : []) });
+
+    sets.push({ id: 'proof', title: 'Client proof', tabs: ['design', '3d'],
+      note: 'The finished scabbard in colour, what it is made of in plain words, and a place for the customer to sign. The notes and the approval are on the Workshop tab.',
+      buttons: [['Client proof PDF', proofPDF, true]], bundle: SK.proofStatus(model, project).current ? [['', proofPDF]] : [] });
 
     if (model.laminate) {
       const L = SD.laminateSheets(model);
@@ -12029,13 +12502,124 @@ ${fields([
   /* ---------- workshop ---------- */
   function jobSheetPDF() {
     if (!model.measured) { toast('Measure the blade first: the job sheet is made from its sizes.'); return; }
-    const r = SL.jobSheet(model, project, { paper: project.output.paper, suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name), beltPlan: project.belt.on ? SL.beltPlan(model, project.belt) : null, hide: hidePlaced() ? SH.jobLines(hideLayout()) : null });
+    const r = SL.jobSheet(model, project, { paper: project.output.paper, suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name), beltPlan: project.belt.on ? SL.beltPlan(model, project.belt) : null, hide: hidePlaced() ? SH.jobLines(hideLayout()) : null, proof: proofLine(), stamps: SK.stampLines(project) });
     const bytes = new Uint8Array(r.pdf.length);
     for (let i = 0; i < r.pdf.length; i++) bytes[i] = r.pdf.charCodeAt(i) & 255;
     SX.download(`${name()}-job-sheet.pdf`, new Blob([bytes], { type: 'application/pdf' }));
     toast(`Job sheet saved, ${r.pages} page${r.pages > 1 ? 's' : ''}`);
   }
-  const shopUI = { q: '', logX: null, gap: '', swordFit: '', notes: '' };
+  /* The proof that counts for the bench: which one was approved, by whom, and whether the design still matches it. */
+  function proofLine() {
+    const st = SK.proofStatus(model, project), a = st.approved;
+    if (!a) return st.last ? `Proof ${st.last.no}, not approved yet` : 'None sent yet';
+    return `Proof ${a.no}, approved ${a.approved.date}${a.approved.by ? ` by ${a.approved.by}` : ''}${st.changed.length ? '. CHANGED SINCE' : ''}`;
+  }
+  const jpegOf = (c) => ({ jpeg: atob(c.toDataURL('image/jpeg', 0.9).split(',')[1]), pw: c.width, ph: c.height });
+  /* The 3D preview drawn off screen on white, or null where WebGL is off: the proof is complete without it. */
+  async function proof3D() {
+    let g3 = null;
+    try {
+      const c = document.createElement('canvas');
+      g3 = S3.init(c, { size: [2400, 620] });
+      if (!g3) return null;
+      g3.setScene(model, await S3.makeTexture(model, project.design), colours3d(), true);
+      g3.view('angle');
+      const src = g3.snapshot('image/jpeg', 0.9);
+      return { jpeg: atob(src.split(',')[1]), pw: 2400, ph: 620 };
+    } catch (err) { return null; } finally { if (g3) g3.dispose(); }
+  }
+  /* One face's engraved pictures on the leather colour, as a single picture the size of the face. */
+  async function proofPictures(face) {
+    const els = project.design.art.filter((a) => a.kind === 'image' && a.src && !a.hidden && !a.ref && (a.face === 'back' ? 'back' : 'front') === face);
+    if (!els.length) return null;
+    const mp = SA.mapper(model), W = model.coreLen, k = Math.min(5, 4000 / W);
+    let H = 0; for (let x = 0; x <= W; x += 5) H = Math.max(H, mp.trueHalf(x));
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.round(W * k); c.height = Math.round(2 * H * k);
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+    g.beginPath();
+    for (let x = 0; x <= W; x += 1) g.lineTo(x * k, (H - mp.trueHalf(x)) * k);
+    for (let x = Math.floor(W); x >= 0; x -= 1) g.lineTo(x * k, (H + mp.trueHalf(x)) * k);
+    g.closePath(); g.clip();
+    g.fillStyle = (SA.LEATHER[project.design.color] || SA.LEATHER.tan).color; g.fillRect(0, 0, c.width, c.height);
+    for (const el of els) {
+      const w = await SA.warpFrontImage(model, el, 5);
+      if (!w) continue;
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = w.href; });
+      g.drawImage(im, w.x * k, (w.y + H) * k, w.w * k, w.h * k);
+    }
+    return Object.assign(jpegOf(c), { x: 0, y: -H, w: W, h: 2 * H });
+  }
+  let proofBusy = false;
+  async function proofPDF() {
+    if (!model.measured) { toast('Measure the blade first: the proof is drawn from its sizes.'); return; }
+    if (proofBusy) return;
+    proofBusy = true;
+    try {
+      const m = model, p = project, st = SK.proofStatus(m, p);
+      const [view3d, front, back] = [await proof3D(), await proofPictures('front'), await proofPictures('back')];
+      if (project !== p || model !== m) { toast('The design changed while the proof was being drawn. Save it again.'); return; }
+      const r = SK.proofSheet(m, p, { no: st.next, paper: p.output.paper, maker: SL.prefs().maker, view3d, pictures: { front, back } });
+      SX.download(`${name()}-proof-${st.next}.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf)));
+      SK.recordProof(m, p);
+      persistRecord();
+      toast(`Proof ${st.next} saved, ${r.pages} pages`);
+      checks();
+      if (ui.view === 'shop') renderShop();
+    } finally { proofBusy = false; }
+  }
+  /* The customer's answer, kept with the project. */
+  function approveProof(q) {
+    const f = q.approved || { by: project.job.customer || '', date: SL.today(), note: '' };
+    const by = h('input', { type: 'text', value: f.by }), date = h('input', { type: 'date', value: f.date }), note = h('input', { type: 'text', value: f.note || '' });
+    const fld = (label, input, hint) => h('label', { class: 'sf' }, h('span', {}, label), input, hint ? h('small', {}, hint) : null);
+    modal(`Approval of proof ${q.no}`, h('div', { class: 'shop' }, h('div', { class: 'sgrid two' }, fld('Approved by', by), fld('Date approved', date)), fld('What they said', note, 'For example: approved by email, or approved with a smaller cross.')),
+      [{ label: 'Cancel', value: null }].concat(q.approved ? [{ label: 'Not approved after all', value: 'clear' }] : [], [{ label: 'Record approval', value: 'ok', primary: true }]),
+      { onClose: (v) => {
+        if (!v) return;
+        q.approved = v === 'ok' ? { by: by.value.trim(), date: date.value || SL.today(), note: note.value.trim() } : null;
+        persistRecord(); checks(); renderShop();
+      } });
+  }
+  /* Add a stamp, or change one. */
+  function stampForm(s = {}) {
+    let pic = s.pic || null;
+    const inp = (k, type = 'text', step) => h('input', { type, step, min: type === 'number' ? 0 : undefined, value: s[k] === null || s[k] === undefined ? '' : s[k] });
+    const F = { name: inp('name'), w: inp('w', 'number', 0.1), h: inp('h', 'number', 0.1), grain: inp('grain', 'number', 0.1), ref: inp('ref'), notes: h('textarea', { rows: 2 }, s.notes || '') };
+    const kind = h('select', { onchange: () => sync() }, Object.entries(SK.STAMP_KINDS).map(([k, o]) => h('option', { value: k }, o.label)));
+    kind.value = s.kind || 'bevel';
+    const fld = (label, input, hint) => h('label', { class: 'sf' }, h('span', {}, label), input, hint ? h('small', {}, hint) : null);
+    const mmIn = (label, input, hint) => fld(label, h('div', { class: 'inwrap' }, input, h('span', { class: 'unit' }, 'mm')), hint);
+    const grain = mmIn('Grain size', F.grain, 'From one pebble, dot or line to the next');
+    const shown = h('div', { class: 'stamp-pic' }), err = h('p', { class: 'form-err', role: 'alert' });
+    const drop = h('button', { type: 'button', class: 'small', onclick: () => { pic = null; sync(); } }, 'Remove picture');
+    function sync() {
+      grain.hidden = !SK.STAMP_KINDS[kind.value].bg;
+      shown.innerHTML = ''; shown.append(pic ? h('img', { src: pic, alt: 'The stamp\'s impression' }) : h('span', {}, 'No picture'));
+      drop.hidden = !pic;
+    }
+    const pick = () => pickFile('image/*', async (f) => {
+      const url = URL.createObjectURL(f);
+      try { pic = await shrunkJPEG(url, 240); err.textContent = ''; sync(); } catch (e) { err.textContent = 'That picture could not be opened. Try a JPEG or PNG.'; } finally { URL.revokeObjectURL(url); }
+    });
+    sync();
+    const save = () => {
+      const r = SK.saveStamp({ id: s.id, added: s.added, name: F.name.value, kind: kind.value, w: F.w.value, h: F.h.value, grain: F.grain.value, ref: F.ref.value, notes: F.notes.value, pic });
+      if (r.error) { err.textContent = r.error; return; }
+      box.close(true);
+      toast(`${r.stamp.name} ${s.id ? 'updated in' : 'added to'} the stamp log`);
+      renderShop();
+    };
+    const box = modal(s.id ? 'Change this stamp' : 'Add a stamp', h('div', { class: 'shop' },
+      h('div', { class: 'sgrid two' }, fld('Stamp name', F.name), fld('Kind', kind)),
+      h('div', { class: 'sgrid' }, mmIn('Width', F.w, 'Across the impression'), mmIn('Height', F.h, 'Top to bottom'), grain),
+      fld('Maker and number', F.ref),
+      fld('Stamp notes', F.notes, 'What it is good for, and how damp the leather should be'),
+      h('div', { class: 'row' }, shown, h('button', { type: 'button', class: 'small', onclick: pick }, 'Choose a picture'), drop), err),
+      [{ label: 'Cancel', value: null }, h('button', { type: 'button', class: 'primary', onclick: save }, s.id ? 'Save changes' : 'Add to the log')]);
+    F.name.focus();
+  }
+  const shopUI = { sq: '', skind: '', q: '', logX: null, gap: '', swordFit: '', notes: '' };
   function renderShop() {
     const box = $('#shopView');
     const ae = document.activeElement;
@@ -12049,7 +12633,7 @@ ${fields([
     // Your workshop: the maker's own equipment and habits, the start for every new project.
     const mine = SL.prefs(), differ = SL.prefsDiffer(project, mine);
     const prefIn = (f) => h('div', { class: 'inwrap' },
-      h('input', { type: f.type === 'text' ? 'text' : 'number', min: f.type === 'text' ? undefined : 0, step: f.step, value: mine[f.key], 'aria-label': `Your ${f.label.toLowerCase()}`,
+      h('input', { type: f.type ? 'text' : 'number', min: f.type ? undefined : 0, step: f.step, value: mine[f.key], 'aria-label': `Your ${f.label.toLowerCase()}`,
         onchange: (e) => {
           const before = SL.prefs()[f.key], after = SL.setPrefs({ [f.key]: e.target.value });
           if (!after || String(after[f.key]) === String(before) && String(e.target.value).trim() !== String(before)) {
@@ -12059,7 +12643,7 @@ ${fields([
           }
           refresh();
         } }),
-      h('span', { class: 'unit' }, f.unit));
+      f.unit ? h('span', { class: 'unit' }, f.unit) : null);
     const useMine = () => {
       differ.forEach((f) => setPath(f.path, mine[f.key]));
       buildInputs();
@@ -12089,6 +12673,23 @@ ${fields([
       h('div', { class: 'sgrid' }, field('Customer', jobIn('customer')), field('Order reference', jobIn('ref')), field('Due', jobIn('due', 'date'))),
       field('Notes for the bench', h('textarea', { rows: 3, oninput: (e) => { job.notes = e.target.value; persist(); } }, job.notes || '')),
       h('div', { class: 'row' }, sbtn('Job sheet PDF', jobSheetPDF, true))));
+
+    // Client proof
+    const ps = model.measured ? SK.proofStatus(model, project) : null;
+    const standing = !ps ? h('p', { class: 'empty' }, 'Measure the blade first: the proof is drawn from its sizes.')
+      : ps.approved && !ps.changed.length ? h('p', { class: 'ok-note' }, `The design matches proof ${ps.approved.no}, approved${ps.approved.approved.by ? ` by ${ps.approved.approved.by}` : ''} on ${ps.approved.approved.date}.`)
+        : ps.approved ? h('p', { class: 'warn-note' }, `Changed since proof ${ps.approved.no} was approved: ${SK.changedText(ps.changed)}. ${ps.current ? `Proof ${ps.last.no} shows it as it is now.` : 'Send a new proof before you cut.'}`)
+          : ps.last ? h('p', {}, ps.current ? `Proof ${ps.last.no} shows the design as it is now. Record the approval when it comes back.` : `The design has changed since proof ${ps.last.no}. The next one will be proof ${ps.next}.`)
+            : h('p', { class: 'empty' }, 'No proof saved yet.');
+    box.append(h('section', { id: 'proofBox' }, h('h3', {}, 'Client proof'),
+      h('p', {}, 'A sheet for the customer to sign before you cut: the scabbard in colour, the sizes and materials in plain words, and an approval box. Each change to the design gets a new proof number.'),
+      field('Notes for the customer', h('textarea', { rows: 2, oninput: (e) => { job.proofNote = e.target.value; persist(); } }, job.proofNote || ''), 'Anything the drawing can\'t show, such as the metal, the finish or the delivery date. Printed on the proof.'),
+      standing,
+      ps ? h('div', { class: 'row' }, sbtn(`Save proof ${ps.next} PDF`, proofPDF, true)) : null,
+      ps && ps.all.length ? h('table', { class: 'proofs' }, h('thead', {}, h('tr', {}, ['Proof', 'Saved', 'Approval', ''].map((t) => h('th', {}, t)))),
+        h('tbody', {}, ps.all.slice().reverse().map((q) => h('tr', {}, h('td', {}, `Proof ${q.no}`), h('td', {}, q.date),
+          h('td', {}, q.approved ? `${q.approved.by || 'Approved'}, ${q.approved.date}${q.approved.note ? `. ${q.approved.note}` : ''}` : 'Not recorded'),
+          h('td', { class: 'acts' }, sbtn(q.approved ? 'Change' : 'Record approval', () => approveProof(q))))))) : null));
 
     // Library
     const lib = SL.findSwords(shopUI.q);
@@ -12123,6 +12724,25 @@ ${fields([
         h('tbody', {}, lib.map((e) => h('tr', {}, h('td', {}, e.name), h('td', {}, `${f1(e.bladeLength)} mm`), h('td', {}, `${f1(e.crossW)} x ${f2(e.crossT)}`), h('td', {}, e.source), h('td', {}, e.saved),
           h('td', { class: 'acts' }, sbtn('Use', () => useSword(e)), sbtn('Remove', async () => { if (await ask(`Remove "${e.name}" from the library?`, 'Remove')) { SL.removeSword(e.id); refresh(); } }))))))
         : h('p', { class: 'empty' }, all.length ? 'No sword matches that search.' : 'No swords saved yet. Save this one to start the library.')));
+
+    // Stamps
+    const mineS = SK.stamps(), findable = mineS.length > 5 || shopUI.sq || shopUI.skind, found = SK.findStamps(shopUI.sq, shopUI.skind), used = SK.jobStamps(project);
+    const sSearch = h('input', { type: 'search', placeholder: 'Search your stamps', value: shopUI.sq, 'aria-label': 'Search your stamps', oninput: (e) => { shopUI.sq = e.target.value; const at = e.target.selectionStart; e.target.blur(); renderShop(); const again = $('#stampBox input[type=search]'); again.focus(); again.setSelectionRange(at, at); } });
+    const sKind = h('select', { 'aria-label': 'Kind of stamp to show', onchange: (e) => { shopUI.skind = e.target.value; e.target.blur(); renderShop(); } }, [['', 'Every kind']].concat(Object.entries(SK.STAMP_KINDS).filter(([k]) => mineS.some((s) => s.kind === k)).map(([k, o]) => [k, o.label])).map(([v, t]) => h('option', { value: v }, t)));
+    sKind.value = shopUI.skind;
+    const onJob = (s) => { const cb = h('input', { type: 'checkbox', 'aria-label': `${s.name} is used on this job`, onchange: (e) => { SK.setJobStamp(project, s, e.target.checked); persist(); refresh(); } }); cb.checked = SK.usesStamp(project, s.id); return cb; };
+    const ground = (s) => { SK.groundWith(project, s); buildInputs(); update(); toast(`Background set to ${SA.BG_STYLES[project.design.bg.style].toLowerCase()}, ${s.grain} mm, to match ${s.name}`); refresh(); };
+    const gone = used.filter((s) => !mineS.some((q) => q.id === s.id));
+    box.append(h('section', { id: 'stampBox' }, h('h3', {}, 'Stamp log'),
+      h('p', {}, 'Your own stamps with the size of the impression each one leaves. Tick the ones this job uses and they are printed on its job sheet, so you can match the work later.'),
+      h('div', { class: 'row' }, sbtn('Add a stamp', () => stampForm(), true), findable ? sSearch : null, findable ? sKind : null),
+      found.length ? h('table', { class: 'stamps' }, h('thead', {}, h('tr', {}, ['', 'Stamp', 'Kind', 'Impression', 'This job', ''].map((t) => h('th', {}, t)))),
+        h('tbody', {}, found.map((s) => h('tr', {}, h('td', {}, s.pic ? h('img', { src: s.pic, alt: '' }) : null),
+          h('td', {}, h('b', {}, s.name), s.ref || s.notes ? h('small', {}, [s.ref, s.notes].filter(Boolean).join('. ')) : null),
+          h('td', {}, SK.STAMP_KINDS[s.kind].label), h('td', {}, SK.stampSize(s) || 'Not measured'), h('td', {}, onJob(s)),
+          h('td', { class: 'acts' }, SK.canGround(s) ? sbtn('Use for the background', () => ground(s)) : null, sbtn('Change', () => stampForm(s)), sbtn('Remove', async () => { if (await ask(`Remove "${s.name}" from your stamp log?`, 'Remove')) { SK.removeStamp(s.id); refresh(); } }))))))
+        : h('p', { class: 'empty' }, mineS.length ? 'No stamp matches that search.' : 'No stamps yet. Press one into damp scrap, measure the impression and add it here.'),
+      gone.length ? h('p', {}, `This job also uses ${gone.map((s) => s.name).join(', ')}, which ${gone.length > 1 ? 'are' : 'is'} no longer in your log. `, h('button', { type: 'button', class: 'linkish', onclick: () => { gone.forEach((s) => SK.setJobStamp(project, s, false)); persist(); refresh(); } }, 'Take off this job')) : null));
 
     // Calibration
     const log = SL.read('log');
@@ -12167,9 +12787,9 @@ ${fields([
 
     // Backup
     box.append(h('section', {}, h('h3', {}, 'Workshop file'),
-      h('p', {}, 'The library and the log are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
+      h('p', {}, 'The sword library, stamp log and calibration log are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
       h('div', { class: 'row' }, sbtn('Save workshop file', () => { SX.download(`workshop-${SL.today()}.json`, SL.exportWorkshop(), 'application/json'); toast('Workshop file saved'); }),
-        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
+        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'}, ${r.stamps} stamp${r.stamps === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
     box.scrollTop = top;
   }
 
@@ -12216,7 +12836,7 @@ ${fields([
 
   /* ---------- top bar ---------- */
   $('#projName').addEventListener('input', (e) => { project.name = e.target.value; persist(); });
-  const replaceProject = (p, msg) => { if (hist.timer) commitChange(); project = p; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.'); };
+  const replaceProject = (p, msg) => { if (hist.timer) commitChange(); project = p; hist.doc = ++hist.docs; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.'); };
   $('#btnExample').addEventListener('click', () => { ui.sel = null; replaceProject(exampleProject(), 'Example loaded'); });
   $('#btnNew').addEventListener('click', () => {
     const p = SL.applyPrefs(SG.defaultProject());
