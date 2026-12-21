@@ -564,6 +564,11 @@ details.more > .fields { padding-top: 4px; }
 .pick-group h3 { margin: 14px 0 8px; font-size: var(--fs-head); font-weight: 600; color: var(--ink-2); }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 dialog.pop button.pick-card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border-radius: 8px; font-size: var(--fs-ui); text-align: center; }
+.pick-now { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: center; width: 100%; height: auto; padding: 5px 8px; text-align: left; white-space: normal; font-size: var(--fs-ui); }
+.pick-now .pic { display: block; height: 34px; }
+.pick-now .pic svg { display: block; width: 100%; height: 100%; }
+.pick-now .chg { color: var(--brass-hi); font-size: var(--fs-small); }
+dialog.pop button.pick-card[aria-pressed=true] { border-color: var(--brass-ink); box-shadow: inset 0 0 0 1px var(--brass-ink); }
 .pick-card .pic { display: block; height: 84px; color: var(--art); }
 .pick-card .pic svg { width: 100%; height: 100%; }
 dialog.pop button.pick-card:hover, dialog.pop button.starter-row:hover { border-color: var(--brass-line); background: var(--brass-wash); }
@@ -735,7 +740,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   // Where the design is tooled: on the flat leather, or on the wrapped scabbard from a paper wrap.
   const TOOLED = { flat: 'Flat, before wrapping', scabbard: 'On the scabbard, after wrapping', each: 'Choose for each part' };
   const TOOLED_PART = { flat: 'Flat, before wrapping', scabbard: 'On the scabbard' };
-  /* Is this part tooled on the scabbard? part: 'border', 'bg' or a piece of art. Pictures are engraved flat.
+  /* Is this part tooled on the scabbard? part: 'border', 'lattice', 'bg' or a piece of art. Pictures are engraved flat.
    * Art raised by a filler always is: its lines are found by feel, round the shape under the leather. */
   function onScabbard(design, part) {
     const how = (design || {}).tooled;
@@ -743,7 +748,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     if (part && part.raise) return true;
     if (how === 'scabbard') return true;
     if (how !== 'each') return false;
-    const own = part === 'border' ? (design.border || {}).tooled : part === 'bg' ? (design.bg || {}).tooled : (part || {}).tooled;
+    const own = part === 'border' ? (design.border || {}).tooled : part === 'bg' ? (design.bg || {}).tooled : part === 'lattice' ? (design.lattice || {}).tooled : (part || {}).tooled;
     return own === 'scabbard';
   }
   /* What is tooled where, by name: { flat, scabbard }. */
@@ -752,6 +757,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const add = (part, name) => out[onScabbard(d, part) ? 'scabbard' : 'flat'].push(name);
     if (d.border && d.border.on) add('border', 'the border lines');
     (d.art || []).forEach((el) => { if (!el.hidden && !(el.kind === 'image' && el.ref)) add(el, `"${el.name}"`); });
+    if (d.lattice && d.lattice.on) add('lattice', 'the lattice');
     if (d.bg && d.bg.on) add('bg', 'the background');
     return out;
   }
@@ -860,11 +866,14 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         tipExtra: 10,
       },
       design: {
-        // tooled: TOOLED; border.tooled, bg.tooled and each piece of art's own tooled count only when it is 'each'.
+        // tooled: TOOLED; border.tooled, lattice.tooled, bg.tooled and each piece of art's own tooled count only when it is 'each'.
         tooled: 'flat',
         // ends: the shape of each panel's ends (EDGE_SHAPES); next to a shaped fitting the panel follows the metal instead.
-        border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each', ends: 'straight', endDepth: 10, tooled: 'scabbard' },
+        // fill: the pattern between the border's two lines (SO.FILLS).
+        border: { on: true, inset: 5, second: true, gap: 2.5, fill: 'none', panels: '', frame: 'each', ends: 'straight', endDepth: 10, tooled: 'scabbard' },
         dividers: '320, 560',
+        // A lattice filling panels (SO.LATTICES): across diamonds over the face, prop times as long as wide, straps band mm wide.
+        lattice: { on: false, style: 'diamond', across: 3, prop: 1.4, band: 2.5, taper: true, clear: 2, panels: '', tooled: 'flat' },
         // Raised relief (relief.js): art marked raise gets a filler raiseT mm thick, cut in from its outline by inset.
         relief: { inset: 2, widen: true },
         minGap: 1.5, // the least space you can bevel between two cuts (Checks before cutting)
@@ -2781,6 +2790,290 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
 </script>
 <script>
+/* Ornament: the lattice that fills a panel and the patterns that run round a border.
+ * Pure geometry on the flat pattern [x, py] in mm; design.js says where each goes and maps it to the views.
+ * Both are fitted, not cropped: a whole number of diamonds or repeats always fills the space exactly. */
+(function (root) {
+  'use strict';
+  const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const cubic = (p0, p1, p2, p3, n = 14) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n, u = 1 - t;
+    return [0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+  });
+  const ring = (cx, cy, r, n = 28) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos((2 * PI * i) / n), cy + r * Math.sin((2 * PI * i) / n)]);
+  // Four round lobes, r from the middle to the tip of each.
+  function fourLobes(cx, cy, r, n = 14) {
+    // Lobes centred c out along each axis; neighbours meet on the diagonal, at (d, d).
+    const c = r * 0.52, q = r - c, d = (c + Math.sqrt(2 * q * q - c * c)) / 2, lim = Math.atan2(d, d - c), out = [];
+    for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) {
+      const m = (k * PI) / 2, t = m - lim + (2 * lim * i) / n;
+      out.push([cx + c * Math.cos(m) + q * Math.cos(t), cy + c * Math.sin(m) + q * Math.sin(t)]);
+    }
+    return out;
+  }
+
+  /* ---------- patterns round a border ----------
+   * One repeat, in strip widths: u runs along from 0 to tile, v across from -0.5 (the outer line) to 0.5 (the inner).
+   * room: the narrowest space to bevel, as a share of the strip's width. bars: a line across at each end of a run.
+   * over: strands lean into the next repeat, and are cut off at the ends of the run. dir: it points one way, so both
+   * long sides run towards the tip and the ends are split in the middle. */
+  const FILLS = {
+    none: { label: 'Plain' },
+    rope: { label: 'Rope', tile: 0.62, room: 0.41, bars: true, over: true, make: () => [{ closed: false, pts: cubic([-0.14, 0.5], [0.22, 0.42], [0.4, -0.42], [0.76, -0.5]) }] },
+    pellets: { label: 'Pellets', tile: 0.95, room: 0.28, make: () => [{ closed: true, pts: ring(0.475, 0, 0.22) }] },
+    zigzag: { label: 'Zigzag', tile: 1.3, room: 0.6, bars: true, make: () => [{ closed: false, pts: [[0, 0.5], [0.65, -0.5], [1.3, 0.5]] }] },
+    lozenges: { label: 'Lozenges', tile: 1.4, room: 0.4, bars: true, make: () => [{ closed: true, pts: [[0, 0], [0.7, -0.5], [1.4, 0], [0.7, 0.5]] }] },
+    scallops: { label: 'Scallops', tile: 1.15, room: 0.3, bars: true, make: () => [{ closed: false, pts: Array.from({ length: 25 }, (_, i) => { const a = PI - (PI * i) / 24; return [0.575 + 0.575 * Math.cos(a), 0.5 - 0.7 * Math.sin(a)]; }) }] },
+    leaves: { label: 'Leaves', tile: 1.5, room: 0.23, dir: true, make: () => {
+      const half = (sg) => Array.from({ length: 19 }, (_, i) => { const t = i / 18; return [1.5 * t, sg * 0.27 * Math.sin(PI * Math.pow(t, 0.72))]; });
+      return [{ closed: true, pts: half(-1).concat(half(1).slice(1, -1).reverse()) }, { closed: false, pts: [[0.18, 0], [1.02, 0]] }];
+    } },
+  };
+  const BOSS = 0.22; // radius of the pellet at each corner, in strip widths
+  // The strip width a pattern needs so its tightest space can still be bevelled, to the next half millimetre up.
+  const stripNeed = (key, minGap) => { const F = FILLS[key]; return F && F.make ? Math.ceil((2 * minGap) / F.room - 1e-9) / 2 : 0; };
+
+  // A closed loop walked by distance: at(s) gives the place there, dir(s) the way it runs.
+  function walk(loop) {
+    const P = loop.concat([loop[0]]), S = [0];
+    for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const len = S[S.length - 1];
+    const at = (s) => {
+      const v = ((s % len) + len) % len;
+      let lo = 0, hi = S.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (S[mid] <= v) lo = mid; else hi = mid; }
+      const d = S[hi] - S[lo], t = d > 0 ? (v - S[lo]) / d : 0;
+      return [P[lo][0] + t * (P[hi][0] - P[lo][0]), P[lo][1] + t * (P[hi][1] - P[lo][1])];
+    };
+    const dir = (a, b) => { const p = at(a), q = at(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+    return { S, len, at, dir, n: loop.length };
+  }
+  /* The pattern round one frame. mid is the loop halfway between the border's two lines, w the gap between them.
+   * The strip is split at every corner: a pellet sits in the corner and the runs between are filled with a whole
+   * number of repeats. */
+  function strip(mid, w, key) {
+    const F = FILLS[key];
+    if (!F || !F.make || !mid || mid.length < 3 || !(w > 0)) return [];
+    const W = walk(mid), out = [], reach = Math.max(0.6, 0.4 * w), ease = Math.max(0.5, 0.45 * w); // ease: the way across turns gently, over this far each side
+    // Corners: places where the strip turns more than 35 degrees within a short way.
+    const turns = [];
+    for (let i = 0; i < W.n; i++) {
+      const s = W.S[i], a = W.dir(s - reach, s), b = W.dir(s, s + reach);
+      const t = Math.acos(clamp(a[0] * b[0] + a[1] * b[1], -1, 1));
+      if (t > (35 * PI) / 180) turns.push({ s, t });
+    }
+    turns.sort((a, b) => b.t - a.t);
+    const cor = [];
+    const apart = (a, b) => { const d = Math.abs(a - b); return Math.min(d, W.len - d); };
+    turns.forEach((c) => { if (cor.every((q) => apart(q.s, c.s) > w)) cor.push(c); });
+    cor.sort((a, b) => a.s - b.s);
+    if (!cor.length) cor.push({ s: 0, t: 0 });
+    const boss = (s) => { const p = W.at(s); out.push({ closed: true, pts: ring(p[0], p[1], BOSS * w) }); };
+    const place = (s, v) => { const p = W.at(s), d = W.dir(s - ease, s + ease); return [p[0] + d[1] * v * w, p[1] - d[0] * v * w]; };
+    const fillRun = (s0, s1, back) => {
+      const len = s1 - s0, n = Math.round(len / (F.tile * w));
+      if (n < 1) return;
+      const k = len / (n * F.tile); // mm along for each strip width of u
+      const put = (u, v) => place(back ? s1 - u * k : s0 + u * k, v);
+      const U = n * F.tile;
+      for (let j = F.over ? -1 : 0; j < (F.over ? n + 1 : n); j++) F.make().forEach((q) => {
+        let pts = q.pts.map(([u, v]) => [u + j * F.tile, v]);
+        if (F.over) {
+          const cut = [];
+          for (let i = 0; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i], inB = b[0] >= -1e-9 && b[0] <= U + 1e-9;
+            if (a && (a[0] >= -1e-9 && a[0] <= U + 1e-9) !== inB) { const e = (inB ? a : b)[0] < 0 ? 0 : U, t = (e - a[0]) / (b[0] - a[0]); cut.push([e, a[1] + t * (b[1] - a[1])]); }
+            if (inB) cut.push(b);
+          }
+          pts = cut;
+        }
+        if (pts.length < 2) return;
+        // Long straight parts bend with the strip, so give them points to bend at.
+        const fine = [];
+        pts.forEach((b, i) => {
+          const a = i ? pts[i - 1] : q.closed ? pts[pts.length - 1] : null;
+          if (a) { const m = Math.ceil((Math.hypot((b[0] - a[0]) * k, (b[1] - a[1]) * w)) / 1.5); for (let t = 1; t < m; t++) fine.push([a[0] + ((b[0] - a[0]) * t) / m, a[1] + ((b[1] - a[1]) * t) / m]); }
+          fine.push(b);
+        });
+        out.push({ closed: q.closed, pts: fine.map(([u, v]) => put(u, v)) });
+      });
+      if (F.bars) [s0, s1].forEach((s) => out.push({ closed: false, pts: [place(s, -0.5), place(s, 0.5)] }));
+    };
+    const room = (c) => (c.t ? clamp((Math.tan(c.t / 2) * w) / 2, 0.5 * w, 1.2 * w) + (c.t > 1.2 ? 0.2 * w : 0) : 0.5 * w);
+    cor.forEach((c, i) => {
+      boss(c.s);
+      const d = cor[(i + 1) % cor.length], s0 = c.s + room(c), s1 = (i + 1 < cor.length ? d.s : d.s + W.len) - room(d);
+      if (!(s1 - s0 > 0)) return;
+      const a = W.at(s0), b = W.at(s1), along = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]);
+      if (F.dir && !along && a[1] * b[1] < 0) {
+        // An end of the frame: both halves point to a pellet on the centre line.
+        let lo = s0, hi = s1;
+        for (let k = 0; k < 40; k++) { const mid_ = (lo + hi) / 2; if (W.at(mid_)[1] * a[1] > 0) lo = mid_; else hi = mid_; }
+        boss(lo);
+        fillRun(s0, lo - 0.5 * w, false); fillRun(lo + 0.5 * w, s1, true);
+      } else fillRun(s0, s1, !!F.dir && (along ? b[0] < a[0] : Math.abs(b[1]) > Math.abs(a[1])));
+    });
+    return out;
+  }
+
+  /* ---------- lattices ----------
+   * Diamonds are laid out in fitted coordinates: s runs along the panel and v from -1 to 1 across it. Where the lattice
+   * narrows with the scabbard both are shares of the panel's half-height there, so the same number of diamonds always
+   * crosses the face and each keeps its shape; otherwise they are even, sized at the widest place. The diamonds' length
+   * is adjusted a little so a whole number fills the panel. */
+  const LATTICES = {
+    diamond: { label: 'Diamonds' },
+    pellet: { label: 'Diamonds with pellets', seed: 'pellet' },
+    flower: { label: 'Diamonds with quatrefoils', seed: 'flower' },
+    strap: { label: 'Straps', strap: true },
+    woven: { label: 'Woven straps', strap: true, woven: true },
+  };
+  /* F: { x0, x1, h(x) half-height, loop (the panel's field), art: [{ closed, pts }] kept clear of }.
+   * o: { style, across, prop, band, taper, clear }. Returns { lines, least, raised, w, l, inStrap(x, y) }. */
+  function lattice(F, o) {
+    const T = LATTICES[o.style] || LATTICES.diamond, N = clamp(Math.round(o.across) || 3, 1, 12), dv = 2 / N;
+    const n = Math.max(2, Math.ceil((F.x1 - F.x0) / 0.5)), dx = (F.x1 - F.x0) / n;
+    let H = 0;
+    for (let i = 0; i <= n; i++) H = Math.max(H, F.h(F.x0 + i * dx));
+    // Tables by x: the half-height used, and s.
+    const hh = new Float64Array(n + 1), ss = new Float64Array(n + 1);
+    for (let i = 0; i <= n; i++) { hh[i] = o.taper ? Math.max(0.5, F.h(F.x0 + i * dx)) : H; if (i) ss[i] = ss[i - 1] + (dx * 2) / (hh[i] + hh[i - 1]); }
+    const look = (A, x) => { const f = clamp((x - F.x0) / dx, 0, n), i = Math.min(n - 1, Math.floor(f)); return A[i] + (f - i) * (A[i + 1] - A[i]); };
+    const sOf = (x) => (x < F.x0 ? (x - F.x0) / hh[0] : x > F.x1 ? ss[n] + (x - F.x1) / hh[n] : look(ss, x));
+    const xOf = (s) => { if (s < 0) return F.x0 + s * hh[0]; if (s > ss[n]) return F.x1 + (s - ss[n]) * hh[n]; let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ss[m] <= s) lo = m; else hi = m; } const d = ss[hi] - ss[lo]; return F.x0 + dx * (lo + (d > 0 ? (s - ss[lo]) / d : 0)); };
+    // Both carry on evenly past the ends, for the outer edge of a strap that starts there.
+    const S = ss[n], M = Math.max(1, Math.round(S / (clamp(o.prop, 0.4, 4) * dv))), a = S / (M * dv);
+    const pt = (s, v) => { const x = xOf(clamp(s, 0, S)); return [x, v * look(hh, x)]; };
+    const hw = T.strap ? Math.max(0.1, o.band) / 2 : 0;
+    // How far a point is from the nearest line of each family (sg 1 rises, -1 falls), and which line that is.
+    const slope = (x) => { const e = 0.5; return (look(hh, x + e) - look(hh, x - e)) / (2 * e); };
+    const fam = (x, y, sg) => {
+      const h = look(hh, x), v = y / h, g = (sg * v + 1 - sOf(x) / a) / dv, k = Math.round(g);
+      const gx = (-(sg * v * slope(x)) / h - 1 / (h * a)) / dv, gy = sg / (h * dv);
+      return { k, d: Math.abs(g - k) / Math.hypot(gx, gy) };
+    };
+
+    // Art to keep clear of, filed by place so each point looks only at what is near it.
+    const clear = Math.max(0, o.clear), cell = Math.max(2, clear + 0.5), grid = new Map(), loops = [];
+    (F.art || []).forEach((l) => {
+      const m = l.pts.length, segs = l.closed ? m : m - 1;
+      if (l.closed && m > 2) { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; l.pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); loops.push({ pts: l.pts, x0, x1, y0, y1 }); }
+      for (let i = 0; i < segs; i++) {
+        const p = l.pts[i], q = l.pts[(i + 1) % m];
+        for (let gx = Math.floor((Math.min(p[0], q[0]) - clear) / cell); gx <= Math.floor((Math.max(p[0], q[0]) + clear) / cell); gx++) {
+          for (let gy = Math.floor((Math.min(p[1], q[1]) - clear) / cell); gy <= Math.floor((Math.max(p[1], q[1]) + clear) / cell); gy++) {
+            const key = `${gx}|${gy}`; (grid.get(key) || grid.set(key, []).get(key)).push([p, q]);
+          }
+        }
+      }
+    });
+    const inside = (x, y, L) => { let c = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) if ((L[i][1] > y) !== (L[j][1] > y) && x < ((L[j][0] - L[i][0]) * (y - L[i][1])) / (L[j][1] - L[i][1]) + L[i][0]) c = !c; return c; };
+    const seg = (x, y, p, q) => { const ux = q[0] - p[0], uy = q[1] - p[1], l2 = ux * ux + uy * uy, t = l2 ? clamp(((x - p[0]) * ux + (y - p[1]) * uy) / l2, 0, 1) : 0; return Math.hypot(p[0] + t * ux - x, p[1] + t * uy - y); };
+    const inShape = (x, y) => loops.some((l) => x >= l.x0 && x <= l.x1 && y >= l.y0 && y <= l.y1 && inside(x, y, l.pts));
+    const offArt = (x, y) => {
+      const near = grid.get(`${Math.floor(x / cell)}|${Math.floor(y / cell)}`);
+      if (near && near.some(([p, q]) => seg(x, y, p, q) < clear)) return false;
+      return !inShape(x, y);
+    };
+    const inField = (x, y) => x >= F.x0 - 1e-6 && x <= F.x1 + 1e-6 && inside(x, y, F.loop);
+
+    const lines = [];
+    // Follow a line and keep the parts wanted, cutting it exactly where that changes.
+    const trace = (pts, sg, k) => {
+      const under = (x, y) => { if (!hw) return false; const c = fam(x, y, -sg); return c.d < hw && (!T.woven || (((c.k + k) % 2 + 2) % 2 === 0) === (sg > 0)); };
+      const why = ([x, y]) => (!inField(x, y) ? 1 : !offArt(x, y) ? 2 : under(x, y) ? 3 : 0);
+      let run = null, cutBy = 0;
+      const flush = (by) => {
+        if (run && run.length > 1) {
+          let len = 0; for (let i = 1; i < run.length; i++) len += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
+          // Scraps left between pieces of art would be noise, not lattice.
+          if (len > (cutBy === 2 || by === 2 ? 3 : 0.4)) lines.push({ closed: false, pts: thin(run) });
+        }
+        run = null;
+      };
+      let prev = null, w0 = 1;
+      pts.forEach((p) => {
+        const w1 = why(p);
+        if (prev && !w0 !== !w1) {
+          let lo = prev, hi = p; const from = w0;
+          for (let i = 0; i < 16; i++) { const m = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]; if (!why(m) === !from) lo = m; else hi = m; }
+          if (w1) { run.push(lo); flush(w1); } else { cutBy = w0; run = [hi]; }
+        }
+        if (!w1) { if (!run) { run = []; cutBy = 0; } run.push(p); }
+        prev = p; w0 = w1;
+      });
+      flush(0);
+    };
+    const kMax = Math.ceil((2 + S / a) / dv) + 2;
+    [1, -1].forEach((sg) => {
+      for (let k = -kMax; k <= kMax; k++) {
+        // sg * v = -1 + s / a + k * dv
+        const s0 = Math.max(-dv * a, (-dv - k * dv) * a), s1 = Math.min(S + dv * a, (2 + dv - k * dv) * a);
+        if (!(s1 - s0 > 1e-9)) continue;
+        const xa = xOf(s0), xb = xOf(s1), m = Math.max(2, Math.ceil(((xb - xa) * Math.hypot(1, 1 / a)) / 0.4)), mid = [];
+        for (let i = 0; i <= m; i++) { const x = xa + ((xb - xa) * i) / m; mid.push([x, sg * (-1 + sOf(x) / a + k * dv) * look(hh, x)]); }
+        if (!hw) { trace(mid, sg, k); continue; }
+        [-1, 1].forEach((side) => trace(mid.map((p, i) => {
+          const u = mid[Math.max(0, i - 1)], v = mid[Math.min(m, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1;
+          return [p[0] - (side * hw * (v[1] - u[1])) / l, p[1] + (side * hw * (v[0] - u[0])) / l];
+        }), sg, k));
+      }
+    });
+
+    // Sizes at the narrowest place the lattice reaches.
+    let hMin = Infinity;
+    for (let i = 0; i <= n; i++) hMin = Math.min(hMin, hh[i]);
+    const w = dv * hMin, l = a * w, apart = (w * l) / Math.hypot(w, l);
+    let least = apart - 2 * hw;
+    // A pellet or quatrefoil in the middle of every whole diamond that is clear of the art.
+    if (T.seed) {
+      const share = T.seed === 'pellet' ? 0.3 : 0.5;
+      least = Math.min(least, (apart / 2) * (1 - share));
+      for (let c = 1; c < 2 * M; c++) for (let j = -N; j <= N; j++) {
+        if (!((c + j + N) % 2)) continue; // crossings and centres alternate
+        const s = (c * a * dv) / 2, v = (j * dv) / 2;
+        if (Math.abs(v) + dv / 2 > 1 + 1e-9) continue;
+        const p = pt(s, v), wd = dv * look(hh, p[0]), r = ((wd * a * wd) / Math.hypot(wd, a * wd) / 2) * share;
+        const shape = T.seed === 'pellet' ? ring(p[0], p[1], r) : fourLobes(p[0], p[1], r);
+        const tips = [[s - (a * dv) / 2, v], [s + (a * dv) / 2, v], [s, v - dv / 2], [s, v + dv / 2]].map(([q, u]) => pt(q, u * (1 - 1e-6)));
+        if (tips.every(([x, y]) => inField(clamp(x, F.x0 + 1e-3, F.x1 - 1e-3), y * 0.999)) && offArt(p[0], p[1]) && shape.every(([x, y]) => inField(x, y) && offArt(x, y))) lines.push({ closed: true, pts: shape });
+      }
+    }
+    return { lines, least, strap: 2 * hw, w: dv * H, l: a * dv * H, wMin: w, repeats: M, // The straps end at the art: inside a shape there are none.
+      inStrap: hw ? (x, y) => (fam(x, y, 1).d < hw || fam(x, y, -1).d < hw) && !inShape(x, y) : null };
+  }
+  // Drop the points a straight enough line doesn't need.
+  function thin(pts, tol = 0.01) {
+    const keep = new Uint8Array(pts.length), st = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = 1;
+    while (st.length) {
+      const [i, j] = st.pop(), a = pts[i], b = pts[j], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      let far = 0, at = -1;
+      for (let k = i + 1; k < j; k++) { const d = Math.abs((pts[k][0] - a[0]) * dy - (pts[k][1] - a[1]) * dx) / L; if (d > far) { far = d; at = k; } }
+      if (far > tol) { keep[at] = 1; st.push([i, at], [at, j]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+
+  /* Small samples for the pickers: { box: [x, y, w, h], lines }. */
+  function fillSample(key) {
+    const W = 110, H = 44, w = 9, r = (d) => [[d, d], [d, H - d], [W - d, H - d], [W - d, d]];
+    const lines = [{ closed: true, pts: r(0) }, { closed: true, pts: r(key === 'none' ? 4 : w) }].concat(strip(r(w / 2).map(([x, y]) => [x, y - H / 2]), w, key).map((l) => ({ closed: l.closed, pts: l.pts.map(([x, y]) => [x, y + H / 2]) })));
+    return { box: [-2, -2, W + 4, H + 4], lines };
+  }
+  function latticeSample(style) {
+    const W = 110, H = 60, h = H / 2, loop = [[0, -h], [0, h], [W, h], [W, -h]];
+    const g = lattice({ x0: 0, x1: W, h: () => h, loop, art: [] }, { style, across: 3, prop: 1.35, band: 4, taper: false, clear: 0 });
+    return { box: [-2, -h - 2, W + 4, H + 4], lines: [{ closed: true, pts: loop }].concat(g.lines) };
+  }
+
+  const O = { FILLS, LATTICES, BOSS, strip, stripNeed, lattice, fillSample, latticeSample };
+  if (typeof module !== 'undefined' && module.exports) module.exports = O;
+  else root.SO = O;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — design layer.
  *
  * Art is placed on a FRONT VIEW of the finished scabbard: x is mm from the mouth,
@@ -2799,6 +3092,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const G = root.SG || (typeof require !== 'undefined' ? require('./geometry.js') : null);
   const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
   const F = root.SF || (typeof require !== 'undefined' ? require('./lettering.js') : null);
+  const O = root.SO || (typeof require !== 'undefined' ? require('./ornament.js') : null);
   const F_ = F;
   const { num, clamp } = G;
   const PI = Math.PI;
@@ -2903,7 +3197,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const gap = Math.max(0.5, num(b.gap, 2.5));
     const ends = G.EDGE_SHAPES[b.ends] ? b.ends : 'straight';
     const endDepth = ends === 'straight' ? 0 : Math.max(0, num(b.endDepth, 10));
-    return { on: !!b.on, inset, second: !!b.second, gap, inner: inset + (b.second ? gap : 0), ends, endDepth };
+    const fill = b.on && b.second && O.FILLS[b.fill] && O.FILLS[b.fill].make ? b.fill : 'none';
+    return { on: !!b.on, inset, second: !!b.second, gap, fill, inner: inset + (b.second ? gap : 0), ends, endDepth };
   }
 
   /* ---------- panel ends ----------
@@ -2912,48 +3207,45 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
    * way across, so the design stops neatly at the metal; anywhere else it takes the chosen panel end shape, which
    * reaches furthest at the centre and is set back by the end depth at the corners. Lines are kept in pattern space
    * as [x, py] with py rising, wider than the face; each line of a frame is the outer line moved in parallel. */
-  function segCross(a, b, c, d) {
-    const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx;
-    if (Math.abs(den) < 1e-12) return null;
-    const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den;
-    return t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9 ? [a[0] + t * rx, a[1] + t * ry] : null;
-  }
-  // Cut out any loop where a line crosses itself (moving a line in round a sharp inward corner makes one).
-  function untangle(pts) {
-    let p = pts;
-    for (let guard = 0; guard < 60; guard++) {
-      let hit = null;
-      for (let i = 0; i < p.length - 3 && !hit; i++) {
-        const a = p[i], b = p[i + 1];
-        const lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]), lo2 = Math.min(a[1], b[1]), hi2 = Math.max(a[1], b[1]);
-        for (let j = p.length - 2; j > i + 1; j--) {
-          const c = p[j], d = p[j + 1];
-          if (Math.max(c[0], d[0]) < lo || Math.min(c[0], d[0]) > hi || Math.max(c[1], d[1]) < lo2 || Math.min(c[1], d[1]) > hi2) continue;
-          const q = segCross(a, b, c, d);
-          if (q) { hit = [i, j, q]; break; }
-        }
-      }
-      if (!hit) return p;
-      p = p.slice(0, hit[0] + 1).concat([hit[2]], p.slice(hit[1] + 1));
-    }
-    return p;
-  }
-  // A line moved d mm square to itself, to the larger-x side for side +1, mitred at the corners.
+  /* A line across the face (py rising) moved d mm square to itself, to the larger-x side for side +1. At every py it
+     is the furthest any part of the moved line reaches, so it can never cross itself. Where the line bends into the
+     panel its corner stays sharp up to MITRE times d, as over a pointed fitting; a tighter corner, such as a cusp,
+     is rounded, d from the corner all round. */
+  const MITRE = 1.7;
   function offsetLine(pts, d, side) {
     if (!(d > 0) || pts.length < 2) return pts.slice();
-    const n = pts.length, N = [];
+    const n = pts.length, N = [], segs = [], arcs = [], ys = [];
     for (let i = 0; i < n - 1; i++) {
       const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = Math.hypot(dx, dy) || 1;
       N.push([(side * dy) / l, (-side * dx) / l]);
     }
-    return untangle(pts.map((p, i) => {
-      const a = N[Math.max(0, i - 1)], b = N[Math.min(n - 2, i)];
-      let nx = a[0] + b[0], ny = a[1] + b[1];
-      const l = Math.hypot(nx, ny);
-      if (l < 1e-9) { nx = b[0]; ny = b[1]; } else { nx /= l; ny /= l; }
-      const k = d / Math.max(0.25, nx * b[0] + ny * b[1]);
-      return [p[0] + nx * k, p[1] + ny * k];
-    }));
+    const by = (p, v, k = d) => [p[0] + v[0] * k, p[1] + v[1] * k];
+    for (let i = 0; i < n - 1; i++) segs.push([by(pts[i], N[i]), by(pts[i + 1], N[i])]);
+    for (let i = 1; i < n - 1; i++) {
+      const a = N[i - 1], b = N[i], c = [a[0] + b[0], a[1] + b[1]], l = Math.hypot(c[0], c[1]);
+      if (by(pts[i], b)[1] <= by(pts[i], a)[1] + 1e-9) continue; // bends away from the panel: the moved parts meet
+      const k = l < 1e-9 ? Infinity : 2 / l;
+      if (k > MITRE) { arcs.push(pts[i]); continue; }
+      const tip = by(pts[i], [c[0] / l, c[1] / l], d * k);
+      segs.push([by(pts[i], a), tip], [tip, by(pts[i], b)]);
+      ys.push(tip[1]);
+    }
+    const y0 = pts[0][1], y1 = pts[n - 1][1], m = 320;
+    for (let i = 0; i <= m; i++) ys.push(y0 + ((y1 - y0) * i) / m);
+    ys.sort((u, v) => u - v);
+    const out = [];
+    ys.forEach((y) => {
+      if (out.length && y - out[out.length - 1][1] < 1e-6) return;
+      let best = -Infinity;
+      segs.forEach(([p, q]) => {
+        if ((y < p[1] - 1e-9 && y < q[1] - 1e-9) || (y > p[1] + 1e-9 && y > q[1] + 1e-9)) return;
+        const t = Math.abs(q[1] - p[1]) < 1e-12 ? 0 : Math.max(0, Math.min(1, (y - p[1]) / (q[1] - p[1])));
+        best = Math.max(best, side * (p[0] + t * (q[0] - p[0])));
+      });
+      arcs.forEach((p) => { const u = y - p[1]; if (Math.abs(u) <= d) best = Math.max(best, side * p[0] + Math.sqrt(d * d - u * u)); });
+      if (best > -Infinity) out.push([side * best, y]);
+    });
+    return out;
   }
   // The part of a line with |py| <= h(x), its ends cut exactly where it meets the side lines.
   function clipEnd(pts, h) {
@@ -2989,7 +3281,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       return { side, kind: 'metal', fit, pts: offsetLine(ys.map((py) => [m.fitEdge(fit, end, Math.abs(py) / q), py]), B.inset, side) };
     }
     if (!(depth > 0)) return { side, kind: 'straight', pts: [[base, -W], [base, 0], [base, W]] };
-    const w0 = Math.max(1, mp.quarter(base) - B.inset), g = G.edgeG(B.ends);
+    // The corners sit where the shaped end meets the side lines, the end depth back from its tip.
+    const w0 = Math.max(1, mp.quarter(base + side * depth) - B.inset), g = G.edgeG(B.ends);
     return { side, kind: 'shape', pts: ys.map((py) => [base + side * depth * (1 - g(Math.min(1, Math.abs(py) / w0))), py]) };
   }
   // An end's line e mm further into the panel than its outer line.
@@ -3090,6 +3383,58 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       });
     });
     return lines;
+  }
+
+  /* The pattern between the border's two lines, round every frame (ornament.js). */
+  function borderFill(m, design) {
+    const B = borderInfo(design);
+    if (B.fill === 'none') return [];
+    const key = JSON.stringify([design.border, design.dividers]);
+    if (m._fill && m._fill.key === key) return m._fill.val;
+    const val = frames(m, design).flatMap((P) => O.strip(endLoop(m, P.A, B.gap / 2, P.B, B.gap / 2, B.inset + B.gap / 2), B.gap, B.fill));
+    m._fill = { key, val };
+    return val;
+  }
+
+  // The front art as it sits on the pattern, closed shapes whole, for the lattice to keep clear of.
+  function latticeArt(m, design) {
+    const out = [];
+    (design.art || []).forEach((el) => {
+      if (el.hidden || el.face === 'back' || (el.kind === 'image' && el.ref)) return;
+      elementPaths(el, m).forEach((p) => {
+        const pts = densify(p.pts, p.closed, 1);
+        if (p.closed) pts.pop();
+        out.push({ closed: p.closed, pts: pts.map(([x, y]) => mapper(m).toPattern(x, y, 'front')) });
+      });
+    });
+    return out;
+  }
+  /* ---------- lattice ----------
+   * Fills each chosen panel inside its frame, like the background, and stops short of the art: its lines keep the set
+   * space from every design line and never run inside a closed shape. Worked out on the flat pattern.
+   * Returns { on, lines, least, regions: [{ i, i1, wMin, least }], inStrap } */
+  function lattice(m, design) {
+    const L = design.lattice || {};
+    if (!L.on) return { on: false, lines: [], least: Infinity, regions: [], inStrap: null };
+    useFonts(design);
+    const key = JSON.stringify([L, design.border, design.dividers, (design.art || []).filter((el) => !el.hidden && el.face !== 'back')], (k, v) => (k === 'src' || k === 'name' ? undefined : v))
+      + (design.fonts || []).map((f) => `${f.id}${fontReg.has(f.id)}`).join();
+    if (m._lattice && m._lattice.key === key) return m._lattice.val;
+    const mp = mapper(m), B = borderInfo(design), art = latticeArt(m, design), regions = [];
+    bgRegions(m, design, L.panels).forEach((P) => {
+      const f = P.frame, off = f ? B.inner : B.inset, e = f ? B.inner - B.inset : 0;
+      const loop = endLoop(m, P.A, !f || P.i === f.i0 ? e : 0, P.B, !f || P.i1 === f.i1 ? e : 0, off);
+      if (!loop) return;
+      const xs = loop.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+      const near = art.filter((l) => l.pts.some(([x]) => x > x0 - 20 && x < x1 + 20));
+      const g = O.lattice({ x0, x1, h: (x) => Math.max(0.5, mp.quarter(x) - off), loop, art: near },
+        { style: L.style, across: num(L.across, 3), prop: num(L.prop, 1.4), band: num(L.band, 2.5), taper: L.taper !== false, clear: num(L.clear, 2) });
+      regions.push(Object.assign(g, { i: P.i, i1: P.i1, x0, x1 }));
+    });
+    const val = { on: true, lines: regions.flatMap((r) => r.lines), least: regions.reduce((v, r) => Math.min(v, r.least), Infinity), regions,
+      inStrap: regions.some((r) => r.inStrap) ? (x, y) => { const r = regions.find((q) => x >= q.x0 && x <= q.x1); return !!(r && r.inStrap && r.inStrap(x, y)); } : null };
+    m._lattice = { key, val };
+    return val;
   }
 
   /* ---------- built-in motifs (mm, centred on 0,0, about 40-50 mm) ---------- */
@@ -3585,7 +3930,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
    * which panel. Applied to a project it divides that sword's own free spans into panels and fits
    * each motif to its panel, so it suits any blade. It replaces the art; Undo brings it back.
    * at: first, second, last, middle (not first or last), rest (all but first), all, from3 (third on),
-   *     odd / even (alternate panels after the first). */
+   *     odd / even (alternate panels after the first). lattice: a lattice in the panels it names. */
   const STARTERS = {
     plain: { label: 'Plain', blurb: 'A double border round each panel and nothing else, ready for your own art.',
       border: { second: true }, panelLen: 240, art: [] },
@@ -3605,6 +3950,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       border: { second: true }, panelLen: 200, art: [{ motif: 'wreath', at: 'first' }, { motif: 'swords', at: 'second' }, { motif: 'rope', at: 'from3', fill: 0.5 }] },
     geometric: { label: 'Geometric', blurb: 'A star at the mouth, then chevron and lozenge-chain bands in turn, cross-hatched at the mouth.',
       border: { second: true }, panelLen: 180, bg: { style: 'cross', at: 'first' }, art: [{ motif: 'star', at: 'first' }, { motif: 'chevron', at: 'odd', fill: 0.75 }, { motif: 'lozchain', at: 'even', fill: 0.8 }] },
+    trellis: { label: 'Trellis', blurb: 'A quatrefoil at the mouth, then woven straps down the blade, in a rope border.',
+      border: { second: true, gap: 4, fill: 'rope' }, panelLen: 240, lattice: { style: 'woven', across: 2, prop: 1.5, at: 'rest' }, art: [{ motif: 'quatrefoil', at: 'first' }] },
     waves: { label: 'Waves', blurb: 'A plain roundel at the mouth and overlapping wave scales filling the blade.',
       border: { second: false }, panelLen: 0, art: [{ motif: 'roundel', at: 'first' }, { motif: 'waves', at: 'rest', fill: 1 }] },
     dragon: { label: 'Dragon scale', blurb: 'Scales running down the blade towards the tip, with a star at the mouth.',
@@ -3640,7 +3987,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const S = STARTERS[key];
     if (!S) return p;
     const d = p.design;
-    d.border = Object.assign({}, d.border, { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each', ends: 'straight', endDepth: 10 }, S.border);
+    d.border = Object.assign({}, d.border, { on: true, inset: 5, second: true, gap: 2.5, fill: 'none', panels: '', frame: 'each', ends: 'straight', endDepth: 10 }, S.border);
+    d.lattice = Object.assign({}, G.defaultProject().design.lattice, { tooled: (d.lattice || {}).tooled || 'flat' });
     d.dividers = starterDividers(G.compute(p), S.panelLen);
     d.bg = Object.assign({}, d.bg, { on: false, panels: '' });
     d.art = [];
@@ -3648,6 +3996,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const m = G.compute(p), n = panels(m, d).length;
     // A starter only places what can be cut at the size it lands: see cutChecks.
     const cuttable = (el) => { const c = cutChecks(m, Object.assign({}, d, { art: [el] })); return !c.gap.length && !c.cross.length && !c.edge.length; };
+    if (S.lattice) Object.assign(d.lattice, S.lattice, { on: true, panels: S.lattice.at ? panelsAt(S.lattice.at, n).map((i) => i + 1).join(', ') : '' });
+    delete d.lattice.at;
     if (S.bg) Object.assign(d.bg, { on: true, style: S.bg.style, panels: S.bg.at ? panelsAt(S.bg.at, n).map((i) => i + 1).join(', ') : '' });
     S.art.forEach((a) => panelsAt(a.at, n).forEach((i) => {
       const el = a.text ? textElement(a.text) : motifElement(a.motif);
@@ -3684,7 +4034,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const mp = mapper(m), le = m.p.leather;
     // scab: tooled on the scabbard, so it goes on the paper wrap and not on the leather.
     const bScab = G.onScabbard(design, 'border');
-    const lines = panelLines(m, design).map((l) => ({ closed: l.closed, pts: l.pts, scab: bScab }));
+    // part: 'border' or 'lattice'; art has none.
+    const lines = panelLines(m, design).concat(borderFill(m, design)).map((l) => ({ closed: l.closed, pts: l.pts, scab: bScab, part: 'border' }));
+    const lScab = G.onScabbard(design, 'lattice');
+    lattice(m, design).lines.forEach((l) => lines.push({ closed: l.closed, pts: l.pts, scab: lScab, part: 'lattice' }));
     const report = { under: new Map(), off: new Set(), seam: new Set(), riser: new Map() };
     // Art inside a leather piece goes on that piece's pattern instead, scaled to its wider wrap.
     const pieceArt = new Map();
@@ -3808,16 +4161,16 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
   const BG_STYLES = { pebble: 'Pebble', dots: 'Stipple dots', lines: 'Lines', cross: 'Cross-hatch' };
   let bgCache = { key: null, val: null };
-  function bgPanels(m, design) {
-    const P = panels(m, design), want = parsePanels((design.bg || {}).panels);
+  function bgPanels(m, design, text) {
+    const P = panels(m, design), want = parsePanels(text);
     return want.length ? P.filter((pp) => want.includes(pp.i)) : P;
   }
-  /* The areas the background fills: each chosen panel, kept inside its frame if it has one.
+  /* The areas the background or a lattice fills, by the panel numbers typed for it: each chosen panel, kept inside its frame if it has one.
      Neighbouring chosen panels inside one joined frame are filled as one area. */
-  function bgRegions(m, design) {
+  function bgRegions(m, design, text = (design.bg || {}).panels) {
     const F = frames(m, design);
     const out = [];
-    bgPanels(m, design).forEach((pp) => {
+    bgPanels(m, design, text).forEach((pp) => {
       const fr = F.find((f) => pp.i >= f.i0 && pp.i <= f.i1) || null;
       const last = out[out.length - 1];
       if (fr && last && last.frame === fr && last.i1 === pp.i - 1) Object.assign(last, { x1: pp.x1, i1: pp.i, B: pp.ends[1] });
@@ -3833,8 +4186,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const mp = mapper(m), B = borderInfo(design);
     const clear = Math.max(0, num(bg.clear, 1)), size = Math.max(0.4, num(bg.size, 1.6));
     const style = BG_STYLES[bg.style] ? bg.style : 'pebble';
-    const nBorder = panelLines(m, design).length;
-    const art = patternArt(m, design).lines.slice(nBorder);
+    // The ground keeps clear of a lattice as it does of the art, and its straps stay raised.
+    const art = patternArt(m, design).lines.filter((l) => l.part !== 'border'), strap = lattice(m, design).inStrap;
 
     const area = [], marks = [];
     let seed = 1;
@@ -3920,7 +4273,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
           const dA = x >= xA ? Math.min(x - xA, DE[0][k]) : -Math.min(xA - x, DE[0][k]);
           const dB = x <= xB ? Math.min(xB - x, DE[1][k]) : -Math.min(x - xB, DE[1][k]);
           const fb = Math.min(dA, dB, qh[i] - Math.abs(y)) - clear;
-          F[k] = inside[k] ? Math.min(fb, -res) : Math.min(fb, D[k] - clear);
+          F[k] = inside[k] || (strap && fb > 0 && strap(x, y)) ? Math.min(fb, -res) : Math.min(fb, D[k] - clear);
         }
       }
       for (let i = 0; i < nx; i++) { F[i] = Math.min(F[i], -res); F[(ny - 1) * nx + i] = Math.min(F[(ny - 1) * nx + i], -res); }
@@ -4386,6 +4739,19 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const have = panels(m, design).length, bad = missingPanels(design.bg.panels, have);
       if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the background. The panels are numbered 1 to ${have} on the Design tab.`, fix: 'design.bg.panels' });
     }
+    // A lattice or border pattern too fine for the bevellers, at its narrowest place.
+    const lim = Math.max(0.2, num(design.minGap, 1.5)), up = (v) => Math.ceil(v * 10 - 1e-9) / 10, dn = (v) => Math.floor(v * 10 + 1e-9) / 10;
+    const lat = lattice(m, design);
+    if (lat.on) {
+      const La = design.lattice, have = panels(m, design).length, bad = missingPanels(La.panels, have), T = O.LATTICES[La.style] || {};
+      if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the lattice. The panels are numbered 1 to ${have} on the Design tab.`, fix: 'design.lattice.panels' });
+      const tight = lat.regions.reduce((a, r) => (!a || r.least < a.least ? r : a), null);
+      if (tight && tight.least < lim) w.push({ level: 'warn', text: `Design: the lattice in panel ${tight.i + 1} closes to ${tight.least > 0 ? mm(dn(tight.least)) : 'nothing'} at its narrowest, too close to bevel (your limit is ${mm(lim)}). ${num(La.across, 3) > 1 ? 'Use fewer diamonds across' : 'Make the diamonds longer'}${T.strap ? ', or narrower straps' : T.seed ? ', or plain diamonds' : ''}${lat.regions.length > 1 ? ', or leave that panel out' : ''}.`, fix: 'design.lattice.across' });
+      if (T.strap && num(La.band, 2.5) < lim / 2) w.push({ level: 'warn', text: `Design: the lattice straps are ${mm(num(La.band, 2.5))} wide, too thin to stand up once the leather beside them is bevelled. Make them at least ${mm(up(lim / 2))}.`, fix: 'design.lattice.band' });
+      if ((design.art || []).some((el) => !el.hidden && el.face !== 'back') && num(La.clear, 2) < lim) w.push({ level: 'warn', text: `Design: the lattice comes within ${mm(num(La.clear, 2))} of the art, too close to bevel between them (your limit is ${mm(lim)}). Give it more space.`, fix: 'design.lattice.clear' });
+    }
+    const Bf = borderInfo(design);
+    if (Bf.fill !== 'none' && Bf.gap < O.stripNeed(Bf.fill, lim) - 1e-9) w.push({ level: 'warn', text: `Design: the ${O.FILLS[Bf.fill].label.toLowerCase()} border closes to ${mm(dn(Bf.gap * O.FILLS[Bf.fill].room))} in a ${mm(Bf.gap)} gap, too close to bevel (your limit is ${mm(lim)}). Set the gap between the lines to ${mm(O.stripNeed(Bf.fill, lim))} or more.`, fix: 'design.border.gap' });
     if (borderInfo(design).on) {
       const have = panels(m, design).length, bad = missingPanels(design.border.panels, have);
       if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the border. The panels are numbered 1 to ${have} on the Design tab.`, fix: 'design.border.panels' });
@@ -4497,6 +4863,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         if (loop) d.poly(loop.map(([x, py]) => [x, mp.toFront(x, py).y]), { layer: VL, closed: true, stroke: '#9a9a8a', dash: [1.5, 1.5] });
       });
       panelLines(m, design).forEach((l) => d.poly(l.pts.map(([x, py]) => [x, mp.toFront(x, py).y]), { layer: 'art', closed: true }));
+      borderFill(m, design).concat(o.noLattice ? [] : lattice(m, design).lines).forEach((l) => d.poly(l.pts.map(([x, py]) => [x, mp.toFront(x, py).y]), { layer: 'art', closed: l.closed }));
       panels(m, design).forEach((P) => d.text(P.x0, -mp.trueHalf(P.x0) - ts * 0.6, `Panel ${P.i + 1}: ${Math.round(P.len)} mm`, { size: ts * 0.7, layer: VL, fill: '#6b6b6b' }));
     }
 
@@ -4904,7 +5271,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   const A = {
-    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, raisedLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
+    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, raisedLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, borderFill, lattice, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
@@ -6119,6 +6486,10 @@ ${groups}
     'leather.topFold': { why: 'Leather left above the mouth to turn down inside it.' },
     'leather.tipExtra': { why: 'Leather left past the end of the core, to close over the tip.' },
     'belt.angle': { why: 'About 20 to 40 degrees suits wearing it on foot. Over 55 it rides almost flat, which suits horseback.' },
+    'design.lattice.across': { why: 'Two to four suits most blades. More makes finer diamonds, which close up towards the tip.' },
+    'design.lattice.prop': { why: 'A little longer than wide follows the line of the blade.' },
+    'design.lattice.band': { why: 'Wide enough to stand up as a strap once the leather either side is bevelled.' },
+    'design.lattice.clear': { why: 'Leaves a plain margin, so the art reads clearly against the lattice.' },
     'design.bg.clear': { why: '1 mm suits most bevellers.' },
   };
   PREF_FIELDS.forEach((f) => { if (f.path) SUGGEST[f.path] = { workshop: f.key }; });
@@ -6741,7 +7112,7 @@ ${groups}
 (function (root) {
   'use strict';
   const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
-  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), A = need('SA', './design.js'), X = need('SX', './export.js'), L = need('SL', './shop.js');
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), A = need('SA', './design.js'), X = need('SX', './export.js'), L = need('SL', './shop.js'), O = need('SO', './ornament.js');
   const { num } = G;
   const mm = (v) => `${Math.round(v * 10) / 10} mm`;
   const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
@@ -6761,7 +7132,7 @@ ${groups}
     return {
       size: [m.coreLen, s.mouthFinished[0], s.mouthFinished[1]].map((v) => Math.round(v * 10) / 10),
       leather: hash(ds.color),
-      design: hash([ds.border.on ? without(ds.border, 'tooled') : 0, ds.border.on ? ds.dividers : 0, ds.bg && ds.bg.on ? without(ds.bg, 'tooled') : 0, art.map(el)]),
+      design: hash([ds.border.on ? (ds.border.fill && ds.border.fill !== 'none' ? without(ds.border, 'tooled') : without(ds.border, 'tooled', 'fill')) : 0, ds.border.on ? ds.dividers : 0, ds.bg && ds.bg.on ? without(ds.bg, 'tooled') : 0, art.map(el)].concat(ds.lattice && ds.lattice.on ? [without(ds.lattice, 'tooled')] : [])),
       words: hash(art.filter((a) => a.kind === 'text').map((a) => a.text)),
       colours: hash(fills),
       fittings: hash(p.fittings.items),
@@ -6810,7 +7181,8 @@ ${groups}
     (m.pieces || []).forEach((f) => out.push([f.name, `Leather, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
     if ((m.risers || []).length) out.push(['Raised lines', `${m.risers.length} round the scabbard, ${list(m.risers.map((r) => String(Math.round(r.at))))} mm from the mouth`]);
     const n = A.panels(m, ds).length;
-    if (ds.border.on) out.push(['Border', `${ds.border.second ? 'Double' : 'Single'} tooled line, ${n > 1 && !ds.border.panels ? `round ${n} panels` : ds.border.panels ? `round panel${/[,-]/.test(ds.border.panels) ? 's' : ''} ${ds.border.panels}` : 'round the front'}`]);
+    if (ds.border.on) out.push(['Border', `${ds.border.second ? 'Double' : 'Single'} tooled line, ${n > 1 && !ds.border.panels ? `round ${n} panels` : ds.border.panels ? `round panel${/[,-]/.test(ds.border.panels) ? 's' : ''} ${ds.border.panels}` : 'round the front'}${A.borderInfo(ds).fill !== 'none' ? `, with ${O.FILLS[ds.border.fill].label.toLowerCase()} between the lines` : ''}`]);
+    if (ds.lattice && ds.lattice.on) out.push(['Lattice', `${(O.LATTICES[ds.lattice.style] || O.LATTICES.diamond).label}, ${Math.round(num(ds.lattice.across, 3))} across${ds.lattice.panels ? `, in panel${/[,-]/.test(ds.lattice.panels) ? 's' : ''} ${ds.lattice.panels}` : ''}`]);
     if (ds.bg && ds.bg.on) out.push(['Background', `${A.BG_STYLES[ds.bg.style] || 'Pebble'} texture round the design`]);
     art.filter((a) => a.kind === 'text').forEach((a) => out.push(['Lettering', `"${String(a.text || '').replace(/\s*\n\s*/g, ' / ')}" on the ${faceOf(a)}`]));
     const other = art.filter((a) => a.kind !== 'text');
@@ -8609,6 +8981,7 @@ leather is stretched on, so the finished look is the same either way.</p>
 ${fields([
   ['Where the design is tooled', '<b>Flat, before wrapping</b> puts the whole design on the leather pattern. <b>On the scabbard, after wrapping</b> puts it all on the paper wrap. <b>Choose for each part</b> lets you set the border, the background and each piece of art. Pictures are always on the leather pattern, because they are engraved flat.'],
   ['Border tooled', 'Shown with <b>Choose for each part</b>. Border lines start on the scabbard, because an uneven stretch shows most in a long straight line.'],
+  ['Lattice tooled', 'Shown with <b>Choose for each part</b>, when a lattice is on. A lattice starts flat, because it is many long cuts. A border pattern goes wherever the border goes.'],
   ['Background tooled', 'Shown with <b>Choose for each part</b>. A background starts flat, because matting takes many blows. On the paper wrap it shows as an outline only.'],
 ])}
 <h4>Borders and panels</h4>
@@ -8617,6 +8990,7 @@ ${fields([
   ['Border in from the edge', 'How far the border sits from the scabbard edge, measured on the leather round the curve.'],
   ['Second border line', 'Adds a second line inside the first.'],
   ['Gap between the lines', 'The distance between the two border lines.'],
+  ['Border pattern', 'Fills the strip between the two border lines: <b>Rope</b>, <b>Pellets</b>, <b>Zigzag</b>, <b>Lozenges</b>, <b>Scallops</b> or <b>Leaves</b>. <b>Change</b> opens them as pictures. A pellet sits in every corner and the repeats between are stretched or closed up slightly, so a whole number always fits. Leaves point towards the tip on both long sides. Picking a pattern widens <b>Gap between the lines</b> if it is too tight to bevel by your <b>Closest cut lines</b>: at 1.5 mm, rope needs 4 mm and pellets 5.5 mm. Needs the second border line.'],
   ['Panels with a border', 'Which panels get a border, by the numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Panels without a border are still there for placing art; they just have no tooled frame.'],
   ['Border round', '<b>Each panel on its own</b> frames every bordered panel separately, with a line across each end. <b>Neighbouring panels as one</b> joins bordered panels that sit next to each other into one long frame, with no line across where a panel divider is. With every panel bordered and joined, one frame runs the length of the scabbard. A fitting or riser always ends a frame, because it covers the leather there.'],
   ['Panel ends', 'The shape of each panel\'s ends: straight, pointed, rounded, ogee (a fine point that flares out and rounds over into the corners) or cusped (a round middle lobe and a smaller lobe either side). Each reaches furthest on the centre line. With every end shaped and pointed, the panels become pointed ovals. Next to a fitting or leather piece with a shaped end, the panel follows that edge instead, keeping the border inset from it all the way across, so the design stops neatly at the metal. Art fitted to a panel stays in the stretch where it has its full height.'],
@@ -8625,6 +8999,24 @@ ${fields([
   ['Leather colour', 'The colour of the leather in the 3D preview: the whole hide, or the all-over dye. It changes nothing in the files. To colour parts of the design, use <b>Colours</b> under the art list.'],
 ])}
 ${fig('ends', 'The five end shapes, and the example\'s mouth with a pointed throat: the first panel follows the metal, and the next ones have pointed ends at the divider.')}
+<h4>Lattice fill</h4>
+<p>A lattice is a trellis of diamonds that fills a panel inside its border. It is fitted, not cropped: it is the same either
+side of the centre line, and a whole number of diamonds fills the panel from end to end. It stops clear of any art, so you
+can set a shield or a motif in the middle of it. With a tooled background as well, the ground fills the diamonds and the
+straps stay raised.</p>
+${fig('lattice', 'Two panels of the example, drawn by the app: woven straps in a rope border, stopping clear of the cross.')}
+${fields([
+  ['Lattice fill', 'Turns the lattice on.'],
+  ['Lattice pattern', '<b>Diamonds</b>: single cut lines. <b>Diamonds with pellets</b> and <b>with quatrefoils</b>: the same with a small shape in each whole diamond. <b>Straps</b>: double lines, as bands lying on the leather. <b>Woven straps</b>: bands passing over and under each other. <b>Change</b> opens them as pictures.'],
+  ['Diamonds across', 'How many diamonds reach from one border to the other. Two to four suits most blades.'],
+  ['Panels with a lattice', 'The panel numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Neighbouring panels inside one joined frame are filled as one.'],
+  ['Diamond length', 'How long each diamond is along the scabbard, compared with its width. It is adjusted slightly so whole diamonds fill the panel.'],
+  ['Strap width', 'For the strap patterns: how wide each strap is.'],
+  ['Narrow the diamonds with the scabbard', 'On, the same number of diamonds crosses the face all the way down, each getting smaller towards the tip. Off, they stay one size and the edges cut through them as the scabbard narrows.'],
+  ['Lattice space round the art', 'Plain leather left between the lattice and every piece of art.'],
+])}
+<p>Checks warns when the lattice closes up too much to bevel at its narrowest place, when the straps are too thin to stand
+up, and when a border pattern needs a wider gap.</p>
 <h4>Tooled background</h4>
 <p>The background is the matted or pebbled ground round the design, as on a running vine: the design stays raised and
 the ground between is tooled down. It fills each panel inside the border lines, keeps plain leather round every design
@@ -8639,14 +9031,14 @@ ${fields([
   ['Closest cut lines', 'The least space you can bevel between two cut lines. Checks flags any design lines closer than this, and raised parts inside a shape (such as a letter\'s stroke) narrower than half of it. Set it to suit your smallest beveller. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Panels to fill', 'The panel numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty to fill every panel. Inside a frame the background stops short of the border; neighbouring panels inside one joined frame are filled as one area.'],
 ])}
-<p>While you drag art, the background is hidden so the drawing keeps up; it comes back when you let go.</p>
+<p>While you drag art, the background and lattice are hidden so the drawing keeps up; they come back when you let go.</p>
 <h4>Adding art</h4>
 ${fields([
   ['Import SVG', 'Outline art from a drawing program. Only outlines come in: convert text to paths first. It comes in at its own size if a panel has room, otherwise it is scaled to fit one.'],
   ['Import image', 'A picture, to engrave as a picture or to trace over.'],
   ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
   ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
-  ['Design starters', 'Twelve ready-made designs to start from: Plain, Gothic, Celtic, Norse, Heraldic, Oak and acorn, Renaissance, Military, Geometric, Waves, Dragon scale and Minimal. Each one is shown on your own sword. A starter is a recipe, not a fixed drawing: it divides the leather between your fittings into panels of about the right length, sets the border lines and background, and fits each motif to its panel, so it suits any blade. It only places what can be cut at that size: small lettering is set in single line, a band stops short of the tip where it gets too fine, and a piece with no room is left out. Pick one, then move, resize or swap anything. It replaces the art, border, panels and background you had; Undo brings them back. Measure the blade first.'],
+  ['Design starters', 'Thirteen ready-made designs to start from: Plain, Gothic, Celtic, Norse, Heraldic, Oak and acorn, Renaissance, Military, Geometric, Trellis, Waves, Dragon scale and Minimal. Each one is shown on your own sword. A starter is a recipe, not a fixed drawing: it divides the leather between your fittings into panels of about the right length, sets the border, lattice and background, and fits each motif to its panel, so it suits any blade. It only places what can be cut at that size: small lettering is set in single line, a band stops short of the tip where it gets too fine, and a piece with no room is left out. Pick one, then move, resize or swap anything. It replaces the art, border, panels, lattice and background you had; Undo brings them back. Measure the blade first.'],
   ['Add a motif', 'Opens a page of pictures: click one to add it. <b>Emblems</b> (heater shield, quatrefoil, cross pattée, lozenge, roundel, fleur-de-lis, eight-point star, triquetra knot, laurel wreath, crossed swords) and <b>Leaves</b> (oak spray, acorn) go in the first empty panel. <b>Bands</b> (running vine, arabesque scroll, knotwork band, ring-chain, rope, chevron band, lozenge chain) and <b>Scales</b> (wave scales, dragon scales) are spread along the longest run of panels between fittings, narrowing with the scabbard; each repeat joins the next exactly.'],
   ['Draw with Claude', 'Only when the app is opened inside Claude. Describe a design, add a reference picture if you have one, and Claude draws it as tooling lines for the panel you choose. See <a href="#g-claude">Using the app inside Claude</a>.'],
 ])}
@@ -9643,6 +10035,23 @@ ${fields([
     return svg(W, H, 'A design drawn on the front view, and the same design unrolled on the leather pattern', b);
   };
 
+  FIG.lattice = () => {
+    const A = root.SA, { m, p } = project((q) => {
+      Object.assign(q.design.border, { gap: 4, fill: 'rope' });
+      Object.assign(q.design.lattice, { on: true, style: 'woven', across: 3, prop: 1.4, band: 2.5, taper: true, clear: 2, panels: '' });
+    });
+    const P = A.panels(m, p.design), el = A.motifElement('cross');
+    A.fitToPanel(m, p.design, el, 2, 8); p.design.art = [el];
+    const W = 680, a0 = P[1].x0 - 5, a1 = P[2].x1 + 5, s = (W - 28) / (a1 - a0), h = m.ho(m.z0 + a0) * s + 10, ty = 34 + h, H = ty + h + 34, b = [], tx = 14 - a0 * s;
+    b.push(embed(A.frontDrawing(m, p.design, { face: 'front' }), { s, tx, ty, keep: inX(a0 - 3, a1 + 3), clip: [14, 34, W - 28, 2 * h] }));
+    const X = (x) => tx + x * s;
+    b.push(lead(X(P[1].x0 + 30), ty - 8, 90, 14, 'Woven straps', 't'));
+    b.push(lead(X(P[1].x1 - 20), ty + h - 24, 210, H - 18, 'Border pattern: rope', 'b'));
+    b.push(lead(X(el.x + 14), ty - 14, 470, 14, 'Space left round the art', 't'));
+    b.push(lead(X(P[2].x1 - 25), ty + 14, 560, H - 18, 'Whole diamonds at the ends', 'b'));
+    return svg(W, H, 'Two panels filled with a woven lattice inside a rope border', b);
+  };
+
   FIG.background = () => {
     const A = root.SA, { m, p } = project((q) => { q.design.dividers = ''; q.design.bg = { on: true, style: 'pebble', size: 1.6, clear: 1, panels: '' }; });
     const v = A.motifElement('vine'); A.fitToPanel(m, p.design, v, 1, 4, Infinity, 1); v.repeat = A.naturalRepeats(m, v); p.design.art = [v];
@@ -10008,12 +10417,22 @@ ${fields([
       { p: 'design.border.inset', label: 'Border in from the edge', unit: 'mm', step: 0.5, hint: 'Measured on the leather, round the curve', when: (p) => p.design.border.on },
       { p: 'design.border.second', label: 'Second border line', type: 'check', when: (p) => p.design.border.on },
       { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
+      { p: 'design.border.fill', key: true, label: 'Border pattern', type: 'pick', wide: true, options: SO.FILLS, pic: SO.fillSample, title: 'Choose a border pattern', intro: 'Runs round every bordered panel, between the two lines, with a pellet in each corner. The repeats are fitted so they always meet.', pick: pickFill, when: (p) => p.design.border.on && p.design.border.second },
       { p: 'design.border.panels', label: 'Panels with a border', type: 'text', hint: 'Panel numbers, e.g. 1, 3-5. Leave empty for every panel.', when: (p) => p.design.border.on },
       { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
       { p: 'design.border.ends', label: 'Panel ends', type: 'select', options: SG.EDGE_SHAPES, hint: 'Next to a shaped fitting a panel follows the metal instead.' },
       { p: 'design.border.endDepth', label: 'Panel end depth', unit: 'mm', step: 1, hint: 'From the tip of the end to its corners', when: (p) => (p.design.border.ends || 'straight') !== 'straight' },
       { p: 'design.border.tooled', key: true, label: 'Border tooled', type: 'select', options: SG.TOOLED_PART, when: (p) => p.design.border.on && p.design.tooled === 'each' },
       { p: 'design.dividers', key: true, label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
+      { p: 'design.lattice.on', key: true, label: 'Lattice fill', type: 'check' },
+      { p: 'design.lattice.style', key: true, label: 'Lattice pattern', type: 'pick', wide: true, options: SO.LATTICES, pic: SO.latticeSample, title: 'Choose a lattice', intro: 'Fills each panel inside its border and stops clear of the art.', when: (p) => p.design.lattice.on },
+      { p: 'design.lattice.across', key: true, label: 'Diamonds across', step: 1, min: 1, max: 12, when: (p) => p.design.lattice.on },
+      { p: 'design.lattice.panels', key: true, label: 'Panels with a lattice', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.lattice.on },
+      { p: 'design.lattice.tooled', key: true, label: 'Lattice tooled', type: 'select', options: SG.TOOLED_PART, when: (p) => p.design.lattice.on && p.design.tooled === 'each' },
+      { p: 'design.lattice.prop', label: 'Diamond length', unit: '× width', step: 0.1, hint: '1 is as long as it is wide. Adjusted slightly so whole diamonds fill the panel.', when: (p) => p.design.lattice.on },
+      { p: 'design.lattice.band', label: 'Strap width', unit: 'mm', step: 0.25, when: (p) => p.design.lattice.on && !!(SO.LATTICES[p.design.lattice.style] || {}).strap },
+      { p: 'design.lattice.taper', label: 'Narrow the diamonds with the scabbard', type: 'check', when: (p) => p.design.lattice.on },
+      { p: 'design.lattice.clear', label: 'Lattice space round the art', unit: 'mm', step: 0.5, hint: 'Plain leather left round every piece of art', when: (p) => p.design.lattice.on },
       { p: 'design.color', key: true, label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
       { p: 'design.bg.on', key: true, label: 'Tooled background', type: 'check' },
       { p: 'design.bg.style', key: true, label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
@@ -10093,6 +10512,36 @@ ${fields([
     if (focusRail) { const r = $(focusRail); if (r && r.offsetParent) r.focus(); }
   }
 
+  // A drawing from { box, lines }, for the pattern choices.
+  const samplePic = (s) => `<svg viewBox="${s.box.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round">${s.lines.map((l) => `<${l.closed ? 'polygon' : 'polyline'} points="${l.pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')}"/>`).join('')}</g></svg>`;
+  /* A choice made from pictures: the field shows the one in use, and opens them all. */
+  function pickField(f, id) {
+    const btn = h('button', { type: 'button', id, class: 'pick-now', 'aria-haspopup': 'dialog', onclick: () => {
+      let dlg = null;
+      const now = getPath(f.p);
+      dlg = modal(f.title, h('div', { class: 'picker' }, h('p', {}, f.intro),
+        h('div', { class: 'pick-grid' }, Object.entries(f.options).map(([k, o]) => h('button', { type: 'button', class: 'pick-card', 'aria-pressed': k === now ? 'true' : 'false', onclick: () => {
+          dlg.close(null);
+          setPath(f.p, k);
+          if (f.pick) f.pick(k);
+          show(); syncVisibility(); update(); btn.focus();
+        } }, h('span', { class: 'pic', html: samplePic(f.pic(k)) }), h('span', { class: 'pick-name' }, o.label))))),
+      [{ label: 'Close', value: null }], { wide: true });
+    } });
+    const show = () => { const k = f.options[getPath(f.p)] ? getPath(f.p) : Object.keys(f.options)[0]; btn.innerHTML = ''; btn.append(h('span', { class: 'pic', html: samplePic(f.pic(k)) }), h('span', {}, f.options[k].label), h('span', { class: 'chg' }, 'Change')); };
+    show();
+    return btn;
+  }
+  // A border pattern needs room between the lines: widen the gap if it is too tight to bevel.
+  function pickFill(k) {
+    const B = project.design.border, need = SO.stripNeed(k, project.design.minGap);
+    if (!(need > B.gap)) return;
+    B.gap = need;
+    const box = $('#f-design-border-gap');
+    if (box) box.value = need;
+    toast(`Gap between the lines set to ${need} mm, so the ${SO.FILLS[k].label.toLowerCase()} can be bevelled`);
+  }
+
   function fieldEl(f) {
     const id = 'f-' + f.p.replace(/\./g, '-');
     let el;
@@ -10102,7 +10551,9 @@ ${fields([
       el = h('div', { class: 'field check' }, input, h('label', { for: id }, f.label));
     } else {
       let input;
-      if (f.type === 'select') {
+      if (f.type === 'pick') {
+        input = pickField(f, id);
+      } else if (f.type === 'select') {
         input = h('select', { id, onchange: (e) => { setPath(f.p, e.target.value); syncVisibility(); ui.fitNext = true; update(); } },
           Object.entries(f.options).map(([k, v]) => h('option', { value: k }, v)));
         input.value = getPath(f.p);
@@ -11321,7 +11772,7 @@ ${fields([
     let dlg = null, alive = true;
     const pick = async (k) => {
       const S = SA.STARTERS[k];
-      if (project.design.art.length && !(await ask(`${S.label} replaces the art, border, panels and background of this design. Undo brings them back.`, `Use ${S.label}`))) return;
+      if (project.design.art.length && !(await ask(`${S.label} replaces the art, border, panels, lattice and background of this design. Undo brings them back.`, `Use ${S.label}`))) return;
       dlg.close(null);
       SA.applyStarter(project, k);
       ui.sel = null;
@@ -11334,7 +11785,7 @@ ${fields([
         h('span', { class: 'starter-text' }, h('strong', {}, S.label), h('span', {}, S.blurb)), pic) };
     });
     dlg = modal('Design starters', h('div', { class: 'picker' },
-      h('p', {}, 'Each starter fits itself to this sword: its panels, fittings and taper, as shown. Pick one, then change anything you like. It replaces the art, border, panels and background; Undo brings them back.'),
+      h('p', {}, 'Each starter fits itself to this sword: its panels, fittings and taper, as shown. Pick one, then change anything you like. It replaces the art, border, panels, lattice and background; Undo brings them back.'),
       rows.map((r) => r.row)),
     [{ label: 'Close', value: null }], { wide: true, onClose: () => { alive = false; } });
     // Draw the previews one at a time so the list opens at once.
@@ -11835,7 +12286,7 @@ ${fields([
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
       case 'leather': return leatherView() === 'wrap' ? SA.paperWrap(model, project.design) : leatherView() === 'fillers' ? fillersDrawing() : leatherDrawing(true, rasterNow());
-      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null, marks: drag && drag.art && drag.moved ? null : ui.cutMarks });
+      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), noLattice: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null, marks: drag && drag.art && drag.moved ? null : ui.cutMarks });
       default: return SD.elevation(model, ui.selX);
     }
   }
