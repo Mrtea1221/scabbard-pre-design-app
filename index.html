@@ -801,6 +801,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       design: {
         border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each' },
         dividers: '320, 560',
+        minGap: 1.5, // the least space you can bevel between two cuts (Checks before cutting)
         color: 'tan',
         bg: { on: false, style: 'pebble', size: 1.6, clear: 1, panels: '' },
         art: [],
@@ -2858,12 +2859,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const bot = cubic([len, wid * 0.15], [len * 0.7, wid * 0.6], [len * 0.3, wid * 0.9], [0, 0], 14);
       return { closed: true, pts: top.concat(bot.slice(1, -1)).map(R) };
     };
-    const C = [-10, -14.5], r0 = 3;
+    // The curl's turns sit about 1.9 mm apart, room to bevel between them.
+    const C = [-10, -14.5], r0 = 3.4;
     const curl = Array.from({ length: 61 }, (_, i) => {
-      const f = i / 60, a = -PI / 2 + f * 1.6 * 2 * PI, r = r0 * (1 - 0.72 * f);
+      const f = i / 60, a = -PI / 2 + f * 1.3 * 2 * PI, r = r0 * (1 - 0.72 * f);
       return [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)];
     });
-    const branch = cubic([-27, yAt(-27)], [-26.5, -15], [-19, -19.5], curl[0], 24);
+    const branch = cubic([-27, yAt(-27)], [-26.5, -15], [-19, -19.9], curl[0], 24);
     const crest = [
       { closed: false, pts: branch.concat(curl.slice(1)) },
       leaf([-27, yAt(-27)], -2.3, 8, 2.8),
@@ -2913,15 +2915,16 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
   function fleurPaths() {
     const mirror = (pts) => pts.map(([x, y]) => [-x, y]);
-    const petal = cubic([0, -25], [5, -19], [7.5, -9], [3.2, -1], 18);
-    const centre = petal.concat(mirror(petal).reverse().slice(1, -1));
-    const side = cubic([4.5, -1], [8, -11], [19, -18], [22, -7], 18)
+    // The petals tuck onto the band, and every gap is at least 2 mm, so it can be cut and bevelled.
+    const petal = cubic([0, -25], [5, -19], [6.6, -9], [2.4, 1], 18);
+    const centre = petal.concat(mirror(petal).reverse().slice(0, -1));
+    const side = cubic([5.8, 1], [9.4, -11], [19, -18], [22, -7], 18)
       .concat(cubic([22, -7], [23.5, -1], [19.5, 3.5], [16, 1.5], 12).slice(1))
       .concat(cubic([16, 1.5], [17.5, -2.5], [15, -6], [12.5, -3.5], 10).slice(1))
-      .concat(cubic([12.5, -3.5], [10.5, -1.5], [9, 0], [7.5, 1], 8).slice(1));
+      .concat(cubic([12.5, -3.5], [10.8, -1.5], [9.8, 0], [9, 1], 8).slice(1));
     const band = [[-10, 1], [10, 1], [10, 5], [-10, 5]];
-    const foot = cubic([-3, 5], [-3, 9], [-1.5, 11.5], [0, 14], 10).concat(cubic([0, 14], [1.5, 11.5], [3, 9], [3, 5], 10).slice(1));
-    const tail = cubic([5, 5], [7, 8.5], [10, 10], [13.5, 9], 10).concat(cubic([13.5, 9], [10.5, 12.5], [6, 11], [4, 5], 10).slice(1));
+    const foot = cubic([-2, 5], [-2, 9], [-1, 11.5], [0, 14], 10).concat(cubic([0, 14], [1, 11.5], [2, 9], [2, 5], 10).slice(1));
+    const tail = cubic([6.6, 5], [8.6, 8.5], [11, 10], [14.5, 9], 10).concat(cubic([14.5, 9], [11.5, 12.8], [7.6, 11.6], [5.2, 5], 10).slice(1));
     return [centre, side, mirror(side), band, foot, tail, mirror(tail)].map((pts) => ({ closed: true, pts }));
   }
   function starPaths() {
@@ -2929,18 +2932,16 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return [{ closed: true, pts: star(23, 15, 6.5, -PI / 2) }, { closed: true, pts: circle(0, 0, 4, 48) }];
   }
   function wreathPaths() {
-    const R = 17, out = [];
-    [-1, 1].forEach((sg) => {
-      const stem = [];
-      for (let i = 0; i <= 40; i++) { const a = PI / 2 + sg * (0.18 + (i / 40) * 2.3); stem.push([R * Math.cos(a), R * Math.sin(a)]); }
-      out.push({ closed: false, pts: stem });
-      for (let i = 2; i <= 36; i += 5) {
-        const a = PI / 2 + sg * (0.18 + (i / 40) * 2.3), base = [R * Math.cos(a), R * Math.sin(a)], tang = a + sg * PI / 2;
-        out.push(leafAt(base, tang - sg * 0.55, 7.5, 2.4), leafAt(base, tang + sg * 0.55, 7.5, 2.4));
-      }
-    });
-    out.push({ closed: true, pts: circle(0, R + 0.5, 1.8, 24) });
-    return out;
+    // One branch, mirrored for the other, with its pairs of leaves spaced so none lies over the next.
+    const R = 17, half = [], stem = [];
+    for (let i = 0; i <= 40; i++) { const a = PI / 2 + 0.18 + (i / 40) * 2.3; stem.push([R * Math.cos(a), R * Math.sin(a)]); }
+    half.push({ closed: false, pts: stem });
+    for (let i = 3; i <= 37; i += 7) {
+      const a = PI / 2 + 0.18 + (i / 40) * 2.3, base = [R * Math.cos(a), R * Math.sin(a)], tang = a + PI / 2;
+      half.push(leafAt(base, tang - 0.75, 7, 2.1), leafAt(base, tang + 0.75, 7, 2.1));
+    }
+    const other = half.map((q) => ({ closed: q.closed, pts: q.pts.map(([x, y]) => [-x, y]) }));
+    return half.concat(other, [{ closed: true, pts: circle(0, R + 0.5, 1.8, 24) }]);
   }
   function swordsPaths() {
     const sword = [
@@ -3011,12 +3012,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   function arabesquePaths() {
     const A = 8, Lw = 60, yAt = (x) => A * Math.sin((2 * PI * x) / Lw);
     const stem = Array.from({ length: 61 }, (_, i) => { const x = -30 + i; return [x, yAt(x)]; });
-    const spiral = (C, r0, turns, a0) => Array.from({ length: 81 }, (_, i) => { const f = i / 80, a = a0 + f * turns * 2 * PI, r = r0 * (1 - 0.78 * f); return [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)]; });
-    const big = spiral([-12, -15.5], 5, 1.75, -PI / 2), small = spiral([-24, -3], 2.4, 1.4, PI / 2);
+    const spiral = (C, r0, turns, a0, dir = 1) => Array.from({ length: 81 }, (_, i) => { const f = i / 80, a = a0 + dir * f * turns * 2 * PI, r = r0 * (1 - 0.78 * f); return [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)]; });
+    // The small curl hangs below the stem, clear of it, with its turns far enough apart to bevel.
+    const big = spiral([-12, -15.5], 5, 1.75, -PI / 2), small = spiral([-22.5, 3], 2.8, 1.2, -PI / 2, -1);
     const crest = [
       { closed: false, pts: cubic([-26, yAt(-26)], [-25, -17], [-17, -21], big[0], 24).concat(big.slice(1)) },
-      { closed: false, pts: cubic([-19, yAt(-19)], [-21, -4], [-23, -1], small[0], 12).concat(small.slice(1)) },
-      leafAt([-6, yAt(-6)], -0.9, 9, 3), leafAt([-6, yAt(-6)], -0.25, 7, 2.2), leafAt([-14, yAt(-14)], 1.9, 5, 1.9),
+      { closed: false, pts: cubic([-17, yAt(-17)], [-17.5, -1.5], [-20, 0.2], small[0], 12).concat(small.slice(1)) },
+      leafAt([-6, yAt(-6)], -0.9, 9, 3), leafAt([-6, yAt(-6)], -0.25, 7, 2.2), leafAt([-12, yAt(-12)], 1.75, 5, 1.9),
     ];
     const trough = crest.map((pp) => ({ closed: pp.closed, pts: pp.pts.map(([x, y]) => [x + 30, -y]) }));
     return [{ closed: false, pts: stem }].concat(crest, trough);
@@ -3128,7 +3130,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return r;
   }
   function textElement(text = 'Lettering') {
-    return makeElement('text', { name: text, text, font: 'builtin', style: 'outline', weight: 1.2, spacing: 2 });
+    return makeElement('text', { name: text, text, font: 'builtin', style: 'outline', weight: 1.2, spacing: 3 });
   }
 
   function localPaths(el) {
@@ -3218,15 +3220,17 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     };
   }
   /* How many repeats keep the art close to its own proportions over its length. */
-  function naturalRepeats(m, el) {
+  /* The number of repeats (not rounded) at which each keeps its own proportions. */
+  function naturalRepeatsExact(m, el) {
     const { bb, uw } = tileOf(el);
     if (!(uw > 0 && bb.h > 0)) return 1;
     const A = alongMap(m, Object.assign({}, el, { repeat: 1 }));
     const fill = A.fill;
-    if (el.shrink) return Math.max(1, Math.round(A.total / ((uw / bb.h) * 2 * fill)));
+    if (el.shrink) return A.total / ((uw / bb.h) * 2 * fill);
     let hs = 0; for (let i = 0; i <= 20; i++) hs += A.H(A.x0 + (A.len * i) / 20);
-    return Math.max(1, Math.round(A.len / ((uw / bb.h) * 2 * fill * (hs / 21))));
+    return A.len / ((uw / bb.h) * 2 * fill * (hs / 21));
   }
+  function naturalRepeats(m, el) { return Math.max(1, Math.round(naturalRepeatsExact(m, el))); }
 
   function bboxOf(paths) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -3349,12 +3353,20 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.art = [];
     d.fills = [];
     const m = G.compute(p), n = panels(m, d).length;
+    // A starter only places what can be cut at the size it lands: see cutChecks.
+    const cuttable = (el) => { const c = cutChecks(m, Object.assign({}, d, { art: [el] })); return !c.gap.length && !c.cross.length && !c.edge.length; };
     if (S.bg) Object.assign(d.bg, { on: true, style: S.bg.style, panels: S.bg.at ? panelsAt(S.bg.at, n).map((i) => i + 1).join(', ') : '' });
     S.art.forEach((a) => panelsAt(a.at, n).forEach((i) => {
       const el = a.text ? textElement(a.text) : motifElement(a.motif);
       if (a.fill) el.fill = a.fill;
       if (!fitToPanel(m, d, el, i, 4, a.text ? 1.2 : a.maxScale || Infinity)) return;
-      if (el.along) el.repeat = naturalRepeats(m, el);
+      if (el.along) {
+        el.repeat = naturalRepeats(m, el);
+        // A band narrows with the scabbard: stop it short of the tip where it gets too fine to cut.
+        const x0 = el.x - el.len / 2;
+        for (let k = 0; k < 5 && !cuttable(el); k++) { el.len *= 0.9; el.x = x0 + el.len / 2; el.repeat = naturalRepeats(m, el); }
+      } else if (el.kind === 'text' && !cuttable(el)) el.style = 'line'; // small lettering is cut or stamped as single lines
+      if (!cuttable(el)) return;
       d.art.push(el);
     }));
     return p;
@@ -3744,9 +3756,207 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return [best[0], best[1], Math.max(0, bd)];
   }
 
-  function warnings(m, design) {
+  /* ---------- checks before cutting ----------
+   * Measured on the leather as it will be cut (the flat pattern), so front and back art, the
+   * border lines and anything near the edge are compared where they really sit:
+   *  - edge: art within EDGE_CLEAR mm of the scabbard's edge, where the leather turns round the core
+   *    and is stretched hardest when it is wet-formed;
+   *  - metal: art that stops within METAL_CLEAR mm of a metal fitting (art under it is reported already);
+   *  - gap: two cut lines closer than design.minGap, too close to bevel between them (lines under
+   *    TOUCH mm apart are cut as one, and a line that stops short of another is meant to meet it);
+   *  - cross: cut lines of two pieces of art (or art and a border line) that cross;
+   *  - stretch: a band whose repeats are drawn out or squeezed by more than a third of their own length.
+   * Each finding keeps a front-view spot (x, y, face) so the Design tab can ring it. */
+  const EDGE_CLEAR = 3, METAL_CLEAR = 2, SAME_PATH_ARC = 12, TOUCH = 0.3;
+  function cutChecks(m, design) {
+    useFonts(design);
+    const mp = mapper(m), gapMin = Math.max(0.2, num(design.minGap, 1.5));
+    const out = { edge: [], metal: [], gap: [], cross: [], stretch: [], minGap: gapMin };
+    const pieceAt = (x) => (m.pieces || []).find((f) => x >= f.x0 && x <= f.x1);
+    const fitAt = (x) => m.fittings.find((f) => x > f.x0 + 0.5 && x < f.x1 - 0.5);
+    // Every cut line on the pattern: { owner, label, sheet, pts (pattern), fr (front points, with face) }.
+    const lines = [];
+    (design.art || []).forEach((el) => {
+      if (el.kind === 'image' || el.hidden) return;
+      const face = el.face === 'back' ? 'back' : 'front';
+      let edge = null, metal = null;
+      elementPaths(el, m).forEach((path) => {
+        // About 1 mm apart: thin out finely drawn paths, fill in long straight runs.
+        const thin = [];
+        path.pts.forEach((q, i) => { const l = thin[thin.length - 1]; if (!l || i === path.pts.length - 1 || Math.hypot(q[0] - l[0], q[1] - l[1]) >= 0.8) thin.push(q); });
+        const pts = thin.length > 1 ? densify(thin, path.closed, 1) : thin;
+        if (path.closed && pts.length > 1) pts.pop();
+        let run = null;
+        const flush = () => { if (run && run.pts.length > 1) lines.push(run); run = null; };
+        pts.forEach(([x, y]) => {
+          if (!(x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002) || fitAt(x)) { flush(); return; }
+          const pc = pieceAt(x) || null, sheet = pc ? `piece${pc.i}` : 'main';
+          const k = pc ? m.pieceFit(pc, x) / m.fitW(m.clampZ(x + m.z0)) : 1;
+          const pp = mp.toPattern(x, y, face), q = mp.quarter(x);
+          const pt = [pp[0], pp[1] * k];
+          const de = Math.abs(Math.abs(pp[1]) - q) * k;
+          if (de < EDGE_CLEAR && (!edge || de < edge.d)) edge = { d: de, x, y, face };
+          m.fittings.forEach((f) => {
+            const dm = x <= f.x0 ? f.x0 - x : x >= f.x1 ? x - f.x1 : Infinity;
+            if (dm < METAL_CLEAR && (!metal || dm < metal.d)) metal = { d: dm, fit: f.name, x, y, face };
+          });
+          if (run && run.sheet !== sheet) flush();
+          if (!run) run = { owner: el.id, label: el.name, sheet, pts: [], fr: [], closed: false };
+          run.pts.push(pt); run.fr.push([x, y, face]);
+        });
+        // A closed path seen whole stays closed, so its last point joins its first.
+        if (run && path.closed && run.pts.length === pts.length) run.closed = true;
+        flush();
+      });
+      if (edge) out.edge.push(Object.assign({ art: el.id, name: el.name }, edge));
+      if (metal) out.metal.push(Object.assign({ art: el.id, name: el.name }, metal));
+      if (el.along && !el.hidden) {
+        const nat = naturalRepeatsExact(m, el), n = Math.max(1, Math.round(num(el.repeat, 1)));
+        const best = naturalRepeats(m, el);
+        if (nat > 0 && best !== n && (nat / n > 4 / 3 || n / nat > 4 / 3)) out.stretch.push({ art: el.id, name: el.name, k: nat / n, n, best });
+      }
+    });
+    panelLines(m, design).forEach((l) => {
+      const ys = l.pts.map(([x, py]) => { const f = mp.toFront(x, py); return [x, f.y, f.face]; });
+      lines.push({ owner: 'border', label: 'the border line', sheet: 'main', pts: l.pts, fr: ys, closed: true });
+    });
+
+    // Segments (about 1 mm) filed in a grid by their middle, so each is only compared with its neighbours.
+    const cell = gapMin + 1.2, grid = new Map(), segs = [];
+    const cellKey = (sh, gx, gy) => `${sh}|${gx}|${gy}`;
+    lines.forEach((ln, li) => {
+      const n = ln.pts.length, cnt = ln.closed ? n : n - 1;
+      let arc = 0;
+      for (let i = 0; i < cnt; i++) {
+        const a = ln.pts[i], b = ln.pts[(i + 1) % n];
+        const gx = Math.floor((a[0] + b[0]) / 2 / cell), gy = Math.floor((a[1] + b[1]) / 2 / cell);
+        const si = segs.push({ li, i, a, b, arc, gx, gy }) - 1;
+        arc += Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const key = cellKey(ln.sheet, gx, gy);
+        (grid.get(key) || grid.set(key, []).get(key)).push(si);
+      }
+      ln.len = arc;
+    });
+    const ptSeg = (p, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+      const t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0;
+      return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
+    };
+    const orient = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const crosses = (s, t) => {
+      const d1 = orient(s.a, s.b, t.a), d2 = orient(s.a, s.b, t.b), d3 = orient(t.a, t.b, s.a), d4 = orient(t.a, t.b, s.b);
+      // Half-open, so a line passing exactly through a corner of the other still counts once.
+      return (d1 > 0) !== (d2 > 0) && (d3 > 0) !== (d4 > 0);
+    };
+    // Where two lines meet (touch or cross) they close in on each other on the way, which is not a
+    // strip to bevel: near lines within JOIN_R of a meeting are left out.
+    const JOIN_R = Math.max(4, 3 * gapMin);
+    const near = new Map(), joins = new Map(), cross = new Map();
+    const lineKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+    segs.forEach((s, si) => {
+      const A = lines[s.li];
+      for (let gx = s.gx - 1; gx <= s.gx + 1; gx++) for (let gy = s.gy - 1; gy <= s.gy + 1; gy++) {
+        const list = grid.get(cellKey(A.sheet, gx, gy));
+        if (!list) continue;
+        for (let k = 0; k < list.length; k++) {
+          const ti = list[k];
+          if (ti <= si) continue;
+          const t = segs[ti], B = lines[t.li];
+          if (A.owner === 'border' && B.owner === 'border') continue;
+          if (Math.min(s.a[0], s.b[0]) - Math.max(t.a[0], t.b[0]) >= gapMin || Math.min(t.a[0], t.b[0]) - Math.max(s.a[0], s.b[0]) >= gapMin
+            || Math.min(s.a[1], s.b[1]) - Math.max(t.a[1], t.b[1]) >= gapMin || Math.min(t.a[1], t.b[1]) - Math.max(s.a[1], s.b[1]) >= gapMin) continue;
+          if (s.li === t.li) {
+            // Along one line, only parts far apart round it count (not the two sides of a pointed tip).
+            const da = Math.abs(s.arc - t.arc), along = A.closed ? Math.min(da, A.len - da) : da;
+            if (along < SAME_PATH_ARC) continue;
+          }
+          const x = crosses(s, t);
+          const d = x ? 0 : Math.min(ptSeg(s.a, t.a, t.b), ptSeg(s.b, t.a, t.b), ptSeg(t.a, s.a, s.b), ptSeg(t.b, s.a, s.b));
+          if (d >= gapMin) continue;
+          const lk = lineKey(s.li, t.li);
+          // A line that stops just short of another is meant to meet it: count its end as a meeting.
+          const ends = [];
+          if (!A.closed && s.i === 0 && ptSeg(s.a, t.a, t.b) < gapMin) ends.push(s.a);
+          if (!A.closed && s.i === A.pts.length - 2 && ptSeg(s.b, t.a, t.b) < gapMin) ends.push(s.b);
+          if (!B.closed && t.i === 0 && ptSeg(t.a, s.a, s.b) < gapMin) ends.push(t.a);
+          if (!B.closed && t.i === B.pts.length - 2 && ptSeg(t.b, s.a, s.b) < gapMin) ends.push(t.b);
+          if (ends.length) (joins.get(lk) || joins.set(lk, []).get(lk)).push(...ends);
+          if (x || d < TOUCH) {
+            (joins.get(lk) || joins.set(lk, []).get(lk)).push(s.a);
+            // Two separate pieces of art (or art and a border line) crossing; a motif's own lines may cross on purpose.
+            // A line that ends on another, just over it, meets it rather than crossing it.
+            const overshoot = (ln, seg, i, other) => !ln.closed && ((i === 0 && ptSeg(seg.a, other.a, other.b) < 2 * TOUCH) || (i === ln.pts.length - 2 && ptSeg(seg.b, other.a, other.b) < 2 * TOUCH));
+            if (x && A.owner !== B.owner && !overshoot(A, s, s.i, t) && !overshoot(B, t, t.i, s)) {
+              const pair = [A.owner, B.owner].sort().join('|');
+              if (!cross.has(pair)) cross.set(pair, { a: A, b: B, at: s.i, line: s.li });
+            }
+            continue;
+          }
+          (near.get(lk) || near.set(lk, []).get(lk)).push({ d, s, t, A, B });
+        }
+      }
+    });
+    // A narrow strip, not just a line ending close to another: at least STRIP mm of both lines
+    // run that close. Inside a closed shape (a letter's stroke, a leaf) the leather stays raised and
+    // is not bevelled, so there the limit is half as much.
+    const STRIP = 2.5;
+    const loopsOf = new Map();
+    lines.forEach((ln) => { if (ln.closed && ln.owner !== 'border') (loopsOf.get(ln.owner) || loopsOf.set(ln.owner, []).get(ln.owner)).push(ln.pts); });
+    const gaps = new Map();
+    near.forEach((cands, lk) => {
+      const J = joins.get(lk) || [];
+      const groups = { open: [], raised: [] };
+      cands.forEach((c) => {
+        if (J.some((j) => Math.hypot(j[0] - c.s.a[0], j[1] - c.s.a[1]) < JOIN_R)) return;
+        const mid = [(c.s.a[0] + c.s.b[0] + c.t.a[0] + c.t.b[0]) / 4, (c.s.a[1] + c.s.b[1] + c.t.a[1] + c.t.b[1]) / 4];
+        const raised = c.A.owner === c.B.owner && c.A.owner !== 'border' && inLoops(mid, loopsOf.get(c.A.owner) || []);
+        if (raised && c.d >= gapMin / 2) return;
+        groups[raised ? 'raised' : 'open'].push(c);
+      });
+      Object.keys(groups).forEach((kind) => {
+        const g = groups[kind];
+        if (!g.length) return;
+        const sa = new Set(g.map((c) => c.s.i)), sb = new Set(g.map((c) => c.t.i));
+        const span = (set, ln) => set.size * (ln.len / Math.max(1, ln.closed ? ln.pts.length : ln.pts.length - 1));
+        if (span(sa, g[0].A) < STRIP || span(sb, g[0].B) < STRIP) return;
+        const best = g.reduce((p, c) => (c.d < p.d ? c : p));
+        const pair = `${best.A.owner === best.B.owner ? best.A.owner : [best.A.owner, best.B.owner].sort().join('|')}|${kind}`;
+        const have = gaps.get(pair);
+        if (!have || best.d < have.d) gaps.set(pair, { d: best.d, a: best.A, b: best.B, at: best.s.i, line: best.s.li, raised: kind === 'raised' });
+      });
+    });
+    const spot = (r) => { const f = lines[r.line].fr[Math.min(r.at, lines[r.line].fr.length - 1)]; return { x: f[0], y: f[1], face: f[2] }; };
+    const who = (ln) => (ln.owner === 'border' ? null : ln.owner);
+    gaps.forEach((g) => out.gap.push(Object.assign({ d: g.d, raised: g.raised, a: g.a.label, b: g.a.owner === g.b.owner ? null : g.b.label, art: who(g.a) || who(g.b) }, spot(g))));
+    cross.forEach((c) => out.cross.push(Object.assign({ a: c.a.label, b: c.b.label, art: who(c.a) || who(c.b) }, spot(c))));
+    out.gap.sort((p, r) => p.x - r.x);
+    out.cross.sort((p, r) => p.x - r.x);
+    return out;
+  }
+
+  function warnings(m, design, cut = cutChecks(m, design)) {
     const { report } = patternArt(m, design);
     const w = [];
+    const mm = (v) => `${Math.round(v * 10) / 10} mm`, at = (x) => `${Math.round(x)} mm from the mouth`;
+    const fixOf = (id) => (id ? { art: id } : 'design');
+    // Checks before cutting, measured on the leather as it will be cut.
+    cut.edge.forEach((e) => w.push({ level: 'warn', text: `Design: "${e.name}" comes within ${mm(e.d)} of the edge, at ${at(e.x)}. The leather turns round the core there and stretches most when it is formed, so keep tooling at least ${EDGE_CLEAR} mm in from the edge.`, fix: fixOf(e.art), spot: e }));
+    cut.gap.forEach((g) => {
+      const where = `at ${at(g.x)}`;
+      const text = g.raised ? `Design: part of "${g.a}" is only ${mm(g.d)} wide ${where}, too thin to stand up once the leather round it is bevelled. Make it bigger, or thicken that part.`
+        : g.b === 'the border line' || g.a === 'the border line' ? `Design: "${g.a === 'the border line' ? g.b : g.a}" comes ${mm(g.d)} from the border line ${where}, too close to bevel between them (your limit is ${mm(cut.minGap)}). Move it in, or make it a little smaller.`
+        : g.b ? `Design: "${g.a}" and "${g.b}" are only ${mm(g.d)} apart ${where}, too close to bevel between them (your limit is ${mm(cut.minGap)}). Move them apart.`
+        : `Design: two cut lines in "${g.a}" are only ${mm(g.d)} apart ${where}, too close to bevel between them (your limit is ${mm(cut.minGap)}). Make it bigger.`;
+      w.push({ level: 'warn', text, fix: fixOf(g.art), spot: g });
+    });
+    cut.cross.forEach((c) => {
+      const other = c.a === 'the border line' ? c.b : c.b === 'the border line' ? c.a : null;
+      const text = other ? `Design: "${other}" crosses the border line at ${at(c.x)}. Cuts that cross weaken the leather where they meet; move it inside the border, or make it smaller.`
+        : `Design: "${c.a}" crosses "${c.b}" at ${at(c.x)}. Cuts that cross weaken the leather where they meet; move one, or let one stop where it meets the other.`;
+      w.push({ level: 'warn', text, fix: fixOf(c.art), spot: c });
+    });
+    cut.metal.forEach((e) => w.push({ level: 'info', text: `Design: "${e.name}" stops ${mm(e.d)} from the ${e.fit}. Leave at least ${METAL_CLEAR} mm, so the edge of the metal doesn't hide or crush the cut.`, fix: fixOf(e.art), spot: e }));
+    cut.stretch.forEach((e) => w.push({ level: 'info', text: `Design: the repeats in "${e.name}" are ${e.k > 1 ? `drawn out to ${Math.round(e.k * 10) / 10} times` : `squeezed to ${Math.round(e.k * 10) / 10} of`} their own length. ${e.best} ${e.best === 1 ? 'repeat keeps' : 'repeats keep'} their shape.`, fix: fixOf(e.art) }));
     // Each check names the art it is about, so Checks can select it on the Design tab.
     const artFix = (name) => { const el = (design.art || []).find((a) => a.name === name); return el ? { art: el.id } : 'design'; };
     report.under.forEach(([a, f]) => w.push({ level: 'warn', text: `Design: "${a}" runs under the ${f}. The metal will cover that part.`, fix: artFix(a) }));
@@ -3907,6 +4117,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       }
     });
 
+    // Checks before cutting: a ring where each problem is, on the face being shown.
+    (o.marks || []).filter((k) => (k.face || 'front') === face).forEach((k) => d.circle(k.x, k.y, ts * 0.9, { layer: 'view', stroke: '#c0392b', w: 3 }));
     if (o.paintHover) o.paintHover.forEach((l) => d.poly(l, { layer: 'view', closed: true, stroke: '#c0392b', w: 1.6, dash: [2, 1.2] }));
     if (o.draft && o.draft.length) {
       d.items.push({ type: 'poly', pts: o.draft, closed: false, layer: 'art', stroke: '#c0392b', w: 1.6 });
@@ -4282,7 +4494,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
   const A = {
     LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, sectionField, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
-    makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
+    makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
@@ -5057,6 +5269,7 @@ ${groups}
     { key: 'printZ', path: 'core.printZ', label: 'Printer build height', unit: 'mm', step: 10, hint: 'The tallest piece your printer makes', section: '3D printer' },
     { key: 'stitchPitch', path: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'From one stitch hole to the next', section: 'Stitching' },
     { key: 'holeD', path: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1, hint: 'Your iron or punch', section: 'Stitching' },
+    { key: 'minGap', path: 'design.minGap', label: 'Closest cut lines', unit: 'mm', step: 0.1, hint: 'The least space your bevellers need between two cuts', section: 'Tooling' },
   ];
   const getPath = (o, path) => path.split('.').reduce((a, k) => (a ? a[k] : undefined), o);
   const setPath = (o, path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
@@ -6681,6 +6894,7 @@ ${fields([
   ['Texture', '<b>Pebble</b>: rounded pebbles of mixed size, like a pebble or seeder stamp. <b>Stipple dots</b>: fine dots. <b>Lines</b>: parallel lines at 45 degrees. <b>Cross-hatch</b>: lines both ways.'],
   ['Texture size', 'How far apart the pebbles or dots are, or the lines. Match it to your stamp.'],
   ['Space round the design', 'Plain leather left between the background and every design line and border line, so there is room for the bevel. 1 mm suits most bevellers.'],
+  ['Closest cut lines', 'The least space you can bevel between two cut lines. Checks flags any design lines closer than this, and raised parts inside a shape (such as a letter\'s stroke) narrower than half of it. Set it to suit your smallest beveller. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Panels to fill', 'The panel numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty to fill every panel. Inside a frame the background stops short of the border; neighbouring panels inside one joined frame are filled as one area.'],
 ])}
 <p>While you drag art, the background is hidden so the drawing keeps up; it comes back when you let go.</p>
@@ -6690,7 +6904,7 @@ ${fields([
   ['Import image', 'A picture, to engrave as a picture or to trace over.'],
   ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
   ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
-  ['Design starters', 'Twelve ready-made designs to start from: Plain, Gothic, Celtic, Norse, Heraldic, Oak and acorn, Renaissance, Military, Geometric, Waves, Dragon scale and Minimal. Each one is shown on your own sword. A starter is a recipe, not a fixed drawing: it divides the leather between your fittings into panels of about the right length, sets the border lines and background, and fits each motif to its panel, so it suits any blade. Pick one, then move, resize or swap anything. It replaces the art, border, panels and background you had; Undo brings them back. Measure the blade first.'],
+  ['Design starters', 'Twelve ready-made designs to start from: Plain, Gothic, Celtic, Norse, Heraldic, Oak and acorn, Renaissance, Military, Geometric, Waves, Dragon scale and Minimal. Each one is shown on your own sword. A starter is a recipe, not a fixed drawing: it divides the leather between your fittings into panels of about the right length, sets the border lines and background, and fits each motif to its panel, so it suits any blade. It only places what can be cut at that size: small lettering is set in single line, a band stops short of the tip where it gets too fine, and a piece with no room is left out. Pick one, then move, resize or swap anything. It replaces the art, border, panels and background you had; Undo brings them back. Measure the blade first.'],
   ['Add a motif', 'Opens a page of pictures: click one to add it. <b>Emblems</b> (heater shield, quatrefoil, cross pattée, lozenge, roundel, fleur-de-lis, eight-point star, triquetra knot, laurel wreath, crossed swords) and <b>Leaves</b> (oak spray, acorn) go in the first empty panel. <b>Bands</b> (running vine, arabesque scroll, knotwork band, ring-chain, rope, chevron band, lozenge chain) and <b>Scales</b> (wave scales, dragon scales) are spread along the longest run of panels between fittings, narrowing with the scabbard; each repeat joins the next exactly.'],
   ['Draw with Claude', 'Only when the app is opened inside Claude. Describe a design, add a reference picture if you have one, and Claude draws it as tooling lines for the panel you choose. See <a href="#g-claude">Using the app inside Claude</a>.'],
 ])}
@@ -6785,7 +6999,22 @@ ${fields([
 font doesn't have, or when a loaded font wasn't kept in the browser.</p>
 <p>With art selected: drag to move it, arrow keys nudge it 1 mm (10 mm with Shift), Delete removes it, Esc lets go of it.</p>
 <p>Checks warns when art runs under a fitting, over a riser, past the edge or near the back stitching. Art placed over
-a leather throat, band or chape goes onto that piece's pattern instead of the main piece.</p>`,
+a leather throat, band or chape goes onto that piece's pattern instead of the main piece.</p>
+<h4>Checks before cutting</h4>
+<p>Before you cut, Checks also looks at the design as it will sit on the leather, and a red ring on the Design tab
+marks each spot. Front and back are checked together, since they are one piece of leather.</p>
+<ul>
+<li><b>Near the edge.</b> Art within 3 mm of the scabbard's edge, where the leather turns round the core and stretches
+most when it is formed.</li>
+<li><b>Lines too close to bevel.</b> Two cut lines closer than <b>Closest cut lines</b>, between two pieces of art, inside
+one, or against the border line. A raised part inside a shape narrower than half that is too thin to stand up. Lines
+less than 0.3 mm apart count as one cut, and a line that stops just short of another counts as meeting it.</li>
+<li><b>Crossing cuts.</b> Two pieces of art whose lines cross, or art over the border line. Lines within one motif
+may cross on purpose, so those are left alone.</li>
+<li><b>Close to the metal.</b> Art that stops within 2 mm of a metal fitting, where its edge can hide or crush the cut.</li>
+<li><b>Stretched repeats.</b> A band whose repeats are drawn out or squeezed by more than a third, with the number of
+repeats that keeps their shape.</li>
+</ul>`,
     },
     {
       id: 'suspension', title: 'Suspension group and tab', group: 'Suspension', views: ['belt'],
@@ -6918,6 +7147,7 @@ ${fields([
   ['Core: spacer sheets and pin diameter', 'The spacer thicknesses you keep and the alignment pins you use.'],
   ['3D printer: bed width, depth and build height', 'The size your printer can make, for the printed core and the fitting bucks.'],
   ['Stitching: spacing and hole size', 'Your usual distance between stitch holes, and the size your iron or punch makes.'],
+  ['Tooling: closest cut lines', 'The least space your bevellers need between two cuts. Checks flags design lines closer than this.'],
   ['Use my workshop settings here', 'Shown when the open project differs from your workshop, for example one made before you set them. It copies yours into this project. Undo takes it back.'],
 ])}
 <h4>This job</h4>
@@ -7835,6 +8065,7 @@ ${fields([
       { p: 'design.bg.style', key: true, label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
       { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
       { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
+      { p: 'design.minGap', label: 'Closest cut lines', unit: 'mm', step: 0.1, hint: 'The least space you can bevel between two cuts. Checks flags anything closer.' },
       { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.bg.on },
       { art: true },
       { paints: true },
@@ -9342,7 +9573,7 @@ ${fields([
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
       case 'leather': return leatherDrawing(true, rasterNow());
-      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null });
+      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null, marks: drag && drag.art && drag.moved ? null : ui.cutMarks });
       default: return SD.elevation(model, ui.selX);
     }
   }
@@ -9485,8 +9716,13 @@ ${fields([
     if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
     if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
+    // The design checks before cutting also ring each spot on the Design tab.
+    const design = model.measured ? SA.warnings(model, project.design) : [];
+    const marks = design.filter((w) => w.spot).map((w) => w.spot);
+    const markKey = JSON.stringify(marks.map((k) => [k.x, k.y, k.face]));
+    if (markKey !== ui.cutMarksKey) { ui.cutMarksKey = markKey; ui.cutMarks = marks; if (ui.view === 'design') draw(); }
     const list = !model.measured ? model.warnings.filter((w) => w.level === 'error')
-      : model.warnings.concat(SA.warnings(model, project.design), extra).sort((a, b) => order[a.level] - order[b.level]);
+      : model.warnings.concat(design, extra).sort((a, b) => order[a.level] - order[b.level]);
     if (!list.length) ul.append(h('li', { class: 'ok' }, 'No problems found with these numbers.'));
     list.forEach((w) => {
       const name = fixName(w.fix);
