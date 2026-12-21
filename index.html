@@ -713,6 +713,27 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const METHODS = { laminate: 'Laser-cut laminate', carved: 'Carved two-shell', printed: '3D-printed sleeve' };
   const FITTING_TYPES = { throat: 'Throat (locket)', chape: 'Chape', band: 'Band or suspension mount' };
   const FITTING_MATERIALS = { metal: 'Metal, made by the jeweller', leather: 'Leather, stitched over the scabbard' };
+  // Where the design is tooled: on the flat leather, or on the wrapped scabbard from a paper wrap.
+  const TOOLED = { flat: 'Flat, before wrapping', scabbard: 'On the scabbard, after wrapping', each: 'Choose for each part' };
+  const TOOLED_PART = { flat: 'Flat, before wrapping', scabbard: 'On the scabbard' };
+  /* Is this part tooled on the scabbard? part: 'border', 'bg' or a piece of art. Pictures are engraved flat. */
+  function onScabbard(design, part) {
+    const how = (design || {}).tooled;
+    if (part && part.kind === 'image') return false;
+    if (how === 'scabbard') return true;
+    if (how !== 'each') return false;
+    const own = part === 'border' ? (design.border || {}).tooled : part === 'bg' ? (design.bg || {}).tooled : (part || {}).tooled;
+    return own === 'scabbard';
+  }
+  /* What is tooled where, by name: { flat, scabbard }. */
+  function toolPlan(design) {
+    const d = design || {}, out = { flat: [], scabbard: [] };
+    const add = (part, name) => out[onScabbard(d, part) ? 'scabbard' : 'flat'].push(name);
+    if (d.border && d.border.on) add('border', 'the border lines');
+    (d.art || []).forEach((el) => { if (!el.hidden && !(el.kind === 'image' && el.ref)) add(el, `"${el.name}"`); });
+    if (d.bg && d.bg.on) add('bg', 'the background');
+    return out;
+  }
   const BORDER_FRAMES = { each: 'Each panel on its own', joined: 'Neighbouring panels as one' };
   /* Shaped ends, for metal fittings, leather pieces and panel frames. g(v) says how far an end reaches at v round
    * the scabbard (0 front centre, 1 at each edge, 2 back centre): 1 reaches the full length, 0 is set back by the
@@ -818,12 +839,14 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         tipExtra: 10,
       },
       design: {
+        // tooled: TOOLED; border.tooled, bg.tooled and each piece of art's own tooled count only when it is 'each'.
+        tooled: 'flat',
         // ends: the shape of each panel's ends (EDGE_SHAPES); next to a shaped fitting the panel follows the metal instead.
-        border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each', ends: 'straight', endDepth: 10 },
+        border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each', ends: 'straight', endDepth: 10, tooled: 'scabbard' },
         dividers: '320, 560',
         minGap: 1.5, // the least space you can bevel between two cuts (Checks before cutting)
         color: 'tan',
-        bg: { on: false, style: 'pebble', size: 1.6, clear: 1, panels: '' },
+        bg: { on: false, style: 'pebble', size: 1.6, clear: 1, panels: '', tooled: 'flat' },
         art: [],
         fonts: [],
         // Dyes, paints and gilt for this design; fills say which panel field or shape each colours.
@@ -1235,6 +1258,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const takeupTotal = risers.reduce((s, r) => s + r.takeup, 0);
     const wrap = (z) => per(z) + (widen && risers.length ? 2 * Math.PI * lift(z - z0) : 0) + Math.PI * tl;
     const fitW = (z) => wrap(z) * (1 - stretch / 100);
+    // Round the outside of the wrapped leather, before any finish: what a paper wrap has to go round.
+    const outside = (z) => per(z) + 2 * Math.PI * (lift(z - z0) + tl);
     const seamSide = le.seam === 'flange' ? Math.max(0, num(le.flange, 6)) : 0;
     const trim = Math.max(0, num(le.trim, 0));
     const clampZ = (z) => clamp(z, z0, capStart);
@@ -1247,6 +1272,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     // A leather piece wraps the finished scabbard: core + leather + finish, then its own mid-thickness.
     const pieceWrap = (f, x) => per(clampZ(x + z0)) + 2 * Math.PI * (tl + fin) + Math.PI * f.t;
     const pieceFit = (f, x) => pieceWrap(f, x) * (1 - stretch / 100);
+    const pieceOutside = (f, x) => pieceWrap(f, x) + Math.PI * f.t;
     const addOf = (f) => (f.under ? tl + fin : 0) + fitClear;
     const edge = (f, z) => {
       const W = 2 * ho(z), T = to(z), a = addOf(f);
@@ -1413,7 +1439,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return {
       p, st, L, z0, n, laminate, printed, rail, lin,
       fittings, pieces, allFittings, fittingData, fitEdge, recess, fitClear, hoRaw, toRaw,
-      risers, lift, u, takeupTotal, widen, pieceWrap, pieceFit,
+      risers, lift, u, takeupTotal, widen, pieceWrap, pieceFit, outside, pieceOutside,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
       S, combo, tMax,
       bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, seamSide, trim, clampZ,
@@ -1424,7 +1450,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const G = {
     SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, EDGE_G, edgeG, arcFrac, RISER_KINDS, defaultProject, compute, riserProfile,
     perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
-    sortStations, interp, parseList, clamp, num, BORDER_FRAMES,
+    sortStations, interp, parseList, clamp, num, BORDER_FRAMES, TOOLED, TOOLED_PART, onScabbard, toolPlan,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = G;
   else root.SG = G;
@@ -1620,6 +1646,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     if (o.art) {
       if (o.art.image) d.items.push(Object.assign({ type: 'image', layer: 'raster' }, o.art.image));
       o.art.lines.forEach((l) => d.poly(l.pts, { layer: 'art', closed: l.closed }));
+      (o.art.later || []).forEach((l) => d.poly(l.pts, { layer: 'view', closed: l.closed, dash: [2, 1.5], stroke: '#a58fa5' }));
       if (o.art.bg) bgItems(d, o.art.bg, (x, y) => [x, y]);
     }
 
@@ -3602,7 +3629,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   function patternArt(m, design) {
     useFonts(design);
     const mp = mapper(m), le = m.p.leather;
-    const lines = panelLines(m, design).map((l) => ({ closed: l.closed, pts: l.pts }));
+    // scab: tooled on the scabbard, so it goes on the paper wrap and not on the leather.
+    const bScab = G.onScabbard(design, 'border');
+    const lines = panelLines(m, design).map((l) => ({ closed: l.closed, pts: l.pts, scab: bScab }));
     const report = { under: new Map(), off: new Set(), seam: new Set(), riser: new Map() };
     // Art inside a leather piece goes on that piece's pattern instead, scaled to its wider wrap.
     const pieceArt = new Map();
@@ -3610,12 +3639,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const off = num(le.stitchOffset, 3);
     (design.art || []).forEach((el) => {
       if (el.kind === 'image' || el.hidden) return;
-      const face = el.face === 'back' ? 'back' : 'front';
+      const face = el.face === 'back' ? 'back' : 'front', scab = G.onScabbard(design, el);
       elementPaths(el, m).forEach((path) => {
         const pts = densify(path.pts, path.closed, 1);
         let run = [], split = false, prevSign = 0, runPiece = null;
         const target = () => (runPiece ? (pieceArt.get(runPiece.i) || pieceArt.set(runPiece.i, []).get(runPiece.i)) : lines);
-        const flush = () => { if (run.length > 1) target().push({ closed: false, pts: run }); run = []; };
+        const flush = () => { if (run.length > 1) target().push({ closed: false, pts: run, scab }); run = []; };
         pts.forEach(([x, y]) => {
           const inside = x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002;
           if (!inside) { report.off.add(el.name); split = true; flush(); prevSign = 0; return; }
@@ -3638,7 +3667,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
           }
           run.push(pp);
         });
-        if (!split && path.closed && run.length > 2) { run.pop(); target().push({ closed: true, pts: run }); run = []; } else flush();
+        if (!split && path.closed && run.length > 2) { run.pop(); target().push({ closed: true, pts: run, scab }); run = []; } else flush();
       });
     });
     return { lines, report, pieceArt };
@@ -3651,6 +3680,75 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
    *   f(x, y) = min(distance to the nearest design line, distance in from the border) - space
    * with f < 0 inside closed shapes; the area is where f > 0, traced as outlines, and
    * each texture mark is placed only where it fits wholly inside (f >= its radius). */
+  /* ---------- the paper wrap ----------
+   * Full-size paper for the parts tooled on the finished scabbard: one piece for each open stretch of leather (and
+   * each leather piece) that has something to trace. Round the scabbard it is the outside of the wrapped leather,
+   * so its long edges meet at the back seam. Paper bends but does not stretch: it lies straight down the front, and
+   * where it folds round a tapering edge the back part turns by twice that edge's angle, as a folded sheet does. */
+  function paperSections(m, design) {
+    const plan = G.toolPlan(design);
+    if (!plan.scabbard.length) return [];
+    const mp = mapper(m), { lines, pieceArt } = patternArt(m, design);
+    const bg = G.onScabbard(design, 'bg') ? background(m, design) : null;
+    const make = (S, ea, eb, name, outside, flatW, src, area) => {
+      const x0 = S[0], x1 = S[1], Q = (x) => outside(x) / 4;
+      const turn = (x) => { const a = Math.max(x0, x - 5), b = Math.min(x1, x + 5); return b - a > 1 ? 2 * Math.atan((Q(b) - Q(a)) / (b - a)) : 0; };
+      const at = (x, v, s) => {
+        const q = Q(x);
+        if (v <= 1) return [x, s * v * q];
+        const r = (v - 1) * q, t = turn(x);
+        return [x - r * Math.sin(t), s * (q + r * Math.cos(t))];
+      };
+      const map = ([x, py]) => at(x, Math.abs(py) / (flatW(x) / 4), py < 0 ? -1 : 1);
+      const keep = ([x, py]) => { const v = Math.abs(py) / (flatW(x) / 4); return x >= ea(v) - 1e-6 && x <= eb(v) + 1e-6; };
+      const clip = (l) => {
+        const got = runs(l.pts, keep, l.closed);
+        if (l.closed && got.length === 1 && got[0].length === l.pts.length + 1 && l.pts.every(keep)) return [{ closed: true, pts: l.pts.map(map) }];
+        return got.map((pts) => ({ closed: false, pts: pts.map(map) }));
+      };
+      const art = src.filter((l) => l.scab).flatMap(clip), ground = (area || []).filter((l) => l.pts.every(keep)).map((l) => ({ closed: true, pts: l.pts.map(map) }));
+      if (!art.length && !ground.length) return null;
+      const loop = spanLoop(S, ea, eb, (x) => flatW(x) / 2, (x, py) => Math.abs(py) / (flatW(x) / 4)).map(map);
+      return { name, x0, x1, loop, art, ground, at, outside, ea, eb };
+    };
+    const flat = (x) => 4 * mp.quarter(x);
+    const out = freeSpans(m).map((S, i) => {
+      const [ea, eb] = spanEnds(m, S);
+      return make(S, ea, eb, sectionName(m, i), (x) => m.outside(m.clampZ(x + m.z0)), flat, lines, bg && bg.area);
+    });
+    (m.pieces || []).forEach((f) => out.push(make([f.x0, f.x1], (v) => m.fitEdge(f, 'top', v), (v) => m.fitEdge(f, 'bottom', v),
+      `${f.name}, leather piece (${Math.round(f.x0)} to ${Math.round(f.x1)} mm)`, (x) => m.pieceOutside(f, x), (x) => m.pieceFit(f, x), pieceArt.get(f.i) || [], null)));
+    return out.filter(Boolean).sort((a, b) => a.x0 - b.x0);
+  }
+  /* The paper wrap as a drawing, each piece at its own place from the mouth where there is room. */
+  function paperWrap(m, design) {
+    const d = new D.Drawing(), secs = paperSections(m, design);
+    const mm = (v) => (Math.round(v * 10) / 10).toFixed(1);
+    let end = -Infinity;
+    secs.forEach((s, i) => {
+      const xs = s.loop.map((p) => p[0]), dx = Math.max(0, end + 8 - Math.min(...xs));
+      const mv = (pts) => pts.map(([x, y]) => [x + dx, y]);
+      end = Math.max(...xs) + dx;
+      d.poly(mv(s.loop), { layer: 'cut', closed: true });
+      // Front centre and the two scabbard edges, to line the paper up by.
+      const along = (v, sg) => { const a = s.ea(v), b = s.eb(v), n = Math.max(2, Math.ceil((b - a) / 4)); return Array.from({ length: n + 1 }, (_, k) => s.at(a + ((b - a) * k) / n, v, sg)); };
+      d.poly(mv(along(0, 1)), { layer: 'mark', dash: [8, 2, 1, 2] });
+      [1, -1].forEach((sg) => d.poly(mv(along(1, sg)), { layer: 'mark', dash: [2, 2] }));
+      for (let x = Math.ceil(s.ea(0) / 50) * 50; x <= s.eb(0); x += 50) d.line(x + dx, -2, x + dx, 2, { layer: 'mark' });
+      s.ground.forEach((l) => d.poly(mv(l.pts), { layer: 'bg', closed: true }));
+      s.art.forEach((l) => d.poly(mv(l.pts), { layer: 'art', closed: l.closed }));
+      const h = Math.max(...s.loop.map((p) => p[1])), a = s.ea(2), b = s.eb(2);
+      d.text(s.x0 + dx, -h - 7.5, `${i + 1}. ${s.name}`, { size: 3.2, bold: true });
+      d.text(s.x0 + dx, -h - 3, `Round the leather: ${mm(s.outside(a))} mm at the mouth end, ${mm(s.outside(b))} mm at the tip end`, { size: 2.6 });
+      // On the paper itself, by the back seam, so a cut piece can still be told apart and turned the right way.
+      const room = s.x1 - s.x0, lab = `${i + 1}  < mouth end`;
+      if (room > D.textWidth(lab, 2.4) + 4) { const p = s.at(a + 3, 2, 1); d.text(p[0] + dx, p[1] - 2.5, lab, { size: 2.4 }); }
+    });
+    if (!secs.length) d.text(0, 0, 'Nothing to trace: no border or art tooled on the scabbard falls on open leather.', { size: 12, layer: 'view', fill: '#6b6b6b' });
+    d.meta = { sections: secs.length };
+    return d;
+  }
+
   const BG_STYLES = { pebble: 'Pebble', dots: 'Stipple dots', lines: 'Lines', cross: 'Cross-hatch' };
   let bgCache = { key: null, val: null };
   function bgPanels(m, design) {
@@ -4218,7 +4316,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const artFix = (name) => { const el = (design.art || []).find((a) => a.name === name); return el ? { art: el.id } : 'design'; };
     report.under.forEach(([a, f]) => w.push({ level: 'warn', text: `Design: "${a}" runs under the ${f}. The metal will cover that part.`, fix: artFix(a) }));
     report.seam.forEach((a) => w.push({ level: 'warn', text: `Design: "${a}" comes within 3 mm of the back stitching.`, fix: artFix(a) }));
-    report.riser.forEach(([a, at]) => w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. Tooling there will be lost when the leather is worked down.`, fix: artFix(a) }));
+    report.riser.forEach(([a, at]) => {
+      const el = (design.art || []).find((e) => e.name === a), scab = el && G.onScabbard(design, el);
+      w.push({ level: 'warn', text: `Design: "${a}" runs over the riser at ${at} mm. ${scab ? 'The paper wrap stops at each side of a riser, so that part is left off it.' : 'Tooling there will be lost when the leather is worked down.'}`, fix: artFix(a) });
+    });
+    // Tooling on the scabbard: the core is the bench, and its faces are thin over the blade channel.
+    const plan = G.toolPlan(design), face = Math.min(num(m.p.core.faceT, 3), num(m.p.core.faceMin, 3));
+    if (plan.scabbard.length && face < 5) w.push({ level: 'info', text: `Design: ${plan.scabbard.length > 2 ? 'part of the design is' : `${plan.scabbard.join(' and ')} ${plan.scabbard.length > 1 || plan.scabbard[0].endsWith('lines') ? 'are' : 'is'}`} tooled on the scabbard. The core's faces are down to ${mm(face)} over the blade channel, so keep a wooden blank in the channel and use light blows.${plan.scabbard.includes('the background') ? ' Matting a background takes many blows: tool it flat if you can.' : ''}`, fix: 'design.tooled' });
     report.off.forEach((a) => w.push({ level: 'info', text: `Design: part of "${a}" is past the edge of the scabbard, so it is left off the pattern.`, fix: artFix(a) }));
     const bgOn = design.bg && design.bg.on;
     if (bgOn) {
@@ -4742,7 +4846,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const A = {
     LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
-    patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
+    patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.SA = A;
@@ -5939,6 +6043,7 @@ ${groups}
     const method = p.core.method;
     const core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved;
     const metal = m ? m.fittings.length > 0 : true, pieces = m ? (m.pieces || []).length > 0 : false, risers = m ? (m.risers || []).length > 0 : false;
+    const plan = G.toolPlan(p.design);
     const steps = (metal ? STEP_SETS.early : STEP_SETS.early.slice(1)).concat(core);
     if (risers) steps.push('Mark the riser lines on the core and glue the risers round it; let them set hard');
     STEP_SETS.leather.forEach((t) => {
@@ -5946,6 +6051,15 @@ ${groups}
       else if (t.startsWith('Fit the throat')) {
         if (pieces) steps.push('Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges');
         if (metal) steps.push('Fit the metal fittings');
+      } else if (t.startsWith('Engrave or trace')) {
+        if (plan.flat.length || !plan.scabbard.length) steps.push('Engrave or trace the design (ART layer); tool and carve it flat');
+      } else if (t.startsWith('Tool and carve')) {
+        if (plan.flat.length) steps.push('While it is still damp, sharpen any cuts and bevels that softened in the wrapping');
+        if (plan.scabbard.length) {
+          if (metal) steps.push('Try the metal fittings on and mark their edges');
+          steps.push(`Tape on the paper wrap and trace ${plan.scabbard.length > 3 ? 'the design' : plan.scabbard.join(', ').replace(/, ([^,]*)$/, ' and $1')}`, 'Put a wooden blank in the blade channel; tool the traced lines while the leather is damp');
+        }
+        steps.push('Let it dry on the core');
       } else if (t === 'Dye and finish' && ((p.design || {}).fills || []).length) steps.push('Dye, paint and gild by the paint map (test each colour on an offcut first); then finish');
       else steps.push(t);
     });
@@ -7118,6 +7232,30 @@ unrolls it onto the flat leather pattern for you, so art near the edges is sprea
 back to what you drew once it is wrapped.</p>
 ${fig('unroll', 'A roundel drawn on the front view, and the same roundel on the leather pattern. The tool does the unrolling.')}
 ${fig('panels', 'The example\'s front view: the fittings and a divider split the face into numbered panels (grey dashed, for planning only), and a tooled border frames each one.')}
+<h4>Tooled flat, or on the scabbard</h4>
+<p>There are two good ways to do the tooling, and most fine work uses both. <b>Flat</b>, on the bench before wrapping, suits
+deep carving, bevelling, backgrounds and heavy stamping; the wrapping then softens and stretches it a little. <b>On the
+scabbard</b>, with the damp leather already stitched or held round the core, suits border lines, lettering and light
+stamps: nothing moves afterwards, so the lines stay crisp and meet the metal exactly where you put them.</p>
+<p>Whatever you tool on the scabbard comes off the leather pattern and goes on the <b>paper wrap</b>: full-size paper, sized
+to the outside of the wrapped leather, to tape on and trace through. Don't use the leather pattern for this. It is cut
+narrower, so the leather can stretch, and the design would come out too small.</p>
+${fig('wrap', 'The paper wrap goes round the finished leather. Its front centre line runs down the front, and its long edges meet at the back seam.')}
+<ol>
+  <li>Print the paper wrap at 100% from <b>Export</b> on the Leather pattern or Design tab. There is one piece for each stretch between the fittings.</li>
+  <li>Measure round the wrapped leather and compare it with the size printed above each piece. Then cut the piece out.</li>
+  <li>Tape it on with the front centre line down the front and the end marked "mouth end" towards the mouth.</li>
+  <li>Trace the magenta lines through onto damp leather with a stylus, and take the paper off.</li>
+  <li>Put a wooden blank in the blade channel and tool with light blows. The core's faces are thin over the channel.</li>
+</ol>
+<p>The border's inset is measured on the flat leather. On the scabbard it comes out slightly larger, as it does when the
+leather is stretched on, so the finished look is the same either way.</p>
+${fields([
+  ['Where the design is tooled', '<b>Flat, before wrapping</b> puts the whole design on the leather pattern. <b>On the scabbard, after wrapping</b> puts it all on the paper wrap. <b>Choose for each part</b> lets you set the border, the background and each piece of art. Pictures are always on the leather pattern, because they are engraved flat.'],
+  ['Border tooled', 'Shown with <b>Choose for each part</b>. Border lines start on the scabbard, because an uneven stretch shows most in a long straight line.'],
+  ['Background tooled', 'Shown with <b>Choose for each part</b>. A background starts flat, because matting takes many blows. On the paper wrap it shows as an outline only.'],
+])}
+<h4>Borders and panels</h4>
 ${fields([
   ['Border lines along the edges', 'Tooled lines running along both edges of the face.'],
   ['Border in from the edge', 'How far the border sits from the scabbard edge, measured on the leather round the curve.'],
@@ -7166,6 +7304,7 @@ ${fields([
   ['Turn', 'Rotation in degrees.'],
   ['Face', 'Front or back of the scabbard. <b>Front</b> and <b>Back</b> in the tab\'s bar choose which face you\'re looking at.'],
   ['Mirror', 'Flips it left to right.'],
+  ['Tooled', 'Shown when <b>Where the design is tooled</b> is set to <b>Choose for each part</b>. Flat puts this piece on the leather pattern; on the scabbard puts it on the paper wrap.'],
   ['Smooth into curves', 'Drawn lines only. Turns the corners into smooth curves.'],
   ['Tracing reference only', 'Pictures only. Shows the picture to draw over but leaves it out of every file.'],
   ['Trace into lines', 'Pictures only. Turns the dark parts of the picture into outlines you can tool or carve, on this computer. See <b>Tracing a picture</b> below.'],
@@ -7374,6 +7513,8 @@ ${fields([
   ['Design (magenta)', 'The unrolled art, to engrave lightly or trace.'],
   ['Background (orange)', 'Shown when the tooled background is on: the outline of the background area and its texture. Untick it to see the design lines on their own.'],
 ])}
+<p>When part of the design is tooled on the scabbard, <b>Leather</b> and <b>Paper wrap</b> in the bar switch between the two
+patterns. On the leather pattern those parts show as pale dashed lines, on screen only.</p>
 <p>The pattern bulges where it crosses a riser, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
     },
     {
@@ -7452,6 +7593,7 @@ ${fields([
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
   ['Job sheet', 'Sizes, materials, fittings, a step checklist and a calibration record for the bench.'],
   ['Leather pattern', 'PDF to print and trace, or SVG and DXF for the laser. <b>Include the design</b> adds the art on its own layer.'],
+  ['Paper wrap', 'Shown when part of the design is tooled on the scabbard. Full-size paper to tape round the wrapped leather and trace through, as a PDF to print or an SVG.'],
   ['Design', 'A scaled sheet of the front and back, in colour, for the customer to approve. Once areas are coloured, <b>Paint map PDF</b> shows both faces with every coloured area numbered, and a key giving each number\'s colour, kind, place and area on the leather, with a total for each colour. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
   ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF.'],
   ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
@@ -8013,6 +8155,26 @@ ${fields([
     return svg(W, H, 'The five panel and fitting end shapes, and a pointed throat with pointed panels', b);
   };
 
+  FIG.wrap = () => {
+    const A = root.SA, { m, p } = project((q) => { q.design.tooled = 'scabbard'; q.design.dividers = ''; q.design.border.on = true; });
+    const el = A.motifElement('roundel'); el.x = 122; el.y = 0; el.scale = 0.8; p.design.art = [el];
+    const W = 680, H = 300, b = [], S = A.paperSections(m, p.design)[0], d = A.paperWrap(m, p.design), s = 1.35, tx = 330 - S.x0 * s, ty = 150;
+    // Left: a schematic section, paper round the leather, its edges meeting at the back.
+    const cx = 130, cy = 140, ring = (a, c, o) => path(`M ${cx - a} ${cy} A ${a} ${c} 0 1 1 ${cx + a} ${cy} A ${a} ${c} 0 1 1 ${cx - a} ${cy} Z`, o);
+    b.push(ring(92, 32, { fill: '#a8703f', stroke: INK }), ring(78, 20, { fill: '#e3cfa4', stroke: INK }), ring(58, 6, { fill: '#ffffff', stroke: INK }));
+    b.push(ring(98, 38, { stroke: '#d23b2f', w: 2.4 }), line([[cx, cy + 34], [cx, cy + 43]], { stroke: '#ffffff', w: 3 }));
+    b.push(lead(cx - 60, cy - 30, 62, 70, 'Paper', 't'), lead(cx + 40, cy - 25, 186, 70, 'Leather', 't'));
+    b.push(lead(cx, cy + 39, cx, 222, 'Edges meet at the back seam', 'b'));
+    b.push(text(cx, 268, 'Taped round (schematic)', { a: 'middle', size: 11.5, bold: true }));
+    // Right: the first piece of the example's own paper wrap.
+    const inPiece = (it) => it.type !== 'text' && (it.pts || [[it.x, it.y]]).every(([x]) => x < S.x1 + 4);
+    b.push(embed(d, { s, tx, ty, keep: inPiece }));
+    const tr = S.art.flatMap((l) => l.pts).filter((t) => t[1] < 0).reduce((a, t) => (Math.abs(t[0] - 165) - t[1] * -0.01 < Math.abs(a[0] - 165) - a[1] * -0.01 ? t : a));
+    const X = (x) => tx + x * s, q = S.outside((S.x0 + S.x1) / 2) / 4;
+    b.push(lead(X(150), ty, 580, 128, 'Front centre', 'r'), lead(X(178), ty + q * s, 580, 190, 'Scabbard edge', 'r'), lead(X(tr[0]), ty + tr[1] * s, 580, 66, 'Lines to trace', 'r'));
+    b.push(text(X((S.x0 + S.x1) / 2), 268, 'One piece of the paper wrap, laid flat', { a: 'middle', size: 11.5, bold: true }));
+    return svg(W, H, 'A paper wrap taped round the leather, and one piece of it laid flat with its lines named', b);
+  };
   FIG.unroll = () => {
     const A = root.SA, { m, p } = project((q) => { q.design.dividers = ''; });
     const el = A.motifElement('roundel'); el.x = 470; el.y = 0; el.scale = 0.75; p.design.art = [el];
@@ -8331,6 +8493,7 @@ ${fields([
       { p: 'leather.tipExtra', label: 'Extra past the tip', unit: 'mm', step: 1 },
     ] },
     { title: 'Design', views: ['design', '3d'], note: 'tooling and art', fields: [
+      { p: 'design.tooled', key: true, label: 'Where the design is tooled', type: 'select', options: SG.TOOLED, hint: 'Parts tooled on the scabbard come off the leather pattern and go on a full-size paper wrap to trace through' },
       { p: 'design.border.on', key: true, label: 'Border lines along the edges', type: 'check' },
       { p: 'design.border.inset', label: 'Border in from the edge', unit: 'mm', step: 0.5, hint: 'Measured on the leather, round the curve', when: (p) => p.design.border.on },
       { p: 'design.border.second', label: 'Second border line', type: 'check', when: (p) => p.design.border.on },
@@ -8339,10 +8502,12 @@ ${fields([
       { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
       { p: 'design.border.ends', label: 'Panel ends', type: 'select', options: SG.EDGE_SHAPES, hint: 'Next to a shaped fitting a panel follows the metal instead.' },
       { p: 'design.border.endDepth', label: 'Panel end depth', unit: 'mm', step: 1, hint: 'From the tip of the end to its corners', when: (p) => (p.design.border.ends || 'straight') !== 'straight' },
+      { p: 'design.border.tooled', key: true, label: 'Border tooled', type: 'select', options: SG.TOOLED_PART, when: (p) => p.design.border.on && p.design.tooled === 'each' },
       { p: 'design.dividers', key: true, label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
       { p: 'design.color', key: true, label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
       { p: 'design.bg.on', key: true, label: 'Tooled background', type: 'check' },
       { p: 'design.bg.style', key: true, label: 'Texture', type: 'select', options: SA.BG_STYLES, when: (p) => p.design.bg.on },
+      { p: 'design.bg.tooled', key: true, label: 'Background tooled', type: 'select', options: SG.TOOLED_PART, when: (p) => p.design.bg.on && p.design.tooled === 'each' },
       { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
       { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
       { p: 'design.minGap', label: 'Closest cut lines', unit: 'mm', step: 0.1, hint: 'The least space you can bevel between two cuts. Checks flags anything closer.' },
@@ -9469,7 +9634,7 @@ ${fields([
       art.forEach((el) => {
         const sel = el.id === ui.sel;
         const head = h('button', { type: 'button', class: 'art-head', 'aria-expanded': sel ? 'true' : 'false', onclick: () => selectArt(sel ? null : el.id, { show: !sel }) },
-          h('span', { class: 'nm' }, el.name), h('span', { class: 'face' }, `${el.face === 'back' ? 'back' : 'front'}${el.kind === 'image' ? (el.ref ? ', reference' : ', picture') : el.kind === 'text' ? ', lettering' : ''}`));
+          h('span', { class: 'nm' }, el.name), h('span', { class: 'face' }, `${el.face === 'back' ? 'back' : 'front'}${el.kind === 'image' ? (el.ref ? ', reference' : ', picture') : el.kind === 'text' ? ', lettering' : ''}${project.design.tooled === 'each' && SG.onScabbard(project.design, el) ? ', on the scabbard' : ''}`));
         const row = h('div', { class: 'art-row' + (sel ? ' sel' : '') }, head);
         if (sel) row.append(artProps(el));
         wrap.append(row);
@@ -9489,6 +9654,8 @@ ${fields([
     const nativeW = () => SA.shapeBox(el).w || 1;
     const face = h('select', { 'aria-label': `Face for ${el.name}`, onchange: (e) => { el.face = e.target.value; ui.face = el.face; update(); artRedraw(); } }, h('option', { value: 'front' }, 'Front'), h('option', { value: 'back' }, 'Back'));
     face.value = el.face === 'back' ? 'back' : 'front';
+    const tooled = project.design.tooled === 'each' && el.kind !== 'image' ? h('select', { 'aria-label': `Where ${el.name} is tooled`, onchange: (e) => { el.tooled = e.target.value; update(); artRedraw(); } }, Object.entries(SG.TOOLED_PART).map(([k, v]) => h('option', { value: k }, v))) : null;
+    if (tooled) tooled.value = el.tooled === 'scabbard' ? 'scabbard' : 'flat';
     const P = SA.panels(model, project.design);
     const b0 = SA.bboxOf(SA.elementPaths(el, model));
     const inP = (x) => Math.max(0, P.findIndex((pp) => x <= pp.x1 + 2));
@@ -9527,6 +9694,7 @@ ${fields([
           : num('Width', 'mm', () => nativeW() * el.scale, (v) => { if (v > 0) el.scale = v / nativeW(); }, 0.5),
         num('Turn', '°', () => el.rot || 0, (v) => { el.rot = v; }, 5)),
       h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Face'), face, chk('mirror', 'Mirror')),
+      tooled ? h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Tooled'), tooled) : null,
       el.kind === 'text' ? textProps(el, num) : null,
       el.kind === 'drawn' ? h('div', { class: 'fit-checks' }, chk('smooth', 'Smooth into curves')) : null,
       el.kind === 'image' ? h('div', { class: 'fit-checks' }, chk('ref', 'Tracing reference only (not exported)')) : null,
@@ -9821,7 +9989,11 @@ ${fields([
         cb.checked = !ui.hidden[k];
         return h('label', { class: 'tog' }, cb, h('span', { class: 'swatch', style: `background:${col}` }), label);
       };
-      tb.append(tog('cut', 'Cut line', '#ff0000'), tog('fit', 'Exact fit line', '#0000ff'), tog('stitch', 'Stitch holes', '#00c000'), tog('mark', 'Marks and labels', '#2a2a2a'), tog('art', 'Design', '#ff00ff'), ...(project.design.bg && project.design.bg.on ? [tog('bg', 'Background', '#ff8000')] : []),
+      const onWrap = ui.wrapView && hasWrap();
+      const which = hasWrap() ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Pattern to show' }, [[false, 'Leather'], [true, 'Paper wrap']].map(([v, label]) =>
+        h('button', { type: 'button', 'aria-pressed': onWrap === v ? 'true' : 'false', onclick: () => { ui.wrapView = v; ui.fitNext = true; render(); } }, label))) : null;
+      if (onWrap) tb.append(which, h('span', { class: 'note' }, 'Cut out each piece and tape it round the wrapped scabbard with its edges meeting at the back seam, then trace through it.'), h('span', { class: 'spacer' }), fitBtn());
+      else tb.append(...(which ? [which] : []), tog('cut', 'Cut line', '#ff0000'), tog('fit', 'Exact fit line', '#0000ff'), tog('stitch', 'Stitch holes', '#00c000'), tog('mark', 'Marks and labels', '#2a2a2a'), tog('art', 'Design', '#ff00ff'), ...(project.design.bg && project.design.bg.on ? [tog('bg', 'Background', '#ff8000')] : []),
         h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'belt') {
       const pl = project.belt.on ? SL.beltPlan(model, project.belt) : null;
@@ -9852,7 +10024,7 @@ ${fields([
         if (model.printed) return SD.printedLayout(model, SM.printSegments(model));
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
-      case 'leather': return leatherDrawing(true, rasterNow());
+      case 'leather': return ui.wrapView && hasWrap() ? SA.paperWrap(model, project.design) : leatherDrawing(true, rasterNow());
       case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null, marks: drag && drag.art && drag.moved ? null : ui.cutMarks });
       default: return SD.elevation(model, ui.selX);
     }
@@ -9925,7 +10097,7 @@ ${fields([
     svg.style.display = '';
     numbersView.hidden = true;
     const d = currentDrawing();
-    content.innerHTML = SX.screenSVG(d, ui.view === 'leather' ? Object.assign({}, ui.hidden, { raster: ui.hidden.art }) : {});
+    content.innerHTML = SX.screenSVG(d, ui.view === 'leather' && !(ui.wrapView && hasWrap()) ? Object.assign({}, ui.hidden, { raster: ui.hidden.art }) : {});
     if (ui.fitNext || !ui.vb) { fitTo(d.bbox(ui.view === 'section' ? 6 : 15)); ui.fitNext = false; }
     $('#legend').textContent = ui.view === 'photo'
       ? 'Blue: scale points  ·  Amber: blade axis  ·  Red: measured outline'
@@ -9937,8 +10109,10 @@ ${fields([
         : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes')
       : ui.view === 'fittings'
       ? 'Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline'
+      : ui.view === 'leather' && ui.wrapView && hasWrap()
+      ? `Red cut  ·  Magenta lines to trace${SG.onScabbard(project.design, 'bg') && project.design.bg.on ? '  ·  Orange edge of the background' : ''}  ·  Black dashed: front centre and the two scabbard edges`
       : ui.view === 'leather'
-      ? `Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only${model.pieces.length || model.risers.length ? '  ·  Leather pieces and riser strips are below the main piece' : ''}`
+      ? `Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only${model.pieces.length || model.risers.length ? '  ·  Leather pieces and riser strips are below the main piece' : ''}${hasWrap() ? '  ·  Pale dashed: tooled on the scabbard, not in the files' : ''}`
       : ui.view === 'core'
       ? 'Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only'
       : 'Steel blade  ·  Wood core  ·  Leather  ·  Dashed: blade channel';
@@ -10141,13 +10315,17 @@ ${fields([
     patternRaster().then(() => { if (ui.view === 'leather') draw(); });
     return null;
   }
+  /* Is there a paper wrap: is anything on show tooled on the wrapped scabbard? */
+  const hasWrap = () => SG.toolPlan(project.design).scabbard.length > 0;
   function leatherDrawing(withDesign, raster) {
     const o = {};
     let pieceArt = null;
     if (withDesign) {
       const pa = SA.patternArt(model, project.design);
-      o.art = { lines: pa.lines, bg: SA.background(model, project.design) };
-      pieceArt = pa.pieceArt;
+      // What is tooled on the scabbard is on the paper wrap: here it shows on screen only.
+      const flat = (l) => !l.scab;
+      o.art = { lines: pa.lines.filter(flat), later: pa.lines.filter((l) => l.scab), bg: SG.onScabbard(project.design, 'bg') ? null : SA.background(model, project.design) };
+      pieceArt = new Map([...pa.pieceArt].map(([k, ls]) => [k, ls.filter(flat)]));
       if (raster) o.art.image = { x: raster.x + raster.w / 2, y: raster.y + raster.h / 2, w: raster.w, h: raster.h, href: raster.href, pdf: raster.pdf };
     }
     const d = SD.leatherPattern(model, o);
@@ -10312,10 +10490,18 @@ ${fields([
     const withD = h('input', { type: 'checkbox', onchange: (e) => { project.output.withDesign = e.target.checked; persist(); } });
     withD.checked = project.output.withDesign !== false;
     sets.push({ id: 'leather', title: 'Leather pattern', tabs: ['leather', 'design'],
-      note: 'Print at 1:1 to trace, or send to the laser. The design goes on its own ART layer (magenta) to engrave lightly or trace. Turn off MARK if you do not want marks engraved.',
+      note: 'Print at 1:1 to trace, or send to the laser. The design goes on its own ART layer (magenta) to engrave lightly or trace. Turn off MARK if you do not want marks engraved.' + (SG.toolPlan(project.design).scabbard.length ? ' The parts tooled on the scabbard are left off; they are on the paper wrap.' : ''),
       opts: h('label', { class: 'tog' }, withD, 'Include the design'),
       buttons: [['PDF to print', leatherPDF, true], ['SVG', leatherSVG], ['DXF', leatherDXF]],
       bundle: [['leather', leatherPDF], ['leather', leatherSVG], ['leather', leatherDXF]] });
+
+    if (SG.toolPlan(project.design).scabbard.length && SA.paperSections(model, project.design).length) {
+      const wrapPDF = () => filePDF(SA.paperWrap(model, project.design), 'paper-wrap', 'Paper wrap', ['Cut out each piece on the red line and tape it round the wrapped scabbard, front centre line to the front.', 'The long edges should meet at the back seam. If they gap or overlap, check the print scale and the size round the leather.']);
+      const wrapSVG = () => fileSVG(SA.paperWrap(model, project.design), 'paper-wrap', 'Paper wrap');
+      sets.push({ id: 'wrap', title: 'Paper wrap', tabs: ['leather', 'design'],
+        note: 'The parts tooled on the scabbard, at the size of the finished outside. Print at 1:1, tape it round the wrapped scabbard and trace through it. Tracing film keeps better than paper on damp leather.',
+        buttons: [['PDF to print', wrapPDF, true], ['SVG', wrapSVG]], bundle: [['paper-wrap', wrapPDF], ['paper-wrap', wrapSVG]] });
+    }
 
     const engrave = async () => {
       const r = await patternRaster();
