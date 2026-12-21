@@ -561,6 +561,23 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 @media (prefers-reduced-motion: no-preference) { .starter-row .pic.loading { animation: pick-wait 1.2s ease-in-out infinite alternate; } }
 @keyframes pick-wait { from { opacity: .45; } to { opacity: .9; } }
 
+/* Colours: the paint list in the Design group and the paint tool in the toolbar */
+.paint-ed { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--seam); }
+.paint-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.paint-title { font-size: var(--fs-ui); font-weight: 600; color: var(--text); }
+.paint-row { display: grid; grid-template-columns: 28px 1fr 92px 18px 24px; align-items: center; gap: 6px; margin: 6px 0; }
+.paint-row.on { box-shadow: 0 0 0 1px var(--brass); border-radius: var(--r); }
+.paint-row input[type=color] { width: 28px; height: 26px; padding: 0; border: 1px solid var(--seam); border-radius: var(--r); background: transparent; cursor: pointer; }
+.paint-row input[type=text], .paint-row select { min-width: 0; width: 100%; background: var(--hide); color: var(--text); border: 1px solid var(--seam); border-radius: var(--r); padding: 4px 6px; font: inherit; font-size: var(--fs-ui); }
+.paint-row input:focus, .paint-row select:focus { border-color: var(--brass); outline: none; }
+.paint-n { font-size: var(--fs-small); color: var(--muted); text-align: center; }
+.paint-row .del { background: transparent; border: 0; color: var(--muted); padding: 2px 6px; font-size: var(--fs-head); }
+.paint-pick { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.paint-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; font-size: var(--fs-ui); }
+.paint-btn[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); color: var(--brass-hi); }
+.paint-btn .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--seam-hi); }
+.paint-btn .swatch.none { background: repeating-linear-gradient(45deg, transparent 0 3px, var(--muted) 3px 4px); }
+
 </style>
 </head>
 <body>
@@ -770,6 +787,18 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         bg: { on: false, style: 'pebble', size: 1.6, clear: 1, panels: '' },
         art: [],
         fonts: [],
+        // Dyes, paints and gilt for this design; fills say which panel field or shape each colours.
+        paints: [
+          { id: 'blue', name: 'Blue dye', kind: 'dye', color: '#23407e' },
+          { id: 'red', name: 'Red dye', kind: 'dye', color: '#8e1f1b' },
+          { id: 'purple', name: 'Purple dye', kind: 'dye', color: '#4b2a73' },
+          { id: 'black', name: 'Black dye', kind: 'dye', color: '#231f1c' },
+          { id: 'green', name: 'Green paint', kind: 'paint', color: '#2f6b3a' },
+          { id: 'white', name: 'White paint', kind: 'paint', color: '#ece6d8' },
+          { id: 'gold', name: 'Gold leaf', kind: 'gilt', color: '#d2a83e' },
+          { id: 'silver', name: 'Silver leaf', kind: 'gilt', color: '#c4c7cb' },
+        ],
+        fills: [],
       },
       measure: { src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'a4', rectW: 297, rectH: 210, rulerMM: 300, calibPts: [], axis: [], step: 25, start: 3, stations: [], stale: false, bias: 0, scaleAdj: 1, checkZ: 100, checkW: 0, thick: 'keep', t0: 7, t1: 2.5 },
       job: { customer: '', ref: '', due: '', notes: '' },
@@ -3300,6 +3329,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.dividers = starterDividers(G.compute(p), S.panelLen);
     d.bg = Object.assign({}, d.bg, { on: false, panels: '' });
     d.art = [];
+    d.fills = [];
     const m = G.compute(p), n = panels(m, d).length;
     if (S.bg) Object.assign(d.bg, { on: true, style: S.bg.style, panels: S.bg.at ? panelsAt(S.bg.at, n).map((i) => i + 1).join(', ') : '' });
     S.art.forEach((a) => panelsAt(a.at, n).forEach((i) => {
@@ -3515,6 +3545,138 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return val;
   }
 
+  /* ---------- colour: dyes, paints and gilt ----------
+   * design.paints is the colour list; design.fills says what each colours:
+   *   { paint, panel: i }        the field of panel i (zero-based) on the front, inside its frame's inner line
+   *                              (or the border inset where it has no frame), the same area the background fills;
+   *   { paint, el, path: k }     closed shape k of a piece of art, less the shapes directly inside it, so a ring
+   *                              between two outlines and the middle it surrounds are coloured separately.
+   * Shapes are kept in front-view millimetres and mapped onto the pattern like the art, so their pattern area is
+   * the leather's true surface (what the dye covers). Panel fields go first; shapes go over them in the order coloured. */
+  const PAINT_KINDS = { dye: 'Dye', paint: 'Paint', gilt: 'Gilt or leaf' };
+  function inLoop([x, y], pts) {
+    let c = false;
+    for (let i = 0, n = pts.length, j = n - 1; i < n; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  const inLoops = (p, loops) => loops.reduce((c, l) => (inLoop(p, l) ? !c : c), false);
+  const loopsArea = (loops) => Math.max(0, Math.abs(loopArea(loops[0])) - loops.slice(1).reduce((s, l) => s + Math.abs(loopArea(l)), 0));
+  /* Closed shape k of a piece of art and the shapes directly inside it: loops to fill even-odd. */
+  function shapeLoops(el, m, k) {
+    const C = elementPaths(el, m).map((p, i) => ({ i, pts: p.pts, ok: p.closed && p.pts.length > 2 })).filter((c) => c.ok);
+    C.forEach((c) => { c.area = Math.abs(loopArea(c.pts)); });
+    const me = C.find((c) => c.i === k);
+    if (!me) return null;
+    const within = (a, b) => a !== b && a.area < b.area && inLoop(a.pts[0], b.pts);
+    const kids = C.filter((c) => within(c, me) && !C.some((d) => within(d, me) && within(c, d)));
+    return [me.pts].concat(kids.map((c) => c.pts));
+  }
+  /* The field of panel i on the pattern, as one loop (pattern x along, y across; front is |y| <= quarter). */
+  function panelField(m, design, i) {
+    const P = panels(m, design).find((pp) => pp.i === i);
+    if (!P) return null;
+    const mp = mapper(m), B = borderInfo(design), fr = frames(m, design).find((f) => i >= f.i0 && i <= f.i1) || null;
+    const off = fr ? B.inner : B.inset, e = fr ? B.inner - B.inset : 0;
+    const xa = P.x0 + (fr && i === fr.i0 ? e : 0), xb = P.x1 - (fr && i === fr.i1 ? e : 0);
+    const xs = [];
+    for (let x = xa; x < xb; x += 2) xs.push(x);
+    xs.push(xb);
+    const top = xs.map((x) => [x, -Math.max(0.2, mp.quarter(x) - off)]);
+    return top.concat(top.slice().reverse().map(([x, y]) => [x, -y]));
+  }
+  /* What a click at x, y on the front view (or the back, by face) would colour: the smallest closed shape of
+   * art under it, else the panel field under it, else nothing. */
+  function paintTarget(m, design, face, x, y) {
+    let best = null;
+    (design.art || []).forEach((el) => {
+      if (el.hidden || el.kind === 'image' || (el.face === 'back' ? 'back' : 'front') !== face) return;
+      elementPaths(el, m).forEach((p, k) => {
+        if (!p.closed || p.pts.length < 3 || !inLoop([x, y], p.pts)) return;
+        const a = Math.abs(loopArea(p.pts));
+        if (!best || a < best.a) best = { el: el.id, path: k, a };
+      });
+    });
+    if (best) return { el: best.el, path: best.path };
+    if (face !== 'front') return null;
+    const mp = mapper(m);
+    for (const P of panels(m, design)) {
+      const L = panelField(m, design, P.i);
+      if (L && inLoop([x, mp.toPattern(x, y, 'front')[1]], L)) return { panel: P.i };
+    }
+    return null;
+  }
+  const sameTarget = (a, b) => (a.panel !== undefined ? a.panel === b.panel : b.panel === undefined && a.el === b.el && a.path === b.path);
+  /* Colour a target with a paint (by id), or take its colour off with paint null. Returns the new fills list. */
+  function setFill(design, target, paint) {
+    const rest = (design.fills || []).filter((f) => !sameTarget(f, target));
+    return paint ? rest.concat([Object.assign({ paint }, target)]) : rest;
+  }
+  /* Every coloured area that still exists, ready to draw: front-view loops, pattern loops (null where a back
+   * shape crosses the seam), the paint, a place to name it, and its leather area in mm². */
+  function paintAreas(m, design) {
+    const mp = mapper(m), paints = new Map((design.paints || []).map((p) => [p.id, p]));
+    const toFrontLoop = (L) => L.map(([x, py]) => [x, mp.toFront(x, py).y]);
+    const out = [];
+    const fills = (design.fills || []).slice().sort((a, b) => (a.panel !== undefined ? 0 : 1) - (b.panel !== undefined ? 0 : 1));
+    const P = panels(m, design);
+    fills.forEach((f) => {
+      const paint = paints.get(f.paint);
+      if (!paint) return;
+      if (f.panel !== undefined) {
+        const L = P.some((pp) => pp.i === f.panel) ? panelField(m, design, f.panel) : null;
+        if (!L) return;
+        out.push({ fill: f, paint, face: 'front', where: `Panel ${f.panel + 1}, the field`, front: [toFrontLoop(L)], pattern: [L], area: loopsArea([L]) });
+        return;
+      }
+      const el = (design.art || []).find((a) => a.id === f.el);
+      if (!el || el.hidden || el.kind === 'image') return;
+      const loops = shapeLoops(el, m, f.path);
+      if (!loops) return;
+      const face = el.face === 'back' ? 'back' : 'front';
+      let pattern = loops.map((l) => densify(l, true, 1).map(([x, y]) => [x, y, Math.sign(y)]));
+      const signs = new Set(pattern.flat().map((q) => q[2]).filter((v) => v));
+      pattern = face === 'back' && signs.size > 1 ? null : pattern.map((l) => l.map(([x, y]) => mp.toPattern(x, y, face)));
+      // Name the part in words: the outer part of a shape with others inside it, the middle of one inside another.
+      const closed = elementPaths(el, m).filter((p) => p.closed && p.pts.length > 2), a0 = Math.abs(loopArea(loops[0]));
+      const inside = closed.some((p) => p.pts !== loops[0] && Math.abs(loopArea(p.pts)) > a0 && inLoop(loops[0][0], p.pts));
+      const part = closed.length < 2 ? '' : loops.length > 1 ? (inside ? ', a ring inside it' : ', outer part') : inside ? ', middle' : `, shape ${f.path + 1}`;
+      out.push({ fill: f, paint, face, where: `${el.name} at ${Math.round(num(el.x))} mm${part}`, front: loops, pattern, area: pattern ? loopsArea(pattern) : loopsArea(loops) });
+    });
+    return out;
+  }
+  /* The outline a paint target covers, in front-view millimetres (for the hover highlight). */
+  function targetFront(m, design, t) {
+    if (!t) return null;
+    if (t.panel !== undefined) { const L = panelField(m, design, t.panel), mp = mapper(m); return L ? [L.map(([x, py]) => [x, mp.toFront(x, py).y])] : null; }
+    const el = (design.art || []).find((a) => a.id === t.el);
+    return el ? shapeLoops(el, m, t.path) : null;
+  }
+  /* A point well inside an area (for its number on the paint map): the grid point furthest from every edge. */
+  function insidePoint(loops, avoid = []) {
+    const b = bboxOf(loops.map((pts) => ({ pts })));
+    let best = [b.x + b.w / 2, b.y + b.h / 2], bd = -1;
+    const near = loops.concat(avoid.map((q) => q.pts));
+    const segD = ([px, py]) => {
+      let d = Infinity;
+      near.forEach((l) => l.forEach(([ax, ay], i) => {
+        const [bx, by] = l[(i + 1) % l.length], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+        const t = L2 ? clamp(((px - ax) * dx + (py - ay) * dy) / L2, 0, 1) : 0;
+        d = Math.min(d, Math.hypot(ax + t * dx - px, ay + t * dy - py));
+      }));
+      return d;
+    };
+    for (let i = 1; i < 24; i++) for (let j = 1; j < 12; j++) {
+      const p = [b.x + (b.w * i) / 24, b.y + (b.h * j) / 12];
+      if (!inLoops(p, loops) || avoid.some((q) => q.closed && inLoop(p, q.pts))) continue;
+      const d = segD(p);
+      if (d > bd) { bd = d; best = p; }
+    }
+    return [best[0], best[1], Math.max(0, bd)];
+  }
+
   function warnings(m, design) {
     const { report } = patternArt(m, design);
     const w = [];
@@ -3621,6 +3783,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       d.poly([[r.at - r.width / 2, -hw], [r.at + r.width / 2, -hw], [r.at + r.width / 2, hw], [r.at - r.width / 2, hw]], { layer: VL, closed: true, fill: '#c9ab80', stroke: '#5a4a33', w: 0.9 });
     });
 
+    // Dyes, paints and gilt, under the tooling lines and the matted background.
+    if (!o.noPaint) paintAreas(m, design).forEach((A_) => {
+      if (A_.face !== face) return;
+      d.items.push({ type: 'area', loops: A_.front, layer: VL, fill: A_.paint.color, opacity: o.print ? 1 : 0.92 });
+    });
+
     // Tooled background (front only), mapped back from the pattern.
     if (face === 'front' && !o.noBg) {
       const bg = background(m, design);
@@ -3672,6 +3840,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       }
     });
 
+    if (o.paintHover) o.paintHover.forEach((l) => d.poly(l, { layer: 'view', closed: true, stroke: '#c0392b', w: 1.6, dash: [2, 1.2] }));
     if (o.draft && o.draft.length) {
       d.items.push({ type: 'poly', pts: o.draft, closed: false, layer: 'art', stroke: '#c0392b', w: 1.6 });
       o.draft.forEach(([x, y]) => d.circle(x, y, ts * 0.18, { layer: 'view', stroke: '#c0392b' }));
@@ -4045,7 +4214,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   const A = {
-    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
+    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
@@ -4419,7 +4588,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       if (it.type === 'area') {
         if (!screen) return '';
         const dd = it.loops.map((l) => 'M' + l.map(([x, y]) => `${r3(x)},${r3(y)}`).join('L') + 'Z').join('');
-        return `<path d="${dd}" fill="${it.fill || 'none'}" fill-rule="evenodd" stroke="none"/>`;
+        return `<path d="${dd}" fill="${it.fill || 'none'}"${it.opacity !== undefined && it.opacity < 1 ? ` fill-opacity="${it.opacity}"` : ''} fill-rule="evenodd" stroke="none"/>`;
       }
       if (it.type === 'image') {
         const data = it.data && screen ? ` data-art="${esc(it.data)}"` : '';
@@ -4488,6 +4657,8 @@ ${groups}
         p(0, 'POLYLINE'); p(8, L.name); p(66, 1); p(10, 0); p(20, 0); p(30, 0); p(70, it.closed ? 1 : 0);
         it.pts.forEach(([x, y]) => { p(0, 'VERTEX'); p(8, L.name); p(10, r3(x)); p(20, r3(-y)); p(30, 0); });
         p(0, 'SEQEND'); p(8, L.name);
+      } else if (it.type === 'area') {
+        // Colour fills are for the screen and printed sheets; a laser file has no use for them.
       } else if (it.type === 'image') {
         // DXF has no place for pictures; the SVG and PNG carry them.
       } else if (it.type === 'circle') {
@@ -4525,6 +4696,11 @@ ${groups}
       return this.op(closed ? 'h S' : 'S');
     }
     line(x1, y1, x2, y2) { return this.path([[x1, y1], [x2, y2]], false); }
+    /* Fill loops even-odd in the current fill colour (holes stay open). */
+    fillLoops(loops) {
+      loops.forEach((pts) => { this.op(`${n3(pts[0][0])} ${n3(pts[0][1])} m`); for (let i = 1; i < pts.length; i++) this.op(`${n3(pts[i][0])} ${n3(pts[i][1])} l`); this.op('h'); });
+      return this.op('f*');
+    }
     rect(x, y, w, h, mode = 'S') { return this.op(`${n3(x)} ${n3(y)} ${n3(w)} ${n3(h)} re ${mode}`); }
     circle(x, y, r, mode = 'S') {
       const k = 0.5523 * r;
@@ -4593,6 +4769,9 @@ ${groups}
           if (!it.pdf) return;
           const [ax, ay] = tf(it.x - it.w / 2, it.y - it.h / 2), [bx, by] = tf(it.x + it.w / 2, it.y + it.h / 2);
           pg.image(it.pdf, Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+        } else if (it.type === 'area') {
+          // Colour fills (dye, paint, gilt) on a print drawing; any other area is screen only.
+          if (it.fill && /^#[0-9a-f]{6}$/i.test(it.fill)) { pg.fill(it.fill).fillLoops(it.loops.map((l) => l.map(([x, y]) => tf(x, y)))); pg.fill(col); }
         } else if (it.type === 'poly') pg.path(it.pts.map(([x, y]) => tf(x, y)), it.closed);
         else if (it.type === 'circle') { const [x, y] = tf(it.x, it.y); pg.circle(x, y, it.r * scale); }
         else { const [x, y] = tf(it.x, it.y); pg.text(x, y, it.str, it.size * scale, { anchor: it.anchor, bold: it.bold }); }
@@ -5240,7 +5419,8 @@ ${groups}
       else if (t.startsWith('Fit the throat')) {
         if (pieces) steps.push('Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges');
         if (metal) steps.push('Fit the metal fittings');
-      } else steps.push(t);
+      } else if (t === 'Dye and finish' && ((p.design || {}).fills || []).length) steps.push('Dye, paint and gild by the paint map (test each colour on an offcut first); then finish');
+      else steps.push(t);
     });
     if (belt) steps.push(...(p.belt && p.belt.style === 'wrap' ? STEP_SETS.wrap : STEP_SETS.belt));
     return steps;
@@ -6146,7 +6326,9 @@ void main() {
     };
   }
 
-  /* Paint the flat pattern art into a texture canvas: white = leather colour, dark = tooled. */
+  /* Paint the flat pattern into a texture canvas in its real colours: the leather, then dyes, paints and gilt,
+   * then the matted background and the tooled lines darker over them. The leather is drawn white so the
+   * texture's own colours show. */
   async function makeTexture(m, design, o = {}) {
     const mp = A.mapper(m), L = m.coreLen;
     let H = 0;
@@ -6157,11 +6339,18 @@ void main() {
     const c = document.createElement('canvas');
     c.width = Math.round(L * k); c.height = Math.round(2 * H * k);
     const g = c.getContext('2d');
-    g.fillStyle = '#ffffff';
+    g.fillStyle = (A.LEATHER[design.color] || A.LEATHER.tan).color;
     g.fillRect(0, 0, c.width, c.height);
     const P = (x, py) => [x * k, (py + H) * k];
     const img = await A.warpImages(m, design, Math.max(2, k), { includeRef: false });
     if (img) { const [ix, iy] = P(img.x, img.y); g.drawImage(img.canvas, ix, iy, img.w * k, img.h * k); }
+    A.paintAreas(m, design).forEach((pa) => {
+      if (!pa.pattern) return;
+      g.fillStyle = pa.paint.color;
+      g.beginPath();
+      pa.pattern.forEach((l) => { l.forEach(([x, y], i) => { const [px, py] = P(x, y); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.closePath(); });
+      g.fill('evenodd');
+    });
     // Tooled background: matted darker, with its texture.
     const bg = A.background(m, design);
     if (bg) {
@@ -6412,7 +6601,7 @@ ${fields([
   ['Panels with a border', 'Which panels get a border, by the numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Panels without a border are still there for placing art; they just have no tooled frame.'],
   ['Border round', '<b>Each panel on its own</b> frames every bordered panel separately, with a line across each end. <b>Neighbouring panels as one</b> joins bordered panels that sit next to each other into one long frame, with no line across where a panel divider is. With every panel bordered and joined, one frame runs the length of the scabbard. A fitting or riser always ends a frame, because it covers the leather there.'],
   ['Panel dividers', 'Distances from the mouth that split the face into panels, separated by commas, for example 320, 560. Fittings, leather pieces and risers divide the panels too. A divider is only tooled where a border frame ends at it.'],
-  ['Leather colour', 'The colour of the leather in the design views and the 3D preview. It changes nothing in the files.'],
+  ['Leather colour', 'The colour of the leather in the 3D preview: the whole hide, or the all-over dye. It changes nothing in the files. To colour parts of the design, use <b>Colours</b> under the art list.'],
 ])}
 <h4>Tooled background</h4>
 <p>The background is the matted or pebbled ground round the design, as on a running vine: the design stays raised and
@@ -6455,6 +6644,22 @@ ${fields([
   ['Fit to panels', 'Choose the first and last panel, then press the button. The art is scaled and centred to fill that panel or run of panels. Art spread along the scabbard is stretched from the start of the first panel to the end of the last, inside the border.'],
   ['Duplicate and Remove', 'Copies it a little way along, or deletes it.'],
 ])}
+<h4>Colours: dyes, paints and gilt</h4>
+<p>Colour any panel or shape, then see it on the front view and in the 3D preview, send the customer a proof in
+colour, and print a paint map for the bench. Click <b>Paint</b>, pick a colour in the bar above the drawing, then
+click. Clicking inside a closed shape colours that shape; a shape inside another is its own area, so the ring of a
+roundel and its middle take different colours. Clicking on the plain part of a panel colours the panel's field: the
+front of the panel inside its border lines, the same area a tooled background fills. Tooling lines and the matted
+background stay on top of the colour. Panel fields are coloured from the front; shapes on the back are coloured on
+the back.</p>
+${fields([
+  ['Paint', 'Starts painting on the Design tab. <b>Done</b> or Esc stops.'],
+  ['Colours', 'Your list of dyes, paints and gilt for this design: the colour as it should look, a name you will recognise at the bench, and its kind. The number beside each says how many areas use it. Removing one takes its colour off those areas.'],
+  ['Take colour off', 'In the bar while painting: click an area to return it to plain leather.'],
+  ['Add a colour', 'Adds a colour to the list. Click its swatch to choose the shade.'],
+])}
+<p>Screen and paper colours are a guide. The same dye takes differently on different leather, so test every colour on
+an offcut of the hide you are using.</p>
 <h4>Tracing a picture</h4>
 <p>Select a picture and press <b>Trace into lines</b>. The app finds the edges of the dark parts and shows them in red
 over the picture; nothing is added until you press <b>Add tooling lines</b>. The lines land exactly over the picture,
@@ -6695,7 +6900,7 @@ ${fields([
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
   ['Job sheet', 'Sizes, materials, fittings, a step checklist and a calibration record for the bench.'],
   ['Leather pattern', 'PDF to print and trace, or SVG and DXF for the laser. <b>Include the design</b> adds the art on its own layer.'],
-  ['Design', 'A scaled sheet of the front and back for the customer to approve. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
+  ['Design', 'A scaled sheet of the front and back, in colour, for the customer to approve. Once areas are coloured, <b>Paint map PDF</b> shows both faces with every coloured area numbered, and a key giving each number\'s colour, kind, place and area on the leather, with a total for each colour. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
   ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF.'],
   ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
   ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
@@ -7558,6 +7763,7 @@ ${fields([
       { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
       { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.bg.on },
       { art: true },
+      { paints: true },
     ] },
   ];
 
@@ -7568,7 +7774,7 @@ ${fields([
     fieldEls.length = 0;
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
-      const make = (f) => (f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.photoLink ? photoLink() : fieldEl(f));
+      const make = (f) => (f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
       // The fields a first build needs stay in view; the rest, already filled in, fold under More settings.
       const more = g.fields.filter((f) => f.p && !f.key);
       const moreBox = h('div', { class: 'fields' });
@@ -8349,7 +8555,69 @@ ${fields([
     text.focus();
   }
 
+  /* ---------- colour: painting panels and shapes on the front view ---------- */
+  function startPaint(id) {
+    const paints = project.design.paints || [];
+    if (!paints.length) { toast('Add a colour under Colours first.'); return; }
+    ui.drawMode = false; ui.draft = null; ui.sel = null;
+    ui.paintMode = id || (paints.some((pt) => pt.id === ui.lastPaint) ? ui.lastPaint : paints[0].id);
+    ui.paintHover = null; ui.paintHoverKey = null;
+    if (ui.view !== 'design') setView('design'); else render();
+    artRedraw();
+  }
+  function stopPaint() { ui.paintMode = null; ui.paintHover = null; ui.paintHoverKey = null; render(); }
+  function paintAt(p) {
+    const t = SA.paintTarget(model, project.design, ui.face, p.x, p.y);
+    if (!t) { toast(ui.face === 'back' ? 'On the back, click inside a closed shape. Panel fields are coloured from the front.' : 'Click inside a closed shape, or on the plain part of a panel.'); return; }
+    const erase = ui.paintMode === 'erase';
+    if (!erase) ui.lastPaint = ui.paintMode;
+    project.design.fills = SA.setFill(project.design, t, erase ? null : ui.paintMode);
+    ui.paintHoverKey = null;
+    update(); artRedraw();
+  }
+  function paintEditor() {
+    const wrap = h('div', { class: 'field wide paint-ed', 'data-paint-editor': '' });
+    const draw = () => {
+      wrap.innerHTML = '';
+      const d = project.design, paints = d.paints || (d.paints = []);
+      const uses = (id) => (d.fills || []).filter((f) => f.paint === id).length;
+      wrap.append(h('div', { class: 'paint-top' }, h('span', { class: 'paint-title' }, 'Colours'),
+        h('button', { type: 'button', class: 'small' + (ui.paintMode ? '' : ' primary'), onclick: () => (ui.paintMode ? stopPaint() : startPaint()), disabled: !paints.length }, ui.paintMode ? 'Stop painting' : 'Paint')));
+      wrap.append(h('div', { class: 'hint' }, (d.fills || []).length
+        ? `${d.fills.length} area${d.fills.length > 1 ? 's' : ''} coloured. Export has the paint map for the bench.`
+        : 'Dyes, paints and gilt. Click Paint, then click a panel or a shape on the front view.'));
+      paints.forEach((pt) => {
+        const n = uses(pt.id);
+        const col = h('input', { type: 'color', value: pt.color, 'aria-label': `Colour of ${pt.name}`, oninput: (e) => { pt.color = e.target.value; persist(); draw0(); } });
+        const name = h('input', { type: 'text', value: pt.name, 'aria-label': 'Colour name', onchange: (e) => { pt.name = e.target.value.trim() || pt.name; update(); if (ui.paintMode) render(); } });
+        const kind = h('select', { 'aria-label': `Kind of ${pt.name}`, onchange: (e) => { pt.kind = e.target.value; update(); } }, Object.entries(SA.PAINT_KINDS).map(([k, v]) => h('option', { value: k }, v)));
+        kind.value = SA.PAINT_KINDS[pt.kind] ? pt.kind : 'paint';
+        const del = h('button', { type: 'button', class: 'del', title: `Remove ${pt.name}`, 'aria-label': `Remove ${pt.name}`, onclick: async () => {
+          if (n && !(await ask(`${pt.name} colours ${n} area${n > 1 ? 's' : ''}. They go back to plain leather.`, 'Remove'))) return;
+          d.paints = paints.filter((q) => q !== pt);
+          d.fills = (d.fills || []).filter((f) => f.paint !== pt.id);
+          if (ui.paintMode === pt.id) ui.paintMode = d.paints.length ? d.paints[0].id : null;
+          update(); draw(); if (ui.view === 'design') render();
+        } }, '×');
+        wrap.append(h('div', { class: 'paint-row' + (ui.paintMode === pt.id ? ' on' : '') }, col, name, kind,
+          h('span', { class: 'paint-n', title: 'Areas in this colour' }, n ? String(n) : ''), del));
+      });
+      wrap.append(h('button', { type: 'button', class: 'small', onclick: () => {
+        const id = 'c' + Date.now().toString(36);
+        paints.push({ id, name: `Colour ${paints.length + 1}`, kind: 'paint', color: '#8a6d3b' });
+        update(); draw();
+      } }, 'Add a colour'));
+    };
+    // A colour drag redraws the views without rebuilding this list, so the picker stays open.
+    const draw0 = () => { clearTimeout(ui.paintT); ui.paintT = setTimeout(() => render(), 60); };
+    const prev = artRedraw;
+    artRedraw = () => { prev(); draw(); };
+    draw();
+    return wrap;
+  }
+
   function startDraw() {
+    ui.paintMode = null; ui.paintHover = null;
     ui.drawMode = true; ui.draft = []; ui.hover = null; ui.sel = null;
     if (ui.view !== 'design') setView('design'); else render();
     artRedraw();
@@ -8408,6 +8676,7 @@ ${fields([
     if (i < 0) return;
     const [gone] = project.design.art.splice(i, 1);
     if (gone.kind === 'text') pruneFonts();
+    project.design.fills = (project.design.fills || []).filter((f) => f.el !== id);
     if (ui.sel === id) ui.sel = null;
     update(); artRedraw();
     toast(`Removed ${gone.name}`);
@@ -8647,7 +8916,7 @@ ${fields([
       const t = e.target.closest && e.target.closest('[data-art]');
       if (t) { drag.meas = t.getAttribute('data-art'); measState(); }
     }
-    if (ui.view === 'design' && !ui.drawMode) {
+    if (ui.view === 'design' && !ui.drawMode && !ui.paintMode) {
       const t = e.target.closest && e.target.closest('[data-art]');
       const el = t && project.design.art.find((a) => a.id === t.getAttribute('data-art'));
       if (el) {
@@ -8667,6 +8936,11 @@ ${fields([
     }
     $('#cursor').textContent = label;
     if (ui.view === 'design' && ui.drawMode && !drag) { ui.hover = [p.x, p.y]; draw(); return; }
+    if (ui.view === 'design' && ui.paintMode && !drag) {
+      const t = SA.paintTarget(model, project.design, ui.face, p.x, p.y), key = JSON.stringify(t);
+      if (key !== ui.paintHoverKey) { ui.paintHoverKey = key; ui.paintHover = SA.targetFront(model, project.design, t); draw(); }
+      return;
+    }
     if (!drag) return;
     if (drag.meas) {
       if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 2) drag.moved = true;
@@ -8704,6 +8978,7 @@ ${fields([
     if (artDrag) { if (wasDrag) { update(); artRedraw(); } else render(); return; }
     if (!wasDrag && ui.view === 'design') {
       const p = toUser(e);
+      if (ui.paintMode) { paintAt(p); return; }
       if (ui.drawMode) {
         const d0 = ui.draft[0];
         const near = d0 && ui.draft.length > 2 && Math.hypot(p.x - d0[0], p.y - d0[1]) < ui.vb.w / 120;
@@ -8732,6 +9007,7 @@ ${fields([
     }
     if (ui.view === 'photo' && e.key === 'Escape' && ui.measMode) { ui.measMode = null; render(); return; }
     if (ui.view !== 'design' || /input|select|textarea/i.test((e.target.tagName || ''))) return;
+    if (ui.paintMode) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); stopPaint(); } return; }
     if (ui.drawMode) {
       if (e.key === 'Enter') { e.preventDefault(); finishDraw(false); }
       else if (e.key === 'Escape') { ui.draft = []; finishDraw(false); }
@@ -8751,7 +9027,7 @@ ${fields([
 
   /* ---------- views ---------- */
   function setView(v) {
-    if (v !== 'design') { ui.drawMode = false; ui.draft = null; }
+    if (v !== 'design') { const wasPainting = !!ui.paintMode; ui.drawMode = false; ui.draft = null; ui.paintMode = null; ui.paintHover = null; if (wasPainting) artRedraw(); }
     if (v !== 'photo') ui.measMode = null;
     ui.view = v;
     ui.fitNext = true;
@@ -8809,16 +9085,26 @@ ${fields([
         h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'small', onclick: () => { ui.measHide = !ui.measHide; ui.fitNext = true; render(); } }, ui.measHide ? 'Show steps' : 'Hide steps'), fitBtn());
     } else if (ui.view === 'design') {
-      svg.classList.toggle('drawing', ui.drawMode);
+      svg.classList.toggle('drawing', ui.drawMode || !!ui.paintMode);
       const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Face' }, ['front', 'back'].map((f) =>
         h('button', { type: 'button', 'aria-pressed': ui.face === f ? 'true' : 'false', onclick: () => { ui.face = f; render(); } }, f === 'front' ? 'Front' : 'Back')));
-      if (ui.drawMode) {
+      if (ui.paintMode) {
+        const paints = project.design.paints || [];
+        const pick = (id) => { ui.paintMode = id; render(); };
+        tb.append(seg, h('div', { class: 'paint-pick', role: 'group', 'aria-label': 'Colour to paint with' },
+          paints.map((pt) => h('button', { type: 'button', class: 'paint-btn', 'aria-pressed': ui.paintMode === pt.id ? 'true' : 'false', title: `${pt.name} (${(SA.PAINT_KINDS[pt.kind] || 'Paint').toLowerCase()})`, onclick: () => pick(pt.id) },
+            h('span', { class: 'swatch', style: `background:${pt.color}` }), pt.name)),
+          h('button', { type: 'button', class: 'paint-btn', 'aria-pressed': ui.paintMode === 'erase' ? 'true' : 'false', onclick: () => pick('erase') }, h('span', { class: 'swatch none' }), 'Take colour off')),
+          h('span', { class: 'note' }, 'Click inside a shape, or on an empty part of a panel.'),
+          h('span', { class: 'spacer' }),
+          h('button', { type: 'button', class: 'small primary', onclick: stopPaint }, 'Done'));
+      } else if (ui.drawMode) {
         tb.append(seg, h('span', { class: 'note' }, 'Click to add points. Click the first point to close the shape. Double-click or Enter to finish, Esc to cancel.'),
           h('span', { class: 'spacer' }),
           h('button', { type: 'button', class: 'small primary', onclick: () => finishDraw(false) }, 'Finish line'),
           h('button', { type: 'button', class: 'small', onclick: () => { ui.draft = []; finishDraw(false); } }, 'Cancel'));
       } else {
-        tb.append(seg, h('button', { type: 'button', class: 'small', onclick: startDraw }, 'Draw lines'),
+        tb.append(seg, h('button', { type: 'button', class: 'small', onclick: startDraw }, 'Draw lines'), h('button', { type: 'button', class: 'small', onclick: () => startPaint() }, 'Paint'),
           h('span', { class: 'note' }, ui.sel ? 'Drag to move. Arrow keys nudge 1 mm, Shift 10 mm. Delete removes it.' : 'Click art to select it, then drag to move it. Lay it out as seen from the front; it is unrolled onto the pattern for you.'),
           h('span', { class: 'spacer' }), fitBtn());
       }
@@ -8871,7 +9157,7 @@ ${fields([
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
       case 'leather': return leatherDrawing(true, rasterNow());
-      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null });
+      case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null });
       default: return SD.elevation(model, ui.selX);
     }
   }
@@ -8892,7 +9178,8 @@ ${fields([
   }
 
   const shade = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-  const colours3d = () => { const lc = (SA.LEATHER[project.design.color] || SA.LEATHER.tan).color; return { leather: lc, metal: '#e0c374', piece: shade(lc, 0.62) }; };
+  // The leather's own colour is in the 3D texture, so the leather surface itself is white.
+  const colours3d = () => { const lc = (SA.LEATHER[project.design.color] || SA.LEATHER.tan).color; return { leather: '#ffffff', metal: '#e0c374', piece: shade(lc, 0.62) }; };
   function show3D() {
     const gl = $('#gl');
     if (!ui.g3) {
@@ -9225,7 +9512,52 @@ ${fields([
     line(`${project.name}${project.sword.name ? ` for ${project.sword.name}` : ''}`, true);
     line(`Scabbard ${f1(model.coreLen)} mm from mouth to tip. Finished at the mouth ${f1(s.mouthFinished[0])} x ${f1(s.mouthFinished[1])} mm. Leather: ${(SA.LEATHER[project.design.color] || {}).label || ''}, ${project.leather.t} mm.`);
     const art = project.design.art.filter((a) => !a.hidden && !(a.kind === 'image' && a.ref));
+    const used = (project.design.paints || []).filter((pt) => (project.design.fills || []).some((f) => f.paint === pt.id));
+    if (used.length) line('Colours: ' + used.map((pt) => `${pt.name} (${(SA.PAINT_KINDS[pt.kind] || 'Paint').toLowerCase()})`).join(', ') + '. Shades on screen and paper are a guide: match them on an offcut.');
     if (art.length) line('Art: ' + art.map((a) => { const b = SA.bboxOf(SA.elementPaths(a, model)); return `${a.name} (${a.face === 'back' ? 'back' : 'front'}, ${f1(b.w)} x ${f1(b.h)} mm at ${Math.round(a.x)} mm)`; }).join('; '));
+    return d;
+  }
+  /* The paint map: both faces with every coloured area numbered, and a key of colours, places and areas. */
+  function paintMapSheet() {
+    const d = new SD.Drawing(), ts = Math.max(4, model.coreLen / 70);
+    const areas = SA.paintAreas(model, project.design);
+    const views = { front: SA.frontDrawing(model, project.design, { face: 'front', print: true, noBg: true }), back: SA.frontDrawing(model, project.design, { face: 'back', print: true, noBg: true }) };
+    const fb = views.front.bbox(), bb = views.back.bbox();
+    const at = { front: [-fb.x, -fb.y], back: [-bb.x, fb.h + 12 - bb.y] };
+    d.append(views.front, at.front[0], at.front[1]);
+    d.append(views.back, at.back[0], at.back[1]);
+    const disc = (cx, cy, r) => Array.from({ length: 24 }, (_, i) => [cx + r * Math.cos((i / 24) * 2 * Math.PI), cy + r * Math.sin((i / 24) * 2 * Math.PI)]);
+    areas.forEach((a, i) => {
+      // A panel's number keeps clear of the art inside the panel.
+      const avoid = a.fill.panel !== undefined ? project.design.art.filter((el) => !el.hidden && el.kind !== 'image' && el.face !== 'back').flatMap((el) => SA.elementPaths(el, model)) : [];
+      const [px, py, room] = SA.insidePoint(a.front, avoid), [ox, oy] = at[a.face], r = ts * 0.55;
+      let cx = px + ox, cy = py + oy;
+      // Too small to hold its number: put the number above the scabbard with a line down to the area.
+      if (room < r * 1.15) {
+        const top = Math.min(...a.front[0].map((q) => q[1])), lift = -SA.mapper(model).trueHalf(px) - ts * 2.2 - (i % 2) * ts * 1.3;
+        cy = lift + oy;
+        d.line(cx, cy + r, px + ox, top + oy, { layer: 'mark' });
+      }
+      d.items.push({ type: 'area', loops: [disc(cx, cy, r)], layer: 'mark', fill: '#ffffff' });
+      d.circle(cx, cy, r, { layer: 'mark' });
+      d.text(cx, cy + ts * 0.25, String(i + 1), { size: ts * 0.7, anchor: 'middle', bold: true, layer: 'mark' });
+    });
+    let y = fb.h + bb.h + 12 + ts * 2.5;
+    const row = (cells, bold) => { cells.forEach(([x, t]) => d.text(x, y, t, { size: ts * 0.8, bold, layer: 'mark' })); y += ts * 1.35; };
+    const cols = [0, ts * 2.2, ts * 16, ts * 23, ts * 40];
+    d.text(0, y, `${project.name}: paint map`, { size: ts * 1.1, bold: true, layer: 'mark' }); y += ts * 1.8;
+    row([[cols[0], 'No.'], [cols[1] + ts * 1.4, 'Colour'], [cols[2], 'Kind'], [cols[3], 'Where'], [cols[4], 'Area on the leather']], true);
+    areas.forEach((a, i) => {
+      const sw = ts * 0.9, sy = y - sw * 0.85;
+      d.items.push({ type: 'area', loops: [[[cols[1], sy], [cols[1] + sw, sy], [cols[1] + sw, sy + sw], [cols[1], sy + sw]]], layer: 'mark', fill: a.paint.color });
+      d.poly([[cols[1], sy], [cols[1] + sw, sy], [cols[1] + sw, sy + sw], [cols[1], sy + sw]], { layer: 'mark', closed: true });
+      row([[cols[0], String(i + 1)], [cols[1] + ts * 1.4, a.paint.name], [cols[2], SA.PAINT_KINDS[a.paint.kind] || 'Paint'], [cols[3], `${a.face === 'back' ? 'Back: ' : ''}${a.where}`], [cols[4], `${f1(a.area / 100)} cm²`]]);
+    });
+    y += ts * 0.6;
+    const tot = new Map();
+    areas.forEach((a) => tot.set(a.paint, (tot.get(a.paint) || 0) + a.area));
+    d.text(0, y, 'Total for each colour: ' + [...tot].map(([pt, ar]) => `${pt.name} ${f1(ar / 100)} cm²`).join(', ') + '.', { size: ts * 0.8, layer: 'mark' }); y += ts * 1.35;
+    d.text(0, y, 'Areas are measured on the cut leather. Each number sits inside its area, or above the scabbard with a line to it where the area is small. A shape inside another is its own area. Test every colour on an offcut of the same leather first.', { size: ts * 0.7, layer: 'mark' });
     return d;
   }
   const fileSVG = (d, suffix, title) => SX.download(`${name()}-${suffix}.svg`, SX.toSVG(d, `${project.name}: ${title}`), 'image/svg+xml');
@@ -9286,10 +9618,15 @@ ${fields([
       toast(`PNG saved at ${Math.round(r.ppm * 25.4)} dpi. Its top-left corner is ${f1(r.x)} mm from the mouth line and ${f1(r.y)} mm from the centre line (the pattern SVG has it placed for you).`);
     };
     const frontSVG = () => fileSVG(designSheet(), 'design-views', 'Design, front and back');
+    const painted = SA.paintAreas(model, project.design).length > 0;
+    const paintMapPDF = () => {
+      const r = SX.pagesPDF([{ d: paintMapSheet(), title: 'Paint map', scaled: true, landscape: true }], { paper: project.output.paper, title: `${project.name}: paint map` });
+      SX.download(`${name()}-paint-map.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf))); toast('Paint map saved');
+    };
     sets.push({ id: 'design', title: 'Design', tabs: ['design', '3d'],
-      note: 'A scaled sheet of the front and back for the customer to approve. The full-size art comes with the leather pattern.',
-      buttons: [['Design sheet PDF', designSheetPDF, true], ['Front view SVG', frontSVG]].concat(hasPictures() ? [['Engrave picture PNG', engrave]] : []),
-      bundle: [['design', designSheetPDF]].concat(hasPictures() ? [['design', engrave]] : []) });
+      note: 'A scaled sheet of the front and back, in colour, for the customer to approve; the paint map numbers every coloured area for the bench. The full-size art comes with the leather pattern.',
+      buttons: [['Design sheet PDF', designSheetPDF, true]].concat(painted ? [['Paint map PDF', paintMapPDF]] : [], [['Front view SVG', frontSVG]], hasPictures() ? [['Engrave picture PNG', engrave]] : []),
+      bundle: [['design', designSheetPDF]].concat(painted ? [['design', paintMapPDF]] : [], hasPictures() ? [['design', engrave]] : []) });
 
     if (model.laminate) {
       const L = SD.laminateSheets(model);
