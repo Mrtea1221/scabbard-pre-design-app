@@ -720,10 +720,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   // Where the design is tooled: on the flat leather, or on the wrapped scabbard from a paper wrap.
   const TOOLED = { flat: 'Flat, before wrapping', scabbard: 'On the scabbard, after wrapping', each: 'Choose for each part' };
   const TOOLED_PART = { flat: 'Flat, before wrapping', scabbard: 'On the scabbard' };
-  /* Is this part tooled on the scabbard? part: 'border', 'bg' or a piece of art. Pictures are engraved flat. */
+  /* Is this part tooled on the scabbard? part: 'border', 'bg' or a piece of art. Pictures are engraved flat.
+   * Art raised by a filler always is: its lines are found by feel, round the shape under the leather. */
   function onScabbard(design, part) {
     const how = (design || {}).tooled;
     if (part && part.kind === 'image') return false;
+    if (part && part.raise) return true;
     if (how === 'scabbard') return true;
     if (how !== 'each') return false;
     const own = part === 'border' ? (design.border || {}).tooled : part === 'bg' ? (design.bg || {}).tooled : (part || {}).tooled;
@@ -848,6 +850,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         // ends: the shape of each panel's ends (EDGE_SHAPES); next to a shaped fitting the panel follows the metal instead.
         border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each', ends: 'straight', endDepth: 10, tooled: 'scabbard' },
         dividers: '320, 560',
+        // Raised relief (relief.js): art marked raise gets a filler raiseT mm thick, cut in from its outline by inset.
+        relief: { inset: 2, widen: true },
         minGap: 1.5, // the least space you can bevel between two cuts (Checks before cutting)
         color: 'tan',
         bg: { on: false, style: 'pebble', size: 1.6, clear: 1, panels: '', tooled: 'flat' },
@@ -1263,7 +1267,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     };
     const u = (x) => x + takeupBefore(x);
     const takeupTotal = risers.reduce((s, r) => s + r.takeup, 0);
-    const wrap = (z) => per(z) + (widen && risers.length ? 2 * Math.PI * lift(z - z0) : 0) + Math.PI * tl;
+    // Fillers under raised art (relief.js, worked out below) need extra leather only where they are.
+    let relief = null;
+    const wrap = (z) => per(z) + (widen && risers.length ? 2 * Math.PI * lift(z - z0) : 0) + (relief && relief.widen ? relief.extra(z - z0) : 0) + Math.PI * tl;
     const fitW = (z) => wrap(z) * (1 - stretch / 100);
     // Round the outside of the wrapped leather, before any finish: what a paper wrap has to go round.
     const outside = (z) => per(z) + 2 * Math.PI * (lift(z - z0) + tl);
@@ -1273,6 +1279,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
     const coreLen = coreLenRaw;
     const cavLen = cavEnd - z0;
+
+    if (G.reliefHook && ((p.design || {}).art || []).some((el) => el.raise)) {
+      relief = G.reliefHook({ p, n, z0, coreLen, coreEnd, capStart, ho, to, per, clampZ, fitW, allFittings, fittings, pieces, risers, fitEdge });
+    }
 
     /* ---------- fittings for the jeweller ---------- */
     const fin = num(le.finish);
@@ -1437,6 +1447,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       mouthFinished: [mouthRow.coreW + 2 * (tl + fin), mouthRow.coreT + 2 * (tl + fin)],
       spacer: laminate ? { need: tMax, combo } : null,
       risers: riserList, takeup: takeupTotal,
+      relief: relief && relief.fillers.length ? { count: relief.fillers.length, peak: relief.peak, peakAt: relief.peakAt, from: relief.from, to: relief.to, widenBy: relief.widen ? relief.peak * (1 - stretch / 100) : 0, areaDm2: relief.fillers.reduce((t, q) => t + q.area, 0) / 1e4 } : null,
       pieces: pieceList, piecesDm2: piecesArea / 1e4, piecesSqft: piecesArea / 92903.04,
       totalDm2: (area + piecesArea) / 1e4, totalSqft: (area + piecesArea) / 92903.04,
       clearMouth: mouthRow.clearTside,
@@ -1446,7 +1457,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return {
       p, st, L, z0, n, laminate, printed, rail, lin,
       fittings, pieces, allFittings, fittingData, fitEdge, recess, fitClear, hoRaw, toRaw,
-      risers, lift, u, takeupTotal, widen, pieceWrap, pieceFit, outside, pieceOutside,
+      risers, lift, u, takeupTotal, widen, relief, pieceWrap, pieceFit, outside, pieceOutside,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
       S, combo, tMax,
       bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, seamSide, trim, clampZ,
@@ -1455,6 +1466,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   const G = {
+    reliefHook: null, // set by relief.js: works out the fillers from a model's sections
     SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, EDGE_G, edgeG, arcFrac, RISER_KINDS, defaultProject, compute, riserProfile,
     perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
     sortStations, interp, parseList, clamp, num, BORDER_FRAMES, TOOLED, TOOLED_PART, onScabbard, toolPlan,
@@ -1547,6 +1559,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const keys = [0, m.L - m.z0, m.cavEnd - m.z0, m.capStart - m.z0, m.coreLen];
     m.st.forEach((s) => keys.push(s.z - m.z0));
     keys.forEach((k) => { if (k > a && k < b) xs.push(k); });
+    if (m.relief && m.relief.from >= 0) for (let x = Math.max(a, m.relief.from - 2); x <= Math.min(b, m.relief.to + 2); x += 1) xs.push(x);
     // Risers need fine sampling: their bump is only a few millimetres long.
     (m.risers || []).forEach((r) => { for (let x = r.x0 - 0.5; x <= r.x1 + 0.5; x += 0.25) xs.push(x); });
     const c0 = Math.max(a, m.capStart - m.z0), c1 = Math.min(b, m.coreLen);
@@ -1664,6 +1677,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       ? [`TEST STRIP ${f1(a)}-${f1(b)} mm from mouth`, `${p.name}`]
       : [p.name, `Leather ${le.t} mm  |  stretch ${le.stretch}%  |  trim ${le.trim} mm  |  ${le.seam === 'flange' ? 'flange seam' : 'butted back seam'}`, 'Grain side up. Centre line = front of scabbard.'];
     if (!coupon && m.risers && m.risers.length) lines.push(`Risers add ${f1(m.takeupTotal)} mm to the length${m.widen ? ' and widen the pattern over each one' : ''}. Line up the riser marks as you wrap.`);
+    const rf = !coupon && m.summary && m.summary.relief;
+    if (rf) lines.push(`Raised parts are glued to the core first${rf.widenBy ? ` and widen the pattern by up to ${f1(rf.widenBy)} mm, ${Math.round(rf.from)} to ${Math.round(rf.to)} mm from the mouth` : ''}.`);
     lines.forEach((t, i) => d.text(lx, ly + i * 4.5, t, { size: i === 0 && !coupon ? 3.6 : 2.8, bold: i === 0 }));
     // Everything was drawn at scabbard positions; move it to where it falls on the flat leather.
     if (m.risers && m.risers.length) d.items.forEach((it) => { if (it.type === 'poly') it.pts = it.pts.map(([x, y]) => [m.u(x), y]); else it.x = m.u(it.x); });
@@ -2138,6 +2153,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     }
     const liftHere = m.lift ? m.lift(x) : 0;
     if (liftHere > 0.05) d.items.unshift({ type: 'poly', pts: pts(W + 2 * (tl + liftHere), T + 2 * (tl + liftHere)), closed: true, layer: 'view', fill: COL.leather, stroke: COL.leatherEdge, dash: [1, 1] });
+    // Raised relief: the leather going up and over each filler.
+    const rel = root.SR && m.relief ? root.SR.sectionAt(m, x) : null;
+    if (rel) {
+      d.items.unshift({ type: 'poly', pts: rel.out, closed: true, layer: 'view', fill: COL.leather, stroke: COL.leatherEdge });
+      rel.fill.forEach((l) => d.poly(l, { layer: 'view', closed: true, fill: COL.piece, stroke: COL.leatherEdge, w: 0.6 }));
+    }
     const bw = m.bw(z), bt = m.bt(z);
     if (bw > 0) d.poly(G.bladeSectionPoints(p.sword.section, bw, bt), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
 
@@ -2160,6 +2181,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       lines.push([`metal ${fHere.t} mm${fHere.flush ? ', core sunk to sit flush' : ''}`]);
     }
     if (pHere) lines.push([`${pHere.name}: leather ${pHere.t} mm, cut ${f1(m.pieceFit(pHere, x))} wide`, true]);
+    if (rel) lines.push([`Fillers raise the leather up to ${f1(rel.peak)} mm here`, true]);
     if (liftHere > 0.05) lines.push([`Riser lifts the leather ${f1(liftHere)} mm here`, true]);
     const s = Math.max(1.6, Math.min(3.2, (T + W) / 30));
     lines.forEach(([t, b], i) => d.text(ax, -T / 2 - 4 + i * s * 1.45, t, { layer: 'view', size: s, bold: !!b, fill: '#222' }));
@@ -3396,6 +3418,14 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return { fwd, inv, s };
   }
 
+  /* The closed outlines of a piece of art that are not inside another: the shapes a filler raises.
+   * With holes (lettering) the shapes directly inside them are given too, marked hole. */
+  function raisedLoops(paths, holes) {
+    const C = paths.map((p, i) => ({ i, pts: p.pts, ok: p.closed && p.pts.length > 2 })).filter((c) => c.ok);
+    C.forEach((c) => { c.area = Math.abs(loopArea(c.pts)); });
+    const depth = (c) => C.filter((b) => b !== c && b.area > c.area && c.pts.every((q, k) => k % 4 || inLoop(q, b.pts))).length;
+    return C.map((c) => ({ i: c.i, pts: c.pts, hole: false, depth: depth(c) })).filter((c) => c.depth === 0 || (holes && c.depth === 1)).map((c) => ({ i: c.i, pts: c.pts, hole: c.depth === 1 }));
+  }
   function elementPaths(el, m) {
     if (el.along && m) return alongPaths(el, m);
     const { fwd } = transformOf(el);
@@ -3647,11 +3677,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     (design.art || []).forEach((el) => {
       if (el.kind === 'image' || el.hidden) return;
       const face = el.face === 'back' ? 'back' : 'front', scab = G.onScabbard(design, el);
-      elementPaths(el, m).forEach((path) => {
+      const paths = elementPaths(el, m), up = el.raise ? new Set(raisedLoops(paths).map((l) => l.i)) : null;
+      paths.forEach((path, pi) => {
+        const raised = !!up && up.has(pi);
         const pts = densify(path.pts, path.closed, 1);
         let run = [], split = false, prevSign = 0, runPiece = null;
         const target = () => (runPiece ? (pieceArt.get(runPiece.i) || pieceArt.set(runPiece.i, []).get(runPiece.i)) : lines);
-        const flush = () => { if (run.length > 1) target().push({ closed: false, pts: run, scab }); run = []; };
+        const flush = () => { if (run.length > 1) target().push({ closed: false, pts: run, scab, raised }); run = []; };
         pts.forEach(([x, y]) => {
           const inside = x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002;
           if (!inside) { report.off.add(el.name); split = true; flush(); prevSign = 0; return; }
@@ -3674,7 +3706,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
           }
           run.push(pp);
         });
-        if (!split && path.closed && run.length > 2) { run.pop(); target().push({ closed: true, pts: run, scab }); run = []; } else flush();
+        if (!split && path.closed && run.length > 2) { run.pop(); target().push({ closed: true, pts: run, scab, raised }); run = []; } else flush();
       });
     });
     return { lines, report, pieceArt };
@@ -3710,8 +3742,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const keep = ([x, py]) => { const v = Math.abs(py) / (flatW(x) / 4); return x >= ea(v) - 1e-6 && x <= eb(v) + 1e-6; };
       const clip = (l) => {
         const got = runs(l.pts, keep, l.closed);
-        if (l.closed && got.length === 1 && got[0].length === l.pts.length + 1 && l.pts.every(keep)) return [{ closed: true, pts: l.pts.map(map) }];
-        return got.map((pts) => ({ closed: false, pts: pts.map(map) }));
+        if (l.closed && got.length === 1 && got[0].length === l.pts.length + 1 && l.pts.every(keep)) return [{ closed: true, pts: l.pts.map(map), raised: l.raised }];
+        return got.map((pts) => ({ closed: false, pts: pts.map(map), raised: false }));
       };
       const art = src.filter((l) => l.scab).flatMap(clip), ground = (area || []).filter((l) => l.pts.every(keep)).map((l) => ({ closed: true, pts: l.pts.map(map) }));
       if (!art.length && !ground.length) return null;
@@ -3743,10 +3775,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       [1, -1].forEach((sg) => d.poly(mv(along(1, sg)), { layer: 'mark', dash: [2, 2] }));
       for (let x = Math.ceil(s.ea(0) / 50) * 50; x <= s.eb(0); x += 50) d.line(x + dx, -2, x + dx, 2, { layer: 'mark' });
       s.ground.forEach((l) => d.poly(mv(l.pts), { layer: 'bg', closed: true }));
-      s.art.forEach((l) => d.poly(mv(l.pts), { layer: 'art', closed: l.closed }));
+      // A raised shape is a window: the paper drops over it, and the piece cut out carries its inside lines.
+      s.art.forEach((l) => d.poly(mv(l.pts), { layer: l.raised ? 'cut' : 'art', closed: l.closed }));
       const h = Math.max(...s.loop.map((p) => p[1])), a = s.ea(2), b = s.eb(2);
       d.text(s.x0 + dx, -h - 7.5, `${i + 1}. ${s.name}`, { size: 3.2, bold: true });
       d.text(s.x0 + dx, -h - 3, `Round the leather: ${mm(s.outside(a))} mm at the mouth end, ${mm(s.outside(b))} mm at the tip end`, { size: 2.6 });
+      if (s.art.some((l) => l.raised)) d.text(s.x0 + dx, h + 5, 'Cut out the red shapes inside: the paper drops over the raised leather there, and each cut-out lies on top for its inside lines.', { size: 2.6 });
       // On the paper itself, by the back seam, so a cut piece can still be told apart and turned the right way.
       const room = s.x1 - s.x0, lab = `${i + 1}  < mouth end`;
       if (room > D.textWidth(lab, 2.4) + 4) { const p = s.at(a + 3, 2, 1); d.text(p[0] + dx, p[1] - 2.5, lab, { size: 2.4 }); }
@@ -4421,6 +4455,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       d.poly([[r.at - r.width / 2, -hw], [r.at + r.width / 2, -hw], [r.at + r.width / 2, hw], [r.at - r.width / 2, hw]], { layer: VL, closed: true, fill: '#c9ab80', stroke: '#5a4a33', w: 0.9 });
     });
 
+    // Fillers under raised art (relief.js), on screen and on the printed design sheet.
+    if (root.SR && m.relief) root.SR.seen(m, face).forEach((q) => d.items.push({ type: 'area', loops: q.loops, layer: VL, fill: '#fff6e2', opacity: 0.85 }));
+
     // Dyes, paints and gilt, under the tooling lines and the matted background.
     if (!o.noPaint) paintAreas(m, design).forEach((A_) => {
       if (A_.face !== face && A_.face !== 'both') return;
@@ -4851,12 +4888,376 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   const A = {
-    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
+    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, raisedLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.SA = A;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Scabbard Pre-Design — raised relief: fillers glued to the core under the leather.
+ *
+ * A piece of art marked "raise" gets a filler: its outline, taken in from the surface of the leather to the
+ * core, bent flat at the filler's mid-thickness, and cut in so the leather has room to turn down round it.
+ * The leather over the edge of a filler takes the same shape as over a riser (SG.riserProfile), so the height
+ * of the leather anywhere depends only on how far that place is from the filler's edge. From that height come
+ * the extra leather needed round the scabbard, the section and the 3D view.
+ *
+ * Places on a face are given as x (from the mouth) and s (round the core from the face's centre line).
+ * A filler is drawn at x and u, its own flat length: u = s + half its thickness times the angle turned.
+ */
+(function (root) {
+  'use strict';
+  const G = root.SG || (typeof require !== 'undefined' ? require('./geometry.js') : null);
+  const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
+  const A = root.SA || (typeof require !== 'undefined' ? require('./design.js') : null);
+  const { num, clamp } = G;
+  const PI = Math.PI;
+  const RES = 0.25;        // grid of the distance field, mm
+  const MIN_W = 1.5;       // a filler narrower than this is not worth cutting, mm
+  const EASE = 8;          // the pattern's extra width is eased in and out over this much either side, mm
+  const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  const mm = (v) => `${Math.round(v * 10) / 10} mm`;
+
+  const isRaised = (el) => !!el.raise && el.kind !== 'image' && !el.hidden && num(el.raiseT, 2) >= 0.3;
+  const raised = (design) => ((design || {}).art || []).filter(isRaised);
+
+  /* ---------- a quarter of the core's section, front centre to edge ---------- */
+  function quarterRow(n, W, T, e) {
+    W = Math.max(W, 0.02); T = Math.max(T, 0.02);
+    const a = W / 2, b = T / 2, y = [], z = [], th = [], M = 160;
+    if (n) {
+      const g = (t) => (t < 0.5 ? 0.5 * Math.pow(2 * t, n / 2) : 1 - 0.5 * Math.pow(2 - 2 * t, n / 2));
+      for (let i = 0; i <= M; i++) {
+        const p = (PI / 2) * g(i / M), px = i === M ? a : a * Math.pow(Math.sin(p), 2 / n), pz = i === M ? 0 : b * Math.pow(Math.cos(p), 2 / n);
+        y.push(px); z.push(pz); th.push(Math.atan2(Math.pow(px / a, n - 1) / a, Math.pow(pz / b, n - 1) / b));
+      }
+    } else {
+      const r = Math.min(a, b);
+      if (a > b) { y.push(0); z.push(b); th.push(0); }
+      for (let i = 0; i <= 90; i++) { const t = ((PI / 2) * i) / 90; y.push(a - r + r * Math.sin(t)); z.push(b - r + r * Math.cos(t)); th.push(t); }
+      if (b > a) { y.push(a); z.push(0); th.push(PI / 2); }
+    }
+    const s = [0], yo = [e * Math.sin(th[0])];
+    for (let i = 1; i < y.length; i++) { s.push(s[i - 1] + Math.hypot(y[i] - y[i - 1], z[i] - z[i - 1])); yo.push(y[i] + e * Math.sin(th[i])); }
+    return { s, y, z, th, yo };
+  }
+  function look(X, Y, v) {
+    const n = X.length - 1;
+    if (v <= X[0]) return Y[0];
+    if (v >= X[n]) return Y[n];
+    let lo = 0, hi = n;
+    while (hi - lo > 1) { const k = (lo + hi) >> 1; if (X[k] <= v) lo = k; else hi = k; }
+    const w = X[hi] - X[lo];
+    return w > 0 ? Y[lo] + ((v - X[lo]) / w) * (Y[hi] - Y[lo]) : Y[hi];
+  }
+  /* The core's sections down the scabbard. All take and give positive distances from the centre line. */
+  function core(m) {
+    const step = 4, N = Math.max(2, Math.ceil(m.coreLen / step) + 1), rows = [], e = num(m.p.leather.t, 2) + num(m.p.leather.finish);
+    for (let i = 0; i < N; i++) { const Z = m.clampZ(Math.min(i * step, m.coreLen) + m.z0); rows.push(quarterRow(m.n, 2 * m.ho(Z), m.to(Z), e)); }
+    const mix = (from, to) => (x, v) => {
+      const f = clamp(x / step, 0, N - 1), i = Math.min(N - 2, Math.floor(f)), k = f - i, p = rows[i], q = rows[i + 1];
+      return (1 - k) * look(p[from], p[to], v) + k * look(q[from], q[to], v);
+    };
+    const end = (x) => { const f = clamp(x / step, 0, N - 1), i = Math.min(N - 2, Math.floor(f)), k = f - i; return (1 - k) * rows[i].s[rows[i].s.length - 1] + k * rows[i + 1].s[rows[i + 1].s.length - 1]; };
+    const c = { sOf: mix('yo', 's'), yOf: mix('s', 'yo'), angle: mix('s', 'th'), py: mix('s', 'y'), pz: mix('s', 'z'), end };
+    // A filler of thickness h: from place s to its own flat length u, and back.
+    c.uOf = (x, s, h) => s + (h / 2) * c.angle(x, s);
+    c.back = (x, u, h) => { let s = u; for (let i = 0; i < 12; i++) { const d = u - c.uOf(x, s, h); s += d; if (Math.abs(d) < 1e-4) break; } return clamp(s, 0, end(x)); };
+    return c;
+  }
+
+  /* ---------- one filler ---------- */
+  const douglas = (pts, tol) => {
+    const keep = new Uint8Array(pts.length), st = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = 1;
+    while (st.length) {
+      const [a, b] = st.pop(), [ax, ay] = pts[a], dx = pts[b][0] - ax, dy = pts[b][1] - ay, L = Math.hypot(dx, dy);
+      let mx = tol, at = -1;
+      for (let i = a + 1; i < b; i++) { const d = L > 1e-9 ? Math.abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L : Math.hypot(pts[i][0] - ax, pts[i][1] - ay); if (d > mx) { mx = d; at = i; } }
+      if (at > 0) { keep[at] = 1; st.push([a, at], [at, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  };
+  const slim = (loop) => { const k = loop.length >> 1; return douglas(loop.slice(0, k + 1), 0.03).slice(0, -1).concat(douglas(loop.slice(k).concat([loop[0]]), 0.03).slice(0, -1)); };
+  const boxOf = (pts) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; pts.forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }); return { x0, x1, y0, y1 }; };
+  const inLoop = ([x, y], pts) => { let c = false; for (let i = 0, n = pts.length, j = n - 1; i < n; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+
+  /* Where a grid of values crosses zero, as closed loops (values above zero are inside). */
+  function contour(f, nx, ny, px, py) {
+    const next = new Map(), at = new Map();
+    const pt = (key, x0, y0, v0, x1, y1, v1) => { if (!at.has(key)) { const k = v0 / (v0 - v1); at.set(key, [px(x0 + (x1 - x0) * k), py(y0 + (y1 - y0) * k)]); } return key; };
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) {
+      const a = f[i * ny + j], b = f[(i + 1) * ny + j], c = f[(i + 1) * ny + j + 1], d = f[i * ny + j + 1];
+      const k = (a > 0 ? 1 : 0) | (b > 0 ? 2 : 0) | (c > 0 ? 4 : 0) | (d > 0 ? 8 : 0);
+      if (!k || k === 15) continue;
+      const E = [() => pt(`h${i},${j}`, i, j, a, i + 1, j, b), () => pt(`v${i + 1},${j}`, i + 1, j, b, i + 1, j + 1, c), () => pt(`h${i},${j + 1}`, i, j + 1, d, i + 1, j + 1, c), () => pt(`v${i},${j}`, i, j, a, i, j + 1, d)];
+      const seg = (p, q) => next.set(E[p](), E[q]());
+      switch (k) {
+        case 1: seg(3, 0); break; case 2: seg(0, 1); break; case 3: seg(3, 1); break; case 4: seg(1, 2); break;
+        case 5: seg(3, 0); seg(1, 2); break; case 6: seg(0, 2); break; case 7: seg(3, 2); break; case 8: seg(2, 3); break;
+        case 9: seg(2, 0); break; case 10: seg(0, 1); seg(2, 3); break; case 11: seg(2, 1); break; case 12: seg(1, 3); break;
+        case 13: seg(1, 0); break; default: seg(0, 3);
+      }
+    }
+    const loops = [];
+    while (next.size) {
+      const start = next.keys().next().value, loop = [];
+      let k = start;
+      while (next.has(k)) { loop.push(at.get(k)); const n = next.get(k); next.delete(k); k = n; }
+      if (k === start && loop.length > 3) loops.push(loop);
+    }
+    return loops;
+  }
+
+  /* The filler of one piece of art. null if the art has no closed outline to raise. */
+  function build(m, el, C, inset) {
+    const h = clamp(num(el.raiseT, 2), 0.3, 12), tl = num(m.p.leather.t, 2);
+    const prof = G.riserProfile('strip', h, 20, tl), foot = prof.half - 10;
+    const rise = (d) => { if (d <= 0) return h; if (d >= foot) return 0; const q = (10 + d) / prof.ds + prof.n, i = Math.min(prof.N - 2, Math.floor(q)); return prof.lift[i] + (prof.lift[i + 1] - prof.lift[i]) * (q - i); };
+    const src = A.raisedLoops(A.elementPaths(el, m), el.kind === 'text');
+    const base = { id: el.id, name: el.name, face: el.face === 'back' ? 'back' : 'front', h, foot, fillers: [], lost: 0, lift: () => 0, box: null };
+    if (!src.length) return Object.assign(base, { open: true });
+    const flat = src.map((l) => {
+      const pts = [];
+      for (let i = 0; i < l.pts.length; i++) {
+        const [ax, ay] = l.pts[i], [bx, by] = l.pts[(i + 1) % l.pts.length], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay)));
+        for (let k = 0; k < n; k++) { const x = clamp(ax + ((bx - ax) * k) / n, 0, m.coreLen), y = ay + ((by - ay) * k) / n; pts.push([x, (y < 0 ? -1 : 1) * C.uOf(x, C.sOf(x, Math.abs(y)), h)]); }
+      }
+      return { pts, hole: l.hole, box: boxOf(pts) };
+    });
+    // Signed distance from the outline (the outside of overlapping shapes taken as one), on a grid.
+    const R = Math.max(inset + 1.5, foot - inset) + 1, B = boxOf(flat.flatMap((l) => [[l.box.x0, l.box.y0], [l.box.x1, l.box.y1]]));
+    const gx = B.x0 - R, gy = B.y0 - R, nx = Math.ceil((B.x1 - B.x0 + 2 * R) / RES) + 1, ny = Math.ceil((B.y1 - B.y0 + 2 * R) / RES) + 1;
+    const d2 = new Float32Array(nx * ny).fill(R * R), cnt = new Int8Array(nx * ny);
+    flat.forEach((l) => {
+      const P = l.pts, n = P.length;
+      for (let i = Math.max(0, Math.ceil((l.box.x0 - gx) / RES)); i < nx && gx + i * RES <= l.box.x1; i++) {
+        const x = gx + i * RES, hit = [];
+        for (let a = 0, b = n - 1; a < n; b = a++) if ((P[a][0] > x) !== (P[b][0] > x)) hit.push(P[b][1] + ((x - P[b][0]) * (P[a][1] - P[b][1])) / (P[a][0] - P[b][0]));
+        hit.sort((p, q) => p - q);
+        for (let k = 0; k + 1 < hit.length; k += 2) for (let j = Math.ceil((hit[k] - gy) / RES); j < ny && gy + j * RES <= hit[k + 1]; j++) cnt[i * ny + j] += l.hole ? -1 : 1;
+      }
+      const way = -Math.sign(A.loopArea(P)) || 1;
+      const others = l.hole ? [] : flat.filter((o) => o !== l && !o.hole && o.box.x0 < l.box.x1 && o.box.x1 > l.box.x0 && o.box.y0 < l.box.y1 && o.box.y1 > l.box.y0);
+      for (let a = 0; a < n; a++) {
+        const p = P[a], q = P[(a + 1) % n];
+        const dx = q[0] - p[0], dy = q[1] - p[1], L2 = dx * dx + dy * dy || 1e-9;
+        // An edge with another shape just outside it is buried where the two overlap.
+        if (others.length) { const k = (0.02 * way) / Math.sqrt(L2), out = [(p[0] + q[0]) / 2 + dy * k, (p[1] + q[1]) / 2 - dx * k]; if (others.some((o) => inLoop(out, o.pts))) continue; }
+        const i0 = Math.max(0, Math.floor((Math.min(p[0], q[0]) - R - gx) / RES)), i1 = Math.min(nx - 1, Math.ceil((Math.max(p[0], q[0]) + R - gx) / RES));
+        const j0 = Math.max(0, Math.floor((Math.min(p[1], q[1]) - R - gy) / RES)), j1 = Math.min(ny - 1, Math.ceil((Math.max(p[1], q[1]) + R - gy) / RES));
+        for (let i = i0; i <= i1; i++) { const X = gx + i * RES - p[0]; for (let j = j0; j <= j1; j++) {
+          const Y = gy + j * RES - p[1]; let t = (X * dx + Y * dy) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const ex = X - t * dx, ey = Y - t * dy, v = ex * ex + ey * ey, k = i * ny + j;
+          if (v < d2[k]) d2[k] = v;
+        } }
+      }
+    });
+    const f = d2; // how far inside the filler's edge each place is (below zero: outside)
+    for (let k = 0; k < f.length; k++) f[k] = (cnt[k] > 0 ? 1 : -1) * Math.sqrt(d2[k]) - inset;
+    // Separate parts; those too narrow to cut are left out.
+    const seen = new Uint8Array(f.length), parts = [];
+    for (let k0 = 0; k0 < f.length; k0++) {
+      if (seen[k0] || f[k0] <= 0) continue;
+      const cells = [k0]; let top = 0; seen[k0] = 1;
+      for (let q = 0; q < cells.length; q++) { const k = cells[q], j = k % ny; if (f[k] > top) top = f[k]; [k - ny, k + ny, j ? k - 1 : -1, j < ny - 1 ? k + 1 : -1].forEach((n) => { if (n >= 0 && n < f.length && !seen[n] && f[n] > 0) { seen[n] = 1; cells.push(n); } }); }
+      if (2 * top < MIN_W) { cells.forEach((k) => { f[k] = -foot - 1; }); base.lost++; } else parts.push(top);
+    }
+    // The whole art may be gone, with only its outline too fine to raise.
+    if (!parts.length) { base.lost = Math.max(1, base.lost); return Object.assign(base, { gone: true }); }
+    const loops = contour(f, nx, ny, (i) => gx + i * RES, (j) => gy + j * RES).map(slim).map((pts) => ({ pts, a: A.loopArea(pts), box: boxOf(pts) }));
+    const sg = Math.sign(loops.reduce((b, l) => (Math.abs(l.a) > Math.abs(b.a) ? l : b)).a);
+    base.fillers = loops.filter((l) => l.a * sg > 0).map((l) => ({ pts: l.pts, box: l.box, holes: [], area: Math.abs(l.a) })).sort((p, q) => p.box.x0 - q.box.x0 || p.box.y0 - q.box.y0);
+    loops.filter((l) => l.a * sg < 0).forEach((l) => { const o = base.fillers.filter((q) => inLoop(l.pts[0], q.pts)).sort((p, q) => p.area - q.area)[0]; if (o && Math.abs(l.a) > 1) { o.holes.push(l.pts); o.area -= Math.abs(l.a); } });
+    const at = (x, u) => {
+      const a = (x - gx) / RES, b = (u - gy) / RES;
+      if (a < 0 || b < 0 || a >= nx - 1 || b >= ny - 1) return -Infinity;
+      const i = Math.floor(a), j = Math.floor(b), p = a - i, q = b - j, k = i * ny + j;
+      return (1 - p) * ((1 - q) * f[k] + q * f[k + 1]) + p * ((1 - q) * f[k + ny] + q * f[k + ny + 1]);
+    };
+    base.inside = (x, s) => at(x, (s < 0 ? -1 : 1) * C.uOf(x, Math.abs(s), h));
+    base.lift = (x, s) => { const v = base.inside(x, s); return v === -Infinity ? 0 : rise(-v); };
+    const all = boxOf(base.fillers.flatMap((q) => [[q.box.x0, q.box.y0], [q.box.x1, q.box.y1]]));
+    base.box = { x0: all.x0 - foot, x1: all.x1 + foot, y0: all.y0 - foot, y1: all.y1 + foot };
+    base.core = all;
+    return base;
+  }
+
+  /* ---------- every filler, and the leather they take ---------- */
+  const cache = new Map();
+  function relief(m) {
+    const p = m.p, design = p.design || {}, list = raised(design);
+    if (!list.length) return null;
+    const set = design.relief || {}, inset = Math.max(0, num(set.inset, 2)), C = core(m);
+    A.useFonts(design);
+    const sig = JSON.stringify([p.sword, p.fit, p.core, p.fittings, p.leather, p.risers, design.border, inset, (design.fonts || []).map((q) => [q.id, !!q.src])]);
+    const items = list.map((el) => {
+      const key = sig + JSON.stringify(el);
+      let it = cache.get(key);
+      if (!it) { it = build(m, el, C, inset); if (cache.size > 40) cache.delete(cache.keys().next().value); }
+      cache.delete(key); cache.set(key, it);
+      return it;
+    });
+    const on = items.filter((q) => q.box);
+    let no = 0;
+    const fillers = on.slice().sort((a, b) => (a.face === b.face ? a.box.x0 - b.box.x0 : a.face === 'front' ? -1 : 1)).flatMap((q) => q.fillers.map((g) => Object.assign({ no: ++no, item: q, name: q.name, face: q.face, h: q.h }, g)));
+    const lift = (x, face, s) => { let v = 0; for (const q of on) if (q.face === face && x > q.box.x0 && x < q.box.x1) v = Math.max(v, q.lift(x, s)); return v; };
+    // How much longer the leather's path round the scabbard is at x: up and over each filler, and further out on the curve.
+    const extraAt = (x) => {
+      let v = 0;
+      ['front', 'back'].forEach((face) => {
+        const here = on.filter((q) => q.face === face && x > q.box.x0 && x < q.box.x1);
+        if (!here.length) return;
+        const e = C.end(x), a = Math.max(-e, Math.min(...here.map((q) => q.box.y0)) - 1), b = Math.min(e, Math.max(...here.map((q) => q.box.y1)) + 1), n = Math.max(2, Math.ceil((b - a) / 0.2)), ds = (b - a) / n;
+        const ang = (s) => (s < 0 ? -1 : 1) * C.angle(x, Math.abs(s));
+        let ph = lift(x, face, a), pa = ang(a);
+        for (let i = 1; i <= n; i++) { const s = a + i * ds, hh = lift(x, face, s), t = ang(s); if (hh > 0 || ph > 0) v += Math.hypot(ds, hh - ph) - ds + ((hh + ph) / 2) * (t - pa); ph = hh; pa = t; }
+      });
+      return v;
+    };
+    // Every 1 mm, held at its greatest nearby and then averaged, so the cut edge has no sudden steps and is never short.
+    const N = Math.ceil(m.coreLen), raw = new Float64Array(N + 1), out = new Float64Array(N + 1);
+    for (let i = 0; i <= N; i++) if (on.some((q) => i > q.box.x0 && i < q.box.x1)) raw[i] = extraAt(i);
+    const mx = (i) => { let v = 0; for (let k = Math.max(0, i - EASE); k <= Math.min(N, i + EASE); k++) if (raw[k] > v) v = raw[k]; return v; };
+    const top = Float64Array.from(raw, (_, i) => mx(i));
+    for (let i = 0; i <= N; i++) { let v = 0; for (let k = i - EASE; k <= i + EASE; k++) v += top[clamp(k, 0, N)]; out[i] = v / (2 * EASE + 1); }
+    let peak = 0, peakAt = 0, from = -1, to = -1;
+    for (let i = 0; i <= N; i++) { if (out[i] > peak) { peak = out[i]; peakAt = i; } if (out[i] > 0.05) { if (from < 0) from = i; to = i; } }
+    const extra = (x) => { const v = clamp(x, 0, N), i = Math.min(N - 1, Math.floor(v)); return out[i] + (out[i + 1] - out[i]) * (v - i); };
+    return { items, fillers, inset, widen: set.widen !== false, lift, extra, extraAt, peak, peakAt, from, to, core: C };
+  }
+  G.reliefHook = relief;
+
+  /* ---------- drawings ---------- */
+  /* Every filler flat, at full size, outside face up, mouth end to the left. */
+  function fillerSheet(m) {
+    const d = new D.Drawing(), R = m.relief, by = new Map();
+    if (!R) return d;
+    R.fillers.forEach((q) => { const k = String(q.h); (by.get(k) || by.set(k, []).get(k)).push(q); });
+    let y = 0;
+    by.forEach((list) => {
+      const W = Math.max(280, ...list.map((q) => q.box.x1 - q.box.x0));
+      d.text(0, y, `Fillers from ${mm(list[0].h)} leather. Outside face up, mouth end to the left. Bevel or skive the top edge a little.`, { size: 3.2, bold: true });
+      y += 5;
+      let x = 0, row = 0;
+      list.forEach((q) => {
+        const w = q.box.x1 - q.box.x0, h = q.box.y1 - q.box.y0, lab = `${q.no}`, cell = Math.max(w, D.textWidth(lab, 3) + 1);
+        if (x > 0 && x + cell > W) { x = 0; y += row + 9; row = 0; }
+        const mv = (pts) => pts.map(([a, b]) => [a - q.box.x0 + x, b - q.box.y0 + y]);
+        d.poly(mv(q.pts), { layer: 'cut', closed: true });
+        q.holes.forEach((l) => d.poly(mv(l), { layer: 'cut', closed: true }));
+        d.text(x, y + h + 4, lab, { size: 3 });
+        x += cell + 5; row = Math.max(row, h);
+      });
+      y += row + 16;
+    });
+    return d;
+  }
+  /* A sheet to wrap round the bare core, face by face, with a window where each filler goes. */
+  function stencil(m) {
+    const d = new D.Drawing(), R = m.relief;
+    if (!R) return d;
+    const C = R.core;
+    let y0 = 0;
+    ['front', 'back'].forEach((face) => {
+      const list = R.fillers.filter((q) => q.face === face);
+      if (!list.length) return;
+      const a = 0, b = Math.min(m.coreLen, Math.max(...list.map((q) => q.box.x1)) + 15), xs = [];
+      for (let x = a; x < b; x += 4) xs.push(x);
+      xs.push(b);
+      const H = Math.max(...xs.map(C.end));
+      y0 += H;
+      const at = ([x, y]) => [x, y + y0];
+      d.poly(xs.map((x) => at([x, -C.end(x)])).concat(xs.slice().reverse().map((x) => at([x, C.end(x)]))), { layer: 'cut', closed: true });
+      d.line(a, y0, b, y0, { layer: 'mark', dash: [8, 2, 1, 2] });
+      for (let x = 50; x <= b; x += 50) { d.line(x, y0 - 2, x, y0 + 2, { layer: 'mark' }); if (x < b - 7) d.text(x + 1, y0 - 2.4, `${x}`, { size: 2.4 }); }
+      const onCore = (pts, h) => pts.map(([x, u]) => at([x, (u < 0 ? -1 : 1) * C.back(x, Math.abs(u), h)]));
+      list.forEach((q) => {
+        [q.pts].concat(q.holes).forEach((l) => d.poly(onCore(l, q.h), { layer: 'cut', closed: true }));
+        const p = at([q.box.x0, q.box.y1]);
+        d.text(p[0], p[1] + 3.6, `${q.no}`, { size: 2.8 });
+      });
+      d.text(a, y0 - H - 4, `${face === 'front' ? 'FRONT' : 'BACK'} of the bare core. This end level with the mouth; long edges on the scabbard's edges.`, { size: 3.2, bold: true });
+      d.text(a + 2, y0 - 2.4, 'MOUTH', { size: 2.4 });
+      y0 += H + 16;
+    });
+    return d;
+  }
+  /* The fillers as seen on the front view: loops in front-view millimetres. */
+  function seen(m, face) {
+    const R = m.relief;
+    if (!R) return [];
+    return R.fillers.filter((q) => q.face === face).map((q) => ({ no: q.no, id: q.item.id, loops: [q.pts].concat(q.holes).map((l) => l.map(([x, u]) => [x, (u < 0 ? -1 : 1) * R.core.yOf(x, R.core.back(x, Math.abs(u), q.h))])) }));
+  }
+  /* A section at x: the outside of the leather and each filler, as loops with the front up. null where nothing is raised. */
+  function sectionAt(m, x) {
+    const R = m.relief;
+    if (!R || !R.items.some((q) => q.box && x > q.box.x0 && x < q.box.x1)) return null;
+    const C = R.core, tl = num(m.p.leather.t, 2), e = C.end(x), n = Math.ceil(e / 0.2), out = [], fill = [];
+    const place = (face, s, off) => { const a = Math.abs(s), k = s < 0 ? -1 : 1, t = C.angle(x, a), f = face === 'front' ? -1 : 1; return [k * (C.py(x, a) + off * Math.sin(t)), f * (C.pz(x, a) + off * Math.cos(t))]; };
+    let peak = 0;
+    ['front', 'back'].forEach((face) => {
+      const dir = face === 'front' ? 1 : -1;
+      for (let i = -n; i <= n; i++) { const s = (dir * i * e) / n, l = R.lift(x, face, s); if (l > peak) peak = l; out.push(place(face, s, tl + l)); }
+      R.items.filter((q) => q.box && q.face === face).forEach((q) => {
+        let run = [];
+        const end = () => { if (run.length > 1) fill.push(run.map((s) => place(face, s, 0)).concat(run.slice().reverse().map((s) => place(face, s, q.h)))); run = []; };
+        for (let i = -n; i <= n; i++) { const s = (i * e) / n; if (q.inside(x, s) > 0) run.push(s); else end(); }
+        end();
+      });
+    });
+    return peak > 0.05 ? { out, fill, peak } : null;
+  }
+
+  /* ---------- checks ---------- */
+  const fine = (pts) => pts.flatMap(([ax, ay], i) => { const [bx, by] = pts[(i + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay))); return Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]); });
+  const gapBetween = (a, b) => { let v = Infinity; for (const [x, y] of a) for (const [p, q] of b) { const d = (x - p) * (x - p) + (y - q) * (y - q); if (d < v) v = d; } return Math.sqrt(v); };
+  function warnings(m) {
+    const R = m.relief, w = [], design = m.p.design || {};
+    if (!R) return w;
+    const tl = num(m.p.leather.t, 2), at = (x) => `${Math.round(x)} mm from the mouth`;
+    const say = (level, text, fix) => w.push({ level, text: `Raised relief: ${text}`, fix });
+    R.items.forEach((q) => {
+      const fix = { art: q.id };
+      if (q.open) { say('warn', `"${q.name}" is only open lines, so there is no shape to raise. Use art with a closed outline.`, fix); return; }
+      if (q.gone) { say('warn', `"${q.name}" is too small to raise. Nothing is left once the filler is cut in ${mm(R.inset)} from the outline. Make it bigger, or cut the filler in less.`, fix); return; }
+      if (q.lost) say('info', `${q.lost === 1 ? 'one part' : `${q.lost} parts`} of "${q.name}" ${q.lost === 1 ? 'is' : 'are'} too narrow for a filler, so ${q.lost === 1 ? 'it stays' : 'they stay'} flat.`, fix);
+      if (q.h > 4) say('info', `the ${mm(q.h)} filler under "${q.name}" is tall. The leather will need a lot of working down round it; two thinner layers, stepped in, are easier to form.`, fix);
+      // Fittings, leather pieces and risers need a flat scabbard under them.
+      const pts = q.fillers.flatMap((g) => fine(g.pts)), C = R.core;
+      (m.allFittings || []).forEach((f) => {
+        const hit = pts.some(([x, u]) => { const s = C.back(x, Math.abs(u), q.h), e = C.end(x), v = q.face === 'front' ? s / e : 2 - s / e; return x + q.foot > m.fitEdge(f, 'top', v) && x - q.foot < m.fitEdge(f, 'bottom', v); });
+        if (hit) say('warn', f.leather ? `"${q.name}" runs under the leather ${f.name.toLowerCase()}, which is cut to lie flat. Move it clear.` : `"${q.name}" runs under the ${f.name.toLowerCase()}. The metal will not fit over the raised leather. Move it at least ${Math.ceil(q.foot)} mm clear.`, fix);
+      });
+      (m.risers || []).forEach((r) => { if (q.box.x1 > r.x0 && q.box.x0 < r.x1) say('warn', `"${q.name}" runs into the riser at ${r.at} mm. The leather can't be pressed down between them.`, fix); });
+      if (pts.some(([x, u]) => Math.abs(u) + q.foot > C.end(x) - tl)) say('warn', `"${q.name}" comes too near the scabbard's edge. The leather turns round the core there and won't hold a crisp step. Keep the filler at least ${Math.ceil(q.foot + tl)} mm in.`, fix);
+      if (q.face === 'back') { const need = num(m.p.leather.stitchOffset, 3) + q.foot + 1, near = pts.reduce((v, [, u]) => Math.min(v, Math.abs(u)), Infinity), across = pts.some(([, u]) => u < 0) && pts.some(([, u]) => u > 0); if (near < need || across) say('warn', `"${q.name}" is under the back seam. The edges have to meet and be stitched on a flat bed. Move it at least ${Math.ceil(need)} mm to one side.`, fix); }
+    });
+    // Fillers so close together that the leather bridges them.
+    const F = R.fillers, told = new Set();
+    for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) {
+      const a = F[i], b = F[j], key = [a.item.id, b.item.id].sort().join('|'), need = a.item.foot + b.item.foot;
+      if (a.face !== b.face || told.has(key) || a.box.x0 > b.box.x1 + need || b.box.x0 > a.box.x1 + need || a.box.y0 > b.box.y1 + need || b.box.y0 > a.box.y1 + need) continue;
+      const g = gapBetween(fine(a.pts), fine(b.pts));
+      if (g >= need - 0.3) continue;
+      told.add(key);
+      say('info', `fillers ${a.no} and ${b.no} ${a.item === b.item ? `in "${a.name}"` : `("${a.name}" and "${b.name}")`} are ${mm(g)} apart, near ${at((a.box.x0 + a.box.x1 + b.box.x0 + b.box.x1) / 4)}. ${mm(tl)} leather needs about ${mm(need)} to press right down between them, so it will bridge part of the way.`, { art: a.item.id });
+    }
+    if (R.peak > 0.05 && !R.widen) say('info', `the pattern is not widened, so the leather has to stretch an extra ${mm(R.peak)} (${((100 * R.peak) / m.wrap(m.clampZ(R.peakAt + m.z0))).toFixed(1)}%) round the scabbard at ${R.peakAt} mm from the mouth.`, 'design.relief.widen');
+    // Widening one face moves the edge lines of a design carved flat.
+    if (R.widen && R.peak / 4 > 0.5 && design.border && design.border.on && !G.onScabbard(design, 'border')) say('info', `the extra leather is shared all round the pattern, so border lines tooled flat can land about ${mm(R.peak / 4)} from their place beside the raised parts. Tool the border on the scabbard for a true line.`, 'design.tooled');
+    const a = num(m.p.output.couponAt), b = a + Math.max(20, num(m.p.output.couponLen, 60));
+    if (R.widen && R.from >= 0 && a < R.to && b > R.from) say('info', 'the test strip is taken where the leather is raised, so it is cut wider there. Start the strip where the scabbard is plain, or glue the fillers on for the test.', null);
+    return w;
+  }
+
+  const SR = { isRaised, raised, relief, core, fillerSheet, stencil, seen, sectionAt, warnings, EASE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = SR;
+  else root.SR = SR;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -5669,6 +6070,7 @@ ${groups}
    * suggestion is the app's own starting value (or yours, for the Your workshop fields), with the
    * reason the Guide and Checks already give, and, where the calibration log has results, yours. */
   const SUGGEST = {
+    'design.relief.inset': { why: 'About one thickness of your leather, so the cut line sits at the foot of the raised edge.' },
     'fit.clearW': { why: 'Room for an easy draw. Under 0.3 mm will likely bind once the leather is wet-formed.', log: 'clearW' },
     'fit.clearT': { why: 'This mostly decides how firmly the scabbard grips. Under 0.2 mm will likely bind.', log: 'clearT' },
     'fit.mouthGap': { why: 'The scabbard starts this far down the blade, so the cross does not sit hard on the mouth.' },
@@ -5705,7 +6107,10 @@ ${groups}
     }
     const out = { value: getPath(G.defaultProject(), path), from: 'start', why: s.why };
     const log = opts.log || read('log');
-    if (s.log === 'stretch') {
+    if (path === 'design.relief.inset') {
+      const t = num(getPath(p, 'leather.t'), 2);
+      if (Math.abs(t - out.value) > 0.05) out.mine = { value: t, note: 'The thickness of this project\'s leather.' };
+    } else if (s.log === 'stretch') {
       const sg = suggestion(log, getPath(p, 'leather.t'), getPath(p, 'leather.name'));
       if (sg.n) out.mine = { value: Math.round(sg.stretch * 10) / 10, note: `Your calibration log, from ${sg.basis}.` };
     } else if (s.log) {
@@ -6054,6 +6459,8 @@ ${groups}
     const plan = G.toolPlan(p.design);
     const steps = (metal ? STEP_SETS.early : STEP_SETS.early.slice(1)).concat(core);
     if (risers) steps.push('Mark the riser lines on the core and glue the risers round it; let them set hard');
+    const fills = m && m.relief && m.relief.fillers.length;
+    if (fills) steps.push('Cut the raised relief fillers, bevel their top edges and glue them to the core through the placing sheet; let them set hard');
     if (Object.keys((p.hide || {}).place || {}).length) steps.push('Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
     STEP_SETS.leather.forEach((t) => {
       if (t.startsWith('Case the leather') && risers) steps.push('Case the leather, wrap the core, line up the riser marks and close the back seam', 'Work the leather down hard either side of each riser with a creaser');
@@ -6066,6 +6473,7 @@ ${groups}
         if (plan.flat.length) steps.push('While it is still damp, sharpen any cuts and bevels that softened in the wrapping');
         if (plan.scabbard.length) {
           if (metal) steps.push('Try the metal fittings on and mark their edges');
+          if (fills) steps.push('Press the damp leather down round each raised shape with a modelling tool, then cut its window out of the paper wrap');
           steps.push(`Tape on the paper wrap and trace ${plan.scabbard.length > 3 ? 'the design' : plan.scabbard.join(', ').replace(/, ([^,]*)$/, ' and $1')}`, 'Put a wooden blank in the blade channel; tool the traced lines while the leather is damp');
         }
         steps.push('Let it dry on the core');
@@ -6206,6 +6614,13 @@ ${groups}
     if ((s.risers || []).length) {
       head('Risers');
       kv(s.risers.map((r) => [`At ${f1(r.at)} mm`, `${r.kind === 'cord' ? `${f1(r.size)} mm cord, ${f1(r.len)} mm long` : `${f1(r.size)} x ${f1(r.width)} mm leather strip, ${f1(r.len)} mm long`}. Lifts the leather ${f1(r.peak)} mm${r.widenBy ? `; pattern ${f1(r.widenBy)} mm wider at the crest` : ''}.`]), 1);
+    }
+
+    if (s.relief) {
+      head('Raised relief');
+      const R = m.relief, byT = [...new Set(R.fillers.map((q) => q.h))];
+      kv(R.items.filter((q) => q.fillers.length).map((q) => [q.name, `${q.fillers.length} filler${q.fillers.length > 1 ? 's' : ''}, no. ${R.fillers.filter((g) => g.item === q).map((g) => g.no).filter((_, i, a) => i === 0 || i === a.length - 1).join(' to ')}, ${f1(q.core.x0)} to ${f1(q.core.x1)} mm from the mouth on the ${q.face}. Raises the leather ${f1(q.h)} mm`])
+        .concat([['Cut in', `${f1(R.inset)} mm from the design's outline`], ['Leather pattern', s.relief.widenBy ? `up to ${f1(s.relief.widenBy)} mm wider, ${f1(s.relief.from)} to ${f1(s.relief.to)} mm from the mouth` : 'not widened: stretch the leather over'], ['Filler leather', byT.map((t) => `${f1(t)} mm thick, ${f1(R.fillers.filter((q) => q.h === t).reduce((v, q) => v + q.area, 0) / 100)} cm2`).join('; ')]]), 1);
     }
 
     head('Materials');
@@ -7094,7 +7509,7 @@ ${groups}
  */
 (function (root) {
   'use strict';
-  const G = root.SG, A = root.SA;
+  const G = root.SG, A = root.SA, R = root.SR;
   const PI = Math.PI;
 
   /* ---------- tiny matrix kit (column-major) ---------- */
@@ -7203,13 +7618,15 @@ ${groups}
 
   /* ---------- scene from the model ---------- */
   function buildScene(m, texInfo) {
-    const mp = A.mapper(m), t = mp.skin, N = 96, L = m.coreLen;
+    const rel = R && m.relief && m.relief.fillers.length ? m.relief : null;
+    const mp = A.mapper(m), t = mp.skin, N = rel ? 288 : 96, L = m.coreLen;
     const xs = [];
     for (let x = 0; x < L; x += 3) xs.push(x);
     const c0 = m.capStart - m.z0;
     for (let i = 0; i <= 24; i++) xs.push(c0 + (L - c0) * Math.sin((PI / 2) * (i / 24)));
     (m.allFittings || m.fittings).forEach((f) => xs.push(f.x0, Math.min(f.x1, L)));
     (m.risers || []).forEach((r) => { for (let x = r.x0; x <= r.x1; x += 0.5) xs.push(x); });
+    if (rel) rel.items.filter((q) => q.box).forEach((q) => { const st = Math.max(0.6, (q.box.x1 - q.box.x0) / 400); for (let x = q.box.x0; x <= q.box.x1; x += st) xs.push(x); });
     xs.sort((a, b) => a - b);
     const X = xs.filter((x, i) => x >= 0 && x <= L && (i === 0 || x - xs[i - 1] > 1e-3));
     const zc = (x) => Math.min(x + m.z0, m.coreEnd);
@@ -7235,6 +7652,7 @@ ${groups}
       return [x / TL, (py + H) / (2 * H)];
     };
     sweep(leather, tipX, m.n, N, leatherSec, uvFn);
+    if (rel) raiseMesh(leather, rel, N);
     // Close the point.
     {
       const tip = leather.v([L, 0, 0], [1, 0, 0], [L / TL, 0.5]);
@@ -7317,6 +7735,35 @@ ${groups}
         const tip = piece.v([L + extra, 0, 0], [1, 0, 0]);
         for (let i = 0; i < N; i++) piece.idx.push(prev[i], tip, prev[i + 1]);
       } else lip(B.length - 1, 1);
+    }
+  }
+
+  /* Lift the leather over the fillers, then shade it from its new shape. Rows of N + 1 points, mouth to tip. */
+  function raiseMesh(mesh, rel, N) {
+    const P = mesh.pos, Q = mesh.nor, rows = P.length / 3 / (N + 1), up = new Uint8Array(rows);
+    for (let r = 0; r < rows; r++) {
+      const x = P[r * (N + 1) * 3];
+      if (!rel.items.some((q) => q.box && x > q.box.x0 && x < q.box.x1)) continue;
+      up[r] = 1;
+      for (let i = 0; i <= N; i++) {
+        // Mesh axes: y is up (minus the front view's y), z is out of the front.
+        const k = (r * (N + 1) + i) * 3, y = -P[k + 1], face = P[k + 2] >= 0 ? 'front' : 'back', s = rel.core.sOf(x, Math.abs(y));
+        const h = rel.lift(x, face, (face === 'front' ? 1 : -1) * (y < 0 ? -s : s));
+        if (h > 0) { P[k + 1] += Q[k + 1] * h; P[k + 2] += Q[k + 2] * h; }
+      }
+    }
+    const at = (r, i) => { const k = (r * (N + 1) + i) * 3; return [P[k], P[k + 1], P[k + 2]]; };
+    for (let r = 1; r < rows - 1; r++) {
+      if (!up[r]) continue;
+      for (let i = 0; i <= N; i++) {
+        const a = at(r - 1, i), b = at(r + 1, i), c = at(r, i === 0 ? N - 1 : i - 1), d = at(r, i === N ? 1 : i + 1);
+        const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+        let n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+        const l = Math.hypot(n[0], n[1], n[2]), k = (r * (N + 1) + i) * 3;
+        if (l < 1e-9) continue;
+        if (n[1] * Q[k + 1] + n[2] * Q[k + 2] < 0) n = n.map((v) => -v);
+        Q[k] = n[0] / l; Q[k + 1] = n[1] / l; Q[k + 2] = n[2] / l;
+      }
     }
   }
 
@@ -7813,6 +8260,26 @@ ${fields([
   ['Fit to panels', 'Choose the first and last panel, then press the button. The art is scaled and centred to fill that panel or run of panels. Art spread along the scabbard is stretched from the start of the first panel to the end of the last, inside the border.'],
   ['Duplicate and Remove', 'Copies it a little way along, or deletes it.'],
 ])}
+<h4>Raised relief</h4>
+<p>To make a shield, a letter or a boss stand proud of the scabbard, glue a filler of leather in that shape to the core
+and form the wet leather down round it. Select the art and tick <b>Raise it with a filler under the leather</b>. The app
+works out the filler, a sheet to place it by, and the extra leather the raised shape takes up.</p>
+${fig('relief', 'The example\'s shield raised by a 2 mm filler, cut across by the app: the filler sits inside the design\'s outline, so the leather has room to turn down to it.')}
+<ol>
+  <li>Cut the fillers from <b>Raised relief fillers</b> under Export, and bevel their top edges a little.</li>
+  <li>Cut out the placing sheet and its windows. Lay it on the bare core with its MOUTH end level with the mouth, and glue each filler through its window. The numbers match.</li>
+  <li>Let the glue set hard, then case and wrap the leather as usual. While it is damp, press it down round each raised shape with a modelling tool.</li>
+  <li>Cut the red shapes out of the paper wrap. The paper then drops over the raised leather and lies flat round it. Lay each cut-out on top to trace the lines inside.</li>
+</ol>
+<p>The whole shape inside the outermost outline is raised; lines inside it are tooled on top. Lettering keeps its holes, where
+they are big enough. Art made only of open lines has no shape to raise. Very fine art, such as the leaves of a vine, is
+often too narrow: Checks says when nothing would be left of it.</p>
+${fields([
+  ['Raise it with a filler under the leather', 'On each piece of art except pictures. Its lines are then tooled on the scabbard, whatever <b>Where the design is tooled</b> says, because they have to follow the shape under the leather.'],
+  ['Filler thickness', 'How far the shape stands proud. 1.5 to 3 mm suits most work. Over 4 mm, build it from two thinner layers, the upper one smaller.'],
+  ['Filler cut in from the outline', 'Shown when something is raised. How much smaller the filler is than the design, all round. The leather needs this room to turn down, so that your cut line lands at the foot of the slope. About the thickness of your leather is right.'],
+  ['Widen the pattern over raised parts', 'Shown when something is raised. Adds the extra leather to the width of the pattern beside each raised shape, eased in and out so the edge stays smooth. Untick it if you would rather stretch the leather over.'],
+])}
 <h4>Colours: dyes, paints and gilt</h4>
 <p>Colour any panel or shape, then see it on the front view and in the 3D preview, send the customer a proof in
 colour, and print a paint map for the bench. Click <b>Paint</b>, pick a colour in the bar above the drawing, then
@@ -7902,6 +8369,8 @@ may cross on purpose, so those are left alone.</li>
 <li><b>Close to the metal.</b> Art that stops within 2 mm of a metal fitting, where its edge can hide or crush the cut.</li>
 <li><b>Stretched repeats.</b> A band whose repeats are drawn out or squeezed by more than a third, with the number of
 repeats that keeps their shape.</li>
+<li><b>Raised relief.</b> A raised shape that is too small for a filler, runs under a fitting, leather piece or the back
+seam, meets a riser, or comes too near the edge; and fillers so close together that the leather bridges the gap.</li>
 </ul>`,
     },
     {
@@ -8014,6 +8483,7 @@ ${fields([
   ['Design (magenta)', 'The unrolled art, to engrave lightly or trace.'],
   ['Background (orange)', 'Shown when the tooled background is on: the outline of the background area and its texture. Untick it to see the design lines on their own.'],
 ])}
+<p>When art is raised, <b>Fillers</b> in the bar shows the shapes to cut and the sheet to place them by.</p>
 <p>When part of the design is tooled on the scabbard, <b>Leather</b> and <b>Paper wrap</b> in the bar switch between the two
 patterns. On the leather pattern those parts show as pale dashed lines, on screen only.</p>
 <p>The pattern bulges where it crosses a riser, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
@@ -8128,6 +8598,7 @@ ${fields([
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
   ['Job sheet', 'Sizes, materials, fittings, a step checklist and a calibration record for the bench.'],
   ['Leather pattern', 'PDF to print and trace, or SVG and DXF for the laser. <b>Include the design</b> adds the art on its own layer.'],
+  ['Raised relief fillers', 'Shown when a piece of art is raised. The fillers at full size, as a PDF, SVG or DXF, and a placing sheet with a window for each one, as a PDF or SVG.'],
   ['Paper wrap', 'Shown when part of the design is tooled on the scabbard. Full-size paper to tape round the wrapped leather and trace through, as a PDF to print or an SVG.'],
   ['Design', 'A scaled sheet of the front and back, in colour, for the customer to approve. Once areas are coloured, <b>Paint map PDF</b> shows both faces with every coloured area numbered, and a key giving each number\'s colour, kind, place and area on the leather, with a total for each colour. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
   ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF.'],
@@ -8757,6 +9228,27 @@ ${fields([
     return svg(W, H, 'A tooled background round a running vine', b);
   };
 
+  FIG.relief = () => {
+    // The example's shield, raised: cut across its middle, and the shape seen from the front.
+    const { m, p } = project((q) => { root.SA.addExampleArt(q); q.design.art = q.design.art.slice(0, 1); q.design.art[0].raise = true; q.design.art[0].raiseT = 2; q.design.art[0].y = 0; });
+    const W = 680, H = 232, b = [], R = root.SR, x = p.design.art[0].x, S = R.sectionAt(m, x), z = m.clampZ(x + m.z0), k = 5.2, cx = 218, cy = 138;
+    const P = (pts) => pts.map(([a, c]) => [cx + a * k, cy + c * k]);
+    b.push(poly(P(S.out), { fill: COL.leather, stroke: COL.leatherEdge }));
+    b.push(poly(P(root.SG.shapePoints(m.n, 2 * m.ho(z), m.to(z))), { fill: COL.wood, stroke: COL.woodEdge }));
+    S.fill.forEach((l) => b.push(poly(P(l), { fill: '#c9b48a', stroke: '#7a6640' })));
+    const top = Math.min(...S.out.map((q) => q[1])), half = Math.max(...S.fill[0].map((q) => q[0]));
+    b.push(lead(cx + (half - 5) * k, cy - (m.to(z) / 2 + 0.8) * k, 392, 40, 'Filler, glued to the core', 'r'));
+    b.push(lead(cx - (half - 6) * k, cy + (top + 1) * k, 88, 34, 'Leather', 'l'));
+    b.push(lead(cx, cy, 218, 214, 'Core', 'b'));
+    // The front view: the design's outline and the filler inside it.
+    const f = R.seen(m, 'front')[0], out = root.SA.elementPaths(p.design.art[0], m)[0].pts, q = 2.9, fx = 590, fy = 138;
+    const V = (pts) => pts.map(([a, c]) => [fx + (a - x) * q, fy + c * q]);
+    b.push(poly(V(f.loops[0]), { fill: '#c9b48a', stroke: '#7a6640' }), poly(V(out), { fill: 'none', stroke: '#c026c0', sw: 1.4 }));
+    const right = (pts) => pts.reduce((a, c) => (c[1] > a[1] ? c : a));
+    const pt = V([right(out)])[0], pf = V([f.loops[0].reduce((a, c) => (c[1] < a[1] ? c : a))])[0];
+    b.push(lead(pt[0], pt[1], 590, 218, 'Design outline', 'b'), lead(pf[0] + 6, pf[1] + 10, 540, 62, 'Filler', 't'));
+    return svg(W, H, 'A shield raised by a filler: cut across, and from the front with the filler inside the outline', b);
+  };
   FIG.risers = () => {
     const W = 680, H = 214, b = [], t = 2, size = 4, pr = root.SG.riserProfile('cord', size, 0, t);
     const k = 20, cx = 340, base = 160, X = (s) => cx + s * k, Y = (h) => base - h * k;
@@ -9062,6 +9554,8 @@ ${fields([
       { p: 'design.bg.tooled', key: true, label: 'Background tooled', type: 'select', options: SG.TOOLED_PART, when: (p) => p.design.bg.on && p.design.tooled === 'each' },
       { p: 'design.bg.size', label: 'Texture size', unit: 'mm', step: 0.1, hint: 'Spacing of the pebbles or dots, or of the lines', when: (p) => p.design.bg.on },
       { p: 'design.bg.clear', label: 'Space round the design', unit: 'mm', step: 0.25, hint: 'Plain leather left round every line and the border, for the bevel', when: (p) => p.design.bg.on },
+      { p: 'design.relief.inset', key: true, label: 'Filler cut in from the outline', unit: 'mm', step: 0.5, hint: 'Room for the leather to turn down round a raised shape. About the leather thickness.', when: (p) => p.design.art.some(SR.isRaised) },
+      { p: 'design.relief.widen', key: true, label: 'Widen the pattern over raised parts', type: 'check', hint: 'Adds the extra leather the raised shapes take up. Untick if you stretch it over.', when: (p) => p.design.art.some(SR.isRaised) },
       { p: 'design.minGap', label: 'Closest cut lines', unit: 'mm', step: 0.1, hint: 'The least space you can bevel between two cuts. Checks flags anything closer.' },
       { p: 'design.bg.panels', label: 'Panels to fill', type: 'text', hint: 'Panel numbers, e.g. 2, 3-5. Leave empty for every panel.', when: (p) => p.design.bg.on },
       { art: true },
@@ -10412,6 +10906,7 @@ ${fields([
         if (sel) row.append(artProps(el));
         wrap.append(row);
       });
+      if (wrap.isConnected) syncVisibility(); // the filler settings show only while something is raised
     };
     artRedraw = draw;
     draw();
@@ -10429,6 +10924,8 @@ ${fields([
     face.value = el.face === 'back' ? 'back' : 'front';
     const tooled = project.design.tooled === 'each' && el.kind !== 'image' ? h('select', { 'aria-label': `Where ${el.name} is tooled`, onchange: (e) => { el.tooled = e.target.value; update(); artRedraw(); } }, Object.entries(SG.TOOLED_PART).map(([k, v]) => h('option', { value: k }, v))) : null;
     if (tooled) tooled.value = el.tooled === 'scabbard' ? 'scabbard' : 'flat';
+    const raise = el.kind === 'image' ? null : h('input', { type: 'checkbox', onchange: (e) => { el.raise = e.target.checked; if (el.raise && !(+el.raiseT > 0)) el.raiseT = 2; update(); artRedraw(); } });
+    if (raise) raise.checked = !!el.raise;
     const P = SA.panels(model, project.design);
     const b0 = SA.bboxOf(SA.elementPaths(el, model));
     const inP = (x) => Math.max(0, P.findIndex((pp) => x <= pp.x1 + 2));
@@ -10467,7 +10964,7 @@ ${fields([
           : num('Width', 'mm', () => nativeW() * el.scale, (v) => { if (v > 0) el.scale = v / nativeW(); }, 0.5),
         num('Turn', '°', () => el.rot || 0, (v) => { el.rot = v; }, 5)),
       h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Face'), face, chk('mirror', 'Mirror')),
-      tooled ? h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Tooled'), tooled) : null,
+      tooled && !el.raise ? h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Tooled'), tooled) : null,
       el.kind === 'text' ? textProps(el, num) : null,
       el.kind === 'drawn' ? h('div', { class: 'fit-checks' }, chk('smooth', 'Smooth into curves')) : null,
       el.kind === 'image' ? h('div', { class: 'fit-checks' }, chk('ref', 'Tracing reference only (not exported)')) : null,
@@ -10476,6 +10973,10 @@ ${fields([
         host.sample && host.images && el.src ? h('button', { type: 'button', class: 'small claude', onclick: () => claudeDialog(el) }, 'Draw with Claude from this') : null) : null,
       h('div', { class: 'fit-checks' }, h('label', { class: 'tog' }, along, 'Spread along the scabbard, following its taper')),
       alongBox,
+      raise ? h('div', { class: 'fit-checks' }, h('label', { class: 'tog' }, raise, 'Raise it with a filler under the leather')) : null,
+      raise && el.raise ? h('div', { class: 'along' },
+        h('div', { class: 'fit-grid' }, num('Filler thickness', 'mm', () => el.raiseT || 2, (v) => { if (v >= 0.3) el.raiseT = Math.min(12, v); }, 0.5)),
+        h('div', { class: 'hint' }, 'The shape inside its outline stands this far proud. Its lines are tooled on the scabbard, after wrapping, so they go on the paper wrap.')) : null,
       P.length ? h('div', { class: 'row2 panels-fit' }, fromSel, h('span', { class: 'hint' }, 'to'), toSel, h('button', { type: 'button', class: 'small', onclick: fit }, P.length > 1 ? 'Fit to panels' : 'Fit to panel')) : null,
       h('div', { class: 'row2' },
         h('button', { type: 'button', class: 'small', onclick: () => { const c = JSON.parse(JSON.stringify(el)); c.id = SA.newId(); c.name = `${el.name} copy`; c.x += 15; c.y += 5; addArt(c); } }, 'Duplicate'),
@@ -10830,10 +11331,11 @@ ${fields([
         cb.checked = !ui.hidden[k];
         return h('label', { class: 'tog' }, cb, h('span', { class: 'swatch', style: `background:${col}` }), label);
       };
-      const onWrap = ui.wrapView && hasWrap();
-      const which = hasWrap() ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Pattern to show' }, [[false, 'Leather'], [true, 'Paper wrap']].map(([v, label]) =>
-        h('button', { type: 'button', 'aria-pressed': onWrap === v ? 'true' : 'false', onclick: () => { ui.wrapView = v; ui.fitNext = true; render(); } }, label))) : null;
-      if (onWrap) tb.append(which, h('span', { class: 'note' }, 'Cut out each piece and tape it round the wrapped scabbard with its edges meeting at the back seam, then trace through it.'), h('span', { class: 'spacer' }), fitBtn());
+      const now = leatherView();
+      const which = hasWrap() || hasFillers() ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Pattern to show' }, [['main', 'Leather']].concat(hasWrap() ? [['wrap', 'Paper wrap']] : [], hasFillers() ? [['fillers', 'Fillers']] : []).map(([v, label]) =>
+        h('button', { type: 'button', 'aria-pressed': now === v ? 'true' : 'false', onclick: () => { ui.wrapView = v; ui.fitNext = true; render(); } }, label))) : null;
+      if (now === 'fillers') tb.append(which, h('span', { class: 'note' }, 'Cut the fillers, then glue them to the bare core through the windows in the placing sheet below them.'), h('span', { class: 'spacer' }), fitBtn());
+      else if (now === 'wrap') tb.append(which, h('span', { class: 'note' }, 'Cut out each piece and tape it round the wrapped scabbard with its edges meeting at the back seam, then trace through it.'), h('span', { class: 'spacer' }), fitBtn());
       else tb.append(...(which ? [which] : []), tog('cut', 'Cut line', '#ff0000'), tog('fit', 'Exact fit line', '#0000ff'), tog('stitch', 'Stitch holes', '#00c000'), tog('mark', 'Marks and labels', '#2a2a2a'), tog('art', 'Design', '#ff00ff'), ...(project.design.bg && project.design.bg.on ? [tog('bg', 'Background', '#ff8000')] : []),
         h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'belt') {
@@ -10866,7 +11368,7 @@ ${fields([
         if (model.printed) return SD.printedLayout(model, SM.printSegments(model));
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
-      case 'leather': return ui.wrapView && hasWrap() ? SA.paperWrap(model, project.design) : leatherDrawing(true, rasterNow());
+      case 'leather': return leatherView() === 'wrap' ? SA.paperWrap(model, project.design) : leatherView() === 'fillers' ? fillersDrawing() : leatherDrawing(true, rasterNow());
       case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null, marks: drag && drag.art && drag.moved ? null : ui.cutMarks });
       default: return SD.elevation(model, ui.selX);
     }
@@ -10940,21 +11442,23 @@ ${fields([
     svg.style.display = '';
     numbersView.hidden = true;
     const d = currentDrawing();
-    content.innerHTML = SX.screenSVG(d, ui.view === 'leather' && !(ui.wrapView && hasWrap()) ? Object.assign({}, ui.hidden, { raster: ui.hidden.art }) : {});
+    content.innerHTML = SX.screenSVG(d, leatherView() === 'main' && ui.view === 'leather' ? Object.assign({}, ui.hidden, { raster: ui.hidden.art }) : {});
     if (ui.fitNext || !ui.vb) { fitTo(d.fit || d.bbox(ui.view === 'section' ? 6 : 15)); ui.fitNext = false; }
     $('#legend').textContent = ui.view === 'photo'
       ? 'Blue: scale points  ·  Amber: blade axis  ·  Red: measured outline'
       : ui.view === 'hide'
       ? (hideScaling() ? 'Blue: scale points' : 'Blue edge  ·  Green backbone  ·  Red flaw  ·  Amber thin leather  ·  A piece turns red where it needs moving')
       : ui.view === 'design'
-      ? 'Magenta = tooling lines (the ART layer on the pattern)  ·  Brass = metal fittings  ·  Dark brown = leather pieces  ·  Pale bands = risers  ·  Grey dashed = front centre'
+      ? 'Magenta = tooling lines (the ART layer on the pattern)  ·  Brass = metal fittings  ·  Dark brown = leather pieces  ·  Pale bands = risers' + (hasFillers() ? '  ·  Pale shapes = fillers under the leather' : '') + '  ·  Grey dashed = front centre'
       : ui.view === 'belt'
       ? (project.belt.style === 'wrap'
         ? 'Top: how it hangs (screen only)  ·  Below: the belt where it crosses, full size. Red slits to cut  ·  Grey belt and scabbard edges'
         : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes')
       : ui.view === 'fittings'
       ? 'Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline'
-      : ui.view === 'leather' && ui.wrapView && hasWrap()
+      : ui.view === 'leather' && leatherView() === 'fillers'
+      ? 'Red cut  ·  Black marks and numbers  ·  Top: the fillers  ·  Below: the placing sheet, with a window for each filler'
+      : ui.view === 'leather' && leatherView() === 'wrap'
       ? `Red cut  ·  Magenta lines to trace${SG.onScabbard(project.design, 'bg') && project.design.bg.on ? '  ·  Orange edge of the background' : ''}  ·  Black dashed: front centre and the two scabbard edges`
       : ui.view === 'leather'
       ? `Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only${model.pieces.length || model.risers.length ? '  ·  Leather pieces and riser strips are below the main piece' : ''}${hasWrap() ? '  ·  Pale dashed: tooled on the scabbard, not in the files' : ''}`
@@ -11001,6 +11505,7 @@ ${fields([
     model.fittings.forEach((f) => { const fd = model.fittingData(f); items.push([`${f.name} inside`, `${f1(fd.top.inW)} × ${f1(fd.top.inT)} mm`]); });
     model.pieces.forEach((f) => items.push([`${f.name} (leather)`, `${f1(f.len)} long${f.fold ? ` + ${f1(f.fold)} fold` : ''}, ${f1(model.pieceFit(f, f.x0))} mm wide`]));
     if (s.risers.length) items.push(['Risers', `${s.risers.length}, adding ${f1(s.takeup)} mm to the length`]);
+    if (s.relief) items.push(['Raised relief', `${s.relief.count} filler${s.relief.count > 1 ? 's' : ''}, ${s.relief.widenBy ? `pattern up to ${f1(s.relief.widenBy)} mm wider` : 'pattern not widened'}`]);
     const dl = $('#keyNumbers');
     dl.innerHTML = '';
     items.forEach(([k, v, big]) => dl.append(h('dt', {}, k), h('dd', { class: big ? 'big' : '' }, v)));
@@ -11013,6 +11518,7 @@ ${fields([
     const extra = [];
     if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
     if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
+    if (model.measured) SR.warnings(model).forEach((w) => extra.push(w));
     if (model.measured && hidePlaced()) hideLayout().warnings.forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
     if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
@@ -11093,6 +11599,7 @@ ${fields([
     model.fittings.forEach((f) => { const fd = model.fittingData(f); lines.push(`${f.name}: ${f1(f.x0)}-${f1(f.x1)} mm from mouth, inside top ${f2(fd.top.inW)} x ${f2(fd.top.inT)} mm, metal ${f.t} mm${f.flush ? ', flush' : ''}.`); });
     model.pieces.forEach((f) => lines.push(`${f.name}: leather piece ${f.t} mm, ${f1(f.x0)}-${f1(f.x1)} mm from mouth, cut ${f1(model.pieceFit(f, f.x0))} mm wide at the top.`));
     s.risers.forEach((r) => lines.push(`Riser at ${f1(r.at)} mm: ${r.kind === 'cord' ? `${r.size} mm cord` : `${r.size} x ${r.width} mm strip`}, ${f1(r.len)} mm round; lifts the leather ${f1(r.peak)} mm.`));
+    if (s.relief) lines.push(`Raised relief: ${s.relief.count} filler${s.relief.count > 1 ? 's' : ''} under the leather, ${f1(s.relief.from)}-${f1(s.relief.to)} mm from the mouth; ${s.relief.widenBy ? `pattern up to ${f1(s.relief.widenBy)} mm wider there` : 'pattern not widened'}.`);
     return lines;
   }
 
@@ -11165,6 +11672,14 @@ ${fields([
   }
   /* Is there a paper wrap: is anything on show tooled on the wrapped scabbard? */
   const hasWrap = () => SG.toolPlan(project.design).scabbard.length > 0;
+  const hasFillers = () => !!(model.relief && model.relief.fillers.length);
+  /* What the Leather pattern tab shows: 'main', the paper 'wrap' or the 'fillers'. */
+  const leatherView = () => (ui.wrapView === 'wrap' && hasWrap() ? 'wrap' : ui.wrapView === 'fillers' && hasFillers() ? 'fillers' : 'main');
+  function fillersDrawing() {
+    const d = SR.fillerSheet(model), b = d.bbox(), s = SR.stencil(model), sb = s.bbox();
+    d.append(s, b.x - sb.x, b.y + b.h + 20 - sb.y);
+    return d;
+  }
   function leatherDrawing(withDesign, raster) {
     const o = {};
     let pieceArt = null;
@@ -11349,6 +11864,16 @@ ${fields([
       sets.push({ id: 'wrap', title: 'Paper wrap', tabs: ['leather', 'design'],
         note: 'The parts tooled on the scabbard, at the size of the finished outside. Print at 1:1, tape it round the wrapped scabbard and trace through it. Tracing film keeps better than paper on damp leather.',
         buttons: [['PDF to print', wrapPDF, true], ['SVG', wrapSVG]], bundle: [['paper-wrap', wrapPDF], ['paper-wrap', wrapSVG]] });
+    }
+
+    if (hasFillers()) {
+      const fl = () => SR.fillerSheet(model), st = () => SR.stencil(model);
+      const fPDF = () => filePDF(fl(), 'fillers', 'Raised relief fillers'), fSVG = () => fileSVG(fl(), 'fillers', 'Raised relief fillers'), fDXF = () => fileDXF(fl(), 'fillers');
+      const sPDF = () => filePDF(st(), 'filler-placing', 'Filler placing sheet', ['Cut the sheet and its windows out and lay it on the bare core, the MOUTH end level with the mouth and the centre line on the core\'s centre line.', 'Glue each filler through its window. Lift the sheet off before the glue sets.']), sSVG = () => fileSVG(st(), 'filler-placing', 'Filler placing sheet');
+      sets.push({ id: 'fillers', title: 'Raised relief fillers', tabs: ['leather', 'design'],
+        note: 'The shapes to cut and glue to the core under the leather, already cut in from the design, and a sheet with a window for each to place them by. The numbers match.',
+        buttons: [['Fillers PDF', fPDF, true], ['SVG', fSVG], ['DXF', fDXF], ['Placing sheet PDF', sPDF], ['Placing sheet SVG', sSVG]],
+        bundle: [['fillers', fPDF], ['fillers', fSVG], ['fillers', fDXF], ['fillers', sPDF], ['fillers', sSVG]] });
     }
 
     const engrave = async () => {
