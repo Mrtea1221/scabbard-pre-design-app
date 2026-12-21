@@ -567,7 +567,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 .paint-title { font-size: var(--fs-ui); font-weight: 600; color: var(--text); }
 .paint-row { display: grid; grid-template-columns: 28px 1fr 92px 18px 24px; align-items: center; gap: 6px; margin: 6px 0; }
 .paint-row.on { box-shadow: 0 0 0 1px var(--brass); border-radius: var(--r); }
-.paint-row input[type=color] { width: 28px; height: 26px; padding: 0; border: 1px solid var(--seam); border-radius: var(--r); background: transparent; cursor: pointer; }
+.paint-row .paint-sw { width: 28px; height: 26px; padding: 0; border: 1px solid var(--seam-hi); border-radius: var(--r); cursor: pointer; }
+.paint-row .paint-sw:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 .paint-row input[type=text], .paint-row select { min-width: 0; width: 100%; background: var(--hide); color: var(--text); border: 1px solid var(--seam); border-radius: var(--r); padding: 4px 6px; font: inherit; font-size: var(--fs-ui); }
 .paint-row input:focus, .paint-row select:focus { border-color: var(--brass); outline: none; }
 .paint-n { font-size: var(--fs-small); color: var(--muted); text-align: center; }
@@ -577,6 +578,23 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 .paint-btn[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); color: var(--brass-hi); }
 .paint-btn .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--seam-hi); }
 .paint-btn .swatch.none { background: repeating-linear-gradient(45deg, transparent 0 3px, var(--muted) 3px 4px); }
+
+/* Colour picker */
+.cp-pop { position: fixed; z-index: 60; width: 208px; padding: 12px; background: var(--card); color: var(--ink); border: 1px solid var(--seam); border-radius: 10px; box-shadow: 0 12px 40px var(--shadow); font-size: var(--fs-ui); }
+.cp-wheel { display: block; width: 176px; height: 176px; margin: 0 auto 10px; border-radius: 50%; cursor: crosshair; touch-action: none; }
+.cp-wheel:focus-visible { outline: 2px solid var(--brass-ink); outline-offset: 3px; }
+.cp-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.cp-row > span { color: var(--ink-3); }
+.cp-bright { flex: 1; min-width: 0; height: 10px; border-radius: 5px; border: 1px solid var(--line-2); appearance: none; -webkit-appearance: none; }
+.cp-bright::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink-2); }
+.cp-bright::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink-2); }
+.cp-chip { width: 34px; height: 28px; border-radius: 6px; border: 1px solid var(--line-2); flex: none; }
+.cp-hexwrap { display: flex; align-items: center; gap: 6px; flex: 1; }
+.cp-hexwrap span { color: var(--ink-3); }
+.cp-hex { flex: 1; min-width: 0; padding: 5px 7px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+.cp-hex:focus { border-color: var(--brass-ink); outline: none; }
+.cp-msg { min-height: 16px; color: var(--error-ink); font-size: var(--fs-small); }
+.cp-foot { display: flex; justify-content: flex-end; }
 
 </style>
 </head>
@@ -3549,10 +3567,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
    * design.paints is the colour list; design.fills says what each colours:
    *   { paint, panel: i }        the field of panel i (zero-based) on the front, inside its frame's inner line
    *                              (or the border inset where it has no frame), the same area the background fills;
+   *   { paint, section: s }      the whole of free span s (between fittings and risers), all round: the panels, the
+   *                              border margins and the gaps between panels, front and back;
    *   { paint, el, path: k }     closed shape k of a piece of art, less the shapes directly inside it, so a ring
    *                              between two outlines and the middle it surrounds are coloured separately.
    * Shapes are kept in front-view millimetres and mapped onto the pattern like the art, so their pattern area is
-   * the leather's true surface (what the dye covers). Panel fields go first; shapes go over them in the order coloured. */
+   * the leather's true surface (what the dye covers). Sections go first, then panel fields; shapes go over them in
+   * the order coloured. */
   const PAINT_KINDS = { dye: 'Dye', paint: 'Paint', gilt: 'Gilt or leaf' };
   function inLoop([x, y], pts) {
     let c = false;
@@ -3587,9 +3608,45 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const top = xs.map((x) => [x, -Math.max(0.2, mp.quarter(x) - off)]);
     return top.concat(top.slice().reverse().map(([x, y]) => [x, -y]));
   }
-  /* What a click at x, y on the front view (or the back, by face) would colour: the smallest closed shape of
-   * art under it, else the panel field under it, else nothing. */
-  function paintTarget(m, design, face, x, y) {
+  /* The whole of free span s on the pattern, edge to edge (both faces), as one loop. */
+  function sectionField(m, s) {
+    const S = freeSpans(m)[s];
+    if (!S) return null;
+    const mp = mapper(m), [a, b] = S, xs = [];
+    for (let x = a; x < b; x += 2) xs.push(x);
+    xs.push(b);
+    const top = xs.map((x) => [x, -Math.max(0.2, 2 * mp.quarter(x))]);
+    return top.concat(top.slice().reverse().map(([x, y]) => [x, -y]));
+  }
+  const sectionFront = (m, s) => {
+    const S = freeSpans(m)[s], mp = mapper(m);
+    if (!S) return null;
+    const xs = [];
+    for (let x = S[0]; x < S[1]; x += 2) xs.push(x);
+    xs.push(S[1]);
+    return xs.map((x) => [x, -mp.trueHalf(x)]).concat(xs.slice().reverse().map((x) => [x, mp.trueHalf(x)]));
+  };
+  /* The section a point is on: the free span under x, inside the scabbard's outline. */
+  function sectionAt(m, x, y) {
+    const mp = mapper(m);
+    if (Math.abs(y) > mp.trueHalf(x)) return -1;
+    return freeSpans(m).findIndex(([a, b]) => x >= a && x <= b);
+  }
+  /* Where a section runs, in words: between the throat and the band, from the mouth, to the chape. */
+  function sectionName(m, s) {
+    const S = freeSpans(m)[s];
+    if (!S) return '';
+    const ends = (m.allFittings || m.fittings).map((f) => ({ x0: f.x0, x1: f.x1, name: f.name.toLowerCase() }))
+      .concat((m.risers || []).map((r) => ({ x0: r.x0, x1: r.x1, name: `riser at ${Math.round(r.at)} mm` })));
+    const before = ends.find((f) => Math.abs(f.x1 - S[0]) < 0.6), after = ends.find((f) => Math.abs(f.x0 - S[1]) < 0.6);
+    const from = before ? `the ${before.name}` : 'the mouth', to = after ? `the ${after.name}` : 'the tip';
+    return `${from[0].toUpperCase()}${from.slice(1)} to ${to} (${Math.round(S[0])} to ${Math.round(S[1])} mm)`;
+  }
+  /* What a click at x, y on the front view (or the back, by face) would colour. Painting areas: the smallest closed
+   * shape of art under it, else the panel field under it, else (on a border margin or a gap between panels) the
+   * whole section. Painting sections (mode 'section'): the whole section under it. */
+  function paintTarget(m, design, face, x, y, mode) {
+    if (mode === 'section') { const s = sectionAt(m, x, y); return s >= 0 ? { section: s } : null; }
     let best = null;
     (design.art || []).forEach((el) => {
       if (el.hidden || el.kind === 'image' || (el.face === 'back' ? 'back' : 'front') !== face) return;
@@ -3600,15 +3657,17 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       });
     });
     if (best) return { el: best.el, path: best.path };
-    if (face !== 'front') return null;
+    if (face !== 'front') { const s = sectionAt(m, x, y); return s >= 0 ? { section: s } : null; }
     const mp = mapper(m);
     for (const P of panels(m, design)) {
       const L = panelField(m, design, P.i);
       if (L && inLoop([x, mp.toPattern(x, y, 'front')[1]], L)) return { panel: P.i };
     }
-    return null;
+    const s = sectionAt(m, x, y);
+    return s >= 0 ? { section: s } : null;
   }
-  const sameTarget = (a, b) => (a.panel !== undefined ? a.panel === b.panel : b.panel === undefined && a.el === b.el && a.path === b.path);
+  const kindOf = (f) => (f.section !== undefined ? 'section' : f.panel !== undefined ? 'panel' : 'shape');
+  const sameTarget = (a, b) => kindOf(a) === kindOf(b) && (kindOf(a) === 'section' ? a.section === b.section : kindOf(a) === 'panel' ? a.panel === b.panel : a.el === b.el && a.path === b.path);
   /* Colour a target with a paint (by id), or take its colour off with paint null. Returns the new fills list. */
   function setFill(design, target, paint) {
     const rest = (design.fills || []).filter((f) => !sameTarget(f, target));
@@ -3620,11 +3679,18 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const mp = mapper(m), paints = new Map((design.paints || []).map((p) => [p.id, p]));
     const toFrontLoop = (L) => L.map(([x, py]) => [x, mp.toFront(x, py).y]);
     const out = [];
-    const fills = (design.fills || []).slice().sort((a, b) => (a.panel !== undefined ? 0 : 1) - (b.panel !== undefined ? 0 : 1));
+    const rank = { section: 0, panel: 1, shape: 2 };
+    const fills = (design.fills || []).slice().sort((a, b) => rank[kindOf(a)] - rank[kindOf(b)]);
     const P = panels(m, design);
     fills.forEach((f) => {
       const paint = paints.get(f.paint);
       if (!paint) return;
+      if (f.section !== undefined) {
+        const L = sectionField(m, f.section);
+        if (!L) return;
+        out.push({ fill: f, paint, face: 'both', where: `${sectionName(m, f.section)}, all round`, front: [sectionFront(m, f.section)], pattern: [L], area: loopsArea([L]) });
+        return;
+      }
       if (f.panel !== undefined) {
         const L = P.some((pp) => pp.i === f.panel) ? panelField(m, design, f.panel) : null;
         if (!L) return;
@@ -3650,6 +3716,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   /* The outline a paint target covers, in front-view millimetres (for the hover highlight). */
   function targetFront(m, design, t) {
     if (!t) return null;
+    if (t.section !== undefined) { const L = sectionFront(m, t.section); return L ? [L] : null; }
     if (t.panel !== undefined) { const L = panelField(m, design, t.panel), mp = mapper(m); return L ? [L.map(([x, py]) => [x, mp.toFront(x, py).y])] : null; }
     const el = (design.art || []).find((a) => a.id === t.el);
     return el ? shapeLoops(el, m, t.path) : null;
@@ -3785,7 +3852,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
     // Dyes, paints and gilt, under the tooling lines and the matted background.
     if (!o.noPaint) paintAreas(m, design).forEach((A_) => {
-      if (A_.face !== face) return;
+      if (A_.face !== face && A_.face !== 'both') return;
       d.items.push({ type: 'area', loops: A_.front, layer: VL, fill: A_.paint.color, opacity: o.print ? 1 : 0.92 });
     });
 
@@ -4214,7 +4281,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   const A = {
-    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
+    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, sectionField, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
@@ -6652,9 +6719,16 @@ roundel and its middle take different colours. Clicking on the plain part of a p
 front of the panel inside its border lines, the same area a tooled background fills. Tooling lines and the matted
 background stay on top of the colour. Panel fields are coloured from the front; shapes on the back are coloured on
 the back.</p>
+<p><b>Sections.</b> The fittings and risers divide the scabbard into sections: the throat to the suspension band,
+the band to the chape, and so on. Within a section, the panels are set in from each other and from the edges by the
+border lines, so there are narrow strips of plain leather between panels (where the panel dividers are) and along the
+edges. Clicking one of those strips colours the whole section all round, front and back, gaps and margins included,
+with each panel showing it unless you colour the panel itself. To colour a whole section from anywhere, even over a
+panel, choose <b>Whole sections</b> in the paint bar. Panels and shapes coloured separately sit on top of it.</p>
 ${fields([
   ['Paint', 'Starts painting on the Design tab. <b>Done</b> or Esc stops.'],
-  ['Colours', 'Your list of dyes, paints and gilt for this design: the colour as it should look, a name you will recognise at the bench, and its kind. The number beside each says how many areas use it. Removing one takes its colour off those areas.'],
+  ['Colours', 'Your list of dyes, paints and gilt for this design: the colour as it should look, a name you will recognise at the bench, and its kind. Any colour can be used: click a swatch to open the picker, then drag on the wheel to choose the hue and strength, set the brightness with the slider, or type the hex code (like #23407E, from a dye maker\'s chart or another program) into the Hex box. The number beside each says how many areas use it. Removing one takes its colour off those areas.'],
+  ['Whole sections', 'In the bar while painting: a click colours the whole section between two fittings or risers, all round. <b>Shapes and panels</b> goes back to colouring one shape or panel at a time.'],
   ['Take colour off', 'In the bar while painting: click an area to return it to plain leather.'],
   ['Add a colour', 'Adds a colour to the list. Click its swatch to choose the shade.'],
 ])}
@@ -8567,14 +8641,122 @@ ${fields([
   }
   function stopPaint() { ui.paintMode = null; ui.paintHover = null; ui.paintHoverKey = null; render(); }
   function paintAt(p) {
-    const t = SA.paintTarget(model, project.design, ui.face, p.x, p.y);
-    if (!t) { toast(ui.face === 'back' ? 'On the back, click inside a closed shape. Panel fields are coloured from the front.' : 'Click inside a closed shape, or on the plain part of a panel.'); return; }
+    const t = SA.paintTarget(model, project.design, ui.face, p.x, p.y, ui.paintScope);
+    if (!t) { toast('That part is under a fitting or riser, or off the scabbard. Click on the leather.'); return; }
     const erase = ui.paintMode === 'erase';
     if (!erase) ui.lastPaint = ui.paintMode;
     project.design.fills = SA.setFill(project.design, t, erase ? null : ui.paintMode);
     ui.paintHoverKey = null;
     update(); artRedraw();
   }
+  /* ---------- colour picker: a hue and saturation wheel, a brightness slider and a hex box ---------- */
+  const hsv2rgb = (hh, ss, vv) => {
+    const f = (n) => { const k = (n + hh / 60) % 6; return vv - vv * ss * Math.max(0, Math.min(k, 4 - k, 1)); };
+    return [f(5), f(3), f(1)].map((c) => Math.round(c * 255));
+  };
+  const rgb2hsv = ([r, g, b]) => {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dd = mx - mn;
+    let hh = 0;
+    if (dd) hh = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+    return [(hh * 60 + 360) % 360, mx ? dd / mx : 0, mx];
+  };
+  const hex2rgb = (hx) => [1, 3, 5].map((i) => parseInt(hx.slice(i, i + 2), 16));
+  const rgb2hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+  // Accepts #rgb, #rrggbb, with or without the #, any case. Returns #rrggbb or null.
+  const readHex = (t) => {
+    const m0 = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(t).trim());
+    if (!m0) return null;
+    const v = m0[1].length === 3 ? m0[1].split('').map((c) => c + c).join('') : m0[1];
+    return '#' + v.toLowerCase();
+  };
+  let pickerOpen = null;
+  function colourPicker(anchor, start, onChange, onDone) {
+    if (pickerOpen) pickerOpen.close();
+    let [hh, ss, vv] = rgb2hsv(hex2rgb(readHex(start) || '#8a6d3b'));
+    const S = 176, R = S / 2 - 6;
+    const wheel = h('canvas', { width: S, height: S, class: 'cp-wheel', tabindex: '0', role: 'slider', 'aria-label': 'Hue and strength: arrow keys turn the hue (left, right) and change the strength (up, down)' });
+    const bright = h('input', { type: 'range', min: '0', max: '100', step: '1', class: 'cp-bright', 'aria-label': 'Brightness' });
+    const hexIn = h('input', { type: 'text', class: 'cp-hex', spellcheck: 'false', maxlength: '7', 'aria-label': 'Hex colour, for example #23407E' });
+    const chip = h('span', { class: 'cp-chip' });
+    const msg = h('div', { class: 'cp-msg', role: 'status' });
+    const g = wheel.getContext('2d');
+    const cur = () => rgb2hex(hsv2rgb(hh, ss, vv));
+    const paintWheel = () => {
+      const img = g.createImageData(S, S), c = S / 2;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const dx = x - c, dy = y - c, rr = Math.hypot(dx, dy), i = (y * S + x) * 4;
+        if (rr > R + 1) { img.data[i + 3] = 0; continue; }
+        const [r, gg, b] = hsv2rgb((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, Math.min(1, rr / R), vv);
+        img.data[i] = r; img.data[i + 1] = gg; img.data[i + 2] = b; img.data[i + 3] = rr > R ? Math.round(255 * (R + 1 - rr)) : 255;
+      }
+      g.putImageData(img, 0, 0);
+      const a = (hh * Math.PI) / 180, px = c + Math.cos(a) * ss * R, py = c + Math.sin(a) * ss * R;
+      g.lineWidth = 2; g.strokeStyle = vv > 0.55 ? '#000000' : '#ffffff';
+      g.beginPath(); g.arc(px, py, 6, 0, 2 * Math.PI); g.stroke();
+    };
+    const sync = (fromHex) => {
+      const hx = cur();
+      chip.style.background = hx;
+      bright.style.background = `linear-gradient(to right, #000000, ${rgb2hex(hsv2rgb(hh, ss, 1))})`;
+      bright.value = String(Math.round(vv * 100));
+      if (!fromHex) { hexIn.value = hx.toUpperCase(); msg.textContent = ''; }
+      paintWheel();
+      onChange(hx);
+    };
+    const fromPoint = (e) => {
+      const r = wheel.getBoundingClientRect(), k = S / r.width;
+      const dx = (e.clientX - r.left) * k - S / 2, dy = (e.clientY - r.top) * k - S / 2;
+      hh = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360; ss = Math.min(1, Math.hypot(dx, dy) / R);
+      if (vv < 0.05) vv = 1;
+      sync();
+    };
+    let dragging = false;
+    wheel.addEventListener('pointerdown', (e) => { dragging = true; try { wheel.setPointerCapture(e.pointerId); } catch (_) { /* not a live pointer */ } fromPoint(e); });
+    wheel.addEventListener('pointermove', (e) => { if (dragging) fromPoint(e); });
+    const endDrag = () => { dragging = false; };
+    wheel.addEventListener('pointerup', endDrag);
+    wheel.addEventListener('pointercancel', endDrag);
+    wheel.addEventListener('keydown', (e) => {
+      const st = e.shiftKey ? 10 : 2;
+      if (e.key === 'ArrowLeft') hh = (hh - st + 360) % 360; else if (e.key === 'ArrowRight') hh = (hh + st) % 360;
+      else if (e.key === 'ArrowUp') ss = Math.min(1, ss + st / 100); else if (e.key === 'ArrowDown') ss = Math.max(0, ss - st / 100);
+      else return;
+      e.preventDefault(); sync();
+    });
+    bright.addEventListener('input', () => { vv = +bright.value / 100; sync(); });
+    hexIn.addEventListener('input', () => {
+      const hx = readHex(hexIn.value);
+      if (!hx) { msg.textContent = hexIn.value.trim().length >= 3 ? 'Type 6 hex digits, like #23407E.' : ''; return; }
+      msg.textContent = '';
+      [hh, ss, vv] = rgb2hsv(hex2rgb(hx));
+      sync(true);
+    });
+    hexIn.addEventListener('blur', () => { if (readHex(hexIn.value)) hexIn.value = cur().toUpperCase(); });
+    const pop = h('div', { class: 'cp-pop', role: 'dialog', 'aria-label': 'Choose a colour' },
+      wheel,
+      h('label', { class: 'cp-row' }, h('span', {}, 'Brightness'), bright),
+      h('div', { class: 'cp-row' }, chip, h('label', { class: 'cp-hexwrap' }, h('span', {}, 'Hex'), hexIn)),
+      msg,
+      h('div', { class: 'cp-foot' }, h('button', { type: 'button', class: 'small primary', onclick: () => close() }, 'Done')));
+    document.body.append(pop);
+    const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = `${Math.max(8, Math.min(window.innerWidth - pw - 8, r.left))}px`;
+    pop.style.top = `${r.bottom + ph + 8 > window.innerHeight ? Math.max(8, r.top - ph - 6) : r.bottom + 6}px`;
+    const outside = (e) => { if (!pop.contains(e.target) && e.target !== anchor) close(); };
+    const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); anchor.focus(); } };
+    function close() {
+      if (!pop.isConnected) return;
+      pop.remove(); pickerOpen = null;
+      document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true);
+      onDone && onDone(cur());
+    }
+    setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true); }, 0);
+    pickerOpen = { close };
+    sync();
+    hexIn.select(); hexIn.focus();
+  }
+
   function paintEditor() {
     const wrap = h('div', { class: 'field wide paint-ed', 'data-paint-editor': '' });
     const draw = () => {
@@ -8588,7 +8770,8 @@ ${fields([
         : 'Dyes, paints and gilt. Click Paint, then click a panel or a shape on the front view.'));
       paints.forEach((pt) => {
         const n = uses(pt.id);
-        const col = h('input', { type: 'color', value: pt.color, 'aria-label': `Colour of ${pt.name}`, oninput: (e) => { pt.color = e.target.value; persist(); draw0(); } });
+        const col = h('button', { type: 'button', class: 'paint-sw', style: `background:${pt.color}`, title: `${pt.color.toUpperCase()}: click to change`, 'aria-label': `Change the colour of ${pt.name}, now ${pt.color.toUpperCase()}`,
+          onclick: (e) => { const b = e.currentTarget; colourPicker(b, pt.color, (hx) => { if (hx === pt.color) return; pt.color = hx; b.style.background = hx; persist(); draw0(); }, () => { draw(); if (ui.paintMode) render(); }); } });
         const name = h('input', { type: 'text', value: pt.name, 'aria-label': 'Colour name', onchange: (e) => { pt.name = e.target.value.trim() || pt.name; update(); if (ui.paintMode) render(); } });
         const kind = h('select', { 'aria-label': `Kind of ${pt.name}`, onchange: (e) => { pt.kind = e.target.value; update(); } }, Object.entries(SA.PAINT_KINDS).map(([k, v]) => h('option', { value: k }, v)));
         kind.value = SA.PAINT_KINDS[pt.kind] ? pt.kind : 'paint';
@@ -8937,7 +9120,7 @@ ${fields([
     $('#cursor').textContent = label;
     if (ui.view === 'design' && ui.drawMode && !drag) { ui.hover = [p.x, p.y]; draw(); return; }
     if (ui.view === 'design' && ui.paintMode && !drag) {
-      const t = SA.paintTarget(model, project.design, ui.face, p.x, p.y), key = JSON.stringify(t);
+      const t = SA.paintTarget(model, project.design, ui.face, p.x, p.y, ui.paintScope), key = JSON.stringify(t);
       if (key !== ui.paintHoverKey) { ui.paintHoverKey = key; ui.paintHover = SA.targetFront(model, project.design, t); draw(); }
       return;
     }
@@ -9095,7 +9278,9 @@ ${fields([
           paints.map((pt) => h('button', { type: 'button', class: 'paint-btn', 'aria-pressed': ui.paintMode === pt.id ? 'true' : 'false', title: `${pt.name} (${(SA.PAINT_KINDS[pt.kind] || 'Paint').toLowerCase()})`, onclick: () => pick(pt.id) },
             h('span', { class: 'swatch', style: `background:${pt.color}` }), pt.name)),
           h('button', { type: 'button', class: 'paint-btn', 'aria-pressed': ui.paintMode === 'erase' ? 'true' : 'false', onclick: () => pick('erase') }, h('span', { class: 'swatch none' }), 'Take colour off')),
-          h('span', { class: 'note' }, 'Click inside a shape, or on an empty part of a panel.'),
+          h('div', { class: 'seg', role: 'group', 'aria-label': 'What a click colours' }, [['area', 'Shapes and panels'], ['section', 'Whole sections']].map(([k, label]) =>
+            h('button', { type: 'button', 'aria-pressed': (ui.paintScope || 'area') === k ? 'true' : 'false', onclick: () => { ui.paintScope = k; ui.paintHoverKey = null; render(); } }, label))),
+          h('span', { class: 'note' }, ui.paintScope === 'section' ? 'Click anywhere between two fittings to colour that whole section, gaps and back included.' : 'Click a shape or a panel. A gap between panels colours the whole section.'),
           h('span', { class: 'spacer' }),
           h('button', { type: 'button', class: 'small primary', onclick: stopPaint }, 'Done'));
       } else if (ui.drawMode) {
@@ -9524,13 +9709,18 @@ ${fields([
     const views = { front: SA.frontDrawing(model, project.design, { face: 'front', print: true, noBg: true }), back: SA.frontDrawing(model, project.design, { face: 'back', print: true, noBg: true }) };
     const fb = views.front.bbox(), bb = views.back.bbox();
     const at = { front: [-fb.x, -fb.y], back: [-bb.x, fb.h + 12 - bb.y] };
+    at.both = at.front;
     d.append(views.front, at.front[0], at.front[1]);
     d.append(views.back, at.back[0], at.back[1]);
     const disc = (cx, cy, r) => Array.from({ length: 24 }, (_, i) => [cx + r * Math.cos((i / 24) * 2 * Math.PI), cy + r * Math.sin((i / 24) * 2 * Math.PI)]);
+    // Numbers already placed on each face, so a section's number keeps clear of its panels' numbers.
+    const placed = { front: [], back: [] };
     areas.forEach((a, i) => {
-      // A panel's number keeps clear of the art inside the panel.
-      const avoid = a.fill.panel !== undefined ? project.design.art.filter((el) => !el.hidden && el.kind !== 'image' && el.face !== 'back').flatMap((el) => SA.elementPaths(el, model)) : [];
+      // A panel's or section's number keeps clear of the art inside it and of other numbers.
+      const fc = a.face === 'back' ? 'back' : 'front';
+      const avoid = (a.fill.panel !== undefined || a.fill.section !== undefined ? project.design.art.filter((el) => !el.hidden && el.kind !== 'image' && el.face !== 'back').flatMap((el) => SA.elementPaths(el, model)) : []).concat(placed[fc]);
       const [px, py, room] = SA.insidePoint(a.front, avoid), [ox, oy] = at[a.face], r = ts * 0.55;
+      placed[fc].push({ closed: true, pts: disc(px, py, r * 1.8) });
       let cx = px + ox, cy = py + oy;
       // Too small to hold its number: put the number above the scabbard with a line down to the area.
       if (room < r * 1.15) {
@@ -9544,7 +9734,7 @@ ${fields([
     });
     let y = fb.h + bb.h + 12 + ts * 2.5;
     const row = (cells, bold) => { cells.forEach(([x, t]) => d.text(x, y, t, { size: ts * 0.8, bold, layer: 'mark' })); y += ts * 1.35; };
-    const cols = [0, ts * 2.2, ts * 16, ts * 23, ts * 40];
+    const cols = [0, ts * 2.2, ts * 14, ts * 20.5, ts * 52];
     d.text(0, y, `${project.name}: paint map`, { size: ts * 1.1, bold: true, layer: 'mark' }); y += ts * 1.8;
     row([[cols[0], 'No.'], [cols[1] + ts * 1.4, 'Colour'], [cols[2], 'Kind'], [cols[3], 'Where'], [cols[4], 'Area on the leather']], true);
     areas.forEach((a, i) => {
