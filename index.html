@@ -714,7 +714,26 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const FITTING_TYPES = { throat: 'Throat (locket)', chape: 'Chape', band: 'Band or suspension mount' };
   const FITTING_MATERIALS = { metal: 'Metal, made by the jeweller', leather: 'Leather, stitched over the scabbard' };
   const BORDER_FRAMES = { each: 'Each panel on its own', joined: 'Neighbouring panels as one' };
-  const PIECE_EDGES = { straight: 'Straight', point: 'Pointed', arch: 'Rounded' };
+  /* Shaped ends, for metal fittings, leather pieces and panel frames. g(v) says how far an end reaches at v round
+   * the scabbard (0 front centre, 1 at each edge, 2 back centre): 1 reaches the full length, 0 is set back by the
+   * whole depth. Every shape reaches furthest at the centres and is set back the full depth at the edges. */
+  const EDGE_SHAPES = { straight: 'Straight', point: 'Pointed', arch: 'Rounded', ogee: 'Ogee', cusped: 'Cusped' };
+  const PIECE_EDGES = EDGE_SHAPES;
+  const foldV = (v) => { const a = Math.min(2, Math.abs(v)); return a > 1 ? 2 - a : a; };
+  const EDGE_G = {
+    straight: () => 1,
+    point: (v) => 1 - foldV(v),
+    arch: (v) => Math.cos((Math.PI / 2) * foldV(v)),
+    // A fine point that flares out and rounds over into the shoulder: an S-curve, steep at both ends.
+    ogee: (v) => { const u = foldV(v); return 1 - u - (0.85 / (2 * Math.PI)) * Math.sin(2 * Math.PI * u); },
+    // A round middle lobe and a smaller lobe either side, meeting in sharp cusps at half the depth.
+    cusped: (v) => {
+      const u = foldV(v);
+      if (u <= 0.45) return 0.5 + 0.5 * Math.sqrt(Math.max(0, 1 - (u / 0.45) ** 2));
+      return (0.5 * (1 - u)) / 0.55 + 0.3 * Math.sqrt(Math.max(0, 1 - ((u - 0.725) / 0.275) ** 2));
+    },
+  };
+  const edgeG = (shape) => EDGE_G[shape] || EDGE_G.straight;
   const RISER_KINDS = { cord: 'Round cord', strip: 'Flat leather strip' };
 
   const BLADE_SECTIONS = {
@@ -799,7 +818,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         tipExtra: 10,
       },
       design: {
-        border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each' },
+        // ends: the shape of each panel's ends (EDGE_SHAPES); next to a shaped fitting the panel follows the metal instead.
+        border: { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each', ends: 'straight', endDepth: 10 },
         dividers: '320, 560',
         minGap: 1.5, // the least space you can bevel between two cuts (Checks before cutting)
         color: 'tan',
@@ -926,6 +946,31 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       pts.push([a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]);
     }
     return pts;
+  }
+
+  /* Round a section W wide and T thick: u = |y| / (W/2) seen from the front -> the share of the arc from the front
+   * centre to the edge (0..1). Shaped ends are set by place round the scabbard, so a front view needs this. */
+  const arcCache = new Map();
+  function arcFrac(n, W, T) {
+    const key = `${n}|${W.toFixed(2)}|${T.toFixed(2)}`;
+    if (arcCache.has(key)) return arcCache.get(key);
+    const pts = shapePoints(n, W, T, 480).filter(([x, y]) => x >= 0 && y <= 1e-9);
+    pts.push([0, -T / 2], [W / 2, 0]);
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const U = [0], F = [0];
+    let s = 0, px = 0, py = -T / 2;
+    pts.forEach(([x, y]) => { const dl = Math.hypot(x - px, y - py); if (dl < 1e-9) return; s += dl; px = x; py = y; U.push(x / (W / 2)); F.push(s); });
+    const fn = (u) => {
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      let lo = 0, hi = U.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (U[mid] <= u) lo = mid; else hi = mid; }
+      const d = U[hi] - U[lo];
+      return (d > 0 ? F[lo] + ((u - U[lo]) / d) * (F[hi] - F[lo]) : F[hi]) / (s || 1);
+    };
+    if (arcCache.size > 400) arcCache.clear();
+    arcCache.set(key, fn);
+    return fn;
   }
 
   function bladeSectionPoints(type, w, t) {
@@ -1095,23 +1140,33 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       let x1 = x0 + len;
       x0 = clamp(x0, 0, coreLenRaw); x1 = clamp(x1, 0, coreLenRaw);
       const leather = it.material === 'leather';
-      const edge = PIECE_EDGES[it.edge] ? it.edge : 'straight';
+      const edge = EDGE_SHAPES[it.edge] ? it.edge : 'straight';
+      // A throat is shaped at its bottom end, a chape at its top, a band at both; an end over the tip stays closed.
+      const top = edge !== 'straight' && it.type !== 'throat';
+      const bot = edge !== 'straight' && it.type !== 'chape' && x1 < coreLenRaw - 0.5;
+      const depth = top || bot ? clamp(num(it.edgeDepth, 12), 0, Math.max(0, (x1 - x0 - 5) / (top && bot ? 2 : 1))) : 0;
       return {
         i, type: it.type, name: it.name || FITTING_TYPES[it.type] || 'Fitting', x0, x1, len: x1 - x0,
         material: leather ? 'leather' : 'metal', leather,
         t: Math.max(leather ? 0.5 : 0, num(it.t, leather ? 2 : 1)),
         flush: !leather && !!it.flush, under: leather || it.leatherUnder !== false,
-        edge, depth: edge === 'straight' ? 0 : clamp(num(it.edgeDepth, 12), 0, Math.max(0, x1 - x0 - 5)),
+        edge, depth, topShaped: top && depth > 0, botShaped: bot && depth > 0,
+        // Between the shoulders of the shaped ends: the full width all round (where a flush fitting's core is sunk).
+        r0: x0 + (top ? depth : 0), r1: x1 - (bot ? depth : 0),
         // A leather throat can fold over the mouth into the scabbard, like the main piece.
         fold: leather && it.type === 'throat' ? Math.max(0, num(it.fold, 0)) : 0,
       };
     }).filter((f) => f.len > 0.5);
+    // Where a fitting's top or bottom end is, at v round the scabbard (0 front centre, 1 edge, 2 back centre).
+    const fitEdge = (f, end, v) => (end === 'top'
+      ? (f.topShaped ? f.x0 + f.depth * (1 - edgeG(f.edge)(v)) : f.x0)
+      : (f.botShaped ? f.x1 - f.depth * (1 - edgeG(f.edge)(v)) : f.x1));
     const fittings = allFittings.filter((f) => !f.leather);
     const pieces = allFittings.filter((f) => f.leather);
     const recess = (z) => {
       const x = z - z0;
       let d = 0;
-      for (const f of fittings) if (f.flush && x >= f.x0 - 1e-9 && x <= f.x1 + 1e-9) d = Math.max(d, f.t);
+      for (const f of fittings) if (f.flush && x >= f.r0 - 1e-9 && x <= f.r1 + 1e-9) d = Math.max(d, f.t);
       return d;
     };
 
@@ -1263,6 +1318,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const faceLeft = laminate ? (toRaw(zm) - S) / 2 - f.t : num(c.shellWall, 2.5) - f.t;
       if (faceLeft < 1) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves ${faceLeft.toFixed(1)} mm of wall over the blade. Use thinner metal, or let the fitting sit proud.`, 'fittings');
       if (rail - f.t < 2) warn('warn', `Sinking the core under the ${f.name.toLowerCase()} leaves edge walls of ${(rail - f.t).toFixed(1)} mm.`, 'fittings');
+      if (f.topShaped || f.botShaped) warn('info', `The ${f.name.toLowerCase()} sits flush and has a shaped end, so the core is sunk only between the shoulders of the shape, ${f.r0.toFixed(0)} to ${f.r1.toFixed(0)} mm from the mouth. Pare the shaped part of the recess by hand, following the metal.`, 'fittings');
     });
     // Risers.
     const capX = capStart - z0;
@@ -1356,7 +1412,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
     return {
       p, st, L, z0, n, laminate, printed, rail, lin,
-      fittings, pieces, allFittings, fittingData, recess, fitClear, hoRaw, toRaw,
+      fittings, pieces, allFittings, fittingData, fitEdge, recess, fitClear, hoRaw, toRaw,
       risers, lift, u, takeupTotal, widen, pieceWrap, pieceFit,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
       S, combo, tMax,
@@ -1366,7 +1422,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   const G = {
-    SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, RISER_KINDS, defaultProject, compute, riserProfile,
+    SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, EDGE_G, edgeG, arcFrac, RISER_KINDS, defaultProject, compute, riserProfile,
     perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
     sortStations, interp, parseList, clamp, num, BORDER_FRAMES,
   };
@@ -1539,7 +1595,15 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
     // Fitting zones: metal or a leather piece goes over these, so no tooling or carving here.
     if (!coupon) (m.allFittings || m.fittings).forEach((f) => {
-      [f.x0, f.x1].forEach((x) => { if (x > a + 0.5 && x < b - 0.5) { const h = exactHalf(x); d.line(x, -h, x, h, { layer: 'mark', dash: [4, 1.5, 1, 1.5] }); } });
+      [['top', f.x0, f.topShaped], ['bottom', f.x1, f.botShaped]].forEach(([end, x, shaped]) => {
+        if (!(x > a + 0.5 && x < b - 0.5)) return;
+        const h = exactHalf(x), q = fitHalf(x) / 2;
+        if (!shaped) { d.line(x, -h, x, h, { layer: 'mark', dash: [4, 1.5, 1, 1.5] }); return; }
+        // A shaped end on the leather: v is the place round the scabbard (a quarter of the wrap to each edge).
+        const pts = [];
+        for (let i = 0; i <= 160; i++) { const y = -h + (2 * h * i) / 160; pts.push([m.fitEdge(f, end, Math.abs(y) / q), y]); }
+        d.poly(pts, { layer: 'mark', dash: [4, 1.5, 1, 1.5] });
+      });
       const tx = f.x0 + 2, h = exactHalf(Math.min(f.x0 + 2, b));
       d.text(tx, -h + 9, f.leather ? `${f.name.toUpperCase()}: leather piece over, no tooling` : `${f.name.toUpperCase()}: metal over, no tooling${f.flush ? ' (core sunk)' : ''}`, { size: 2.6 });
     });
@@ -1577,11 +1641,24 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
    * Each wraps the finished scabbard with its own back seam. The visible ends can be straight,
    * pointed or rounded: v runs 0 at the front centre, 1 at each edge, 2 at the back seam, and
    * the end is set back by depth * (1 - g(v)), so the centres reach furthest. */
-  const EDGE_G = {
-    straight: () => 1,
-    point: (v) => Math.abs(1 - Math.min(2, v)),
-    arch: (v) => Math.abs(Math.cos((Math.PI / 2) * Math.min(2, v))),
-  };
+  const EDGE_G = G.EDGE_G;
+
+  /* A fitting or leather piece seen from the front, with its shaped ends. xs run along it, half(x) is its half width
+   * and frac(x, u) the share of the arc round to the edge at u = |y| / half, so the ends match the flat sheet and the
+   * leather pattern, which are laid out by place round the scabbard. */
+  function fittingOutline(m, f, xs, half, frac) {
+    const x0 = xs[0], x1 = xs[xs.length - 1];
+    const ys = (h) => Array.from({ length: 61 }, (_, i) => -h + (2 * h * i) / 60);
+    const vAt = (x, y) => frac(x, Math.min(1, Math.abs(y) / half(x)));
+    const topX = (y) => (f.topShaped ? m.fitEdge(f, 'top', vAt(x0, y)) : x0);
+    const botX = (y) => (f.botShaped ? m.fitEdge(f, 'bottom', vAt(x1, y)) : x1);
+    const hA = half(x0), hB = half(x1);
+    const side = xs.filter((x) => x > topX(hA) + 1e-6 && x < botX(hB) - 1e-6);
+    return ys(hA).map((y) => [topX(y), y])
+      .concat(side.map((x) => [x, half(x)]), ys(hB).reverse().map((y) => [botX(y), y]), side.slice().reverse().map((x) => [x, -half(x)]));
+  }
+  // The arc share for a front view of a fitting whose outside at x is half(x) wide and thick(x) thick.
+  const frontFrac = (m, half, thick) => (x, u) => G.arcFrac(m.n, 2 * half(x), Math.min(2 * half(x), thick(x)))(u);
   function piecePattern(m, f, o = {}) {
     const p = m.p, le = p.leather, d = new Drawing();
     const closesTip = f.x1 >= m.coreLen - 0.5;
@@ -1794,8 +1871,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.text(lx, ly, label, { size: solidHere ? 3.2 : railText, layer: 'mark' });
     riserMarks(m, d, a, b, { across: layer.kind === 'face', label: layer.kind === 'face' });
     if (layer.kind === 'face') m.fittings.filter((f) => f.flush && f.x1 > a && f.x0 < b).forEach((f) => {
-      [f.x0, f.x1].forEach((x) => { if (x > a + 0.5 && x < b - 0.5) { const h = m.ho(x + m.z0); d.line(x, -h + 0.5, x, h - 0.5, { layer: 'mark', dash: [2, 1] }); } });
-      const tx = Math.max(a, f.x0) + 2;
+      [f.r0, f.r1].forEach((x) => { if (x > a + 0.5 && x < b - 0.5) { const h = m.ho(x + m.z0); d.line(x, -h + 0.5, x, h - 0.5, { layer: 'mark', dash: [2, 1] }); } });
+      const tx = Math.max(a, f.r0) + 2;
       d.text(tx, -m.hc(tx + m.z0) * 0.5, `sand ${f.t} mm`, { size: 2.4, layer: 'mark' });
     });
     return [d];
@@ -1970,15 +2047,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.text(m.L - m.z0, m.ho(m.L) + tl + ts * 1.6, 'point', { layer: 'view', anchor: 'middle', size: ts * 0.8, fill: '#555' });
     d.text(2, m.ho(m.z0) + tl + ts * 1.5, `Mouth ${f1(2 * m.ho(m.z0))} x ${f1(m.to(m.z0))} core`, { layer: 'view', size: ts * 0.85, fill: '#222' });
     const fin = G.num(m.p.leather.finish);
-    m.fittings.forEach((f) => {
-      const fx = sampleXs(m, f.x0, f.x1, 2);
-      const extra = (f.under ? tl + fin : 0) + m.fitClear + f.t;
-      d.poly(symOutline(fx, (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra), { layer: 'view', closed: true, fill: COL.brass, stroke: '#7a5f2c' });
-    });
-    (m.pieces || []).forEach((f) => {
-      const fx = sampleXs(m, f.x0, f.x1, 2);
-      d.poly(symOutline(fx, (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + tl + fin + f.t), { layer: 'view', closed: true, fill: COL.piece, stroke: COL.leatherEdge });
-    });
+    const outside = (f, extra) => {
+      const half = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra, thick = (x) => m.to(m.clampZ(x + m.z0)) + 2 * extra;
+      return fittingOutline(m, f, sampleXs(m, f.x0, f.x1, 2), half, frontFrac(m, half, thick));
+    };
+    m.fittings.forEach((f) => d.poly(outside(f, (f.under ? tl + fin : 0) + m.fitClear + f.t), { layer: 'view', closed: true, fill: COL.brass, stroke: '#7a5f2c' }));
+    (m.pieces || []).forEach((f) => d.poly(outside(f, tl + fin + f.t), { layer: 'view', closed: true, fill: COL.piece, stroke: COL.leatherEdge }));
     (m.risers || []).forEach((r) => {
       const h = m.ho(r.at + m.z0) + tl + r.peak;
       d.text(r.at, -h - ts * 0.4, 'riser', { layer: 'view', anchor: 'middle', size: ts * 0.6, fill: '#555' });
@@ -2083,6 +2157,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       `Outside with metal: top ${f1(t.outW)} x ${f1(t.outT)} mm${fd.closesTip ? '' : `, bottom ${f1(b.outW)} x ${f1(b.outT)} mm`}`,
       `Flat sheet width on the metal mid-line: top ${f1(t.sheet)} mm${fd.closesTip ? '' : `, bottom ${f1(b.sheet)} mm`}`,
     ];
+    if (f.topShaped || f.botShaped) {
+      const ends = f.topShaped && f.botShaped ? 'Both ends' : f.topShaped ? 'Top end' : 'Bottom end';
+      L.push(`${ends} ${(G.EDGE_SHAPES[f.edge] || '').toLowerCase()}, ${f1(f.depth)} mm deep: the front and back centres reach the full length; at each scabbard edge the end is ${f1(f.depth)} mm shorter. Full width all round from ${f1(f.r0)} to ${f1(f.r1)} mm.`);
+    }
     if (fd.slot) L.push(`Blade slot through the mouth: ${f2(fd.slot.w)} x ${f2(fd.slot.t)} mm`);
     return L;
   }
@@ -2108,8 +2186,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const cy = y + maxOut * sc + 6;
     const P = (x, hy) => [(x - f.x0) * sc, cy + hy * sc];
     d.text(0, y, `Front view${sc < 1 ? `, scale 1:${f1(1 / sc)} (dimensions are full size)` : ', full size'}`, { size: 3, bold: true });
-    d.poly(xsU.map((x) => P(x, -outHalf(x))).concat(xsU.slice().reverse().map((x) => P(x, outHalf(x)))), { layer: 'guide', closed: true, dash: [2, 1] });
-    d.poly(xsU.map((x) => P(x, -inHalf(x))).concat(xsU.slice().reverse().map((x) => P(x, inHalf(x)))), { layer: 'fit', closed: true });
+    const thickIn = (x) => fd.innerAt(x).inT;
+    const outline = (half, thick) => fittingOutline(m, f, xsU, half, frontFrac(m, half, thick)).map(([x, hy]) => P(x, hy));
+    d.poly(outline(outHalf, (x) => thickIn(x) + 2 * f.t), { layer: 'guide', closed: true, dash: [2, 1] });
+    d.poly(outline(inHalf, thickIn), { layer: 'fit', closed: true });
     d.line(-3, cy, f.len * sc + 3, cy, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
     dimH(d, 0, f.len * sc, cy + maxOut * sc + 6, `${f1(f.len)} mm`);
     dimV(d, -4, cy - inHalf(f.x0) * sc, cy + inHalf(f.x0) * sc, '');
@@ -2146,7 +2226,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const ys = sampleXs(m, f.x0, f.x1, 1);
     const half = (x) => fd.sheetAt(x) / 2;
     const P = (x, hx) => [hx, x - f.x0];
-    d.poly(ys.map((x) => P(x, -half(x))).concat(ys.slice().reverse().map((x) => P(x, half(x)))), { layer: 'cut', closed: true });
+    // Shaped ends: v is the place round the scabbard, a quarter of the sheet from the front centre to each edge.
+    const endY = (end, x) => (hx) => m.fitEdge(f, end, Math.abs(hx) / (half(x) / 2));
+    const topY = endY('top', f.x0), botY = endY('bottom', f.x1);
+    const across = (h) => Array.from({ length: 161 }, (_, i) => -h + (2 * h * i) / 160);
+    const side = ys.filter((x) => x > topY(half(f.x0)) + 1e-6 && x < botY(half(f.x1)) - 1e-6);
+    d.poly(across(half(f.x0)).map((hx) => P(topY(hx), hx))
+      .concat(side.map((x) => P(x, half(x))), across(half(f.x1)).reverse().map((hx) => P(botY(hx), hx)), side.slice().reverse().map((x) => P(x, -half(x)))), { layer: 'cut', closed: true });
     d.line(0, -4, 0, f.len + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
     d.poly(ys.map((x) => P(x, -half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
     d.poly(ys.map((x) => P(x, half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
@@ -2157,6 +2243,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.text(-wTop / 2, -7, 'Add your own solder or overlap allowance. Centre line = front; dashed lines = scabbard edges.', { size: 2.5 });
     d.text(2, 4, 'TOP (mouth side)', { size: 2.6 });
     if (fd.closesTip) d.text(2, f.len - 3, `Closed end: form over the buck tip, inside radius about ${f1(fd.tipR)} mm`, { size: 2.4 });
+    if (f.topShaped || f.botShaped) d.text(-wTop / 2, -3, `${(G.EDGE_SHAPES[f.edge] || '')} ${f.topShaped && f.botShaped ? 'ends' : 'end'}, ${f1(f.depth)} mm deep: shortest on the scabbard-edge lines.`, { size: 2.5 });
     return d;
   }
 
@@ -2194,7 +2281,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return d;
   }
 
-  const D = { LAYERS, LAYER_ORDER, EDGE_G, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, fittingSpec, fittingDev, fittingLines, printedLayout };
+  const D = { LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, frontFrac, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2715,6 +2802,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   /* ---------- panels ---------- */
+  // Is a point x along, at v round the scabbard, between a fitting's two ends (pad mm in from them)?
+  const within = (m, f, x, v, pad = 0) => x >= m.fitEdge(f, 'top', v) + pad && x <= m.fitEdge(f, 'bottom', v) - pad;
   // Zones that can't be tooled on the main piece: fittings, leather pieces and risers.
   const blocked = (m) => (m.allFittings || m.fittings).map((f) => ({ x0: f.x0, x1: f.x1 })).concat((m.risers || []).map((r) => ({ x0: r.x0, x1: r.x1 })));
   function freeSpans(m) {
@@ -2728,31 +2817,159 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         return out;
       });
     });
-    return spans;
+    // The fitting or leather piece at each end of a span, if any (a shaped one sets the panel's end there).
+    const fits = m.allFittings || m.fittings;
+    return spans.map(([a, b]) => Object.assign([a, b], {
+      before: fits.find((f) => Math.abs(f.x1 - a) < 1e-6) || null,
+      after: fits.find((f) => Math.abs(f.x0 - b) < 1e-6) || null,
+    }));
   }
 
   function borderInfo(design) {
     const b = design.border || {};
     const inset = Math.max(0, num(b.inset, 5));
     const gap = Math.max(0.5, num(b.gap, 2.5));
-    return { on: !!b.on, inset, second: !!b.second, gap, inner: inset + (b.second ? gap : 0) };
+    const ends = G.EDGE_SHAPES[b.ends] ? b.ends : 'straight';
+    const endDepth = ends === 'straight' ? 0 : Math.max(0, num(b.endDepth, 10));
+    return { on: !!b.on, inset, second: !!b.second, gap, inner: inset + (b.second ? gap : 0), ends, endDepth };
   }
 
-  /* Panels between fittings, risers and dividers. Each has its border box on the pattern. */
+  /* ---------- panel ends ----------
+   * Each end of a panel is a line across the face, kept as the panel's outer line: the border inset in from
+   * whatever ends the panel. Next to a shaped fitting or leather piece it keeps that inset from the edge all the
+   * way across, so the design stops neatly at the metal; anywhere else it takes the chosen panel end shape, which
+   * reaches furthest at the centre and is set back by the end depth at the corners. Lines are kept in pattern space
+   * as [x, py] with py rising, wider than the face; each line of a frame is the outer line moved in parallel. */
+  function segCross(a, b, c, d) {
+    const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx;
+    if (Math.abs(den) < 1e-12) return null;
+    const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den;
+    return t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9 ? [a[0] + t * rx, a[1] + t * ry] : null;
+  }
+  // Cut out any loop where a line crosses itself (moving a line in round a sharp inward corner makes one).
+  function untangle(pts) {
+    let p = pts;
+    for (let guard = 0; guard < 60; guard++) {
+      let hit = null;
+      for (let i = 0; i < p.length - 3 && !hit; i++) {
+        const a = p[i], b = p[i + 1];
+        const lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]), lo2 = Math.min(a[1], b[1]), hi2 = Math.max(a[1], b[1]);
+        for (let j = p.length - 2; j > i + 1; j--) {
+          const c = p[j], d = p[j + 1];
+          if (Math.max(c[0], d[0]) < lo || Math.min(c[0], d[0]) > hi || Math.max(c[1], d[1]) < lo2 || Math.min(c[1], d[1]) > hi2) continue;
+          const q = segCross(a, b, c, d);
+          if (q) { hit = [i, j, q]; break; }
+        }
+      }
+      if (!hit) return p;
+      p = p.slice(0, hit[0] + 1).concat([hit[2]], p.slice(hit[1] + 1));
+    }
+    return p;
+  }
+  // A line moved d mm square to itself, to the larger-x side for side +1, mitred at the corners.
+  function offsetLine(pts, d, side) {
+    if (!(d > 0) || pts.length < 2) return pts.slice();
+    const n = pts.length, N = [];
+    for (let i = 0; i < n - 1; i++) {
+      const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = Math.hypot(dx, dy) || 1;
+      N.push([(side * dy) / l, (-side * dx) / l]);
+    }
+    return untangle(pts.map((p, i) => {
+      const a = N[Math.max(0, i - 1)], b = N[Math.min(n - 2, i)];
+      let nx = a[0] + b[0], ny = a[1] + b[1];
+      const l = Math.hypot(nx, ny);
+      if (l < 1e-9) { nx = b[0]; ny = b[1]; } else { nx /= l; ny /= l; }
+      const k = d / Math.max(0.25, nx * b[0] + ny * b[1]);
+      return [p[0] + nx * k, p[1] + ny * k];
+    }));
+  }
+  // The part of a line with |py| <= h(x), its ends cut exactly where it meets the side lines.
+  function clipEnd(pts, h) {
+    const room = (p) => h(p[0]) - Math.abs(p[1]);
+    const i0 = pts.findIndex((p) => room(p) >= 0);
+    if (i0 < 0) return null;
+    let i1 = pts.length - 1;
+    while (room(pts[i1]) < 0) i1--;
+    const cut = (a, b) => { const fa = room(a), fb = room(b), t = fa / (fa - fb); return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]; };
+    const out = pts.slice(i0, i1 + 1);
+    if (i0 > 0) out.unshift(cut(pts[i0], pts[i0 - 1]));
+    if (i1 < pts.length - 1) out.push(cut(pts[i1], pts[i1 + 1]));
+    return out;
+  }
+  // Where a line crosses py: the crossing furthest into the panel if there is more than one.
+  function lineX(pts, py, side) {
+    let best = null;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+      if ((ay - py) * (by - py) > 0 || ay === by) continue;
+      const x = ax + ((py - ay) / (by - ay)) * (bx - ax);
+      if (best === null || side * x > side * best) best = x;
+    }
+    if (best !== null) return best;
+    return Math.abs(pts[0][1] - py) < Math.abs(pts[pts.length - 1][1] - py) ? pts[0][0] : pts[pts.length - 1][0];
+  }
+  // One end's outer line. side +1: the panel lies beyond it (larger x); -1: before it. fit: a shaped fitting there.
+  function makeEnd(m, B, side, base, fit, depth) {
+    const mp = mapper(m), W = mp.quarter(base) + 4;
+    const ys = Array.from({ length: 161 }, (_, i) => -W + (2 * W * i) / 160);
+    if (fit) {
+      const end = side > 0 ? 'bottom' : 'top', q = mp.quarter(side > 0 ? fit.x1 : fit.x0);
+      return { side, kind: 'metal', fit, pts: offsetLine(ys.map((py) => [m.fitEdge(fit, end, Math.abs(py) / q), py]), B.inset, side) };
+    }
+    if (!(depth > 0)) return { side, kind: 'straight', pts: [[base, -W], [base, 0], [base, W]] };
+    const w0 = Math.max(1, mp.quarter(base) - B.inset), g = G.edgeG(B.ends);
+    return { side, kind: 'shape', pts: ys.map((py) => [base + side * depth * (1 - g(Math.min(1, Math.abs(py) / w0))), py]) };
+  }
+  // An end's line e mm further into the panel than its outer line.
+  function endLine(end, e) {
+    if (!(e > 0)) return end.pts;
+    end.c = end.c || {};
+    if (!end.c[e]) end.c[e] = end.kind === 'straight' ? end.pts.map(([x, y]) => [x + end.side * e, y]) : offsetLine(end.pts, e, end.side);
+    return end.c[e];
+  }
+  /* A closed loop on the pattern: end A's line eA in, end B's line eB in, and the long sides off mm in from the
+     scabbard edges. Null where it is too short for its ends to stay apart. */
+  function endLoop(m, A, eA, Bn, eB, off) {
+    const mp = mapper(m), h = (x) => Math.max(0.5, mp.quarter(x) - off);
+    const a = clipEnd(endLine(A, eA), h), b = clipEnd(endLine(Bn, eB), h);
+    if (!a || !b) return null;
+    const aT = a[a.length - 1], bT = b[b.length - 1];
+    if (Math.min(b[0][0] - a[0][0], bT[0] - aT[0], lineX(b, 0, -1) - lineX(a, 0, 1)) < 4) return null;
+    const side = (x0, x1, sg) => { const out = []; for (let x = Math.ceil((x0 + 1e-6) / 2) * 2; x < x1 - 1e-6; x += 2) out.push([x, sg * h(x)]); return out; };
+    return a.concat(side(aT[0], bT[0], 1), b.slice().reverse(), side(a[0][0], b[0][0], -1).reverse());
+  }
+
+  /* Panels between fittings, risers and dividers, each inside its outer line on the pattern. x0 and x1 are its
+     furthest reach; in0 and in1 bound the stretch where it has its full height (the same, with straight ends). */
   function panels(m, design) {
+    const key = JSON.stringify([design.border, design.dividers]);
+    if (m._panels && m._panels.key === key) return m._panels.val;
     const mp = mapper(m), B = borderInfo(design);
     const divs = G.parseList(design.dividers).sort((a, b) => a - b);
     const out = [];
-    freeSpans(m).forEach(([a, b], si) => {
+    freeSpans(m).forEach((S, si) => {
+      const [a, b] = S;
       const cuts = [a].concat(divs.filter((v) => v > a + 1 && v < b - 1), [b]);
       for (let i = 0; i < cuts.length - 1; i++) {
         const x0 = cuts[i] + B.inset;
-        let x1 = cuts[i + 1] - B.inset;
+        let x1 = cuts[i + 1] - B.inset, narrow = false;
         // Stop where the panel gets too narrow to tool (towards the point).
-        for (let x = x0; x <= x1; x += 1) if (mp.quarter(x) - B.inner < 3) { x1 = x; break; }
-        if (x1 - x0 >= 10) out.push({ i: out.length, x0, x1, len: x1 - x0, span: si });
+        for (let x = x0; x <= x1; x += 1) if (mp.quarter(x) - B.inner < 3) { x1 = x; narrow = true; break; }
+        if (x1 - x0 < 10) continue;
+        const fa = i === 0 && S.before && S.before.botShaped ? S.before : null;
+        const fb = i === cuts.length - 2 && !narrow && S.after && S.after.topShaped ? S.after : null;
+        const depth = Math.max(0, Math.min(B.endDepth, (x1 - x0) / 2 - 3));
+        const ends = [makeEnd(m, B, 1, x0, fa, depth), makeEnd(m, B, -1, x1, fb, depth)];
+        const h = (x) => Math.max(0.5, mp.quarter(x) - B.inset);
+        const ca = clipEnd(ends[0].pts, h), cb = clipEnd(ends[1].pts, h);
+        if (!ca || !cb) continue;
+        const xa = ca.map((p) => p[0]), xb = cb.map((p) => p[0]);
+        const P = { i: out.length, x0: Math.min(...xa), x1: Math.max(...xb), in0: Math.max(...xa), in1: Math.min(...xb), span: si, ends };
+        P.len = P.x1 - P.x0;
+        out.push(P);
       }
     });
+    m._panels = { key, val: out };
     return out;
   }
 
@@ -2783,7 +3000,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const out = [];
     sel.forEach((pp) => {
       const last = out[out.length - 1];
-      if (joined && last && last.span === pp.span && last.i1 === pp.i - 1) { last.x1 = pp.x1; last.i1 = pp.i; last.len = last.x1 - last.x0; } else out.push({ x0: pp.x0, x1: pp.x1, i0: pp.i, i1: pp.i, span: pp.span, len: pp.len });
+      if (joined && last && last.span === pp.span && last.i1 === pp.i - 1) Object.assign(last, { x1: pp.x1, in1: pp.in1, i1: pp.i, len: pp.x1 - last.x0, B: pp.ends[1] });
+      else out.push({ x0: pp.x0, x1: pp.x1, in0: pp.in0, in1: pp.in1, i0: pp.i, i1: pp.i, span: pp.span, len: pp.len, A: pp.ends[0], B: pp.ends[1] });
     });
     return out;
   }
@@ -2793,16 +3011,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     if (!B.on) return [];
     const lines = [];
     frames(m, design).forEach((P) => {
-      const offs = B.second ? [B.inset, B.inset + B.gap] : [B.inset];
-      offs.forEach((o, k) => {
-        const e = o - B.inset; // the inner line sits in from the ends as well
-        const a = P.x0 + e, b = P.x1 - e;
-        if (b - a < 4) return;
-        const xs = [];
-        for (let x = a; x < b; x += 2) xs.push(x);
-        xs.push(b);
-        const h = (x) => Math.max(0.5, mp.quarter(x) - o);
-        lines.push({ closed: true, pts: xs.map((x) => [x, -h(x)]).concat(xs.slice().reverse().map((x) => [x, h(x)])), panel: P.i0, line: k });
+      (B.second ? [0, B.gap] : [0]).forEach((e, k) => {
+        // The inner line sits in from the ends by the same gap, parallel to the outer one.
+        const pts = endLoop(m, P.A, e, P.B, e, B.inset + e);
+        if (pts) lines.push({ closed: true, pts, panel: P.i0, line: k });
       });
     });
     return lines;
@@ -3261,7 +3473,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     useFonts(design);
     const all = panels(m, design), Pa = all[Math.min(idx, last)], Pb = all[Math.max(idx, last)];
     if (!Pa || !Pb) return false;
-    const P = { x0: Pa.x0, x1: Pb.x1, len: Pb.x1 - Pa.x0 };
+    // Shaped ends: only the stretch where the panel has its full height.
+    const P = { x0: Pa.in0, x1: Pb.in1, len: Pb.in1 - Pa.in0 };
     const mp = mapper(m), B = borderInfo(design);
     const e0 = B.on ? B.inner - B.inset : 0;
     if (el.along) {
@@ -3296,8 +3509,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const STARTERS = {
     plain: { label: 'Plain', blurb: 'A double border round each panel and nothing else, ready for your own art.',
       border: { second: true }, panelLen: 240, art: [] },
-    gothic: { label: 'Gothic', blurb: 'A shield at the mouth, quatrefoils down the blade, a cross at the tip, on a pebbled ground.',
-      border: { second: true }, panelLen: 200, bg: { style: 'pebble' }, art: [{ motif: 'shield', at: 'first' }, { motif: 'quatrefoil', at: 'middle' }, { motif: 'cross', at: 'last' }] },
+    gothic: { label: 'Gothic', blurb: 'Pointed panels: a shield at the mouth, quatrefoils down the blade, a cross at the tip, on a pebbled ground.',
+      border: { second: true, ends: 'point', endDepth: 12 }, panelLen: 200, bg: { style: 'pebble' }, art: [{ motif: 'shield', at: 'first' }, { motif: 'quatrefoil', at: 'middle' }, { motif: 'cross', at: 'last' }] },
     celtic: { label: 'Celtic', blurb: 'A triquetra knot at the mouth and knotwork bands running down each panel.',
       border: { second: false }, panelLen: 260, art: [{ motif: 'triquetra', at: 'first' }, { motif: 'knotband', at: 'rest' }] },
     norse: { label: 'Norse', blurb: 'Knotwork at the mouth and ring-chain bands down the blade, in double borders.',
@@ -3306,8 +3519,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       border: { second: true }, panelLen: 180, bg: { style: 'dots' }, art: [{ motif: 'shield', at: 'first' }, { text: 'MOTTO', at: 'second' }, { motif: 'fleur', at: 'from3' }] },
     oak: { label: 'Oak and acorn', blurb: 'An oak spray at the mouth, a running vine down the middle, an acorn at the tip.',
       border: { second: false }, panelLen: 240, art: [{ motif: 'oak', at: 'first' }, { motif: 'vine', at: 'middle' }, { motif: 'acorn', at: 'last' }] },
-    renaissance: { label: 'Renaissance', blurb: 'Scrolling arabesques running along every panel.',
-      border: { second: true }, panelLen: 220, art: [{ motif: 'arabesque', at: 'all' }] },
+    renaissance: { label: 'Renaissance', blurb: 'Scrolling arabesques running along every panel, with ogee ends.',
+      border: { second: true, ends: 'ogee', endDepth: 12 }, panelLen: 220, art: [{ motif: 'arabesque', at: 'all' }] },
     military: { label: 'Military', blurb: 'A laurel wreath, crossed swords, then a rope band down the blade.',
       border: { second: true }, panelLen: 200, art: [{ motif: 'wreath', at: 'first' }, { motif: 'swords', at: 'second' }, { motif: 'rope', at: 'from3', fill: 0.5 }] },
     geometric: { label: 'Geometric', blurb: 'A star at the mouth, then chevron and lozenge-chain bands in turn, cross-hatched at the mouth.',
@@ -3347,7 +3560,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const S = STARTERS[key];
     if (!S) return p;
     const d = p.design;
-    d.border = Object.assign({}, d.border, { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each' }, S.border);
+    d.border = Object.assign({}, d.border, { on: true, inset: 5, second: true, gap: 2.5, panels: '', frame: 'each', ends: 'straight', endDepth: 10 }, S.border);
     d.dividers = starterDividers(G.compute(p), S.panelLen);
     d.bg = Object.assign({}, d.bg, { on: false, panels: '' });
     d.art = [];
@@ -3393,7 +3606,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const report = { under: new Map(), off: new Set(), seam: new Set(), riser: new Map() };
     // Art inside a leather piece goes on that piece's pattern instead, scaled to its wider wrap.
     const pieceArt = new Map();
-    const pieceAt = (x) => (m.pieces || []).find((f) => x >= f.x0 && x <= f.x1);
+    const pieceAt = (x, v) => (m.pieces || []).find((f) => within(m, f, x, v));
     const off = num(le.stitchOffset, 3);
     (design.art || []).forEach((el) => {
       if (el.kind === 'image' || el.hidden) return;
@@ -3409,13 +3622,14 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
           const sg = y < 0 ? -1 : 1;
           if (face === 'back' && prevSign && sg !== prevSign) { split = true; flush(); }
           prevSign = sg;
-          const fit = m.fittings.find((f) => x > f.x0 + 0.5 && x < f.x1 - 0.5);
+          let pp = mp.toPattern(x, y, face);
+          const v = Math.abs(pp[1]) / mp.quarter(x);
+          const fit = m.fittings.find((f) => within(m, f, x, v, 0.5));
           if (fit) report.under.set(`${el.name}|${fit.name}`, [el.name, fit.name]);
           const rs = (m.risers || []).find((r) => x > r.x0 && x < r.x1);
           if (rs) report.riser.set(`${el.name}|${rs.at}`, [el.name, rs.at]);
-          const pc = pieceAt(x) || null;
+          const pc = pieceAt(x, v) || null;
           if (pc !== runPiece) { split = true; flush(); runPiece = pc; }
-          let pp = mp.toPattern(x, y, face);
           if (pc) pp = [pp[0], pp[1] * (m.pieceFit(pc, x) / m.fitW(m.clampZ(x + m.z0)))];
           if (face === 'back') {
             const fitHalf = 2 * mp.quarter(x);
@@ -3451,7 +3665,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     bgPanels(m, design).forEach((pp) => {
       const fr = F.find((f) => pp.i >= f.i0 && pp.i <= f.i1) || null;
       const last = out[out.length - 1];
-      if (fr && last && last.frame === fr && last.i1 === pp.i - 1) { last.x1 = pp.x1; last.i1 = pp.i; } else out.push({ x0: pp.x0, x1: pp.x1, i: pp.i, i1: pp.i, frame: fr });
+      if (fr && last && last.frame === fr && last.i1 === pp.i - 1) Object.assign(last, { x1: pp.x1, i1: pp.i, B: pp.ends[1] });
+      else out.push({ x0: pp.x0, x1: pp.x1, i: pp.i, i1: pp.i, frame: fr, A: pp.ends[0], B: pp.ends[1] });
     });
     return out;
   }
@@ -3472,7 +3687,11 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     bgRegions(m, design).forEach((P) => {
       // Inside a frame the ground stops short of the inner border line; elsewhere at the border inset.
       const offEdge = P.frame ? B.inner : B.inset, e = P.frame ? B.inner - B.inset : 0;
-      const xa = P.x0 + e, xb = P.x1 - e;
+      // The region's end lines (shaped or straight), a little wider than its field so the grid covers it.
+      const wide = (x) => mp.quarter(x) - offEdge + 2;
+      const LA = clipEnd(endLine(P.A, e), wide), LB = clipEnd(endLine(P.B, e), wide);
+      if (!LA || !LB) return;
+      const xa = Math.min(...LA.map((p) => p[0])), xb = Math.max(...LB.map((p) => p[0]));
       let ymax = 0;
       for (let x = xa; x <= xb; x += 2) ymax = Math.max(ymax, mp.quarter(x) - offEdge);
       if (!(xb - xa > 2 && ymax > 1)) return;
@@ -3524,11 +3743,28 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
           });
         }
       });
+      // Distance in from shaped ends: square to the line near it, along the panel further off (never less).
+      const DE = [LA, LB].map((L) => {
+        const out = new Float32Array(nx * ny).fill(1e9);
+        if (L.every((p) => Math.abs(p[0] - L[0][0]) < 1e-9)) return out; // straight: along the panel is square to it
+        for (let s2 = 0; s2 < L.length - 1; s2++) {
+          const [ax, ay] = L[s2], [bx, by] = L[s2 + 1];
+          const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach - x0) / res)), i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx) + reach - x0) / res));
+          const j0 = Math.max(0, Math.floor((Math.min(ay, by) - reach - y0) / res)), j1 = Math.min(ny - 1, Math.ceil((Math.max(ay, by) + reach - y0) / res));
+          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+            const k = j * nx + i, v = F_.segDist(x0 + i * res, y0 + j * res, ax, ay, bx, by);
+            if (v < out[k]) out[k] = v;
+          }
+        }
+        return out;
+      });
       for (let j = 0; j < ny; j++) {
-        const y = y0 + j * res;
+        const y = y0 + j * res, xA = lineX(LA, y, 1), xB = lineX(LB, y, -1);
         for (let i = 0; i < nx; i++) {
           const x = x0 + i * res, k = j * nx + i;
-          const fb = Math.min(x - xa, xb - x, qh[i] - Math.abs(y)) - clear;
+          const dA = x >= xA ? Math.min(x - xA, DE[0][k]) : -Math.min(xA - x, DE[0][k]);
+          const dB = x <= xB ? Math.min(xB - x, DE[1][k]) : -Math.min(x - xB, DE[1][k]);
+          const fb = Math.min(dA, dB, qh[i] - Math.abs(y)) - clear;
           F[k] = inside[k] ? Math.min(fb, -res) : Math.min(fb, D[k] - clear);
         }
       }
@@ -3611,38 +3847,41 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   function panelField(m, design, i) {
     const P = panels(m, design).find((pp) => pp.i === i);
     if (!P) return null;
-    const mp = mapper(m), B = borderInfo(design), fr = frames(m, design).find((f) => i >= f.i0 && i <= f.i1) || null;
+    const B = borderInfo(design), fr = frames(m, design).find((f) => i >= f.i0 && i <= f.i1) || null;
     const off = fr ? B.inner : B.inset, e = fr ? B.inner - B.inset : 0;
-    const xa = P.x0 + (fr && i === fr.i0 ? e : 0), xb = P.x1 - (fr && i === fr.i1 ? e : 0);
-    const xs = [];
-    for (let x = xa; x < xb; x += 2) xs.push(x);
-    xs.push(xb);
-    const top = xs.map((x) => [x, -Math.max(0.2, mp.quarter(x) - off)]);
-    return top.concat(top.slice().reverse().map(([x, y]) => [x, -y]));
+    return endLoop(m, P.ends[0], fr && i === fr.i0 ? e : 0, P.ends[1], fr && i === fr.i1 ? e : 0, off);
+  }
+  /* A section's two ends, as x at v round the scabbard: a shaped fitting bounds it along its edge, all round. */
+  const spanEnds = (m, S) => [
+    (v) => (S.before && S.before.botShaped ? m.fitEdge(S.before, 'bottom', v) : S[0]),
+    (v) => (S.after && S.after.topShaped ? m.fitEdge(S.after, 'top', v) : S[1]),
+  ];
+  /* A loop from end ea to end eb (x at v), across -w(x)..w(x); v(x, y) gives the place round the scabbard. */
+  function spanLoop(S, ea, eb, w, v) {
+    const across = (x, fn) => { const h = w(x); return Array.from({ length: 121 }, (_, i) => -h + (2 * h * i) / 120).map((y) => [fn(v(x, y)), y]); };
+    const a = across(S[0], ea), b = across(S[1], eb), aT = a[a.length - 1], bT = b[b.length - 1];
+    const side = (x0, x1, sg) => { const out = []; for (let x = Math.ceil((x0 + 1e-6) / 2) * 2; x < x1 - 1e-6; x += 2) out.push([x, sg * w(x)]); return out; };
+    return a.concat(side(aT[0], bT[0], 1), b.slice().reverse(), side(a[0][0], b[0][0], -1).reverse());
   }
   /* The whole of free span s on the pattern, edge to edge (both faces), as one loop. */
   function sectionField(m, s) {
     const S = freeSpans(m)[s];
     if (!S) return null;
-    const mp = mapper(m), [a, b] = S, xs = [];
-    for (let x = a; x < b; x += 2) xs.push(x);
-    xs.push(b);
-    const top = xs.map((x) => [x, -Math.max(0.2, 2 * mp.quarter(x))]);
-    return top.concat(top.slice().reverse().map(([x, y]) => [x, -y]));
+    const mp = mapper(m), [ea, eb] = spanEnds(m, S);
+    return spanLoop(S, ea, eb, (x) => Math.max(0.2, 2 * mp.quarter(x)), (x, py) => Math.abs(py) / mp.quarter(x));
   }
   const sectionFront = (m, s) => {
     const S = freeSpans(m)[s], mp = mapper(m);
     if (!S) return null;
-    const xs = [];
-    for (let x = S[0]; x < S[1]; x += 2) xs.push(x);
-    xs.push(S[1]);
-    return xs.map((x) => [x, -mp.trueHalf(x)]).concat(xs.slice().reverse().map((x) => [x, mp.trueHalf(x)]));
+    const [ea, eb] = spanEnds(m, S);
+    return spanLoop(S, ea, eb, (x) => mp.trueHalf(x), (x, y) => mp.F(x, Math.min(1, Math.abs(y) / mp.halfW(x))));
   };
-  /* The section a point is on: the free span under x, inside the scabbard's outline. */
+  /* The section a point is on: between the ends of a free span, inside the scabbard's outline. */
   function sectionAt(m, x, y) {
     const mp = mapper(m);
     if (Math.abs(y) > mp.trueHalf(x)) return -1;
-    return freeSpans(m).findIndex(([a, b]) => x >= a && x <= b);
+    const v = mp.F(x, Math.min(1, Math.abs(y) / mp.halfW(x)));
+    return freeSpans(m).findIndex((S) => { const [ea, eb] = spanEnds(m, S); return x >= ea(v) && x <= eb(v); });
   }
   /* Where a section runs, in words: between the throat and the band, from the mouth, to the chape. */
   function sectionName(m, s) {
@@ -3772,8 +4011,25 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     useFonts(design);
     const mp = mapper(m), gapMin = Math.max(0.2, num(design.minGap, 1.5));
     const out = { edge: [], metal: [], gap: [], cross: [], stretch: [], minGap: gapMin };
-    const pieceAt = (x) => (m.pieces || []).find((f) => x >= f.x0 && x <= f.x1);
-    const fitAt = (x) => m.fittings.find((f) => x > f.x0 + 0.5 && x < f.x1 - 0.5);
+    const pieceAt = (x, v) => (m.pieces || []).find((f) => within(m, f, x, v));
+    const fitAt = (x, v) => m.fittings.find((f) => within(m, f, x, v, 0.5));
+    // How far a pattern point outside a fitting is from its nearer end: square to a shaped edge, all round.
+    const edgeLines = new Map();
+    const edgeLine = (f, end) => {
+      const key = `${f.i}${end}`;
+      if (!edgeLines.has(key)) {
+        const q = mp.quarter(end === 'top' ? f.x0 : f.x1);
+        edgeLines.set(key, Array.from({ length: 321 }, (_, i) => { const py = -2 * q + (4 * q * i) / 320; return [m.fitEdge(f, end, Math.abs(py) / q), py]; }));
+      }
+      return edgeLines.get(key);
+    };
+    const toLine = (L, x, py) => { let d = Infinity; for (let i = 0; i < L.length - 1; i++) d = Math.min(d, F_.segDist(x, py, L[i][0], L[i][1], L[i + 1][0], L[i + 1][1])); return d; };
+    const metalGap = (f, x, py) => {
+      const v = Math.abs(py) / mp.quarter(x);
+      if (x <= m.fitEdge(f, 'top', v)) return !f.topShaped ? f.x0 - x : f.x0 - x > METAL_CLEAR ? Infinity : toLine(edgeLine(f, 'top'), x, py);
+      if (x >= m.fitEdge(f, 'bottom', v)) return !f.botShaped ? x - f.x1 : x - f.x1 > METAL_CLEAR ? Infinity : toLine(edgeLine(f, 'bottom'), x, py);
+      return Infinity;
+    };
     // Every cut line on the pattern: { owner, label, sheet, pts (pattern), fr (front points, with face) }.
     const lines = [];
     (design.art || []).forEach((el) => {
@@ -3789,15 +4045,16 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         let run = null;
         const flush = () => { if (run && run.pts.length > 1) lines.push(run); run = null; };
         pts.forEach(([x, y]) => {
-          if (!(x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002) || fitAt(x)) { flush(); return; }
-          const pc = pieceAt(x) || null, sheet = pc ? `piece${pc.i}` : 'main';
+          if (!(x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002)) { flush(); return; }
+          const pp = mp.toPattern(x, y, face), q = mp.quarter(x), v = Math.abs(pp[1]) / q;
+          if (fitAt(x, v)) { flush(); return; }
+          const pc = pieceAt(x, v) || null, sheet = pc ? `piece${pc.i}` : 'main';
           const k = pc ? m.pieceFit(pc, x) / m.fitW(m.clampZ(x + m.z0)) : 1;
-          const pp = mp.toPattern(x, y, face), q = mp.quarter(x);
           const pt = [pp[0], pp[1] * k];
           const de = Math.abs(Math.abs(pp[1]) - q) * k;
           if (de < EDGE_CLEAR && (!edge || de < edge.d)) edge = { d: de, x, y, face };
           m.fittings.forEach((f) => {
-            const dm = x <= f.x0 ? f.x0 - x : x >= f.x1 ? x - f.x1 : Infinity;
+            const dm = metalGap(f, pp[0], pp[1]);
             if (dm < METAL_CLEAR && (!metal || dm < metal.d)) metal = { d: dm, fit: f.name, x, y, face };
           });
           if (run && run.sheet !== sheet) flush();
@@ -4027,31 +4284,24 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
     // Fittings: brass, no tooling under them.
     const t = mp.skin;
-    m.fittings.forEach((f) => {
+    // Shaped ends are placed by the share of the arc round to the edge, as the pattern and the panels are.
+    const outline = (f, extra) => {
       const fx = X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L));
-      if (fx.length < 2) return;
-      const extra = (f.under ? t : 0) + m.fitClear + f.t;
       const hm = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra;
-      d.poly(sym(fx, hm), { layer: VL, closed: true, fill: '#d9bd82', stroke: '#86682f' });
+      return fx.length < 2 ? null : D.fittingOutline(m, f, fx, hm, (x, u) => mp.F(x, u));
+    };
+    m.fittings.forEach((f) => {
+      const ol = outline(f, (f.under ? t : 0) + m.fitClear + f.t);
+      if (!ol) return;
+      d.poly(ol, { layer: VL, closed: true, fill: '#d9bd82', stroke: '#86682f' });
       const mid = (f.x0 + Math.min(f.x1, L)) / 2;
       if (f.len > ts * 5) d.text(mid, ts * 0.35, f.name, { size: ts * 0.8, anchor: 'middle', layer: VL, fill: '#5b4317' });
     });
     // Leather pieces, with their shaped ends as seen from the front.
-    const g = D.EDGE_G;
     (m.pieces || []).forEach((f) => {
-      const x1 = Math.min(f.x1, L), closes = f.x1 >= L - 0.5;
-      const hm = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + t + f.t;
-      const shape = g[f.edge] || g.straight;
-      // Front-view end: the set-back at v = |y| / half width on the front face.
-      const endAt = (x0, dir, shaped) => (y) => (shaped ? x0 + dir * f.depth * (1 - shape(mp.F(x0, Math.min(1, Math.abs(y) / hm(x0))))) : x0);
-      const topX = endAt(f.x0, 1, f.type !== 'throat' && f.depth > 0), botX = endAt(x1, -1, !closes && f.type !== 'chape' && f.depth > 0);
-      const ys = (h) => Array.from({ length: 61 }, (_, i) => -h + (2 * h * i) / 60);
-      const fx = X.filter((x) => x > f.x0 && x < x1);
-      const outline = ys(hm(f.x0)).map((y) => [topX(y), y])
-        .concat(fx.filter((x) => x > topX(hm(f.x0))).map((x) => [x, hm(x)]))
-        .concat(closes ? [[x1, 0]] : ys(hm(x1)).reverse().map((y) => [botX(y), y]))
-        .concat(fx.filter((x) => x > topX(hm(f.x0))).reverse().map((x) => [x, -hm(x)]));
-      d.poly(outline, { layer: VL, closed: true, fill: o.pieceFill || '#7a3b26', stroke: '#3b1d12', w: 1.1 });
+      const x1 = Math.min(f.x1, L), ol = outline(f, t + f.t);
+      if (!ol) return;
+      d.poly(ol, { layer: VL, closed: true, fill: o.pieceFill || '#7a3b26', stroke: '#3b1d12', w: 1.1 });
       if (f.len > ts * 5) d.text((f.x0 + x1) / 2, ts * 0.35, f.name, { size: ts * 0.8, anchor: 'middle', layer: VL, fill: '#f3e3cf' });
     });
     // Risers: a raised band across the scabbard.
@@ -4079,11 +4329,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     if (face === 'front') {
       // Every panel's area, dashed and screen only: for planning, never tooled or exported.
       if (!o.print) panels(m, design).forEach((P) => {
-        const xs = [];
-        for (let x = P.x0; x < P.x1; x += 2) xs.push(x);
-        xs.push(P.x1);
-        const h = (x) => mp.toFront(x, Math.max(0.5, mp.quarter(x) - borderInfo(design).inset)).y;
-        d.poly(xs.map((x) => [x, -h(x)]).concat(xs.slice().reverse().map((x) => [x, h(x)])), { layer: VL, closed: true, stroke: '#9a9a8a', dash: [1.5, 1.5] });
+        const loop = endLoop(m, P.ends[0], 0, P.ends[1], 0, borderInfo(design).inset);
+        if (loop) d.poly(loop.map(([x, py]) => [x, mp.toFront(x, py).y]), { layer: VL, closed: true, stroke: '#9a9a8a', dash: [1.5, 1.5] });
       });
       panelLines(m, design).forEach((l) => d.poly(l.pts.map(([x, py]) => [x, mp.toFront(x, py).y]), { layer: 'art', closed: true }));
       panels(m, design).forEach((P) => d.text(P.x0, -mp.trueHalf(P.x0) - ts * 0.6, `Panel ${P.i + 1}: ${Math.round(P.len)} mm`, { size: ts * 0.7, layer: VL, fill: '#6b6b6b' }));
@@ -4493,7 +4740,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   }
 
   const A = {
-    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, sectionField, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
+    LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
     patternArt, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
@@ -6384,9 +6631,10 @@ ${groups}
     const s0 = leatherSec(0);
     capFan(mouth, 0, m.n, N, s0.W, s0.T, -1);
 
-    const metal = new Mesh();
+    const metal = new Mesh(), piece = new Mesh();
     m.fittings.forEach((f) => {
       const extra = (f.under ? t : 0) + m.fitClear + f.t;
+      if (f.topShaped || f.botShaped) { shaped(metal, f, extra); return; }
       const tipClose = f.x1 >= m.coreLen - 1;
       const fx = X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L) && (!tipClose || x <= last));
       if (fx.length < 2) return;
@@ -6408,10 +6656,10 @@ ${groups}
     // Leather pieces over the finished scabbard, with the same shaped ends as their patterns:
     // each ring vertex gets its own end position from its place round the section
     // (v = 0 front centre, 1 at the edges, 2 at the back seam).
-    const piece = new Mesh();
-    const G3 = (root.SD && root.SD.EDGE_G) || { straight: () => 1 };
-    (m.pieces || []).forEach((f) => {
-      const extra = t + f.t;
+    (m.pieces || []).forEach((f) => shaped(piece, f, t + f.t));
+    return { leather, mouth, metal, piece, len: L };
+
+    function shaped(piece, f, extra) {
       const tipClose = f.x1 >= m.coreLen - 1;
       const xEnd = tipClose ? last : Math.min(f.x1, L);
       const B = [f.x0].concat(X.filter((x) => x > f.x0 && x < xEnd), [xEnd]);
@@ -6423,10 +6671,8 @@ ${groups}
       for (let i = 1; i <= N; i++) cum.push(cum[i - 1] + Math.hypot(ref[i][0] - ref[i - 1][0], ref[i][1] - ref[i - 1][1]));
       const P = cum[N], front = cum[N / 2];
       const v = cum.map((c) => (2 * Math.abs(c - front)) / (P / 2));
-      const g = G3[f.edge] || G3.straight;
-      const topShaped = f.type !== 'throat' && f.depth > 0, botShaped = !tipClose && f.type !== 'chape' && f.depth > 0;
-      const sI = v.map((vi) => (topShaped ? f.x0 + f.depth * (1 - g(vi)) : f.x0));
-      const eI = v.map((vi) => (botShaped ? xEnd - f.depth * (1 - g(vi)) : xEnd));
+      const sI = v.map((vi) => m.fitEdge(f, 'top', vi));
+      const eI = v.map((vi) => (f.botShaped && !tipClose ? m.fitEdge(f, 'bottom', vi) - (f.x1 - xEnd) : xEnd));
       const span = xEnd - f.x0;
       const at = (i, k) => sI[i] + ((B[k] - f.x0) / span) * (eI[i] - sI[i]);
       const point = (x, i, secFn) => { const q = secFn(x); return ring(m.n, q.W, q.T, N)[i]; };
@@ -6456,8 +6702,7 @@ ${groups}
         const tip = piece.v([L + extra, 0, 0], [1, 0, 0]);
         for (let i = 0; i < N; i++) piece.idx.push(prev[i], tip, prev[i + 1]);
       } else lip(B.length - 1, 1);
-    });
-    return { leather, mouth, metal, piece, len: L };
+    }
   }
 
   /* ---------- renderer ---------- */
@@ -6880,9 +7125,12 @@ ${fields([
   ['Gap between the lines', 'The distance between the two border lines.'],
   ['Panels with a border', 'Which panels get a border, by the numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Panels without a border are still there for placing art; they just have no tooled frame.'],
   ['Border round', '<b>Each panel on its own</b> frames every bordered panel separately, with a line across each end. <b>Neighbouring panels as one</b> joins bordered panels that sit next to each other into one long frame, with no line across where a panel divider is. With every panel bordered and joined, one frame runs the length of the scabbard. A fitting or riser always ends a frame, because it covers the leather there.'],
+  ['Panel ends', 'The shape of each panel\'s ends: straight, pointed, rounded, ogee (a fine point that flares out and rounds over into the corners) or cusped (a round middle lobe and a smaller lobe either side). Each reaches furthest on the centre line. With every end shaped and pointed, the panels become pointed ovals. Next to a fitting or leather piece with a shaped end, the panel follows that edge instead, keeping the border inset from it all the way across, so the design stops neatly at the metal. Art fitted to a panel stays in the stretch where it has its full height.'],
+  ['Panel end depth', 'How far the corners of a shaped panel end sit back from its tip. On a short panel it is reduced so the two ends never meet.'],
   ['Panel dividers', 'Distances from the mouth that split the face into panels, separated by commas, for example 320, 560. Fittings, leather pieces and risers divide the panels too. A divider is only tooled where a border frame ends at it.'],
   ['Leather colour', 'The colour of the leather in the 3D preview: the whole hide, or the all-over dye. It changes nothing in the files. To colour parts of the design, use <b>Colours</b> under the art list.'],
 ])}
+${fig('ends', 'The five end shapes, and the example\'s mouth with a pointed throat: the first panel follows the metal, and the next ones have pointed ends at the divider.')}
 <h4>Tooled background</h4>
 <p>The background is the matted or pebbled ground round the design, as on a running vine: the design stays raised and
 the ground between is tooled down. It fills each panel inside the border lines, keeps plain leather round every design
@@ -7075,8 +7323,8 @@ ${fields([
   ['Top edge below mouth', 'Bands only. Where the band starts.'],
   ['Metal thickness', 'The sheet the jeweller will use. It sets the flat sheet size.'],
   ['Leather thickness', 'Leather pieces. Usually the same as the main leather.'],
-  ['Bottom end, Top end or Ends', 'Leather pieces. The shape of the visible end: straight, pointed or rounded. A pointed or rounded end reaches its full length at the front centre and the back, and is set back at the edges.'],
-  ['Point depth', 'How far a pointed or rounded end is set back at the edges.'],
+  ['Bottom end, Top end or Ends', 'The shape of the end that shows: a throat\'s bottom end, a chape\'s top end, or both ends of a band. Straight, pointed, rounded, ogee or cusped, for metal and leather alike. A shaped end reaches its full length at the front and back centres and is set back at the edges. The jeweller\'s flat sheet, the spec drawing, the leather pattern marks and the 3D preview all follow it, and a panel next to it follows the edge. A flush metal fitting with a shaped end has its core sunk only between the shoulders of the shape; pare the rest by hand to the metal.'],
+  ['Shape depth', 'How far a shaped end is set back at the edges, from its tip at the centre. On a band shaped at both ends it is held to under half the length, so the shoulders stay apart.'],
   ['Fold over the mouth', 'Leather throats. Leather left above the mouth to fold over into it. The top stitches move to just below the mouth, through both layers.'],
   ['Sink core so it sits flush', 'Metal. The core is made thinner under the fitting by the metal\'s thickness, so the metal sits level with the leather. The core files and leather pattern follow.'],
   ['Leather runs under it', 'Metal. Untick when the fitting goes straight on the core with no leather beneath.'],
@@ -7735,6 +7983,36 @@ ${fields([
     return svg(W, H, 'The Design tab front view: borders, dividers and numbered panels', b);
   };
 
+  /* The five end shapes from the app's own shape table, then the example's mouth with a pointed throat and pointed
+     panel ends, drawn by the Design tab itself. */
+  FIG.ends = () => {
+    const W = 680, H = 318, b = [], A = root.SA, G = root.SG;
+    Object.entries(G.EDGE_SHAPES).forEach(([k, name], i) => {
+      const x0 = 22 + i * 132, cy = 56, h = 30, dep = 22, g = G.EDGE_G[k], x1 = x0 + 104;
+      b.push(rect(x0 - 12, cy - h - 10, 128, 2 * h + 20, { fill: '#c99c6c', rx: 6 }));
+      const end = Array.from({ length: 81 }, (_, j) => { const y = -h + (2 * h * j) / 80; return [x0 + dep * (1 - g(Math.abs(y) / h)), cy + y]; });
+      b.push(line(end.concat([[x1, cy + h], [x1, cy - h], [end[0][0], cy - h]]), { stroke: INK, w: 1.6 }));
+      if (k !== 'straight') b.push(dim(x0, cy + h + 16, x0 + dep, cy + h + 16, { color: MUTED }));
+      b.push(text(x0 + 52, cy + h + 34, name, { a: 'middle', size: 12, bold: true }));
+    });
+    b.push(text(W / 2, 128, 'Each shape reaches furthest at the centre line and is set back the end depth at the edges.', { a: 'middle', size: 11, fill: MUTED }));
+    const { m, p } = project((q) => {
+      Object.assign(q.fittings.items.find((f) => f.type === 'throat'), { edge: 'point', edgeDepth: 16 });
+      q.design.dividers = '150';
+      Object.assign(q.design.border, { ends: 'point', endDepth: 12 });
+    });
+    const d = A.frontDrawing(m, p.design, { face: 'front' }), mp = A.mapper(m);
+    const s = 1.55, tx = 24, ty = 232, xMax = 395, X = (x) => tx + x * s, Y = (y) => ty + y * s;
+    b.push(embed(d, { s, tx, ty, keep: inX(-10, xMax + 10), clip: [0, 150, tx + xMax * s, H - 150] }));
+    const T = m.fittings.find((f) => f.type === 'throat');
+    b.push(lead(X(T.x1 - 2), Y(0), X(T.x1) - 20, 302, 'Pointed throat', 'l'));
+    const yOut = (x) => mp.toFront(x, mp.quarter(x) - p.design.border.inset).y;
+    b.push(lead(X(T.x1 - 5), Y(-yOut(T.x1 - 5)) + 2, X(T.x1) + 40, 170, 'The panel follows the metal, the border inset away', 'r'));
+    b.push(lead(X(150), Y(0), X(150) + 60, 302, 'Pointed panel ends at a divider', 'r'));
+    b.push(text(W - 6, 170, 'Mouth on the left', { a: 'end', size: 10.5, fill: MUTED }));
+    return svg(W, H, 'The five panel and fitting end shapes, and a pointed throat with pointed panels', b);
+  };
+
   FIG.unroll = () => {
     const A = root.SA, { m, p } = project((q) => { q.design.dividers = ''; });
     const el = A.motifElement('roundel'); el.x = 470; el.y = 0; el.scale = 0.75; p.design.art = [el];
@@ -8059,6 +8337,8 @@ ${fields([
       { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
       { p: 'design.border.panels', label: 'Panels with a border', type: 'text', hint: 'Panel numbers, e.g. 1, 3-5. Leave empty for every panel.', when: (p) => p.design.border.on },
       { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
+      { p: 'design.border.ends', label: 'Panel ends', type: 'select', options: SG.EDGE_SHAPES, hint: 'Next to a shaped fitting a panel follows the metal instead.' },
+      { p: 'design.border.endDepth', label: 'Panel end depth', unit: 'mm', step: 1, hint: 'From the tip of the end to its corners', when: (p) => (p.design.border.ends || 'straight') !== 'straight' },
       { p: 'design.dividers', key: true, label: 'Panel dividers', type: 'text', wide: true, hint: 'mm from the mouth, e.g. 320, 560. Fittings divide panels too.' },
       { p: 'design.color', key: true, label: 'Leather colour', type: 'select', options: Object.fromEntries(Object.entries(SA.LEATHER).map(([k, v]) => [k, v.label])) },
       { p: 'design.bg.on', key: true, label: 'Tooled background', type: 'check' },
@@ -8290,7 +8570,7 @@ ${fields([
         if (!it.edge) it.edge = 'straight';
         const type = pick('type', SG.FITTING_TYPES, 'Type', () => { if (it.type === 'band' && !Number.isFinite(+it.at)) it.at = 150; });
         const mat = pick('material', SG.FITTING_MATERIALS, 'Made from', () => { it.t = it.material === 'leather' ? Math.max(1, +project.leather.t || 2) : 1; });
-        const shaped = leather && it.type !== 'band' ? (it.type === 'throat' ? 'Bottom end' : 'Top end') : leather ? 'Ends' : null;
+        const shaped = it.type === 'band' ? 'Ends' : it.type === 'throat' ? 'Bottom end' : 'Top end';
         wrap.append(h('div', { class: 'fit-card' + (leather ? ' leather' : '') },
           h('div', { class: 'fit-head' },
             h('input', { type: 'text', class: 'fit-name', value: it.name, 'aria-label': 'Fitting name', oninput: (e) => { it.name = e.target.value; update(); } }),
@@ -8301,7 +8581,7 @@ ${fields([
             it.type === 'band' ? num('at', 'Top edge below mouth', 'mm', 1) : null,
             num('t', leather ? 'Leather thickness' : 'Metal thickness', 'mm', 0.1),
             shaped ? h('label', { class: 'mini' }, shaped, h('div', { class: 'inwrap' }, pick('edge', SG.PIECE_EDGES, shaped))) : null,
-            shaped && it.edge !== 'straight' ? num('edgeDepth', 'Point depth', 'mm', 1, 12) : null,
+            shaped && it.edge !== 'straight' ? num('edgeDepth', 'Shape depth', 'mm', 1, 12) : null,
             leather && it.type === 'throat' ? num('fold', 'Fold over the mouth', 'mm', 1, 0) : null),
           leather
             ? h('div', { class: 'hint' }, 'Cut from leather and stitched over the finished scabbard. Its pattern is on the Leather pattern tab, below the main piece.')
