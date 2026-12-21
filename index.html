@@ -354,6 +354,8 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .meas-step .btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .meas-step details summary { cursor: pointer; color: var(--muted); font-size: var(--fs-small); }
 .meas-step ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; }
+#content text, #content [data-layer="guide"] :not([data-art]) { pointer-events: none; }
+.meas-step .tog { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); }
 .meas-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: var(--fs-small); color: var(--muted); }
 .meas-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 .meas-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); font-variant-numeric: tabular-nums; margin-top: 6px; }
@@ -640,6 +642,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       <button role="tab" data-step="leather" data-view="leather">Leather pattern</button>
       <button role="tab" data-step="leather" data-view="design">Design</button>
       <button role="tab" data-step="leather" data-view="3d">3D preview</button>
+      <button role="tab" data-step="leather" data-view="hide">Hide layout</button>
       <button role="tab" data-step="workshop" data-view="numbers">Numbers</button>
       <button role="tab" data-step="workshop" data-view="shop">Workshop</button>
     </div>
@@ -655,6 +658,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       </svg>
       <canvas id="gl" hidden></canvas>
       <div id="measPanel" class="meas-panel" hidden></div>
+      <div id="hidePanel" class="meas-panel" hidden></div>
       <div id="numbersView" class="numbers" hidden></div>
       <div id="shopView" class="numbers shop" hidden></div>
       <div id="firstStep" class="first-step" hidden></div>
@@ -863,6 +867,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         fills: [],
       },
       measure: { src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'a4', rectW: 297, rectH: 210, rulerMM: 300, calibPts: [], axis: [], step: 25, start: 3, stations: [], stale: false, bias: 0, scaleAdj: 1, checkZ: 100, checkW: 0, thick: 'keep', t0: 7, t1: 2.5 },
+      // The hide the leather is cut from (hide.js). edge, back and each flaw's pts are in photo pixels, or mm on a plain sheet;
+      // place holds where each piece lies, in mm: { key: { x, y, rot } }; use says which pieces come from this hide.
+      hide: { source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
       job: { customer: '', ref: '', due: '', notes: '' },
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120 },
       output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, gauges: '0, 200, 400, 600', withDesign: true },
@@ -5092,8 +5099,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const r = big / 260, ts = big / 85;
     if (!ms.src) {
       d.rect(0, 0, 1000, 600, { layer: 'view', stroke: '#9aa093', dash: [8, 6] });
-      d.text(500, 280, 'Load a photo of the sword to start', { size: 34, anchor: 'middle', layer: 'view', fill: '#6b6b6b' });
-      d.text(500, 330, 'Lay it flat on a plain cloth with a sheet of paper or a ruler beside the blade.', { size: 20, anchor: 'middle', layer: 'view', fill: '#8a8a8a' });
+      const [t1, t2] = o.empty || ['Load a photo of the sword to start', 'Lay it flat on a plain cloth with a sheet of paper or a ruler beside the blade.'];
+      d.text(500, 280, t1, { size: 34, anchor: 'middle', layer: 'view', fill: '#6b6b6b' });
+      d.text(500, 330, t2, { size: 20, anchor: 'middle', layer: 'view', fill: '#8a8a8a' });
       return d;
     }
     d.items.push({ type: 'image', x: pw / 2, y: ph / 2, w: pw, h: ph, href: ms.src, layer: 'raster' });
@@ -5507,7 +5515,7 @@ ${groups}
       const sc = Math.min(1, avW / bb.w, avH / bb.h);
       const pg = new Page(PW, PH);
       const oy = m + (sc < 1 ? 6 : 0);
-      if (sc < 1 && it.scaled) pg.fill('#444444').text(m, m + 3, `Shown at 1:${(1 / sc).toFixed(1)} for approval. Cut from the full-size pattern, not this sheet.`, 3.2, { bold: true });
+      if (sc < 1 && it.scaled) pg.fill('#444444').text(m, m + 3, `${it.note || 'Shown'} at 1:${(1 / sc).toFixed(1)}${it.note ? '' : ' for approval'}. Cut from the full-size pattern, not this sheet.`, 3.2, { bold: true });
       else if (sc < 1) pg.fill('#cc0000').text(m, m + 3, `REDUCED TO ${Math.round(sc * 100)}% TO FIT: NOT FULL SIZE. Use the SVG or DXF, or larger paper.`, 3.2, { bold: true });
       drawInto(pg, it.d, (x, y) => [m + (x - bb.x) * sc, oy + (y - bb.y) * sc], sc);
       const fy = PH - 7;
@@ -6046,6 +6054,7 @@ ${groups}
     const plan = G.toolPlan(p.design);
     const steps = (metal ? STEP_SETS.early : STEP_SETS.early.slice(1)).concat(core);
     if (risers) steps.push('Mark the riser lines on the core and glue the risers round it; let them set hard');
+    if (Object.keys((p.hide || {}).place || {}).length) steps.push('Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
     STEP_SETS.leather.forEach((t) => {
       if (t.startsWith('Case the leather') && risers) steps.push('Case the leather, wrap the core, line up the riser marks and close the back seam', 'Work the leather down hard either side of each riser with a creaser');
       else if (t.startsWith('Fit the throat')) {
@@ -6214,6 +6223,7 @@ ${groups}
     const cords = (s.risers || []).filter((r) => r.kind === 'cord');
     if (cords.length) mats.push(['Riser cord', `about ${f1(cords.reduce((t, r) => t + r.len + 20, 0))} mm in all (${cords.length} risers, with 20 mm spare each)`]);
     kv(mats, 1);
+    if (o.hide) { head('Hide layout'); kv(o.hide, 1); }
 
     head('Steps');
     y += 2.5;
@@ -6271,6 +6281,497 @@ ${groups}
   const L = { today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else root.SL = L;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Scabbard Pre-Design — laying the leather pieces out on a hide.
+ *
+ * The hide is a photo with a known rectangle or ruler in it (scaled the same way as Measuring from a photo)
+ * or a plain sheet of a given size. Everything is placed in real millimetres on the table: x to the right and
+ * y down, from the top left of the photo's own area. Marks on the hide (its edge, flaws, the backbone) are kept
+ * where they were clicked, in photo pixels, so they stay on the leather if the scale is corrected later.
+ */
+(function (root) {
+  'use strict';
+  const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), P = need('SP', './photo.js');
+  const L = need('SL', './shop.js');
+  const { num, clamp } = G;
+  const RAD = Math.PI / 180;
+
+  const KINDS = { flaw: 'Flaw', thin: 'Thin or stretchy' };
+  const MAX_TURN = 15; // degrees off the backbone before Checks says so
+
+  /* ---------- plane geometry ---------- */
+  const rot = ([x, y], a) => { const c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; };
+  function box(pts) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+  }
+  const area = (pts) => { let a = 0; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1]; return Math.abs(a / 2); };
+  function inside([x, y], pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[j];
+      if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c;
+    }
+    return c;
+  }
+  function segDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0;
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  }
+  const edgeDist = ([x, y], pts) => { let d = Infinity; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) d = Math.min(d, segDist(x, y, pts[j][0], pts[j][1], pts[i][0], pts[i][1])); return d; };
+  const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  function edgesCross(A, B) {
+    for (let i = 0, j = A.length - 1; i < A.length; j = i++) for (let k = 0, l = B.length - 1; k < B.length; l = k++) {
+      if (side(A[j], A[i], B[l]) * side(A[j], A[i], B[k]) < 0 && side(B[l], B[k], A[j]) * side(B[l], B[k], A[i]) < 0) return true;
+    }
+    return false;
+  }
+  /* The gap between two outlines; 0 where they touch or overlap. */
+  function gapBetween(A, B) {
+    const a = box(A), b = box(B);
+    if (!(a.x0 > b.x1 || b.x0 > a.x1 || a.y0 > b.y1 || b.y0 > a.y1) && (edgesCross(A, B) || inside(A[0], B) || inside(B[0], A))) return 0;
+    let d = Infinity;
+    A.forEach((p) => { d = Math.min(d, edgeDist(p, B)); });
+    B.forEach((p) => { d = Math.min(d, edgeDist(p, A)); });
+    return d;
+  }
+  const within = (A, B) => A.every((p) => inside(p, B)) && !edgesCross(A, B);
+  /* Fewer points for the same outline, never more than tol mm away. */
+  function thin(pts, tol) {
+    const run = (a) => {
+      if (a.length < 3) return a;
+      let k = 0, m = 0;
+      for (let i = 1; i < a.length - 1; i++) { const d = segDist(a[i][0], a[i][1], a[0][0], a[0][1], a[a.length - 1][0], a[a.length - 1][1]); if (d > m) { m = d; k = i; } }
+      return m <= tol ? [a[0], a[a.length - 1]] : run(a.slice(0, k + 1)).slice(0, -1).concat(run(a.slice(k)));
+    };
+    if (pts.length < 5) return pts;
+    let far = 0;
+    pts.forEach((p, i) => { if (Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) > Math.hypot(pts[far][0] - pts[0][0], pts[far][1] - pts[0][1])) far = i; });
+    return run(pts.slice(0, far + 1)).slice(0, -1).concat(run(pts.slice(far).concat([pts[0]])).slice(0, -1));
+  }
+
+  /* ---------- the hide ---------- */
+  /* Photo pixels <-> millimetres, the right way round and level with the photo. A plain sheet is already in mm. */
+  function calibration(H) {
+    if (H.source !== 'photo') {
+      const w = Math.max(10, num(H.w, 1200)), h = Math.max(10, num(H.h, 600)), same = (p) => p.slice();
+      return { ok: true, plain: true, toWorld: same, toSource: same, bounds: { x0: 0, y0: 0, x1: w, y1: h, w, h }, mmPerPx: () => 1, msg: '' };
+    }
+    if (!H.pw || !H.ph) return { ok: false, msg: 'Load a photo of the hide.' };
+    const c = P.calibration(H);
+    if (!c.ok) return c;
+    // Measure the scale at the middle of the points clicked, where it is surest.
+    const mid = [0, 1].map((k) => H.calibPts.reduce((s, q) => s + q[k], 0) / H.calibPts.length);
+    const turn = (q) => { const a = c.toWorld(q), b = c.toWorld([q[0] + 1, q[1]]), e = c.toWorld([q[0], q[1] + 1]); return { a, u: [b[0] - a[0], b[1] - a[1]], v: [e[0] - a[0], e[1] - a[1]] }; };
+    const J = turn(mid), hand = J.u[0] * J.v[1] - J.u[1] * J.v[0];
+    const flip = hand < 0 ? -1 : 1; // corners clicked the other way round would give a mirror image
+    const ang = -Math.atan2(J.u[1] * flip, J.u[0]);
+    const f1 = (q) => { const [X, Y] = c.toWorld(q); return rot([X, Y * flip], ang); };
+    // The photo's own area on the table, leaving out anything beyond the horizon of a steep shot.
+    const m0 = f1(mid), pts = [];
+    for (let i = 0; i <= 40; i++) [[(H.pw * i) / 40, 0], [(H.pw * i) / 40, H.ph], [0, (H.ph * i) / 40], [H.pw, (H.ph * i) / 40]].forEach((q) => {
+      const t = turn(q);
+      if ((t.u[0] * t.v[1] - t.u[1] * t.v[0]) * flip <= 0) return;
+      const w = f1(q);
+      pts.push([clamp(w[0], m0[0] - 4000, m0[0] + 4000), clamp(w[1], m0[1] - 4000, m0[1] + 4000)]);
+    });
+    if (pts.length < 8) return { ok: false, msg: 'The photo is too steep to measure. Take it from higher above the hide.' };
+    const b = box(pts);
+    return {
+      ok: true, msg: c.msg, mmPerPx: c.mmPerPx, bounds: { x0: 0, y0: 0, x1: b.w, y1: b.h, w: b.w, h: b.h },
+      toWorld: (q) => { const w = f1(q); return [w[0] - b.x0, w[1] - b.y0]; },
+      toSource: ([x, y]) => { const [X, Y] = rot([x + b.x0, y + b.y0], -ang); return c.toImage([X, Y * flip]); },
+    };
+  }
+  /* A flaw's area in mm. One point is a 10 mm spot, two points are a scratch 6 mm wide. */
+  function flawArea(pts) {
+    if (pts.length > 2) return pts;
+    const [a, b] = pts.length > 1 ? pts : [pts[0], pts[0]], r = pts.length > 1 ? 3 : 5;
+    const t = Math.atan2(b[1] - a[1], b[0] - a[0]), out = [];
+    for (let i = 0; i <= 8; i++) out.push([b[0] + r * Math.cos(t - Math.PI / 2 + (Math.PI * i) / 8), b[1] + r * Math.sin(t - Math.PI / 2 + (Math.PI * i) / 8)]);
+    for (let i = 0; i <= 8; i++) out.push([a[0] + r * Math.cos(t + Math.PI / 2 + (Math.PI * i) / 8), a[1] + r * Math.sin(t + Math.PI / 2 + (Math.PI * i) / 8)]);
+    return out;
+  }
+  /* Where the placed pieces lie on the photo, and putting them back there after the scale changes. */
+  function pins(H) {
+    const cal = calibration(H), out = {};
+    if (!cal.ok) return null;
+    Object.entries(H.place || {}).forEach(([k, at]) => { const a = num(at.rot) * RAD; out[k] = [[at.x, at.y], [at.x + 100 * Math.cos(a), at.y + 100 * Math.sin(a)]].map(cal.toSource); });
+    return out;
+  }
+  function repin(H, was) {
+    const cal = calibration(H);
+    if (!cal.ok) return !was;
+    Object.entries(was || {}).forEach(([k, q]) => {
+      if (!(H.place || {})[k]) return;
+      const [a, b] = q.map(cal.toWorld);
+      H.place[k] = { x: Math.round(a[0] * 10) / 10, y: Math.round(a[1] * 10) / 10, rot: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD) * 10) / 10 };
+    });
+    return true;
+  }
+  /* The hide in mm: { ok, cal, edge, drawn, flaws, back, angle, area }. angle: the backbone's, in degrees. */
+  function read(H) {
+    const cal = calibration(H);
+    if (!cal.ok) return { ok: false, cal, edge: null, flaws: [], back: null, angle: null, area: 0 };
+    const map = (pts) => (pts || []).map(cal.toWorld), b = cal.bounds;
+    const drawn = (H.edge || []).length > 2;
+    const edge = drawn ? map(H.edge) : cal.plain ? [[0, 0], [b.w, 0], [b.w, b.h], [0, b.h]] : null;
+    const back = (H.back || []).length === 2 ? map(H.back) : null;
+    const angle = back ? Math.atan2(back[1][1] - back[0][1], back[1][0] - back[0][0]) / RAD : null;
+    return { ok: true, cal, edge, drawn, back, angle, area: edge ? area(edge) : 0,
+      flaws: (H.flaws || []).filter((f) => (f.pts || []).length).map((f, i) => ({ i, kind: KINDS[f.kind] ? f.kind : 'flaw', pts: flawArea(map(f.pts)) })) };
+  }
+
+  /* ---------- the pieces ---------- */
+  /* Everything the job cuts from leather, each with its own full-size drawing. o.art: a drawing's art, by piece
+     ('main' or a leather piece's index). Pieces of another thickness than the wrap start left out: they come from another hide. */
+  function pieces(m, o = {}) {
+    const p = m.p, H = p.hide || {}, list = [], base = num(p.leather.t, 2), art = o.art || (() => ({}));
+    const add = (key, name, t, d, x = {}) => {
+      const cut = d.items.find((it) => it.layer === 'cut' && it.type === 'poly' && it.closed);
+      if (!cut) return;
+      const b = box(cut.pts), use = (H.use || {})[key];
+      list.push(Object.assign({ key, no: list.length + 1, name, t, d, pts: thin(cut.pts, 0.1), c: [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], w: b.w, h: b.h, area: area(cut.pts),
+        same: Math.abs(t - base) < 0.25, use: use === undefined ? Math.abs(t - base) < 0.25 : !!use, grain: true }, x));
+    };
+    add('main', 'Main piece', base, D.leatherPattern(m, art('main')), { main: true }); // the art's keys: 'main', or a leather piece's own index
+    (m.pieces || []).forEach((f) => add(`piece:${f.i}`, f.name, num(f.t, base), D.piecePattern(m, f, art(f.i))));
+    const len = Math.max(20, num(p.output.couponLen, 60)), at = clamp(num(p.output.couponAt), 0, Math.max(0, m.coreLen - 10));
+    add('strip', 'Test strip', base, D.leatherPattern(m, { a: at, b: Math.min(m.coreLen, at + len) }));
+    if (p.belt.on && p.belt.style !== 'wrap') {
+      const B = L.beltDrawing(m, p.belt, { diagram: false }), plan = B.plan, W = num(p.belt.strapW, 20);
+      let x = 0;
+      plan.items.forEach((it, i) => {
+        const part = (x1, y1, w, h) => {
+          const d = new D.Drawing();
+          B.d.items.filter((q) => q.type !== 'text').forEach((q) => {
+            const b = q.type === 'poly' ? box(q.pts) : { x0: q.x - q.r, x1: q.x + q.r, y0: q.y - q.r, y1: q.y + q.r };
+            if (b.x0 >= x1 - 0.01 && b.x1 <= x1 + w + 0.01 && b.y0 >= y1 - 0.01 && b.y1 <= y1 + h + 0.01) d.items.push(q);
+          });
+          return d;
+        };
+        add(`strap:${i}`, it.name, plan.sT, part(x, plan.bandW + 16, it.strapLen, W));
+        add(`band:${i}`, `${it.name} band`, plan.sT, part(x, 0, it.bandLen, plan.bandW));
+        x += Math.max(it.bandLen, it.strapLen) + 30;
+      });
+    }
+    (m.summary.risers || []).forEach((r, i) => {
+      if (r.kind !== 'strip') return;
+      add(`riser:${i}`, `Riser strip at ${Math.round(r.at)} mm`, num(r.size, 2), new D.Drawing().rect(0, 0, r.len, r.width, { layer: 'cut' }), { grain: false });
+    });
+    return list;
+  }
+  /* A piece's own point on the hide, and back again. at: { x, y, rot }: where its middle goes, and its turn in degrees. */
+  const placePt = (pc, at, q) => { const r = rot([q[0] - pc.c[0], q[1] - pc.c[1]], num(at.rot) * RAD); return [r[0] + at.x, r[1] + at.y]; };
+  const localPt = (pc, at, q) => { const r = rot([q[0] - at.x, q[1] - at.y], -num(at.rot) * RAD); return [r[0] + pc.c[0], r[1] + pc.c[1]]; };
+  const outline = (pc, at) => pc.pts.map((q) => placePt(pc, at, q));
+  /* How far a piece is turned from the backbone, 0 to 90 degrees: either way along it is the same. */
+  const offGrain = (turn, angle) => { const d = (((turn - angle) % 180) + 180) % 180; return Math.min(d, 180 - d); };
+
+  /* The turn that lies along the backbone, whichever way round is nearer. */
+  const along = (turn, angle) => { const d = (((turn - angle) % 360) + 540) % 360 - 180; return angle + (Math.abs(d) > 90 ? 180 : 0); };
+
+  /* ---------- the layout ---------- */
+  function layout(m, o = {}) {
+    const H = m.p.hide || {}, hide = read(H), all = o.pieces || pieces(m, o);
+    const list = all.filter((q) => q.use).map((q) => {
+      const at = (H.place || {})[q.key];
+      return Object.assign({}, q, { at: at || null, poly: at ? outline(q, at) : null });
+    });
+    const out = { hide, all, list, gap: Math.max(0, num(H.gap, 8)) };
+    out.used = list.filter((q) => q.at).reduce((s, q) => s + q.area, 0);
+    out.warnings = check(m, out);
+    return out;
+  }
+
+  const lc = (s) => s[0].toLowerCase() + s.slice(1);
+  const the = (q) => (q.main ? 'the main piece' : `the ${lc(q.name)}`);
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const mm = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
+
+  /* Where on the scabbard a flaw under the main piece comes out. */
+  function whereOn(m, pc, at, F) {
+    const b = box(F), pts = F.slice(), step = Math.max(2, Math.max(b.w, b.h) / 60);
+    for (let x = b.x0; x <= b.x1; x += step) for (let y = b.y0; y <= b.y1; y += step) if (inside([x, y], F)) pts.push([x, y]);
+    const hit = pts.filter((q) => inside(q, at.poly)).map((q) => localPt(pc, at.at, q));
+    if (!hit.length) return null;
+    const back = (X) => { if (!(m.risers || []).length) return X; let a = -100, c = m.coreLen + 200; for (let i = 0; i < 40; i++) { const k = (a + c) / 2; if (m.u(k) < X) a = k; else c = k; } return (a + c) / 2; };
+    const S = hit.map(([X, y]) => { const x = back(X), q = m.fitW(m.clampZ(x + m.z0)) / 4; return { x, v: Math.abs(y) / q }; });
+    const x0 = Math.min(...S.map((s) => s.x)), x1 = Math.max(...S.map((s) => s.x));
+    const front = S.some((s) => s.v < 1), rear = S.some((s) => s.v >= 1 && s.v <= 2);
+    const under = m.fittings.find((f) => S.every((s) => s.v > 2 || (s.x >= m.fitEdge(f, 'top', Math.min(2, s.v)) && s.x <= m.fitEdge(f, 'bottom', Math.min(2, s.v)))));
+    return { x0, x1, face: front && rear ? 'front and back' : front ? 'front' : 'back', under, trim: !front && !rear };
+  }
+
+  function check(m, lay) {
+    const w = [], { hide, list, gap } = lay, put = list.filter((q) => q.at);
+    const warn = (level, text, key) => w.push({ level, text: `Hide layout: ${text}`, fix: 'hide', key });
+    if (!hide.ok || !put.length) return w;
+    put.forEach((q, i) => {
+      if (hide.edge && !within(q.poly, hide.edge)) {
+        const over = Math.max(...q.poly.filter((c) => !inside(c, hide.edge)).map((c) => edgeDist(c, hide.edge)), 0);
+        warn('warn', `${the(q)} hangs over the edge of the hide${over > 0.5 ? `, by up to ${mm(over)} mm` : ''}.`, q.key);
+      }
+      hide.flaws.forEach((f) => {
+        if (gapBetween(q.poly, f.pts) > 0) return;
+        const at = q.main ? whereOn(m, q, q, f.pts) : null;
+        const spot = !at ? '' : at.trim ? ', in the trim that gets cut away' : `, ${Math.round(at.x0)}${at.x1 - at.x0 >= 1 ? ` to ${Math.round(at.x1)}` : ''} mm from the mouth on the ${at.face}`;
+        if (f.kind === 'thin') warn('info', `${the(q)} lies partly on leather you marked thin or stretchy${spot}. It will stretch more there than the pattern allows for.`, q.key);
+        else if (at && at.trim) warn('info', `${the(q)} lies over flaw ${f.i + 1}${spot}.`, q.key);
+        else if (at && at.under) warn('info', `${the(q)} lies over flaw ${f.i + 1}${spot}. The ${lc(at.under.name)} will hide it: fine for a scar, not for a hole or a cut.`, q.key);
+        else warn('warn', `${the(q)} lies over flaw ${f.i + 1}${spot}.`, q.key);
+      });
+      put.slice(i + 1).forEach((r) => {
+        const d = gapBetween(q.poly, r.poly);
+        if (d <= 0) warn('warn', `${the(q)} and ${the(r)} overlap.`, q.key);
+        else if (d < gap - 0.5) warn('info', `${the(q)} and ${the(r)} are ${mm(d)} mm apart. You asked for ${mm(gap)} mm round each piece.`, q.key);
+      });
+      if (q.grain && hide.angle !== null) {
+        const t = offGrain(num(q.at.rot), hide.angle);
+        if (t > MAX_TURN + 0.05) warn(q.main ? 'warn' : 'info', `${the(q)} is turned ${Math.round(t)}° from the backbone. Leather stretches least along the backbone, so keep pieces within ${MAX_TURN}° of it.`, q.key);
+      }
+    });
+    const wait = list.filter((q) => !q.at);
+    if (wait.length) warn('info', `${cap(wait.map((q) => (q.main ? 'the main piece' : lc(q.name))).join(', '))} ${wait.length > 1 ? 'are' : 'is'} not on the hide yet.`);
+    return w.map((q) => Object.assign(q, { text: `Hide layout: ${cap(q.text.slice(13))}` }));
+  }
+
+  /* ---------- placing pieces automatically ----------
+   * The hide becomes a grid of small squares, blocked near its edge, flaws, the backbone line and pieces already
+   * placed. Every position of a piece is tried on the grid; the grid is marked a little over-size, so whatever fits
+   * on it truly fits. The main piece goes nearest the backbone, the rest close to pieces already placed, so what is
+   * left of the hide stays in one useful part. Leather marked thin and turns off the grain are used only if they must be. */
+  function autoPlace(lay, keep = []) {
+    const { hide, gap } = lay, place = {}, missed = [];
+    if (!hide.ok || !hide.edge) return { place, missed: lay.list.map((q) => q.key) };
+    const done = [];
+    lay.list.filter((q) => keep.includes(q.key) && q.at).forEach((q) => { place[q.key] = q.at; done.push({ poly: q.poly, at: q.at, w: q.w }); });
+    let grain = hide.angle;
+    if (grain === null) { // no backbone marked: along the hide
+      const b = box(hide.edge); grain = b.w >= b.h ? 0 : 90;
+    }
+    const E = box(hide.edge), u = [Math.cos(grain * RAD), Math.sin(grain * RAD)], n = [-u[1], u[0]];
+    const along0 = Math.min(...hide.edge.map((q) => q[0] * u[0] + q[1] * u[1]));
+    const fromBack = (x, y) => (hide.back ? Math.abs((x - hide.back[0][0]) * n[0] + (y - hide.back[0][1]) * n[1])
+      : Math.min(...hide.edge.map((q) => (x - q[0]) * n[0] + (y - q[1]) * n[1])) * -1);
+    const grids = {};
+    function grid(res, useThin) {
+      const key = `${res}|${useThin}`;
+      if (grids[key] && grids[key].n === done.length) return grids[key];
+      const nx = Math.ceil(E.w / res) + 1, ny = Math.ceil(E.h / res) + 1, clear = gap + res * 0.75;
+      let g = grids[key];
+      const block = (B, poly, solid) => { // solid: its inside is blocked too; otherwise its outside is
+        const b = box(poly), all = !solid;
+        const i0 = all ? 0 : Math.max(0, Math.floor((b.x0 - clear - E.x0) / res)), i1 = all ? nx - 1 : Math.min(nx - 1, Math.ceil((b.x1 + clear - E.x0) / res));
+        const j0 = all ? 0 : Math.max(0, Math.floor((b.y0 - clear - E.y0) / res)), j1 = all ? ny - 1 : Math.min(ny - 1, Math.ceil((b.y1 + clear - E.y0) / res));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          if (B[j * nx + i]) continue;
+          const q = [E.x0 + i * res, E.y0 + j * res];
+          if (inside(q, poly) === solid || edgeDist(q, poly) < clear) B[j * nx + i] = 1;
+        }
+      };
+      if (!g) {
+        g = grids[key] = { B: new Uint8Array(nx * ny), n: 0, nx, ny };
+        block(g.B, hide.edge, false);
+        hide.flaws.forEach((f) => { if (f.kind !== 'thin' || !useThin) block(g.B, f.pts, true); });
+        if (hide.back) block(g.B, [hide.back[0], hide.back[1], hide.back[0]], true);
+      }
+      done.slice(g.n).forEach((q) => block(g.B, q.poly, true));
+      g.n = done.length;
+      g.S = new Int32Array((nx + 1) * ny); // blocked squares so far along each row
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) g.S[j * (nx + 1) + i + 1] = g.S[j * (nx + 1) + i] + g.B[j * nx + i];
+      return g;
+    }
+    function find(q, turns, res, useThin) {
+      const g = grid(res, useThin), W = g.nx + 1;
+      let best = null;
+      turns.forEach((t) => {
+        const poly = outline(q, { x: 0, y: 0, rot: t });
+        // The squares the piece touches, as one run a row: its sides, and everything between.
+        const rows = new Map(), hit = (x, y) => { const i = Math.round(x / res), j = Math.round(y / res), r = rows.get(j); if (!r) rows.set(j, [i, i]); else { r[0] = Math.min(r[0], i); r[1] = Math.max(r[1], i); } };
+        poly.forEach((a, k) => { const b = poly[(k + 1) % poly.length], c = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (res * 0.4))); for (let s = 0; s < c; s++) hit(a[0] + ((b[0] - a[0]) * s) / c, a[1] + ((b[1] - a[1]) * s) / c); });
+        const R = [...rows].map(([j, [a, b]]) => [j, a, b]), J0 = Math.min(...R.map((r) => r[0])), J1 = Math.max(...R.map((r) => r[0])), I0 = Math.min(...R.map((r) => r[1])), I1 = Math.max(...R.map((r) => r[2]));
+        // The widest rows first: they rule a place out soonest.
+        R.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]));
+        for (let j = -J0; j < g.ny - J1; j++) for (let i = -I0; i < g.nx - I1; i++) {
+          const x = E.x0 + i * res, y = E.y0 + j * res;
+          const score = q.main || !done.length ? fromBack(x, y) + 0.15 * (x * u[0] + y * u[1] - along0)
+            : Math.min(...done.map((d) => { const a = num(d.at.rot) * RAD, h = d.w / 2; return segDist(x, y, d.at.x - h * Math.cos(a), d.at.y - h * Math.sin(a), d.at.x + h * Math.cos(a), d.at.y + h * Math.sin(a)); })) + 0.02 * (x * u[0] + y * u[1] - along0);
+          if (best && score >= best.score - 1e-9) continue;
+          let ok = true;
+          for (let k = 0; k < R.length && ok; k++) { const o = (R[k][0] + j) * W; if (g.S[o + R[k][2] + i + 1] !== g.S[o + R[k][1] + i]) ok = false; }
+          if (ok) best = { score, at: { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, rot: t } };
+        }
+      });
+      return best;
+    }
+    const norm = (t) => { const v = (((t + 180) % 360) + 360) % 360 - 180; return Math.round(v * 10) / 10; };
+    const res0 = clamp(Math.sqrt((E.w * E.h) / 50000), 3, 8);
+    lay.list.filter((q) => !place[q.key]).sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0) || b.area - a.area).forEach((q) => {
+      const s = q.grain ? [0, 180] : [0, 90], tilt = q.grain ? [5, -5, 10, -10, 14, -14].flatMap((d) => [d, 180 + d]) : [45, 135];
+      const set = (l) => l.map((d) => norm(grain + d));
+      let got = null;
+      for (const [turns, useThin, k] of [[set(s), false, 1], [set(s), false, 0.5], [set(tilt), false, 1], [set(s), true, 1], [set(tilt), true, 1]]) {
+        if (useThin && !hide.flaws.some((f) => f.kind === 'thin')) continue;
+        got = find(q, turns, Math.max(1.5, res0 * k), useThin);
+        if (got) break;
+      }
+      if (!got) { missed.push(q.key); return; }
+      place[q.key] = got.at;
+      done.push({ poly: outline(q, got.at), at: got.at, w: q.w });
+    });
+    return { place, missed };
+  }
+
+  /* ---------- drawing ---------- */
+  const COL = { edge: '#2f80ed', flaw: '#c0392b', thin: '#b9770e', back: '#1e8449', piece: '#6e3522', bad: '#d23b2f' };
+  /* The part of the photo worth showing: the hide and its pieces with a little round them, or all of it until the edge is drawn. */
+  function frame(lay) {
+    const { hide } = lay, b = hide.cal.bounds;
+    if (!hide.drawn) return { x0: 0, y0: 0, x1: b.w, y1: b.h, w: b.w, h: b.h };
+    const e = box(hide.edge.concat(hide.back || [], ...lay.list.filter((q) => q.at).map((q) => q.poly))), m = Math.max(e.w, e.h) * 0.04;
+    return box([[Math.max(0, e.x0 - m), Math.max(0, e.y0 - m)], [Math.min(b.w, e.x1 + m), Math.min(b.h, e.y1 + m)]]);
+  }
+  /* The layout in mm. o: image (the levelled photo), sel, draft (points being clicked, in mm) and its kind, print. */
+  function drawing(lay, o = {}) {
+    const d = new D.Drawing(), { hide } = lay, b = hide.cal.bounds, F = frame(lay), big = Math.max(F.w, F.h), ts = big / (o.print ? 75 : 50), r = big / 170;
+    const put = (it) => d.items.push(it);
+    d.rect(0, 0, b.w, b.h, { layer: 'view', stroke: '#9aa093' }); // the photo's place, so the view fits before it is laid flat
+    if (o.image) put(Object.assign({ type: 'image', layer: 'raster', opacity: o.print ? undefined : 0.92 }, o.image));
+    // Labels: over the photo on screen; black on a white patch on the printed sheet.
+    const label = (x, y, str, size, fill) => {
+      if (o.print) { const w = D.textWidth(str, size) / 2 + size * 0.45; put({ type: 'area', layer: 'mark', fill: '#ffffff', loops: [[[x - w, y - size], [x + w, y - size], [x + w, y + size * 0.35], [x - w, y + size * 0.35]]] }); }
+      d.text(x, y, str, { size, anchor: 'middle', bold: true, layer: fill && !o.print ? 'guide' : 'mark', fill });
+    };
+    const handle = (q, data, col) => { if (!o.print && !o.draft) put({ type: 'circle', x: q[0], y: q[1], r: r * 0.7, layer: 'guide', fill: col, stroke: '#ffffff', w: 1, data }); };
+    if (hide.edge) {
+      put({ type: 'poly', pts: hide.edge, closed: true, layer: 'guide', stroke: COL.edge, w: 2, fill: !o.image ? 'rgba(196,154,108,0.35)' : undefined });
+      if (hide.drawn) hide.edge.forEach((q, i) => handle(q, `hp:edge:${i}`, COL.edge));
+    }
+    const bad = new Set(lay.warnings.filter((w) => w.level === 'warn').map((w) => w.key));
+    // Pieces not on the hide yet wait in a row under it. d.at: where each piece is drawn, for dragging.
+    d.at = {};
+    let px = F.x0, py = b.h + ts * 2, rowH = 0;
+    lay.list.forEach((q) => {
+      let at = q.at;
+      if (!at) {
+        if (o.print) return;
+        if (px > F.x0 && px + q.w > F.x1) { px = F.x0; py += rowH + ts * 3; rowH = 0; }
+        at = { x: px + q.w / 2, y: py + q.h / 2, rot: 0 }; px += q.w + ts * 2; rowH = Math.max(rowH, q.h);
+      }
+      d.at[q.key] = at;
+      const col = bad.has(q.key) ? COL.bad : COL.piece, sel = o.sel === q.key;
+      const data = `hide:${q.key}`, pts = outline(q, at);
+      if (!o.print) put({ type: 'poly', pts, closed: true, layer: 'guide', stroke: 'none', fill: bad.has(q.key) ? 'rgba(210,59,47,0.35)' : sel ? 'rgba(240,205,130,0.8)' : 'rgba(240,224,196,0.65)', data });
+      put({ type: 'poly', pts, closed: true, layer: 'cut', stroke: col, w: sel ? 3 : 1.6, dash: q.at ? undefined : [6, 4], data });
+      const a = placePt(q, at, [q.c[0] - q.w / 2, q.c[1]]), e = placePt(q, at, [q.c[0] + q.w / 2, q.c[1]]);
+      put({ type: 'poly', pts: [a, e], closed: false, layer: 'mark', dash: [8, 2, 1, 2], data });
+      // The name where it fits inside the piece; otherwise just its number, which the list and the sheet's table explain.
+      const full = `${q.no}  ${q.name}`, fits = D.textWidth(full, ts) < q.w * 0.9 && ts * 1.6 < q.h, size = fits ? ts : clamp(q.h * 0.9, ts * 0.55, ts);
+      label(at.x, at.y + (fits ? -0.4 : 0.35) * size, fits ? full : String(q.no), size);
+      if (q.w > ts * 12 && (q.main || /^piece/.test(q.key))) { const k = placePt(q, at, [q.c[0] - q.w / 2 + ts * 2.6, q.c[1]]); label(k[0], k[1] - size * 0.4, 'mouth', size * 0.7); }
+    });
+    // Marks go over the pieces, so a flaw under one still shows.
+    hide.flaws.forEach((f) => {
+      const c = COL[f.kind], bb = box(f.pts);
+      put({ type: 'poly', pts: f.pts, closed: true, layer: 'guide', stroke: c, w: 1.6, dash: f.kind === 'thin' ? [6, 4] : undefined, fill: f.kind === 'thin' ? 'rgba(230,160,40,0.25)' : 'rgba(210,50,40,0.35)' });
+      label((bb.x0 + bb.x1) / 2, bb.y0 - ts * 0.4, f.kind === 'thin' ? `Thin ${f.i + 1}` : `Flaw ${f.i + 1}`, ts * 0.8, c);
+    });
+    if (hide.back) {
+      put({ type: 'poly', pts: hide.back, closed: false, layer: 'guide', stroke: COL.back, w: 2, dash: [10, 6] });
+      { const [p, q] = hide.back, k = p[0] < q[0] ? 0.92 : 0.08; label(p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k - ts * 0.6, 'Backbone', ts * 0.8, COL.back); }
+      hide.back.forEach((q, i) => handle(q, `hp:back:${i}`, COL.back));
+    }
+    // What Fit to window shows: the hide, and any pieces still waiting under it.
+    const W = d.items.filter((it) => it.layer === 'cut').flatMap((it) => it.pts).concat([[F.x0, F.y0], [F.x1, F.y1]]), fb = box(W), pad = big * 0.02;
+    d.fit = { x: fb.x0 - pad, y: fb.y0 - pad, w: fb.w + 2 * pad, h: fb.h + 2 * pad };
+    if (o.draft && o.draft.length) {
+      const c = COL[o.kind] || COL.edge;
+      if (o.draft.length > 1) put({ type: 'poly', pts: o.draft, closed: false, layer: 'art', stroke: c, w: 2 });
+      o.draft.slice(0, o.hover ? -1 : undefined).forEach((q) => put({ type: 'circle', x: q[0], y: q[1], r: r * 0.6, layer: 'art', fill: c, stroke: '#ffffff', w: 1 }));
+    }
+    return d;
+  }
+
+  /* Each placed piece's line for the layout sheet. Distances are from the furthest left and top of the hide. */
+  function table(lay) {
+    const E = lay.hide.edge ? box(lay.hide.edge) : { x0: 0, y0: 0 }, r1 = (v) => Math.round(v);
+    return lay.list.filter((q) => q.at).map((q) => {
+      const a = placePt(q, q.at, [q.c[0] - q.w / 2, q.c[1]]), e = placePt(q, q.at, [q.c[0] + q.w / 2, q.c[1]]);
+      return { key: q.key, no: q.no, name: q.name, size: `${r1(q.w)} x ${r1(q.h)} mm`, t: q.t, from: `${r1(a[0] - E.x0)} right, ${r1(a[1] - E.y0)} down`, to: `${r1(e[0] - E.x0)} right, ${r1(e[1] - E.y0)} down`,
+        turn: q.grain && lay.hide.angle !== null ? `${Math.round(offGrain(num(q.at.rot), lay.hide.angle))}°` : '-' };
+    });
+  }
+  /* For the job sheet. */
+  function jobLines(lay) {
+    const put = lay.list.filter((q) => q.at), wait = lay.list.filter((q) => !q.at);
+    if (!put.length || !lay.hide.ok) return null;
+    const out = [['On this hide', put.map((q) => q.name.toLowerCase()).join(', ')]];
+    if (lay.hide.area) out.push(['Hide', `${(lay.hide.area / 1e4).toFixed(1)} dm2 (${(lay.hide.area / 92903.04).toFixed(1)} sq ft); these pieces use ${Math.round((100 * lay.used) / lay.hide.area)}% of it`]);
+    if (wait.length) out.push(['Not placed yet', wait.map((q) => q.name.toLowerCase()).join(', ')]);
+    return out;
+  }
+  /* The layout sheet: the hide with its pieces, and the table under it. Printed to scale down onto one page. */
+  function sheet(lay, name, image) {
+    const d = new D.Drawing();
+    d.append(drawing(lay, { print: true, image }));
+    const F = frame(lay), db = d.bbox(0, false), ts = Math.max(F.w, F.h) / 75, X0 = F.x0;
+    let y = Math.max(F.y1, db.y + db.h) + ts * 3;
+    const cols = [0, 3, 18, 30, 37, 51, 65].map((v) => X0 + v * ts);
+    const row = (cells, bold) => { cells.forEach((c, i) => d.text(cols[i], y, c, { size: ts * 0.85, bold })); y += ts * 1.35; };
+    d.text(X0, y, `${name}: hide layout`, { size: ts * 1.2, bold: true }); y += ts * 1.9;
+    row(['No.', 'Piece', 'Size', 'Leather', 'Mouth or left end', 'Tip or right end', 'Off the grain'], true);
+    table(lay).forEach((t) => row([String(t.no), t.name, t.size, `${t.t} mm`, t.from, t.to, t.turn]));
+    y += ts * 0.4;
+    d.text(X0, y, 'Ends are where each piece\'s centre line finishes, in mm from the hide\'s furthest left and top. Lay the full-size patterns by this sheet, grain side up.', { size: ts * 0.75 }); y += ts * 1.2;
+    if (lay.hide.area) d.text(X0, y, `The hide is ${(lay.hide.area / 1e4).toFixed(1)} dm2 (${(lay.hide.area / 92903.04).toFixed(1)} sq ft); these pieces use ${(lay.used / 1e4).toFixed(1)} dm2, ${Math.round((100 * lay.used) / lay.hide.area)}% of it.`, { size: ts * 0.75 });
+    return d;
+  }
+  /* Every placed piece at full size, where it lies on the hide, with the hide's edge and flaws for reference. */
+  function fullSize(lay) {
+    const d = new D.Drawing(), { hide } = lay;
+    if (hide.edge) d.poly(hide.edge, { layer: 'guide', closed: true });
+    hide.flaws.forEach((f) => d.poly(f.pts, { layer: 'guide', closed: true }));
+    lay.list.filter((q) => q.at).forEach((q) => {
+      q.d.items.forEach((it) => {
+        if (it.type === 'poly') d.items.push(Object.assign({}, it, { pts: it.pts.map((c) => placePt(q, q.at, c)) }));
+        else if (it.type === 'circle') { const c = placePt(q, q.at, [it.x, it.y]); d.items.push(Object.assign({}, it, { x: c[0], y: c[1] })); }
+      });
+      d.text(q.at.x, q.at.y - 4, q.name, { size: 5, anchor: 'middle' });
+    });
+    return d;
+  }
+
+  /* ---------- browser: the photo laid flat ---------- */
+  /* The photo as seen from straight above, or just the area F of it (mm). Resolves to an image for drawing(). */
+  async function level(H, F, maxPx = 1700) {
+    const cal = calibration(H);
+    if (!cal.ok || cal.plain || !H.src) return null;
+    F = F || cal.bounds;
+    const img = await P.imageData(H.src), b = F, k = Math.min(maxPx / Math.max(b.w, b.h), 2);
+    const w = Math.max(2, Math.round(b.w * k)), h = Math.max(2, Math.round(b.h * k));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d'), out = g.createImageData(w, h), o = out.data, s = img.data;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const q = cal.toSource([F.x0 + (i + 0.5) / k, F.y0 + (j + 0.5) / k]), x = Math.round(q[0]), y = Math.round(q[1]), t = (j * w + i) * 4;
+      if (x < 0 || y < 0 || x >= img.w || y >= img.h) { o[t] = o[t + 1] = o[t + 2] = 236; o[t + 3] = 255; continue; }
+      const f = (y * img.w + x) * 4;
+      o[t] = s[f]; o[t + 1] = s[f + 1]; o[t + 2] = s[f + 2]; o[t + 3] = 255;
+    }
+    g.putImageData(out, 0, 0);
+    const href = c.toDataURL('image/jpeg', 0.85);
+    return { x: F.x0 + b.w / 2, y: F.y0 + b.h / 2, w: b.w, h: b.h, href, pdf: { jpeg: atob(href.split(',')[1]), pw: w, ph: h } };
+  }
+
+  const X = { KINDS, MAX_TURN, calibration, read, pins, repin, along, jobLines, pieces, frame, layout, check, autoPlace, drawing, sheet, fullSize, table, outline, placePt, localPt, offGrain, gapBetween, within, inside, area, thin, level };
+  if (typeof module !== 'undefined' && module.exports) module.exports = X;
+  else root.SH = X;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7085,7 +7586,7 @@ ${fields([
 ${fields([
   ['1 Measure', '<b>Photo</b> and <b>Side view</b>. Settings: Sword and Fit.'],
   ['2 Build', '<b>Cross-section</b>, <b>Core parts</b>, <b>Fittings</b> and <b>Suspension</b>. Settings: Fit, Core, Leather (on Cross-section), Fittings and Suspension.'],
-  ['3 Leather and design', '<b>Leather pattern</b>, <b>Design</b> and <b>3D preview</b>. Settings: Leather, Risers and Design.'],
+  ['3 Leather and design', '<b>Leather pattern</b>, <b>Design</b>, <b>3D preview</b> and <b>Hide layout</b>. Settings: Leather, Risers and Design.'],
   ['4 Workshop', '<b>Numbers</b>, which shows every group, and <b>Workshop</b>, with the Sword and Leather groups beside the sword library and calibration log.'],
 ])}
 <h4>Moving round a drawing</h4>
@@ -7518,6 +8019,40 @@ patterns. On the leather pattern those parts show as pale dashed lines, on scree
 <p>The pattern bulges where it crosses a riser, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
     },
     {
+      id: 'hidetab', title: 'Hide layout tab', views: ['hide'],
+      html: `
+<p>Plan where each piece comes from before you cut. Photograph the hide, mark its flaws and backbone, then place the
+pieces on the best leather, running along the backbone. Work down the numbered steps beside the drawing.</p>
+${fig('hide', 'A hide with its marks, and the example\'s pieces placed clear of them and along the backbone.')}
+<h4>The hide</h4>
+${fields([
+  ['A photo of the hide', 'Lay it flat, grain side up, and shoot from as high as you can with the whole hide in the frame. The photo is laid flat to true size, so distances on the drawing are real millimetres.'],
+  ['A plain sheet of a known size', 'No photo: type the <b>Length</b> and <b>Width</b>. For an offcut, use <b>Draw an odd-shaped edge</b>.'],
+  ['Scale', 'As on the Photo tab: click the four corners of a rectangle you know, or two points on a rule. Use the biggest rectangle you have, such as a cutting mat or a sheet of board about 1000 x 500 mm, near the middle of the hide. With one that size, a click one pixel out moves the far edges of a 2 m hide by up to 7 mm; with an A3 sheet it is about 20 mm.'],
+  ['Adjust the points', 'Shows the photo as taken again, to drag a corner. Your marks and pieces stay on the same leather.'],
+])}
+<h4>The marks</h4>
+${fields([
+  ['Mark the backbone', 'Click its two ends. Leather stretches least along the backbone, so the scabbard should run the same way. On a shoulder or an offcut with no backbone, click along the straightest line of the grain.'],
+  ['Draw the edge', 'Click round the good leather, staying inside ragged edges. Pieces are kept within it. Drag any dot to adjust it.'],
+  ['Mark a flaw', 'A scar, hole, brand or tick bite. Click once for a spot, twice for a scratch, or round a bigger one, then press Enter or <b>Finish this mark</b>. Pieces are kept off it.'],
+  ['Mark thin leather', 'Belly, flanks and any soft or stretchy part. Pieces go there only when nothing else has room, and Checks tells you.'],
+])}
+<h4>The pieces</h4>
+${fields([
+  ['The list', 'Every piece the job cuts from leather, numbered as on the drawing: the main piece, leather throat, bands and chape, the test strip, straps, their bands, and leather riser strips. Tick the ones to cut from this hide. Pieces of another thickness than the wrap start unticked.'],
+  ['Space round each piece', 'Room for the knife between pieces and in from the edge. Allow more if the scale was taken from a small rectangle.'],
+  ['Place the pieces', 'Finds a place for each one: the main piece beside the backbone, the rest close by, so what is left of the hide stays in one useful part. <b>Place the rest</b> leaves the pieces you have already placed.'],
+  ['Moving a piece', 'Drag it. Click it and use the arrow keys to nudge it 1 mm, or 10 mm with Shift. Drag it off the hide, or press Delete, to take it off.'],
+  ['Turned', 'Shown when a piece is picked. <b>End for end</b> swaps the mouth and the tip; <b>Along the backbone</b> squares it up again.'],
+])}
+<p>A piece turns red when it hangs over the edge, overlaps another, lies on a flaw, or, for the main piece, is turned more
+than 15° from the backbone. <b>Checks</b> says which. For the main piece it also says where on the scabbard the flaw would
+come out, and when a metal fitting would hide it. A photo can't show thickness or loose grain: feel the leather and look at the back before you cut.</p>
+<p><b>Layout sheet PDF</b> under this tab's Export prints the hide with its pieces on one page, and how far each piece's two ends are
+from the hide's furthest left and top edges. The SVG and DXF hold every piece at full size where it lies.</p>`,
+    },
+    {
       id: 'fittingstab', title: 'Fittings tab (for the jeweller)', views: ['fittings'],
       html: `
 <p>What the jeweller needs for each metal fitting: inside sizes, full-size sections, and the flat sheet to cut. Leather
@@ -7584,7 +8119,7 @@ tab. If the settings panel is folded away, it opens again.</p>`,
 Core parts, the jeweller pack on Fittings, and so on. The Photo and Workshop tabs have none.</p>
 ${fields([
   ['Export', 'The button at the right of a tab\'s bar. It opens that tab\'s files, with the paper size at the top.'],
-  ['Everything for this job', 'On the right. Saves every file in one zip, with a folder for each part (leather, design, core, test strip, gauges, jeweller, suspension), the job sheet, the numbers and a copy of the project. One save instead of dozens.'],
+  ['Everything for this job', 'On the right. Saves every file in one zip, with a folder for each part (leather, design, core, test strip, gauges, jeweller, suspension, hide layout), the job sheet, the numbers and a copy of the project. One save instead of dozens.'],
   ['See every file one by one', 'On the right. Every file from every tab in one list, to save just the ones you need.'],
 ])}
 <h4>The files</h4>
@@ -7600,6 +8135,7 @@ ${fields([
   ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
   ['Jeweller pack', 'Shown when there are metal fittings. Sizes, sections and flat sheets, plus a buck STL per fitting.'],
   ['Suspension straps', 'Shown when a suspension is planned. Bands, straps or the laced belt section at full size.'],
+  ['Hide layout', 'Shown once pieces are placed on the Hide layout tab. A one-page sheet to lay them out by, and every piece at full size in its place as an SVG or DXF.'],
   ['Numbers', 'Every size as a CSV file.'],
 ])}
 <p><b>Printing at full size:</b> always print at 100% or "Actual size", never "Fit to page". Every page has a 100 mm
@@ -7824,7 +8360,7 @@ ${fields([
       sx += 16 + t.length * 5.2 + 14;
     });
     let tx = 176;
-    ['Leather pattern', 'Design', '3D preview'].forEach((t) => {
+    ['Leather pattern', 'Design', '3D preview', 'Hide layout'].forEach((t) => {
       const w = t.length * 5.3 + 4, on = t === 'Leather pattern';
       b.push(text(tx, 73, t, { size: 9.5, fill: on ? LIGHT : '#9aa094', bold: on }));
       if (on) b.push(rect(tx - 2, 77, w, 2.5, { fill: brass }));
@@ -8175,6 +8711,20 @@ ${fields([
     b.push(text(X((S.x0 + S.x1) / 2), 268, 'One piece of the paper wrap, laid flat', { a: 'middle', size: 11.5, bold: true }));
     return svg(W, H, 'A paper wrap taped round the leather, and one piece of it laid flat with its lines named', b);
   };
+  FIG.hide = () => {
+    const S = root.SH, { m, p } = project((q) => {
+      Object.assign(q.hide, { source: 'plain', w: 1400, h: 700, edge: [[30, 130], [250, 40], [560, 85], [900, 30], [1240, 70], [1370, 230], [1325, 400], [1380, 560], [1180, 670], [800, 625], [430, 675], [110, 600], [70, 370]], back: [[62, 372], [1328, 372]],
+        flaws: [{ kind: 'flaw', pts: [[640, 480], [690, 470], [700, 515], [655, 525]] }, { kind: 'flaw', pts: [[360, 240], [410, 215]] }, { kind: 'thin', pts: [[420, 585], [820, 575], [1170, 600], [1165, 640], [800, 610], [440, 650]] }] });
+    });
+    p.hide.place = S.autoPlace(S.layout(m)).place;
+    const W = 680, H = 330, b = [], s = 0.42, tx = 42, ty = 14, L = S.layout(m), X = (x) => tx + x * s, Y = (y) => ty + y * s;
+    b.push(embed(S.drawing(L), { s, tx, ty }));
+    const main = L.list.find((q) => q.main), strip = L.list.find((q) => q.key === 'strip');
+    b.push(text(X(main.at.x), Y(main.at.y) - 6, 'Main piece', { a: 'middle', size: 12, bold: true }));
+    b.push(lead(X(1080), Y(372), 520, 206, 'Backbone', 'r'), lead(X(385), Y(228), 270, 72, 'Flaw', 'r'), lead(X(675), Y(500), 420, 250, 'Flaw', 'r'), lead(X(1000), Y(605), 560, 318, 'Thin leather', 'r'));
+    if (strip.at) b.push(lead(X(strip.at.x), Y(strip.at.y), X(strip.at.x), 62, 'Test strip', 't'));
+    return svg(W, H, 'A hide with its edge, backbone, flaws and thin leather marked, and the main piece and test strip placed clear of them', b);
+  };
   FIG.unroll = () => {
     const A = root.SA, { m, p } = project((q) => { q.design.dividers = ''; });
     const el = A.motifElement('roundel'); el.x = 470; el.y = 0; el.scale = 0.75; p.design.art = [el];
@@ -8301,7 +8851,8 @@ ${fields([
     if (!over || typeof over !== 'object') return base;
     Object.keys(base).forEach((k) => {
       if (over[k] === undefined) return;
-      if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) base[k] = merge(base[k], over[k]);
+      // An empty default is an open list by name (the pieces on a hide): take the saved one whole.
+      if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) base[k] = Object.keys(base[k]).length ? merge(base[k], over[k]) : Object.assign({}, over[k]);
       else base[k] = over[k];
     });
     return base;
@@ -8356,6 +8907,7 @@ ${fields([
     project = unsnap(str);
     if (ui.sel && !project.design.art.some((a) => a.id === ui.sel)) ui.sel = null;
     ui.drawMode = false; ui.draft = null; ui.measMode = null; ui.prevStations = null;
+    ui.hideMode = null; ui.hideDraft = []; ui.hidePins = null; ui.hideShowScale = false;
     buildInputs(); render(); persist();
     if (ui.g3) ui.g3.setColors(colours3d());
     hist.restoring = false;
@@ -8477,7 +9029,7 @@ ${fields([
       { risers: true },
       { p: 'risers.widen', label: 'Widen the pattern over each riser', type: 'check', hint: 'Adds the extra leather the riser needs round the scabbard. Untick if you stretch it over.', when: (p) => p.risers.items.length > 0 },
     ] },
-    { title: 'Leather', views: ['leather', 'section', 'shop'], note: 'wet-formed wrap', fields: [
+    { title: 'Leather', views: ['leather', 'section', 'hide', 'shop'], note: 'wet-formed wrap', fields: [
       { p: 'leather.name', key: true, label: 'Leather', type: 'text', wide: true, hint: 'Hide and tannage, e.g. veg-tan shoulder. The calibration log matches on this.' },
       { p: 'leather.t', key: true, label: 'Leather thickness', unit: 'mm', step: 0.1 },
       { p: 'leather.stretch', key: true, label: 'Wet stretch', unit: '%', step: 0.5, hint: 'How far cased leather stretches round the core. Calibrate with a test strip.' },
@@ -8547,7 +9099,7 @@ ${fields([
   }
 
   /* The left panel follows the tab: only the groups that tab uses, unless "Show all settings" is on. */
-  const VIEW_NAMES = { photo: 'Photo', elevation: 'Side view', section: 'Cross-section', core: 'Core parts', fittings: 'Fittings', belt: 'Suspension', leather: 'Leather pattern', design: 'Design', '3d': '3D preview', numbers: 'Numbers', shop: 'Workshop' };
+  const VIEW_NAMES = { photo: 'Photo', elevation: 'Side view', section: 'Cross-section', core: 'Core parts', fittings: 'Fittings', belt: 'Suspension', leather: 'Leather pattern', design: 'Design', '3d': '3D preview', hide: 'Hide layout', numbers: 'Numbers', shop: 'Workshop' };
   const groupsFor = (v) => GROUPS.filter((g) => (g.views || []).includes(v));
   function syncGroups() {
     const bar = $('#forTab');
@@ -8988,6 +9540,227 @@ ${fields([
     buildInputs();
     update();
     toast(`${st.length} stations copied. Check the Side view.`);
+  }
+
+  /* ---------- hide layout (hide.js) ---------- */
+  const HD = () => project.hide;
+  const HIDE_MODES = {
+    back: { name: 'Backbone', hint: (n) => (n ? 'Now click its other end.' : 'Click one end of the backbone, or of the straightest line of the grain.') },
+    edge: { name: 'Edge', hint: () => 'Click round the edge of the good leather. Click the first point to close it, or press Enter.' },
+    flaw: { name: 'Flaw', hint: (n) => (n ? 'Click on round it, or press Enter to finish: one point is a spot, two are a scratch.' : 'Click a scar, hole or brand. Click round a big one.') },
+    thin: { name: 'Thin leather', hint: () => 'Click round the thin or stretchy part. Click the first point to close it, or press Enter.' },
+  };
+  let hideImg = { key: '', val: null };
+  const hidePhoto = () => HD().source === 'photo';
+  /* Clicking or adjusting the scale points shows the photo as taken; everything else, the hide laid flat. */
+  const hideScaling = () => hidePhoto() && (ui.hideMode === 'calib' || ui.hideShowScale || !SH.calibration(HD()).ok);
+  function hidePieces() {
+    if (ui.hidePcs && ui.hidePcs.m === model) return ui.hidePcs.list;
+    const withD = project.output.withDesign !== false, pa = withD ? SA.patternArt(model, project.design) : null, flat = (l) => !l.scab;
+    const art = (k) => (!pa ? {} : k === 'main' ? { art: { lines: pa.lines.filter(flat), bg: SG.onScabbard(project.design, 'bg') ? null : SA.background(model, project.design) } } : { art: (pa.pieceArt.get(k) || []).filter(flat) });
+    ui.hidePcs = { m: model, list: SH.pieces(model, { art }) };
+    return ui.hidePcs.list;
+  }
+  const hideLayout = () => SH.layout(model, { pieces: hidePieces() });
+  const hidePlaced = () => Object.keys(HD().place || {}).length > 0;
+  function hideKey() { const H = HD(); return H.src ? JSON.stringify([H.src.length, H.src.slice(-80), H.calibPts, H.method, H.rectW, H.rectH, H.rulerMM, H.scaleAdj]) : ''; }
+  async function hideLevel() {
+    if (!hidePhoto() || !HD().src || !SH.calibration(HD()).ok) return null;
+    const key = hideKey();
+    if (hideImg.key !== key) { const val = await SH.level(HD()); if (key !== hideKey()) return hideLevel(); hideImg = { key, val }; }
+    return hideImg.val;
+  }
+  function hideImageNow() {
+    const key = hideKey();
+    if (!hidePhoto() || !key) return null;
+    if (hideImg.key === key) return hideImg.val;
+    if (ui.hidePending !== key) {
+      ui.hidePending = key;
+      hideLevel().then(() => { ui.hidePending = null; if (ui.view === 'hide' && !(drag && drag.moved)) draw(); })
+        .catch((err) => { toast(`The photo could not be laid flat: ${err.message}`); });
+    }
+    return null;
+  }
+  /* A change to the scale keeps each piece on the same leather. */
+  function hideRescale(change) {
+    const pins = ui.hidePins || SH.pins(HD());
+    change();
+    ui.hidePins = SH.repin(HD(), pins) ? null : pins;
+  }
+  const hideClean = (pts) => pts.filter((p, i, a) => i === 0 || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) > ui.vb.w / 400);
+  function hideStart(mode) { ui.hideMode = mode; ui.hideDraft = []; ui.hideHover = null; ui.hideShowScale = false; ui.hideSel = null; ui.fitNext = ui.fitNext || mode === 'calib'; render(); }
+  function hideStop() { ui.hideMode = null; ui.hideDraft = []; ui.hideHover = null; }
+  function hideFinish() {
+    const H = HD(), mode = ui.hideMode, cal = SH.calibration(H);
+    if (!mode || mode === 'calib' || !cal.ok) { hideStop(); render(); return; }
+    const pts = hideClean(ui.hideDraft || []), need = { back: 2, edge: 3, flaw: 1, thin: 3 }[mode];
+    if (pts.length < need) { hideStop(); render(); if (pts.length) toast(mode === 'back' ? 'The backbone needs two points' : 'That needs at least three points'); return; }
+    const src = pts.map((p) => cal.toSource(p).map((v) => Math.round(v * 100) / 100));
+    if (mode === 'back') H.back = src.slice(0, 2);
+    else if (mode === 'edge') H.edge = src;
+    else H.flaws.push({ kind: mode, pts: src });
+    hideStop();
+    if (mode === 'back' && !H.edge.length && hidePhoto()) { ui.hideMode = 'edge'; ui.hideDraft = []; }
+    update();
+  }
+  function hideClick(p) {
+    const H = HD();
+    if (hideScaling()) {
+      if (ui.hideMode !== 'calib' || !H.src) return;
+      const need = H.method === 'ruler' ? 2 : 4;
+      hideRescale(() => { H.calibPts.push([SG.clamp(Math.round(p.x * 10) / 10, 0, H.pw), SG.clamp(Math.round(p.y * 10) / 10, 0, H.ph)]); });
+      if (H.calibPts.length >= need) {
+        const cal = SH.calibration(H);
+        if (cal.ok) { hideStop(); ui.fitNext = true; if (!H.back.length) ui.hideMode = 'back'; } else { ui.hideMode = null; toast(cal.msg); }
+      }
+      update();
+      return;
+    }
+    if (ui.hideMode) {
+      const b = SH.calibration(H).bounds, q = [SG.clamp(p.x, b.x0, b.x1), SG.clamp(p.y, b.y0, b.y1)], d0 = ui.hideDraft[0];
+      if (d0 && ui.hideDraft.length > 2 && Math.hypot(q[0] - d0[0], q[1] - d0[1]) < ui.vb.w / 100) { hideFinish(); return; }
+      ui.hideDraft.push(q);
+      if (ui.hideMode === 'back' && hideClean(ui.hideDraft).length === 2) hideFinish(); else render();
+      return;
+    }
+    if (ui.hideSel) { ui.hideSel = null; render(); }
+  }
+  function loadHide(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const again = HD().edge.length + HD().flaws.length + HD().back.length > 0 || hidePlaced();
+        Object.assign(HD(), { src: c.toDataURL('image/jpeg', 0.85), pw: c.width, ph: c.height, name: file.name, calibPts: [], scaleAdj: 1, edge: [], back: [], flaws: [], place: {} });
+        ui.hideMode = 'calib'; ui.hideSel = null; ui.hidePins = null; ui.hideShowScale = false; ui.fitNext = true;
+        update();
+        toast(again ? 'Photo loaded. The marks and pieces from the last hide are cleared; Undo brings them back.' : `Photo loaded. Now click the ${HD().method === 'ruler' ? 'two ruler points' : 'four corners'}.`);
+      };
+      im.onerror = () => toast(`${file.name} is not a photo this browser can open`);
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  /* keep: the pieces already on the hide stay where they are. */
+  function hideAuto(keep) {
+    const lay = hideLayout(), r = SH.autoPlace(lay, keep ? Object.keys(HD().place) : []);
+    HD().place = Object.assign({}, r.place);
+    ui.hideSel = null;
+    update();
+    const names = r.missed.map((k) => lay.list.find((q) => q.key === k)).map((q) => q.name.toLowerCase());
+    toast(!names.length ? 'Pieces placed. Drag any piece to move it.' : `No clear room for the ${names.join(', ')}. Use a bigger hide, less space between pieces, or place ${names.length > 1 ? 'them' : 'it'} by hand.`);
+  }
+  function hideTurn(q, rot) { const at = HD().place[q]; if (at) { at.rot = Math.round(((((rot + 180) % 360) + 360) % 360 - 180) * 10) / 10; update(); } }
+  function hideDrawing() {
+    const H = HD();
+    if (hideScaling()) return SP.drawing(H, SH.calibration(H), null, { empty: ['Load a photo of the hide to start', 'Lay it flat, grain side up, with a big sheet or a rule on it. Or use a plain sheet size.'] });
+    return SH.drawing(hideLayout(), { image: hideImageNow(), sel: ui.hideSel, kind: ui.hideMode, draft: ui.hideMode ? ui.hideDraft.concat(ui.hideHover && ui.hideDraft.length ? [ui.hideHover] : []) : null, hover: !!(ui.hideHover && ui.hideDraft && ui.hideDraft.length) });
+  }
+
+  function renderHidePanel() {
+    const box = $('#hidePanel');
+    const show = ui.view === 'hide' && !ui.hidePanelOff && model.measured;
+    box.hidden = !show;
+    if (!show) return;
+    const ae = document.activeElement;
+    if (ae && box.contains(ae) && /input|select/i.test(ae.tagName) && !/checkbox/.test(ae.type)) return; // keep typing undisturbed
+    const H = HD(), lay = hideLayout(), hide = lay.hide, photo = hidePhoto();
+    const top = box.scrollTop;
+    box.innerHTML = '';
+    const numIn = (key, label, unit, step = 1, scale = false) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
+      h('input', { type: 'number', step, value: H[key], 'aria-label': label, oninput: (e) => { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; if (scale) hideRescale(() => { H[key] = v; }); else H[key] = v; ui.fitNext = true; update(); }, onchange: () => { document.activeElement.blur(); renderHidePanel(); } }),
+      unit ? h('span', { class: 'unit' }, unit) : null));
+    const step = (n, title, done, off, ...kids) => h('div', { class: 'meas-step' + (off ? ' off' : '') }, h('h4', {}, h('span', { class: 'n' }, n), title, done ? h('span', { class: 'done' }, '✓ done') : null), ...kids);
+    const btn = (label, fn, o = {}) => h('button', { type: 'button', class: 'small' + (o.primary ? ' primary' : ''), disabled: !!o.disabled, onclick: fn }, label);
+    const marks = H.edge.length + H.back.length + H.flaws.length > 0 || hidePlaced();
+    let n = 0;
+    box.append(h('h3', {}, 'Hide layout'));
+
+    // The hide: a photo, or a plain sheet.
+    const source = h('select', { 'aria-label': 'Hide from', onchange: async (e) => {
+      const v = e.target.value; e.target.blur();
+      if (marks && !(await ask('Change this? The marks on the hide and the placed pieces are cleared.', 'Change it'))) { renderHidePanel(); return; }
+      Object.assign(H, { source: v, edge: [], back: [], flaws: [], place: {} });
+      hideStop(); ui.hideSel = null; ui.hidePins = null; ui.hideShowScale = false; ui.fitNext = true; update();
+    } }, h('option', { value: 'photo' }, 'A photo of the hide'), h('option', { value: 'plain' }, 'A plain sheet of a known size'));
+    source.value = H.source;
+    const k1 = [source];
+    if (photo) {
+      k1.push(h('div', { class: 'btns' }, btn(H.src ? 'Load another photo' : 'Load photo', () => pickFile('image/*', loadHide), { primary: !H.src })),
+        H.src ? h('div', { class: 'status' }, `${H.name || 'Photo'}, ${H.pw} x ${H.ph} px`) : (H.pw ? h('div', { class: 'status warn' }, 'The photo was not kept in the browser, but your marks were. Open the saved project file to see it again.') : null),
+        h('details', {}, h('summary', {}, 'How to take the photo'), h('ul', {},
+          h('li', {}, 'Lay the hide flat, grain side up, and smooth out the bumps.'),
+          h('li', {}, 'Put something with square corners and a known size on it: a cutting mat or a big sheet of board. The bigger, the better.'),
+          h('li', {}, 'Stand on something and shoot from as high as you can, with the whole hide in the frame.'),
+          h('li', {}, 'Light from one side shows scars and loose grain best.'))));
+    } else k1.push(h('div', { class: 'grid2' }, numIn('w', 'Length', 'mm', 10), numIn('h', 'Width', 'mm', 10)));
+    box.append(step(String(++n), 'Hide', photo ? !!H.pw : true, false, ...k1));
+
+    if (photo) {
+      const cal = hide.cal;
+      const method = h('select', { 'aria-label': 'Scale method', onchange: (e) => { const v = e.target.value; hideRescale(() => { H.method = v; H.calibPts = []; }); ui.hideMode = H.src ? 'calib' : null; ui.fitNext = true; e.target.blur(); update(); } },
+        h('option', { value: 'rect' }, 'Rectangle: corrects a tilted camera'), h('option', { value: 'ruler' }, 'Ruler: two points, camera square on'));
+      method.value = H.method;
+      const k2 = [method];
+      if (H.method === 'rect') {
+        const preset = h('select', { 'aria-label': 'Rectangle', onchange: (e) => { const v = e.target.value; hideRescale(() => { H.preset = v; const P = SP.PRESETS[v]; if (P.w) { H.rectW = P.w; H.rectH = P.h; } }); e.target.blur(); ui.fitNext = true; update(); } },
+          Object.entries(SP.PRESETS).map(([k, v]) => h('option', { value: k }, v.label)));
+        preset.value = H.preset;
+        k2.push(preset, h('div', { class: 'grid2' }, numIn('rectW', 'Corner 1 to 2', 'mm', 1, true), numIn('rectH', 'Corner 2 to 3', 'mm', 1, true)), h('div', { class: 'hint' }, 'Click the corners in order round the rectangle. Scroll to zoom in.'));
+      } else k2.push(numIn('rulerMM', 'Distance between the two points', 'mm', 1, true), h('div', { class: 'hint' }, 'Pick two marks as far apart as you can. The camera must point straight down.'));
+      k2.push(h('div', { class: 'btns' }, btn(ui.hideMode === 'calib' ? 'Clicking…' : H.calibPts.length ? 'Redo the points' : (H.method === 'ruler' ? 'Click the two points' : 'Click the four corners'),
+        () => { hideRescale(() => { H.calibPts = []; }); hideStart('calib'); update(); }, { disabled: !H.src, primary: ui.hideMode === 'calib' }),
+        cal.ok && H.src ? btn(ui.hideShowScale ? 'Back to the layout' : 'Adjust the points', () => { ui.hideShowScale = !ui.hideShowScale; hideStop(); ui.fitNext = true; render(); }) : null));
+      if (H.src || cal.ok) k2.push(h('div', { class: 'status' + (cal.ok ? '' : ' warn') }, cal.ok ? `${cal.msg} The photo covers ${Math.round(cal.bounds.w)} x ${Math.round(cal.bounds.h)} mm.` : cal.msg));
+      if (cal.ok && H.method === 'rect') {
+        const far = hide.edge ? Math.max(...hide.edge.map((a) => Math.max(...hide.edge.map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))))) : 0, ratio = far / Math.hypot(H.rectW, H.rectH);
+        if (ratio > 3) k2.push(h('div', { class: 'status warn' }, `The hide is ${ratio.toFixed(1)} times the size of the rectangle, so sizes far from it are less sure. Check one long distance with a tape, or use a bigger rectangle.`));
+      }
+      box.append(step(String(++n), 'Scale', cal.ok, !H.src && !cal.ok, ...k2));
+    }
+
+    const off = !hide.ok;
+    const mark = (mode, label, o = {}) => btn(ui.hideMode === mode ? 'Clicking…' : label, () => hideStart(mode), Object.assign({ disabled: off, primary: ui.hideMode === mode }, o));
+    const k3 = [h('div', { class: 'btns' }, mark('back', hide.back ? 'Redo the backbone' : 'Mark the backbone'), hide.back ? btn('Clear it', () => { H.back = []; update(); }) : null),
+      h('div', { class: 'btns' }, mark('edge', hide.drawn ? 'Redraw the edge' : photo ? 'Draw the edge' : 'Draw an odd-shaped edge'), hide.drawn ? btn('Clear it', () => { H.edge = []; update(); }) : null),
+      h('div', { class: 'btns' }, mark('flaw', 'Mark a flaw'), mark('thin', 'Mark thin leather')),
+      h('div', { class: 'hint' }, 'Leather stretches least along the backbone, so the pieces follow it. Mark every scar, hole, brand and tick bite you would not want on the front, and the soft parts such as belly and flanks as thin.')];
+    if (hide.flaws.length) k3.push(h('table', { class: 'meas-table' }, h('tbody', {}, hide.flaws.map((f) => {
+      const kind = h('select', { 'aria-label': `Kind of mark ${f.i + 1}`, onchange: (e) => { H.flaws[f.i].kind = e.target.value; e.target.blur(); update(); } }, Object.entries(SH.KINDS).map(([k, v]) => h('option', { value: k }, v)));
+      kind.value = f.kind;
+      return h('tr', {}, h('td', {}, String(f.i + 1)), h('td', {}, kind), h('td', {}, h('button', { type: 'button', class: 'linkish', 'aria-label': `Remove mark ${f.i + 1}`, onclick: () => { H.flaws.splice(f.i, 1); update(); } }, 'Remove')));
+    }))));
+    box.append(step(String(++n), 'Mark the leather', !!hide.back && !!hide.edge, off, ...k3));
+
+    // The pieces.
+    const put = lay.list.filter((q) => q.at), wait = lay.list.length - put.length, sel = lay.list.find((q) => q.key === ui.hideSel && q.at);
+    const other = lay.all.filter((q) => !q.same);
+    const k4 = [h('div', { class: 'hint' }, 'Tick the pieces to cut from this hide.'), h('table', { class: 'meas-table hide-pieces' }, h('tbody', {}, lay.all.map((q) => {
+      const cb = h('input', { type: 'checkbox', onchange: (e) => { H.use = Object.assign({}, H.use, { [q.key]: e.target.checked }); if (!e.target.checked) delete H.place[q.key]; e.target.blur(); update(); } });
+      cb.checked = q.use;
+      return h('tr', {}, h('td', {}, h('label', { class: 'tog' }, cb, `${q.no}  ${q.name}`)), h('td', {}, `${f1(q.t)} mm`), h('td', {}, !q.use ? '' : (H.place || {})[q.key] ? 'placed' : 'waiting'));
+    })))];
+    if (other.length) k4.push(h('div', { class: 'hint' }, `Pieces of another thickness than the ${f1(+project.leather.t || 0)} mm wrap start unticked, as they come from other leather.`));
+    k4.push(numIn('gap', 'Space round each piece', 'mm', 1));
+    k4.push(h('div', { class: 'btns' }, btn(put.length ? 'Place them all again' : 'Place the pieces', () => hideAuto(false), { primary: !put.length, disabled: !hide.edge || !lay.list.length }),
+      put.length && wait ? btn('Place the rest', () => hideAuto(true), { primary: true, disabled: !hide.edge }) : null,
+      put.length ? btn('Take them all off', () => { H.place = {}; ui.hideSel = null; update(); }) : null));
+    if (hide.ok && !hide.edge) k4.push(h('div', { class: 'status warn' }, 'Draw the edge of the hide first, so the pieces can be kept inside it.'));
+    else if (hide.ok && !hide.back) k4.push(h('div', { class: 'status warn' }, 'No backbone marked: the pieces are laid along the hide\'s longer side.'));
+    k4.push(h('div', { class: 'hint' }, 'Or drag them on by hand. Click a piece to turn it; the arrow keys nudge it 1 mm, 10 mm with Shift.'));
+    if (put.length && lay.hide.area) k4.push(h('div', { class: 'status' }, `The pieces on the hide use ${f1(lay.used / 1e4)} of its ${f1(hide.area / 1e4)} dm² (${Math.round((100 * lay.used) / hide.area)}%).`));
+    box.append(step(String(++n), 'Pieces', put.length > 0 && !wait, off, ...k4));
+
+    if (sel) box.append(step(String(++n), sel.name, false, false,
+      h('label', { class: 'mini' }, 'Turned', h('div', { class: 'inwrap' }, h('input', { type: 'number', step: 1, value: sel.at.rot, 'aria-label': 'Turned', oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) hideTurn(sel.key, v); }, onchange: () => { document.activeElement.blur(); renderHidePanel(); } }), h('span', { class: 'unit' }, '°'))),
+      h('div', { class: 'btns' }, btn('End for end', () => hideTurn(sel.key, sel.at.rot + 180)),
+        hide.back ? btn('Along the backbone', () => hideTurn(sel.key, SH.along(sel.at.rot, hide.angle))) : null,
+        btn('Take it off the hide', () => { delete H.place[sel.key]; ui.hideSel = null; update(); })),
+      hide.back ? h('div', { class: 'status' }, sel.grain ? `${Math.round(SH.offGrain(sel.at.rot, hide.angle))}° off the backbone.` : 'A riser strip can lie any way round.') : null));
+    box.scrollTop = top;
   }
 
   /* ---------- design: art list ---------- */
@@ -9576,7 +10349,7 @@ ${fields([
 
   // A starter tried on this sword without touching the project: its front view, without labels.
   function starterPic(key) {
-    const base = JSON.parse(JSON.stringify(Object.assign({}, project, { measure: Object.assign({}, project.measure, { src: null }), design: Object.assign({}, project.design, { art: [], fonts: [] }) })));
+    const base = JSON.parse(JSON.stringify(Object.assign({}, project, { measure: Object.assign({}, project.measure, { src: null }), hide: Object.assign({}, project.hide, { src: null }), design: Object.assign({}, project.design, { art: [], fonts: [] }) })));
     SA.applyStarter(base, key);
     const m = SG.compute(base), d = SA.frontDrawing(m, base.design);
     d.items = d.items.filter((it) => it.type !== 'text');
@@ -9778,6 +10551,18 @@ ${fields([
       const t = e.target.closest && e.target.closest('[data-art]');
       if (t) { drag.meas = t.getAttribute('data-art'); measState(); }
     }
+    if (ui.view === 'hide' && model.measured && (!ui.hideMode || ui.hideMode === 'calib')) {
+      const t = e.target.closest && e.target.closest('[data-art]');
+      if (t) {
+        const p = toUser(e), [kind, ...rest] = t.getAttribute('data-art').split(':'), key = rest.join(':');
+        drag.hide = { kind, key, p0: [p.x, p.y] };
+        if (kind === 'hide') {
+          const at = HD().place[key] || (ui.hideAt || {})[key];
+          drag.hide.at0 = Object.assign({}, at);
+          if (ui.hideSel !== key) { ui.hideSel = key; draw(); renderHidePanel(); }
+        } else if (kind === 'pt') ui.hidePins = ui.hidePins || SH.pins(HD());
+      }
+    }
     if (ui.view === 'design' && !ui.drawMode && !ui.paintMode) {
       const t = e.target.closest && e.target.closest('[data-art]');
       const el = t && project.design.art.find((a) => a.id === t.getAttribute('data-art'));
@@ -9796,7 +10581,9 @@ ${fields([
       if (measAx) { const W = measCal.toWorld([p.x, p.y]), d0 = [W[0] - measAx.A[0], W[1] - measAx.A[1]]; label = `${f1(d0[0] * measAx.u[0] + d0[1] * measAx.u[1])} mm from the cross, ${f1(d0[0] * measAx.n[0] + d0[1] * measAx.n[1])} mm off the axis`; }
       else label = `pixel ${Math.round(p.x)}, ${Math.round(p.y)}`;
     }
+    if (ui.view === 'hide') label = hideScaling() ? `pixel ${Math.round(p.x)}, ${Math.round(p.y)}` : `${Math.round(p.x)} mm across, ${Math.round(p.y)} mm down`;
     $('#cursor').textContent = label;
+    if (ui.view === 'hide' && ui.hideMode && ui.hideMode !== 'calib' && ui.hideDraft.length && !drag) { ui.hideHover = [p.x, p.y]; draw(); return; }
     if (ui.view === 'design' && ui.drawMode && !drag) { ui.hover = [p.x, p.y]; draw(); return; }
     if (ui.view === 'design' && ui.paintMode && !drag) {
       const t = SA.paintTarget(model, project.design, ui.face, p.x, p.y, ui.paintScope), key = JSON.stringify(t);
@@ -9804,6 +10591,16 @@ ${fields([
       return;
     }
     if (!drag) return;
+    if (drag.hide) {
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 2) drag.moved = true;
+      if (!drag.moved) return;
+      const H = HD(), { kind, key, p0, at0 } = drag.hide, r1 = (v) => Math.round(v * 10) / 10;
+      if (kind === 'hide') H.place[key] = { x: r1(at0.x + p.x - p0[0]), y: r1(at0.y + p.y - p0[1]), rot: at0.rot || 0 };
+      else if (kind === 'pt') H.calibPts[+key.split(':')[1]] = [r1(p.x), r1(p.y)];
+      else if (kind === 'hp') { const [list, i] = key.split(':'), cal = SH.calibration(H); if (cal.ok && H[list][+i]) H[list][+i] = cal.toSource([p.x, p.y]).map((v) => Math.round(v * 100) / 100); }
+      draw();
+      return;
+    }
     if (drag.meas) {
       if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 2) drag.moved = true;
       if (!drag.moved) return;
@@ -9834,7 +10631,21 @@ ${fields([
     const wasDrag = drag && drag.moved;
     const artDrag = drag && drag.art;
     const measDrag = drag && drag.meas;
+    const hideDrag = drag && drag.hide;
     drag = null; svg.classList.remove('dragging');
+    if (hideDrag && wasDrag) {
+      const H = HD();
+      if (hideDrag.kind === 'pt') hideRescale(() => {});
+      else if (hideDrag.kind === 'hide') {
+        // Dropped clear of the hide: back to the row of waiting pieces.
+        const at = H.place[hideDrag.key], b = SH.calibration(H).bounds;
+        if (at && b && (at.x < b.x0 || at.y < b.y0 || at.x > b.x1 || at.y > b.y1)) delete H.place[hideDrag.key];
+      }
+      update();
+      return;
+    }
+    if (hideDrag && hideDrag.kind === 'hide') return;
+    if (!wasDrag && ui.view === 'hide' && model.measured) { const p = toUser(e); hideClick(p); return; }
     if (measDrag && wasDrag) { update(); return; }
     if (!wasDrag && ui.view === 'photo' && ui.measMode && MS().src) { measClick(toUser(e)); return; }
     if (artDrag) { if (wasDrag) { update(); artRedraw(); } else render(); return; }
@@ -9855,6 +10666,7 @@ ${fields([
   });
   svg.addEventListener('dblclick', () => {
     if (ui.view === 'elevation') setView('section');
+    else if (ui.view === 'hide' && ui.hideMode && ui.hideMode !== 'calib') hideFinish();
     else if (ui.view === 'design' && ui.drawMode) finishDraw(false);
   });
   document.addEventListener('keydown', (e) => {
@@ -9868,6 +10680,21 @@ ${fields([
       return;
     }
     if (ui.view === 'photo' && e.key === 'Escape' && ui.measMode) { ui.measMode = null; render(); return; }
+    if (ui.view === 'hide' && !/input|select|textarea|button/i.test(e.target.tagName || '')) {
+      if (ui.hideMode) {
+        if (e.key === 'Escape') { hideStop(); render(); }
+        else if (e.key === 'Enter') { e.preventDefault(); hideFinish(); }
+        else if (e.key === 'Backspace' && (ui.hideDraft || []).length) { e.preventDefault(); ui.hideDraft.pop(); draw(); }
+        return;
+      }
+      const at = ui.hideSel && HD().place[ui.hideSel];
+      if (!at) return;
+      const s = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+      if (mv) { e.preventDefault(); at.x = Math.round((at.x + mv[0]) * 10) / 10; at.y = Math.round((at.y + mv[1]) * 10) / 10; update(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delete HD().place[ui.hideSel]; ui.hideSel = null; update(); }
+      else if (e.key === 'Escape') { ui.hideSel = null; render(); }
+      return;
+    }
     if (ui.view !== 'design' || /input|select|textarea/i.test((e.target.tagName || ''))) return;
     if (ui.paintMode) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); stopPaint(); } return; }
     if (ui.drawMode) {
@@ -9891,6 +10718,7 @@ ${fields([
   function setView(v) {
     if (v !== 'design') { const wasPainting = !!ui.paintMode; ui.drawMode = false; ui.draft = null; ui.paintMode = null; ui.paintHover = null; if (wasPainting) artRedraw(); }
     if (v !== 'photo') ui.measMode = null;
+    if (v !== 'hide') { hideStop(); ui.hideShowScale = false; }
     ui.view = v;
     ui.fitNext = true;
     const step = stepOf(v);
@@ -9946,6 +10774,19 @@ ${fields([
       tb.append(h('span', { class: 'note' }, msg), ...(ui.measMode ? [h('button', { type: 'button', class: 'small', onclick: () => { ui.measMode = null; render(); } }, 'Stop clicking')] : []),
         h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'small', onclick: () => { ui.measHide = !ui.measHide; ui.fitNext = true; render(); } }, ui.measHide ? 'Show steps' : 'Hide steps'), fitBtn());
+    } else if (ui.view === 'hide') {
+      svg.classList.toggle('drawing', !!ui.hideMode);
+      const H = HD(), scaling = hideScaling(), mode = HIDE_MODES[ui.hideMode], n = (ui.hideDraft || []).length;
+      const msg = hidePhoto() && !H.pw ? 'Start by loading a photo of the hide, or choose a plain sheet.'
+        : ui.hideMode === 'calib' ? (H.method === 'ruler' ? `Click point ${H.calibPts.length + 1} of 2 on the ruler.` : `Click corner ${H.calibPts.length + 1} of 4 of the rectangle, in order round it.`)
+        : scaling ? 'Drag a blue point to adjust it.'
+        : mode ? mode.hint(n)
+        : hidePlaced() ? 'Drag a piece to move it, click it to turn it. Drag it off the hide to take it off.' : 'Mark the leather, then place the pieces or drag them on from below.';
+      tb.append(h('span', { class: 'note' }, msg),
+        ...(mode && n && ui.hideMode !== 'back' ? [h('button', { type: 'button', class: 'small primary', onclick: hideFinish }, 'Finish this mark')] : []),
+        ...(ui.hideMode ? [h('button', { type: 'button', class: 'small', onclick: () => { hideStop(); render(); } }, 'Stop clicking')] : []),
+        h('span', { class: 'spacer' }),
+        h('button', { type: 'button', class: 'small', onclick: () => { ui.hidePanelOff = !ui.hidePanelOff; ui.fitNext = true; render(); } }, ui.hidePanelOff ? 'Show steps' : 'Hide steps'), fitBtn());
     } else if (ui.view === 'design') {
       svg.classList.toggle('drawing', ui.drawMode || !!ui.paintMode);
       const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Face' }, ['front', 'back'].map((f) =>
@@ -10020,6 +10861,7 @@ ${fields([
         return SL.beltDrawing(model, project.belt).d;
       }
       case 'photo': { const { cal, ax } = measState(); return SP.drawing(MS(), cal, ax); }
+      case 'hide': { if (!model.measured) return new SD.Drawing(); const d = hideDrawing(); ui.hideAt = d.at || {}; return d; }
       case 'core':
         if (model.printed) return SD.printedLayout(model, SM.printSegments(model));
         if (!model.laminate) return SD.carvedTemplate(model);
@@ -10075,8 +10917,9 @@ ${fields([
       return;
     }
     glc.hidden = true;
-    $('#canvasWrap').classList.toggle('with-panel', ui.view === 'photo' && !ui.measHide);
+    $('#canvasWrap').classList.toggle('with-panel', (ui.view === 'photo' && !ui.measHide) || (ui.view === 'hide' && !ui.hidePanelOff && model.measured));
     if (ui.view !== 'photo') $('#measPanel').hidden = true;
+    if (ui.view !== 'hide') $('#hidePanel').hidden = true;
     const shopView = $('#shopView');
     if (ui.view === 'shop') {
       svg.style.display = 'none';
@@ -10098,9 +10941,11 @@ ${fields([
     numbersView.hidden = true;
     const d = currentDrawing();
     content.innerHTML = SX.screenSVG(d, ui.view === 'leather' && !(ui.wrapView && hasWrap()) ? Object.assign({}, ui.hidden, { raster: ui.hidden.art }) : {});
-    if (ui.fitNext || !ui.vb) { fitTo(d.bbox(ui.view === 'section' ? 6 : 15)); ui.fitNext = false; }
+    if (ui.fitNext || !ui.vb) { fitTo(d.fit || d.bbox(ui.view === 'section' ? 6 : 15)); ui.fitNext = false; }
     $('#legend').textContent = ui.view === 'photo'
       ? 'Blue: scale points  ·  Amber: blade axis  ·  Red: measured outline'
+      : ui.view === 'hide'
+      ? (hideScaling() ? 'Blue: scale points' : 'Blue edge  ·  Green backbone  ·  Red flaw  ·  Amber thin leather  ·  A piece turns red where it needs moving')
       : ui.view === 'design'
       ? 'Magenta = tooling lines (the ART layer on the pattern)  ·  Brass = metal fittings  ·  Dark brown = leather pieces  ·  Pale bands = risers  ·  Grey dashed = front centre'
       : ui.view === 'belt'
@@ -10168,6 +11013,7 @@ ${fields([
     const extra = [];
     if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
     if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
+    if (model.measured && hidePlaced()) hideLayout().warnings.forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
     if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
     // The design checks before cutting also ring each spot on the Design tab.
@@ -10181,7 +11027,7 @@ ${fields([
     list.forEach((w) => {
       const name = fixName(w.fix);
       ul.append(h('li', { class: w.level }, h('span', {}, w.text),
-        name ? h('button', { type: 'button', class: 'fix-link', title: `Go to ${name} to change it`, onclick: () => goFix(w.fix) }, `Go to ${name}`) : null));
+        name ? h('button', { type: 'button', class: 'fix-link', title: `Go to ${name} to change it`, onclick: () => goFix(w.fix, w) }, `Go to ${name}`) : null));
     });
   }
 
@@ -10193,6 +11039,7 @@ ${fields([
     risers: { group: 'Risers', name: 'Risers' },
     belt: { group: 'Suspension', name: 'Suspension' },
     design: { group: 'Design', name: 'Design' },
+    hide: { name: 'Hide layout' },
   };
   function fixName(fix) {
     if (!fix) return '';
@@ -10201,7 +11048,8 @@ ${fields([
     const it = fieldEls.find((x) => x.f.p === fix);
     return it ? it.f.label : '';
   }
-  function goFix(fix) {
+  function goFix(fix, w = {}) {
+    if (fix === 'hide') { ui.hideMode = null; ui.hideShowScale = false; ui.hidePanelOff = false; ui.hideSel = w.key || null; setView('hide'); return; }
     if (typeof fix === 'object') {
       if (!fix.art) return;
       if (ui.hideLeft) setPanels(false);
@@ -10553,6 +11401,19 @@ ${fields([
       opts: h('div', { class: 'opts' }, optInput('output.couponAt', 'Start, from mouth', 'mm'), optInput('output.couponLen', 'Length', 'mm')),
       buttons: [['PDF', cpPDF], ['SVG', cpSVG, true], ['DXF', cpDXF]], bundle: [['test-strip', cpPDF], ['test-strip', cpSVG], ['test-strip', cpDXF]] });
 
+    if (hidePlaced() && SH.calibration(HD()).ok) {
+      const sheet = async () => {
+        const lay = hideLayout(), img = await SH.level(HD(), SH.frame(lay)).catch(() => null);
+        const r = SX.pagesPDF([{ d: SH.sheet(lay, project.name, img), title: 'Hide layout', scaled: true, note: 'Laying-out sheet', landscape: true }], { paper: project.output.paper, title: `${project.name}: hide layout` });
+        SX.download(`${name()}-hide-layout.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf))); toast('Hide layout sheet saved');
+      };
+      const full = () => SH.fullSize(hideLayout());
+      const hSVG = () => fileSVG(full(), 'hide-layout', 'Hide layout, full size'), hDXF = () => fileDXF(full(), 'hide-layout');
+      sets.push({ id: 'hide', title: 'Hide layout', tabs: ['hide'],
+        note: 'The sheet shows where each piece lies, with distances to measure from the edge of the hide. The SVG and DXF hold every piece at full size where it lies, with the hide\'s edge and flaws on the GUIDE layer.' + (hasPictures() ? ' Engraved pictures are only in the leather pattern\'s own files.' : ''),
+        buttons: [['Layout sheet PDF', sheet, true], ['SVG', hSVG], ['DXF', hDXF]], bundle: [['hide-layout', sheet], ['hide-layout', hSVG], ['hide-layout', hDXF]] });
+    }
+
     const gg = () => SD.sectionGauges(model, gaugeXs());
     const ggPDF = () => filePDF(gg(), 'section-gauges', 'Section gauges'), ggSVG = () => fileSVG(gg(), 'section-gauges', 'Section gauges'), ggDXF = () => fileDXF(gg(), 'section-gauges');
     sets.push({ id: 'gauges', title: 'Section gauges', tabs: ['section', 'core'],
@@ -10643,7 +11504,7 @@ ${fields([
   /* ---------- workshop ---------- */
   function jobSheetPDF() {
     if (!model.measured) { toast('Measure the blade first: the job sheet is made from its sizes.'); return; }
-    const r = SL.jobSheet(model, project, { paper: project.output.paper, suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name), beltPlan: project.belt.on ? SL.beltPlan(model, project.belt) : null });
+    const r = SL.jobSheet(model, project, { paper: project.output.paper, suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name), beltPlan: project.belt.on ? SL.beltPlan(model, project.belt) : null, hide: hidePlaced() ? SH.jobLines(hideLayout()) : null });
     const bytes = new Uint8Array(r.pdf.length);
     for (let i = 0; i < r.pdf.length; i++) bytes[i] = r.pdf.charCodeAt(i) & 255;
     SX.download(`${name()}-job-sheet.pdf`, new Blob([bytes], { type: 'application/pdf' }));
@@ -10822,6 +11683,7 @@ ${fields([
     draw();
     firstStep();
     renderMeasPanel();
+    renderHidePanel();
     keyNumbers();
     checks();
     exportsPanel();
@@ -10829,7 +11691,7 @@ ${fields([
 
   /* ---------- top bar ---------- */
   $('#projName').addEventListener('input', (e) => { project.name = e.target.value; persist(); });
-  const replaceProject = (p, msg) => { if (hist.timer) commitChange(); project = p; ui.fitNext = true; buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.'); };
+  const replaceProject = (p, msg) => { if (hist.timer) commitChange(); project = p; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.'); };
   $('#btnExample').addEventListener('click', () => { ui.sel = null; replaceProject(exampleProject(), 'Example loaded'); });
   $('#btnNew').addEventListener('click', () => {
     const p = SL.applyPrefs(SG.defaultProject());
