@@ -309,6 +309,12 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .fit-checks { display: grid; gap: 4px; font-size: var(--fs-ui); }
 .fit-checks .tog { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .fit-checks input { accent-color: var(--brass); margin: 0; }
+.fit-card .eng { border-top: 1px solid var(--seam); padding-top: 6px; }
+.fit-card .eng > summary { cursor: pointer; font-size: var(--fs-ui); }
+.fit-card .eng > summary .n { color: var(--muted); }
+.eng-body, .eng-rim { display: grid; gap: 8px; }
+.eng-body { padding-top: 8px; }
+.eng-body .art-add { margin-bottom: 0; }
 .numbers h3 { font-size: var(--fs-head); }
 
 /* design layer */
@@ -900,7 +906,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       hide: { source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
       // proofs: each client proof saved from this project and its approval; stamps: which of your stamps it uses (records.js).
       job: { customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], stamps: [] },
-      belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120 },
+      belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120,
+        // Tooling on the belt (engrave.js): art as on the scabbard, with on: belt, straps or bands; border: lines along the edges.
+        art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' } },
       output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, gauges: '0, 200, 400, 600', withDesign: true },
     };
   }
@@ -2228,6 +2236,14 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.text(x + 2, (y1 + y2) / 2 + size * 0.35, label, { size });
   }
 
+  // A long line of text in pieces that fit across the sheet, w mm at the spec's own size.
+  function breakLine(str, w, size = 2.7) {
+    const out = [];
+    let cur = '';
+    str.split(' ').forEach((q) => { const t = cur ? `${cur} ${q}` : q; if (cur && textWidth(t, size) > w) { out.push(cur); cur = `   ${q}`; } else cur = t; });
+    return out.concat([cur]);
+  }
+
   function fittingLines(m, fd) {
     const f = fd.f, t = fd.top, b = fd.bottom;
     const L = [
@@ -2242,18 +2258,20 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const ends = f.topShaped && f.botShaped ? 'Both ends' : f.topShaped ? 'Top end' : 'Bottom end';
       L.push(`${ends} ${(G.EDGE_SHAPES[f.edge] || '').toLowerCase()}, ${f1(f.depth)} mm deep: the front and back centres reach the full length; at each scabbard edge the end is ${f1(f.depth)} mm shorter. Full width all round from ${f1(f.r0)} to ${f1(f.r1)} mm.`);
     }
+    const E = root.SE, art = E && E.has(m, f) ? E.describe(m, f) : [];
+    if (art.length) L.push(`Decoration: ${art.join('; ')}.`);
     if (fd.slot) L.push(`Blade slot through the mouth: ${f2(fd.slot.w)} x ${f2(fd.slot.t)} mm`);
     return L;
   }
 
   /* Spec drawing: text, front view (scaled if long) and both edge sections at 1:1. */
-  function fittingSpec(m, fd) {
+  function fittingSpec(m, fd, o = {}) {
     const d = new Drawing();
     const f = fd.f, p = m.p;
     d.text(0, 0, f.name, { size: 5.5, bold: true });
     d.text(0, 6, `${G.FITTING_TYPES[f.type] || 'Fitting'} for ${p.name}. Sword: ${p.sword.name || 'unnamed'}`, { size: 3 });
     let y = 14;
-    fittingLines(m, fd).forEach((l) => { d.text(0, y, l, { size: 2.7, bold: /^INSIDE/.test(l) }); y += 4.4; });
+    fittingLines(m, fd).flatMap((l) => breakLine(l, 165)).forEach((l) => { d.text(0, y, l, { size: 2.7, bold: /^INSIDE/.test(l) }); y += 4.4; });
     d.text(0, y + 1, 'Inside sizes = finished leather + clearance. Check on the printed buck and gauge rings before soldering.', { size: 2.5 });
     y += 12;
 
@@ -2271,12 +2289,33 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const outline = (half, thick) => fittingOutline(m, f, xsU, half, frontFrac(m, half, thick)).map(([x, hy]) => P(x, hy));
     d.poly(outline(outHalf, (x) => thickIn(x) + 2 * f.t), { layer: 'guide', closed: true, dash: [2, 1] });
     d.poly(outline(inHalf, thickIn), { layer: 'fit', closed: true });
+    const E = root.SE, art = E && E.has(m, f) ? E.onSpec(d, m, f, ([x, hy]) => P(x, hy), 'front', { sel: o.sel }) : null;
     d.line(-3, cy, f.len * sc + 3, cy, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
     dimH(d, 0, f.len * sc, cy + maxOut * sc + 6, `${f1(f.len)} mm`);
     dimV(d, -4, cy - inHalf(f.x0) * sc, cy + inHalf(f.x0) * sc, '');
     d.text(-4, cy - inHalf(f.x0) * sc - 2.5, `${f2(fd.top.inW)}`, { size: 2.6, anchor: 'start' });
     if (!fd.closesTip) dimV(d, f.len * sc + 6, cy - inHalf(f.x1) * sc, cy + inHalf(f.x1) * sc, f2(fd.bottom.inW));
+    const top = y;
     y = cy + maxOut * sc + 18;
+    /* The back, turned over about its length, when something is worked there. It goes beside the front view when there
+     * is room, else below it. Where that would push the sheet past an A4 page, and so shrink the full-size drawings,
+     * it goes beside at a smaller scale: the engraving template has the back at full size. */
+    if (art && E.hasBack(art)) {
+      const len = f.len * sc, dx = Math.max(36, len + 26), room = 172 - dx, need = y + 2 * maxOut * sc + 18 + fd.top.outT + 30;
+      const below = Math.max(len, 62) > room && need <= 245, sb = below || len <= room ? sc : (sc * room) / len;
+      const bx = below ? 0 : dx, by = below ? y : top, cb = by + maxOut * sb + 6, Pb = ([x, hy]) => [bx + (x - f.x0) * sb, cb + hy * sb];
+      if (!below && room < 45) {
+        d.text(0, y - 4, 'The back is worked too: see the engraving template, which has it at full size.', { size: 2.8 });
+        y += 6;
+      } else {
+        (m.backScale = m.backScale || {})[f.i] = sb; // dragging art on the back view needs it
+        d.text(bx, by, below || room >= 86 ? 'Back view, turned over: the seam runs down the middle' : `Back view, turned over${sb < sc - 1e-9 ? `, 1:${f1(1 / sb)}` : ''}`, { size: 3, bold: true });
+        d.poly(fittingOutline(m, f, xsU, outHalf, (x, u) => 2 - frontFrac(m, outHalf, (q) => thickIn(q) + 2 * f.t)(x, u)).map(Pb), { layer: 'guide', closed: true, dash: [2, 1] });
+        E.onSpec(d, m, f, Pb, 'back', { sel: o.sel, art });
+        d.line(bx, cb, bx + f.len * sb, cb, { layer: 'mark', dash: [1, 1] });
+        if (below) y = cb + maxOut * sb + 12;
+      }
+    }
 
     // Sections at 1:1.
     d.text(0, y, 'Inside cross-sections, full size', { size: 3, bold: true });
@@ -2295,7 +2334,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       dimV(d, cxs + e.outW / 2 + 4, cys - e.inT / 2, cys + e.inT / 2, f2(e.inT));
       sx += e.outW + 22;
     });
-    d.text(0, y + tMax + 22, 'Blue = inside of the fitting. Grey dashed = outside with the metal.' + (fd.slot ? ' Black dashed = blade slot.' : ''), { size: 2.5 });
+    d.text(0, y + tMax + 22, 'Blue = inside of the fitting. Grey dashed = outside with the metal.' + (fd.slot ? ' Black dashed = blade slot.' : '') + (art && art.lines.length ? ` Magenta = engraved.${art.lines.some((l) => l.work === 'pierce') ? ' Red = cut right through.' : ''}` : ''), { size: 2.5 });
     return d;
   }
 
@@ -2314,6 +2353,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const side = ys.filter((x) => x > topY(half(f.x0)) + 1e-6 && x < botY(half(f.x1)) - 1e-6);
     d.poly(across(half(f.x0)).map((hx) => P(topY(hx), hx))
       .concat(side.map((x) => P(x, half(x))), across(half(f.x1)).reverse().map((hx) => P(botY(hx), hx)), side.slice().reverse().map((x) => P(x, -half(x)))), { layer: 'cut', closed: true });
+    const E = root.SE;
+    if (E && E.has(m, f)) E.onFlat(d, m, f, fd.sheetAt, (x, hx) => P(x, hx));
     d.line(0, -4, 0, f.len + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
     d.poly(ys.map((x) => P(x, -half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
     d.poly(ys.map((x) => P(x, half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
@@ -2322,8 +2363,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.text(-wTop / 2, -17, `${f.name}: flat sheet, full size`, { size: 4, bold: true });
     d.text(-wTop / 2, -11, `Measured on the metal mid-line (${f.t} mm sheet). Seam at the back (both long edges).`, { size: 2.5 });
     d.text(-wTop / 2, -7, 'Add your own solder or overlap allowance. Centre line = front; dashed lines = scabbard edges.', { size: 2.5 });
-    d.text(2, 4, 'TOP (mouth side)', { size: 2.6 });
-    if (fd.closesTip) d.text(2, f.len - 3, `Closed end: form over the buck tip, inside radius about ${f1(fd.tipR)} mm`, { size: 2.4 });
+    // Beside the sheet when it is engraved, so the words don't cover the art.
+    const worked = E && E.has(m, f);
+    if (worked) d.text(half(f.x0) + 4, 4, 'TOP (mouth side)', { size: 2.6 }); else d.text(2, 4, 'TOP (mouth side)', { size: 2.6 });
+    if (fd.closesTip) d.text(worked ? half(f.x1) + 4 : 2, f.len - 3, `Closed end: form over the buck tip, inside radius about ${f1(fd.tipR)} mm`, { size: 2.4 });
     if (f.topShaped || f.botShaped) d.text(-wTop / 2, -3, `${(G.EDGE_SHAPES[f.edge] || '')} ${f.topShaped && f.botShaped ? 'ends' : 'end'}, ${f1(f.depth)} mm deep: shortest on the scabbard-edge lines.`, { size: 2.5 });
     return d;
   }
@@ -2834,12 +2877,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const stripNeed = (key, minGap) => { const F = FILLS[key]; return F && F.make ? Math.ceil((2 * minGap) / F.room - 1e-9) / 2 : 0; };
 
   // A closed loop walked by distance: at(s) gives the place there, dir(s) the way it runs.
-  function walk(loop) {
-    const P = loop.concat([loop[0]]), S = [0];
+  // An open path stops at its ends instead, and dir there is the way its last stretch runs.
+  function walk(loop, open) {
+    const P = open ? loop.slice() : loop.concat([loop[0]]), S = [0];
     for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const len = S[S.length - 1];
     const at = (s) => {
-      const v = ((s % len) + len) % len;
+      const v = open ? clamp(s, 0, len) : ((s % len) + len) % len;
       let lo = 0, hi = S.length - 1;
       while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (S[mid] <= v) lo = mid; else hi = mid; }
       const d = S[hi] - S[lo], t = d > 0 ? (v - S[lo]) / d : 0;
@@ -2849,28 +2893,29 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return { S, len, at, dir, n: loop.length };
   }
   /* The pattern round one frame. mid is the loop halfway between the border's two lines, w the gap between them.
+   * open: mid is a path with two ends, as round a fitting or along a belt.
    * The strip is split at every corner: a pellet sits in the corner and the runs between are filled with a whole
    * number of repeats. */
-  function strip(mid, w, key) {
+  function strip(mid, w, key, open) {
     const F = FILLS[key];
-    if (!F || !F.make || !mid || mid.length < 3 || !(w > 0)) return [];
-    const W = walk(mid), out = [], reach = Math.max(0.6, 0.4 * w), ease = Math.max(0.5, 0.45 * w); // ease: the way across turns gently, over this far each side
+    if (!F || !F.make || !mid || mid.length < (open ? 2 : 3) || !(w > 0)) return [];
+    const W = walk(mid, open), out = [], reach = Math.max(0.6, 0.4 * w), ease = Math.max(0.5, 0.45 * w); // ease: the way across turns gently, over this far each side
     // Corners: places where the strip turns more than 35 degrees within a short way.
     const turns = [];
     for (let i = 0; i < W.n; i++) {
       const s = W.S[i], a = W.dir(s - reach, s), b = W.dir(s, s + reach);
       const t = Math.acos(clamp(a[0] * b[0] + a[1] * b[1], -1, 1));
-      if (t > (35 * PI) / 180) turns.push({ s, t });
+      if (t > (35 * PI) / 180 && !(open && (s < w || s > W.len - w))) turns.push({ s, t });
     }
     turns.sort((a, b) => b.t - a.t);
     const cor = [];
-    const apart = (a, b) => { const d = Math.abs(a - b); return Math.min(d, W.len - d); };
+    const apart = (a, b) => { const d = Math.abs(a - b); return open ? d : Math.min(d, W.len - d); };
     turns.forEach((c) => { if (cor.every((q) => apart(q.s, c.s) > w)) cor.push(c); });
     cor.sort((a, b) => a.s - b.s);
-    if (!cor.length) cor.push({ s: 0, t: 0 });
+    if (!cor.length && !open) cor.push({ s: 0, t: 0 });
     const boss = (s) => { const p = W.at(s); out.push({ closed: true, pts: ring(p[0], p[1], BOSS * w) }); };
     const place = (s, v) => { const p = W.at(s), d = W.dir(s - ease, s + ease); return [p[0] + d[1] * v * w, p[1] - d[0] * v * w]; };
-    const fillRun = (s0, s1, back) => {
+    const fillRun = (s0, s1, back, bars = [s0, s1]) => {
       const len = s1 - s0, n = Math.round(len / (F.tile * w));
       if (n < 1) return;
       const k = len / (n * F.tile); // mm along for each strip width of u
@@ -2897,9 +2942,19 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         });
         out.push({ closed: q.closed, pts: fine.map(([u, v]) => put(u, v)) });
       });
-      if (F.bars) [s0, s1].forEach((s) => out.push({ closed: false, pts: [place(s, -0.5), place(s, 0.5)] }));
+      if (F.bars) bars.forEach((s) => out.push({ closed: false, pts: [place(s, -0.5), place(s, 0.5)] }));
     };
     const room = (c) => (c.t ? clamp((Math.tan(c.t / 2) * w) / 2, 0.5 * w, 1.2 * w) + (c.t > 1.2 ? 0.2 * w : 0) : 0.5 * w);
+    // An open strip is one run from end to end, split at its corners; it carries on past its ends, so no bar closes them.
+    if (open) {
+      let from = 0;
+      cor.concat([null]).forEach((c) => {
+        const to = c ? c.s - room(c) : W.len;
+        if (to > from) fillRun(from, to, false, [from, to].filter((s) => s > 0 && s < W.len));
+        if (c) { boss(c.s); from = c.s + room(c); }
+      });
+      return out;
+    }
     cor.forEach((c, i) => {
       boss(c.s);
       const d = cor[(i + 1) % cor.length], s0 = c.s + room(c), s1 = (i + 1 < cor.length ? d.s : d.s + W.len) - room(d);
@@ -4822,8 +4877,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       if (!ol) return;
       d.poly(ol, { layer: VL, closed: true, fill: '#d9bd82', stroke: '#86682f' });
       const mid = (f.x0 + Math.min(f.x1, L)) / 2;
-      if (f.len > ts * 5) d.text(mid, ts * 0.35, f.name, { size: ts * 0.8, anchor: 'middle', layer: VL, fill: '#5b4317' });
+      // An engraved fitting is told apart by its art, so its name doesn't cover it.
+      if (f.len > ts * 5 && !(root.SE && root.SE.has(m, f))) d.text(mid, ts * 0.35, f.name, { size: ts * 0.8, anchor: 'middle', layer: VL, fill: '#5b4317' });
     });
+    if (root.SE) root.SE.onFront(d, m, face, VL, fillCol);
     // Leather pieces, with their shaped ends as seen from the front.
     (m.pieces || []).forEach((f) => {
       const x1 = Math.min(f.x1, L), ol = outline(f, t + f.t);
@@ -5273,7 +5330,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const A = {
     LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, raisedLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, borderFill, lattice, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
-    patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
+    densify, offsetLine, patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.SA = A;
@@ -5641,6 +5698,475 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const SR = { isRaised, raised, relief, core, fillerSheet, stencil, seen, sectionAt, warnings, EASE };
   if (typeof module !== 'undefined' && module.exports) module.exports = SR;
   else root.SR = SR;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Scabbard Pre-Design — art on the metal fittings and the belt.
+ *
+ * Metal: a fitting's art and its engraved end lines live on the fitting itself (item.art, item.rim), so they move,
+ * copy and go with it. Every line is worked out once as [x, v]: x is mm from the mouth and v the place round the
+ * scabbard (0 front centre, 1 and -1 the edges, 2 and -2 the back seam), as the shaped ends are. From there it goes to
+ *
+ *   the front or back view    y = the place's share of the arc, on the outside of the metal
+ *   the flat sheet            v x a quarter of the sheet width (engraved before forming)
+ *   the wrap-round template   v x a quarter of the outside of the metal (engraved after forming)
+ *   the 3D preview            v across its texture
+ *
+ * Belt: art and edge lines are drawn straight onto the flat patterns of the belt, straps and bands.
+ */
+(function (root) {
+  'use strict';
+  const G = root.SG || (typeof require !== 'undefined' ? require('./geometry.js') : null);
+  const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
+  const O = root.SO || (typeof require !== 'undefined' ? require('./ornament.js') : null);
+  const A = root.SA || (typeof require !== 'undefined' ? require('./design.js') : null);
+  const { num, clamp } = G;
+
+  const WORK = { engrave: 'Engraved', pierce: 'Cut right through' };
+  const BELT_ON = { belt: 'Belt', straps: 'Straps', bands: 'Bands' };
+  const BORDER_ON = { all: 'Belt, straps and bands', belt: 'Belt only', straps: 'Straps and bands only' };
+  const RIM = { on: false, inset: 2, second: false, gap: 3, fill: 'none' };
+  const CUT_GAP = 0.6;  // the least space, mm, a graver is trusted with between two lines
+  const PIERCE_WEB = 1; // the least metal, mm, left between two holes or a hole and an end
+  const BELT_EDGE = 3;  // belt tooling stays this far from a cut edge
+  const mm = (v) => `${Math.round(v * 10) / 10} mm`;
+
+  const itemOf = (m, f) => m.p.fittings.items[f.i] || {};
+  const shown = (list) => (list || []).filter((el) => el && !el.hidden && el.kind !== 'image');
+  const rimOf = (it) => Object.assign({}, RIM, it.rim);
+  const rimWidth = (R) => (R.on ? Math.max(0.3, num(R.inset, 2)) + (R.second ? Math.max(0, num(R.gap, 3)) : 0) : 0);
+  const has = (m, f) => !f.leather && (shown(itemOf(m, f).art).length > 0 || rimOf(itemOf(m, f)).on);
+
+  /* ---------- a metal fitting's surfaces ---------- */
+  function surface(m, f) {
+    const fd = m.fittingData(f), mp = A.mapper(m), cap = m.capStart;
+    const half = (x) => (x + m.z0 > cap ? m.ho(Math.min(x + m.z0, m.coreEnd)) + fd.add : fd.innerAt(x).inW / 2) + f.t;
+    const round = (x) => fd.innerAt(x).inPer + 2 * Math.PI * f.t; // round the outside of the metal
+    return {
+      fd, half, round, sheet: fd.sheetAt,
+      // Front or back view -> place round, and back again.
+      toV: (x, y, face) => { const a = mp.F(x, Math.min(1, Math.abs(y) / half(x))), s = y < 0 ? -1 : 1; return face === 'back' ? -s * (2 - a) : s * a; },
+      toView: (x, v, back) => { const a = Math.abs(v), s = v < 0 ? -1 : 1; return a <= 1 && !back ? { face: 'front', y: s * mp.U(x, a) * half(x) } : { face: 'back', y: -s * mp.U(x, clamp(2 - a, 0, 1)) * half(x) }; },
+      // The rounded tip of a closed chape can't be laid flat.
+      flatTo: fd.closesTip ? cap - m.z0 : f.x1,
+    };
+  }
+
+  /* A line of [x, v], cut where it runs past the fitting's ends or round the back seam. */
+  function trim(m, f, pts, closed) {
+    const room = ([x, v]) => { const a = Math.min(2, Math.abs(v)); return Math.min(x - m.fitEdge(f, 'top', a), m.fitEdge(f, 'bottom', a) - x); };
+    const ok = pts.map((p) => room(p) >= -1e-6);
+    if (ok.every(Boolean)) return { cut: false, lines: [{ closed, pts }] };
+    const src = closed ? pts.concat([pts[0]]) : pts, good = closed ? ok.concat([ok[0]]) : ok;
+    const meet = (a, b) => { let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { const t = (lo + hi) / 2; if (room([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]) >= 0) lo = t; else hi = t; } return [a[0] + lo * (b[0] - a[0]), a[1] + lo * (b[1] - a[1])]; };
+    const lines = [];
+    let run = null;
+    src.forEach((p, i) => {
+      if (good[i]) { if (!run) run = i ? [meet(p, src[i - 1])] : []; run.push(p); }
+      else if (run) { run.push(meet(src[i - 1], p)); lines.push(run); run = null; }
+    });
+    if (run) lines.push(run);
+    // A closed line that starts inside: its last part runs on into its first.
+    if (closed && lines.length > 1 && good[0]) { const last = lines.pop(); lines[0] = last.concat(lines[0].slice(1)); }
+    return { cut: true, lines: lines.filter((l) => l.length > 1).map((l) => ({ closed: false, pts: l })) };
+  }
+  // Split where a line runs over the back seam, |v| = 2, and carry on from the other side.
+  function wrapSeam(pts, closed) {
+    const src = closed ? pts.concat([pts[0]]) : pts, turn = (v) => Math.floor((v + 2) / 4);
+    const t0 = turn(src[0][1]);
+    if (src.every((p) => turn(p[1]) === t0)) return { over: false, lines: [{ closed, pts: pts.map(([x, v]) => [x, v - 4 * t0]) }] };
+    const lines = [];
+    let run = [[src[0][0], src[0][1] - 4 * t0]];
+    for (let i = 1; i < src.length; i++) {
+      const a = src[i - 1], b = src[i], ta = turn(a[1]), tb = turn(b[1]);
+      if (ta !== tb) {
+        const e = 4 * Math.max(ta, tb) - 2, t = (e - a[1]) / (b[1] - a[1]), x = a[0] + t * (b[0] - a[0]);
+        run.push([x, e - 4 * ta]); lines.push(run); run = [[x, e - 4 * tb]];
+      }
+      run.push([b[0], b[1] - 4 * tb]);
+    }
+    lines.push(run);
+    return { over: true, lines: lines.filter((l) => l.length > 1).map((l) => ({ closed: false, pts: l })) };
+  }
+
+  /* How often a repeating motif goes round, or along len mm: the whole number that keeps its shape best. */
+  const tileCount = (el, len) => Math.max(1, Math.round(len / Math.max(0.5, el.tile.w * num(el.scale, 1))));
+
+  /* A piece of art on a fitting as [x, v] lines, before it is trimmed. x is measured from the fitting's mouth end. */
+  function placed(m, f, el, S) {
+    if (el.run) {
+      const xc = f.x0 + num(el.x), P = S.round(clamp(xc, f.x0, Math.min(f.x1, S.flatTo))), out = [];
+      if (el.tile) {
+        // Motifs made to repeat join up all the way round, stretched or squeezed a little so they meet.
+        const n = tileCount(el, P), s = num(el.scale, 1), mx = el.mirror ? -1 : 1, bb = A.bboxOf(A.localPaths(el)), cy = bb.y + bb.h / 2;
+        const step = Math.max(0.05, 0.5 / s), base = A.localPaths(el).map((p) => { const d = A.densify(p.pts, p.closed, step); if (p.closed) d.pop(); return { closed: p.closed, pts: d }; });
+        for (let k = 0; k < n; k++) base.forEach((p) => out.push({ closed: p.closed, pts: p.pts.map(([lx, ly]) => [xc - (ly - cy) * s, mx * (-2 + (4 * (k + (lx - el.tile.x0) / el.tile.w)) / n)]) }));
+        return out;
+      }
+      const n = Math.max(1, Math.round(num(el.n, 3)));
+      const base = A.elementPaths(Object.assign({}, el, { x: 0, y: 0, along: false })).map((p) => { const d = A.densify(p.pts, p.closed, 0.5); if (p.closed) d.pop(); return { closed: p.closed, pts: d }; });
+      for (let k = 0; k < n; k++) base.forEach((p) => out.push({ closed: p.closed, pts: p.pts.map(([x, y]) => [xc + x, ((y + num(el.y)) * 4) / P + (4 * k) / n]) }));
+      return out;
+    }
+    const face = el.face === 'back' ? 'back' : 'front';
+    return A.elementPaths(Object.assign({}, el, { along: false })).map((p) => {
+      const d = A.densify(p.pts, p.closed, 0.5); if (p.closed) d.pop();
+      return { closed: p.closed, front: d.map(([x, y]) => [f.x0 + x, y]), face };
+    });
+  }
+
+  /* The engraved lines round a shaped or straight end, d mm in from it. */
+  function endLine(m, f, S, end, d) {
+    const xe = end === 'top' ? f.x0 : f.x1, q = S.round(xe) / 4;
+    const base = Array.from({ length: 321 }, (_, i) => { const y = -2 * q + (4 * q * i) / 320; return [m.fitEdge(f, end, Math.abs(y) / q), y]; });
+    return { q, pts: A.offsetLine(base, d, end === 'top' ? 1 : -1) };
+  }
+
+  /* Everything engraved or cut in a fitting: { lines: [{ closed, pts: [[x, v]], work, el, part }], S, report } */
+  function metalArt(m, f) {
+    const it = itemOf(m, f), S = surface(m, f), R = rimOf(it), lines = [];
+    const report = { end: new Set(), off: new Set(), seam: new Set(), tip: new Set(), inner: new Set() };
+    if (f.leather) return { lines, S, report };
+    A.useFonts(m.p.design || {});
+    if (R.on) {
+      const inset = Math.max(0.3, num(R.inset, 2)), gap = Math.max(0, num(R.gap, 3));
+      ['top', 'bottom'].forEach((end) => {
+        if (end === 'bottom' && S.fd.closesTip) return;
+        const add = (L) => lines.push({ closed: L.closed || false, pts: L.pts.map(([x, y]) => [x, clamp(y / L.q, -2, 2)]), work: 'engrave', el: null, part: 'rim' });
+        [inset].concat(R.second && gap ? [inset + gap] : []).forEach((d) => add(endLine(m, f, S, end, d)));
+        if (R.second && gap && R.fill !== 'none') { const mid = endLine(m, f, S, end, inset + gap / 2); O.strip(mid.pts, gap, R.fill, true).forEach((l) => add({ q: mid.q, closed: l.closed, pts: l.pts })); }
+      });
+    }
+    shown(it.art).forEach((el) => {
+      const pierce = el.work === 'pierce';
+      let paths = placed(m, f, el, S);
+      if (pierce) {
+        // Only the outside of a shape is cut: anything inside it falls out with the waste.
+        const flat = paths.map((p) => ({ closed: p.closed, pts: p.front || p.pts.map(([x, v]) => [x, v * 20]) }));
+        const keep = new Set(A.raisedLoops(flat).map((l) => l.i));
+        if (keep.size < paths.length) report.inner.add(el.id);
+        paths = paths.filter((_, i) => keep.has(i));
+      }
+      paths.forEach((p) => {
+        let pts = p.pts;
+        if (p.front) {
+          // Past the edge of the fitting, as seen from this side: that part can't be reached.
+          const vis = p.front.map(([x, y]) => x >= f.x0 - 1e-6 && x <= f.x1 + 1e-6 ? Math.abs(y) <= S.half(x) : true);
+          if (vis.some((v) => !v)) report.off.add(el.id);
+          // On the back, a line over the centre jumps from one side of the seam to the other: carry on counting instead.
+          let k = 0, last = null;
+          pts = p.front.map(([x, y]) => {
+            const v = S.toV(clamp(x, f.x0, f.x1), y, p.face);
+            if (last !== null && v - last > 2) k -= 4; else if (last !== null && v - last < -2) k += 4;
+            last = v;
+            return [x, v + k];
+          });
+        }
+        const W = wrapSeam(pts, p.closed);
+        if (W.over && !(el.run && el.tile)) report.seam.add(el.id);
+        W.lines.forEach((l) => {
+          const T = trim(m, f, l.pts, l.closed);
+          if (T.cut) report.end.add(el.id);
+          T.lines.forEach((q) => {
+            if (S.fd.closesTip && q.pts.some(([x]) => x > S.flatTo)) report.tip.add(el.id);
+            lines.push({ closed: q.closed, pts: q.pts, work: pierce ? 'pierce' : 'engrave', el, part: 'art' });
+          });
+        });
+      });
+    });
+    return { lines, S, report };
+  }
+
+  // Each line in one view, split where it goes round the edge out of sight.
+  function viewLines(art, face) {
+    const out = [], { S } = art;
+    art.lines.forEach((l) => {
+      const src = l.closed ? l.pts.concat([l.pts[0]]) : l.pts, seen = src.map(([, v]) => (face === 'back' ? Math.abs(v) >= 1 : Math.abs(v) <= 1));
+      const put = ([x, v]) => { const y = S.toView(x, v, face === 'back').y; return [x, y]; };
+      if (l.closed && seen.every(Boolean)) { out.push(Object.assign({}, l, { pts: l.pts.map(put) })); return; }
+      const edge = (a, b) => { const v = a[1] + b[1] < 0 ? -1 : 1, t = (v - a[1]) / ((b[1] - a[1]) || 1); return [a[0] + t * (b[0] - a[0]), v]; };
+      const flat = ([x, v]) => [x, (face === 'back' ? -1 : 1) * Math.sign(v) * S.half(x)];
+      let run = null;
+      src.forEach((p, i) => {
+        if (seen[i]) { if (!run) run = i ? [flat(edge(src[i - 1], p))] : []; run.push(put(p)); }
+        else if (run) { run.push(flat(edge(src[i - 1], p))); if (run.length > 1) out.push(Object.assign({}, l, { closed: false, pts: run })); run = null; }
+      });
+      if (run && run.length > 1) out.push(Object.assign({}, l, { closed: false, pts: run }));
+    });
+    return out;
+  }
+  const hasBack = (art) => art.lines.some((l) => l.part === 'art' && l.pts.some(([, v]) => Math.abs(v) > 1.02));
+
+  /* ---------- drawing it ---------- */
+  const grab = (d, pts, id, sel) => {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), pad = 1.5, box = [[Math.min(...xs) - pad, Math.min(...ys) - pad], [Math.max(...xs) + pad, Math.min(...ys) - pad], [Math.max(...xs) + pad, Math.max(...ys) + pad], [Math.min(...xs) - pad, Math.max(...ys) + pad]];
+    d.items.push({ type: 'poly', pts: box, closed: true, layer: 'view', fill: 'rgba(0,0,0,0)', stroke: sel ? '#c0392b' : 'none', dash: sel ? [2, 1.5] : undefined, data: id });
+  };
+  /* On the jeweller's front view: P maps [x, y] onto the sheet. Cut-through shapes are red, as they are cut. */
+  function onSpec(d, m, f, P, face, o = {}) {
+    const art = o.art || metalArt(m, f), by = new Map();
+    viewLines(art, face).forEach((l) => {
+      const pts = l.pts.map(P), id = l.el && l.el.id, sel = id && id === o.sel;
+      d.items.push({ type: 'poly', pts, closed: l.closed, layer: l.work === 'pierce' ? 'cut' : 'art', stroke: sel ? '#c0392b' : undefined, w: sel ? 1.6 : undefined, data: id || undefined });
+      if (id) (by.get(id) || by.set(id, []).get(id)).push(...pts);
+    });
+    by.forEach((pts, id) => grab(d, pts, id, id === o.sel));
+    return art;
+  }
+  /* On a flat drawing across(x) mm wide; Q maps [x, y across from the front centre]. */
+  function onFlat(d, m, f, across, Q, art = metalArt(m, f)) {
+    art.lines.forEach((l) => {
+      // The rounded tip can't be laid flat, so nothing is drawn there.
+      const ok = l.pts.every(([x]) => x <= art.S.flatTo + 1e-6);
+      const parts = ok ? [l] : trimTo(l, art.S.flatTo);
+      parts.forEach((q) => d.poly(q.pts.map(([x, v]) => Q(x, (v * across(x)) / 4)), { layer: l.work === 'pierce' ? 'cut' : 'art', closed: q.closed }));
+    });
+  }
+  function trimTo(l, x1) {
+    const src = l.closed ? l.pts.concat([l.pts[0]]) : l.pts, out = [];
+    let run = [];
+    src.forEach((p) => { if (p[0] <= x1) run.push(p); else { if (run.length > 1) out.push(run); run = []; } });
+    if (run.length > 1) out.push(run);
+    return out.map((pts) => ({ closed: false, pts }));
+  }
+  /* On the Design tab's views, the client proof and the design sheet: engraved lines on the metal's own colour. */
+  function onFront(d, m, face, layer, through) {
+    m.fittings.forEach((f) => {
+      if (!has(m, f)) return;
+      viewLines(metalArt(m, f), face).forEach((l) => d.poly(l.pts, l.work === 'pierce' && l.closed ? { layer, closed: true, fill: through, stroke: '#5b4317', w: 0.9 } : { layer, closed: l.closed, stroke: '#6b4c14', w: 1 }));
+    });
+  }
+
+  /* A template to wrap round the finished fitting: the outside of the metal laid flat, for engraving after forming. */
+  function template(m, f) {
+    const d = new D.Drawing(), art = metalArt(m, f), S = art.S, x1 = S.flatTo;
+    const half = (x) => S.round(x) / 2, Q = (x, y) => [y, x - f.x0];
+    const N = Math.max(2, Math.ceil((x1 - f.x0) / 2)), endX = (end, y, x) => (end === 'bottom' && S.fd.closesTip ? x1 : m.fitEdge(f, end, Math.min(2, (4 * Math.abs(y)) / S.round(x))));
+    const across = (x) => Array.from({ length: 161 }, (_, i) => -half(x) + (2 * half(x) * i) / 160);
+    const xa = endX('top', half(f.x0), f.x0), xb = endX('bottom', half(x1), x1);
+    const side = Array.from({ length: N + 1 }, (_, i) => f.x0 + ((x1 - f.x0) * i) / N).filter((x) => x > xa + 1e-6 && x < xb - 1e-6);
+    d.poly(across(f.x0).map((y) => Q(endX('top', y, f.x0), y)).concat(side.map((x) => Q(x, half(x))), across(x1).reverse().map((y) => Q(endX('bottom', y, x1), y)), side.slice().reverse().map((x) => Q(x, -half(x)))), { layer: 'mark', closed: true });
+    onFlat(d, m, f, S.round, Q, art);
+    d.line(0, -4, 0, x1 - f.x0 + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
+    [-1, 1].forEach((sg) => d.poly(side.map((x) => Q(x, (sg * half(x)) / 2)), { layer: 'mark', dash: [2, 1.5] }));
+    const lx = -half(f.x0);
+    d.text(lx, -16, `${f.name}: engraving template, full size`, { size: 4, bold: true });
+    d.text(lx, -10.5, 'Cut it out and wrap it round the finished fitting, its edges meeting at the back seam.', { size: 2.5 });
+    d.text(lx, -6.5, `Magenta is engraved${art.lines.some((l) => l.work === 'pierce') ? '; red is cut right through' : ''}. Dashed lines = scabbard edges.`, { size: 2.5 });
+    if (S.fd.closesTip) d.text(lx, x1 - f.x0 + 8, 'Stops where the tip begins to round over. Follow the front view from there.', { size: 2.5 });
+    return d;
+  }
+
+  /* What is done to a fitting, in words, for the jeweller, the job sheet and the client proof. */
+  function describe(m, f, plain) {
+    const it = itemOf(m, f), R = rimOf(it), S = surface(m, f), out = [];
+    if (R.on) {
+      const ends = S.fd.closesTip ? 'its top end' : 'both ends';
+      const fill = R.second && R.fill !== 'none' && O.FILLS[R.fill] ? ` with ${O.FILLS[R.fill].label.toLowerCase()} between them` : '';
+      out.push(`${R.second ? 'two engraved lines' : 'an engraved line'} round ${ends}${fill}${plain ? '' : ` (${mm(num(R.inset, 2))} in${R.second ? `, ${mm(num(R.gap, 3))} apart` : ''})`}`);
+    }
+    shown(it.art).forEach((el) => {
+      const work = el.work === 'pierce' ? 'cut right through' : 'engraved', what = el.kind === 'text' ? `"${String(el.text || '').replace(/\s*\n\s*/g, ' / ')}"` : el.name;
+      const where = el.run ? (el.tile ? 'all the way round' : `${Math.max(1, Math.round(num(el.n, 3)))} times round`) : `on the ${el.face === 'back' ? 'back' : 'front'}`;
+      out.push(`${what}, ${work} ${where}`);
+    });
+    return out;
+  }
+
+  /* Put new art in the middle of a fitting, at a size that leaves plain metal round it. */
+  function fitTo(m, f, el) {
+    const S = surface(m, f), R = rimWidth(rimOf(itemOf(m, f)));
+    const a = f.r0 + R, b = Math.min(f.r1, S.flatTo) - (S.fd.closesTip ? 0 : R), len = Math.max(4, b - a), mid = (a + b) / 2;
+    delete el.along; delete el.len; delete el.fill; delete el.shrink; delete el.repeat;
+    el.work = el.work || 'engrave'; el.x = Math.round((mid - f.x0) * 10) / 10; el.y = 0; el.face = 'front';
+    const bb = A.shapeBox(el.tile ? Object.assign({}, el, { rot: 0 }) : el);
+    if (el.tile) { el.run = true; el.rot = 0; el.scale = Math.min(0.72 * len, 14) / Math.max(1, bb.h); return el; }
+    const h = 2 * S.half(mid);
+    el.scale = Math.min((0.8 * len) / Math.max(1, bb.w), (0.62 * h) / Math.max(1, bb.h));
+    if (el.kind === 'text') el.scale = Math.min(el.scale, 0.8);
+    return centre(el, bb);
+  }
+  // Some shapes aren't drawn about their own middle, so put the middle of the outline where the art should sit.
+  const tenth = (v) => Math.round(v * 10) / 10 || 0;
+  function centre(el, bb) {
+    el.x = tenth(el.x - (bb.x + bb.w / 2) * el.scale);
+    el.y = tenth(el.y - (bb.y + bb.h / 2) * el.scale);
+    return el;
+  }
+
+  /* ---------- the belt ---------- */
+  const beltShown = (b) => shown(b.art);
+  const borderOf = (b) => Object.assign({ on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' }, b.border);
+  const borderOnPiece = (b, kind) => { const B = borderOf(b); return B.on && (B.where === 'all' || (B.where === 'belt') === (kind === 'belt')); };
+  const beltHas = (b, kind) => borderOnPiece(b, kind) || beltShown(b).some((el) => (el.on || 'belt') === kind);
+  /* Tooling on one flat piece. R: { x0, x1, w, mid, open }: tooled from x0 to x1 along it, w mm wide, art measured from
+   * mid; open when it runs on past both ends, as the belt does. Lines are [x, y], y from the piece's own top edge. */
+  function beltPiece(b, kind, R) {
+    const lines = [], out = new Set(), B = borderOf(b);
+    if (borderOnPiece(b, kind)) {
+      const inset = Math.max(0.5, num(B.inset, 4)), gap = Math.max(0, num(B.gap, 4));
+      const ring = (d) => (R.open ? null : [[R.x0 + d, d], [R.x1 - d, d], [R.x1 - d, R.w - d], [R.x0 + d, R.w - d]]);
+      const add = (d) => {
+        if (R.w - 2 * d < 0.5 || (!R.open && R.x1 - R.x0 - 2 * d < 0.5)) return;
+        if (R.open) [d, R.w - d].forEach((y) => lines.push({ closed: false, pts: [[R.x0, y], [R.x1, y]], part: 'border' }));
+        else lines.push({ closed: true, pts: ring(d), part: 'border' });
+      };
+      add(inset);
+      if (B.second && gap) {
+        add(inset + gap);
+        const d = inset + gap / 2;
+        if (B.fill !== 'none' && R.w - 2 * (inset + gap) >= 0.5) {
+          if (R.open) [d, R.w - d].forEach((y) => O.strip([[R.x0, y], [R.x1, y]], gap, B.fill, true).forEach((l) => lines.push({ closed: l.closed, pts: l.pts, part: 'border' })));
+          else O.strip(ring(d), gap, B.fill).forEach((l) => lines.push({ closed: l.closed, pts: l.pts, part: 'border' }));
+        }
+      }
+    }
+    beltShown(b).filter((el) => (el.on || 'belt') === kind).forEach((el) => {
+      const len = R.x1 - R.x0, put = [];
+      if (el.run && el.tile) {
+        const n = tileCount(el, len), s = num(el.scale, 1), mx = el.mirror ? -1 : 1, base = A.localPaths(el), bb = A.bboxOf(base), cy = bb.y + bb.h / 2, xm = (R.x0 + R.x1) / 2;
+        for (let k = 0; k < n; k++) base.forEach((p) => put.push({ closed: p.closed, pts: p.pts.map(([lx, ly]) => [xm + mx * (R.x0 + (len * (k + (lx - el.tile.x0) / el.tile.w)) / n - xm), R.w / 2 + num(el.y) + (ly - cy) * s]) }));
+      } else {
+        const n = el.run ? Math.max(1, Math.round(num(el.n, 3))) : 1;
+        const base = A.elementPaths(Object.assign({}, el, { x: 0, y: 0, along: false }));
+        for (let k = 0; k < n; k++) { const cx = el.run ? R.x0 + (len * (k + 0.5)) / n + num(el.x) : R.mid + num(el.x); base.forEach((p) => put.push({ closed: p.closed, pts: p.pts.map(([x, y]) => [cx + x, R.w / 2 + num(el.y) + y]) })); }
+      }
+      const lo = R.open ? -Infinity : R.x0, hi = R.open ? Infinity : R.x1;
+      put.forEach((p) => {
+        if (p.pts.some(([x, y]) => y < BELT_EDGE - 0.5 || y > R.w - BELT_EDGE + 0.5 || (!el.tile && (x < lo || x > hi)))) out.add(el.id);
+        const inside = ([x, y]) => x >= R.x0 - 1e-6 && x <= R.x1 + 1e-6 && y >= 0 && y <= R.w;
+        if (p.pts.every(inside)) { lines.push({ closed: p.closed, pts: p.pts, el, part: 'art' }); return; }
+        let run = [];
+        A.densify(p.pts, p.closed, 0.4).concat([null]).forEach((q) => { if (q && inside(q)) run.push(q); else { if (run.length > 1) lines.push({ closed: false, pts: run, el, part: 'art' }); run = []; } });
+      });
+    });
+    return { lines, out };
+  }
+  /* The tooled region of each kind of piece in a suspension plan. */
+  function beltRegion(kind, P, it) {
+    if (kind === 'straps') return { x0: P.attach, x1: it.strapLen - P.attach, w: P.strapW, mid: P.attach + (it.hang + P.bW) / 2, open: false };
+    if (kind === 'bands') return it.laced ? { x0: 8, x1: it.bandLen - 8, w: P.bandW, mid: it.bandLen / 2, open: false } : { x0: 0, x1: it.bandLen - 15, w: P.bandW, mid: it.bandLen / 2, open: false };
+    // The stretch of belt over the scabbard.
+    const xs = P.style === 'wrap' ? P.items.flatMap((q) => q.slits.map(([x]) => x)) : P.items.map((q) => q.beltX);
+    const xa = Math.min(...xs) - 60, xb = Math.max(...xs) + 60;
+    return { x0: 0, x1: xb - xa, w: P.bW, mid: (xb - xa) / 2, open: true, xa };
+  }
+  /* Draw a piece's tooling with its top left corner at (dx, dy). */
+  function onBelt(d, b, kind, R, dx, dy, o = {}) {
+    const by = new Map(), T = beltPiece(b, kind, R);
+    T.lines.forEach((l) => {
+      const pts = l.pts.map(([x, y]) => [x + dx, y + dy]), id = l.el && l.el.id, sel = id && id === o.sel;
+      d.items.push({ type: 'poly', pts, closed: l.closed, layer: 'art', stroke: sel ? '#c0392b' : undefined, w: sel ? 1.6 : undefined, data: id || undefined });
+      if (id) (by.get(id) || by.set(id, []).get(id)).push(...pts);
+    });
+    by.forEach((pts, id) => grab(d, pts, id, id === o.sel));
+  }
+  /* The same tooling on the hang diagram, screen only: map takes [x, y] on the piece to the diagram, or null out of sight. */
+  function onHang(d, b, kind, R, map) {
+    beltPiece(b, kind, R).lines.forEach((l) => {
+      let run = [];
+      const src = A.densify(l.pts, l.closed, 2);
+      src.map(map).concat([null]).forEach((q) => { if (q) run.push(q); else { if (run.length > 1) d.poly(run, { layer: 'view', stroke: '#e9dcc4', w: 0.8 }); run = []; } });
+    });
+  }
+  function describeBelt(b, plain) {
+    const B = borderOf(b), out = [], strap = b.style !== 'wrap', kinds = strap ? ['belt', 'straps', 'bands'] : ['belt'];
+    if (B.on && (strap || B.where !== 'straps')) out.push(`${B.second ? 'double' : 'single'} border line on the ${strap ? BORDER_ON[B.where].toLowerCase().replace(' only', '') : 'belt'}${B.second && B.fill !== 'none' && O.FILLS[B.fill] ? `, with ${O.FILLS[B.fill].label.toLowerCase()} between` : ''}${plain ? '' : ` (${mm(num(B.inset, 4))} in)`}`);
+    beltShown(b).filter((el) => kinds.includes(el.on || 'belt')).forEach((el) => out.push(`${el.kind === 'text' ? `"${String(el.text || '').replace(/\s*\n\s*/g, ' / ')}"` : el.name} on the ${BELT_ON[el.on || 'belt'].toLowerCase()}${el.run ? ', repeated along' : ''}`));
+    return out;
+  }
+  // limit: the closest two cuts may be, so the art can be bevelled beside its border lines.
+  function fitBelt(P, el, b, limit = 1.5) {
+    const kind = el.on || 'belt', it = P.items[0], R = beltRegion(kind, P, it), B = borderOf(b);
+    const edge = borderOnPiece(b, kind) ? num(B.inset, 4) + (B.second ? num(B.gap, 4) : 0) + limit : BELT_EDGE;
+    delete el.along; delete el.len; delete el.fill; delete el.shrink; delete el.repeat;
+    const h = Math.max(3, R.w - 2 * edge), bb = A.shapeBox(Object.assign({}, el, { rot: el.tile ? 0 : num(el.rot) }));
+    el.on = kind; el.x = 0; el.y = 0; el.scale = (0.92 * h) / Math.max(1, bb.h);
+    if (el.tile) { el.run = true; el.rot = 0; } else { el.scale = Math.min(el.scale, (0.8 * (R.x1 - R.x0)) / Math.max(1, bb.w)); centre(el, bb); }
+    return el;
+  }
+
+  /* ---------- checks ---------- */
+  const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l, 0, 1) : 0; return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]); };
+  const gapOf = (A_, B_) => { let d = Infinity; const e = B_.closed ? B_.pts.length : B_.pts.length - 1; A_.pts.forEach((p) => { for (let i = 0; i < e; i++) { const a = B_.pts[i], b = B_.pts[(i + 1) % B_.pts.length]; if (Math.min(a[0], b[0]) - p[0] > d || p[0] - Math.max(a[0], b[0]) > d) continue; d = Math.min(d, seg(p, a, b)); } }); return d; };
+  function warnings(m) {
+    const w = [], b = m.p.belt || {};
+    const push = (level, text, fix) => w.push({ level, text, fix });
+    m.fittings.forEach((f) => {
+      if (!has(m, f)) return;
+      const it = itemOf(m, f), R = rimOf(it), art = metalArt(m, f), S = art.S, find = (id) => shown(it.art).find((e) => e.id === id), say = (set, fn) => set.forEach((id) => { const el = find(id); if (el) fn(el, { fit: id }); });
+      say(art.report.end, (el, fix) => push('warn', `${f.name}: "${el.name}" runs off the end of the metal, so that part is left off. Make it smaller or move it.`, fix));
+      say(art.report.off, (el, fix) => push('warn', `${f.name}: "${el.name}" is wider than the fitting seen from the ${el.face === 'back' ? 'back' : 'front'}. Make it smaller, or repeat it round the fitting.`, fix));
+      say(art.report.seam, (el, fix) => push('warn', `${f.name}: "${el.name}" crosses the solder seam down the back. ${el.run ? 'Repeat it an odd number of times round, or turn it round a little with Round from the front.' : 'Move it off the middle of the back.'}`, fix));
+      say(art.report.tip, (el, fix) => push('info', `${f.name}: "${el.name}" runs onto the rounded tip, which can't be laid flat. That part is only on the front view, so have it done after forming.`, fix));
+      say(art.report.inner, (el, fix) => push('info', `${f.name}: "${el.name}" is cut right through, so the lines inside its outline fall out with the waste.`, fix));
+      const flat = art.lines.map((l) => ({ l, closed: l.closed, pts: l.pts.map(([x, v]) => [x, (v * S.round(x)) / 4]) }));
+      // Holes need metal left round them.
+      const holes = flat.filter((q) => q.l.work === 'pierce');
+      shown(it.art).filter((el) => el.work === 'pierce').forEach((el) => {
+        const mine = holes.filter((q) => q.l.el === el), fix = { fit: el.id };
+        if (!mine.length) { push('warn', `${f.name}: "${el.name}" has no closed outline, so there is nothing to cut through. Set it to Engraved.`, fix); return; }
+        let least = Infinity;
+        mine.forEach((q) => {
+          flat.forEach((o) => { if (o !== q && (o.l.work === 'pierce' || o.l.part === 'rim')) least = Math.min(least, gapOf(q, o)); });
+          q.l.pts.forEach(([x, v]) => { const a = Math.abs(v); least = Math.min(least, x - m.fitEdge(f, 'top', a), S.fd.closesTip ? Infinity : m.fitEdge(f, 'bottom', a) - x); });
+        });
+        if (least < PIERCE_WEB) push('warn', `${f.name}: the metal left beside "${el.name}" is only ${mm(Math.max(0, least))} wide, too thin once the shape is cut through. Leave at least ${mm(PIERCE_WEB)}.`, fix);
+      });
+      if (R.on) {
+        const len = f.r1 - f.r0, need = rimWidth(R) * (S.fd.closesTip ? 1 : 2);
+        if (need > len - 1) push('warn', `${f.name}: the end lines take up ${mm(need)} of its ${mm(len)}, so they run into each other. Bring them closer to the ends, or use one line.`, 'fittings');
+        const nd = O.stripNeed(R.fill, CUT_GAP);
+        if (R.second && R.fill !== 'none' && num(R.gap, 3) < nd - 1e-9) push('warn', `${f.name}: the ${O.FILLS[R.fill].label.toLowerCase()} between its end lines is too fine to engrave in ${mm(num(R.gap, 3))}. Set the space between the lines to ${mm(nd)} or more.`, 'fittings');
+        const rims = flat.filter((q) => q.l.part === 'rim');
+        shown(it.art).filter((el) => el.work !== 'pierce').forEach((el) => {
+          const mine = flat.filter((q) => q.l.el === el);
+          const reach = Math.max(rimWidth(R) + 0.5, 0), hit = mine.some((q) => q.l.pts.some(([x, v]) => { const a = Math.abs(v); return x - m.fitEdge(f, 'top', a) < reach - 0.02 || (!S.fd.closesTip && m.fitEdge(f, 'bottom', a) - x < reach - 0.02); }));
+          if (hit && rims.length) push('warn', `${f.name}: "${el.name}" runs into its end lines. Make it a little smaller, or move it to the middle.`, { fit: el.id });
+        });
+      }
+      shown(it.art).forEach((el) => {
+        if (el.kind === 'text') { const cap = 10 * num(el.scale, 1); if (cap < 2) push('info', `${f.name}: the letters in "${el.name}" are only ${mm(cap)} high. Ask your jeweller whether they can engrave them that small.`, { fit: el.id }); return; }
+        const bb = A.shapeBox(el), s = Math.min(bb.w, bb.h) * num(el.scale, 1);
+        if (s < 4 && s > 0) push('info', `${f.name}: "${el.name}" is only ${mm(s)} across. Ask your jeweller whether they can work it that small.`, { fit: el.id });
+      });
+    });
+    if (b.on && root.SL) {
+      const P = root.SL.beltPlan(m, b), strap = P.style !== 'wrap', limit = num((m.p.design || {}).minGap, 1.5), B = borderOf(b);
+      const kinds = strap ? ['belt', 'straps', 'bands'] : ['belt'];
+      if (P.strapW === undefined) P.strapW = num(b.strapW, 20);
+      const seen = new Set();
+      kinds.forEach((kind) => {
+        if (!beltHas(b, kind)) return;
+        (kind === 'belt' ? [P.items[0]] : P.items).forEach((q) => {
+          const R = beltRegion(kind, P, q), T = beltPiece(b, kind, R), edge = borderOnPiece(b, kind) ? num(B.inset, 4) + (B.second ? num(B.gap, 4) : 0) : 0;
+          beltShown(b).filter((el) => (el.on || 'belt') === kind).forEach((el) => {
+            const fix = { belt: el.id }, once = (k, level, t) => { if (!seen.has(k + el.id)) { seen.add(k + el.id); push(level, t, fix); } };
+            const mine = T.lines.filter((l) => l.el === el);
+            if (T.out.has(el.id)) once('o', 'warn', `Suspension: "${el.name}" comes closer than ${mm(BELT_EDGE)} to the edge of the ${BELT_ON[kind].toLowerCase()}. Make it smaller or move it in.`);
+            else if (edge && mine.some((l) => l.pts.some(([, y]) => y < edge + limit - 0.02 || y > R.w - edge - limit + 0.02))) once('b', 'warn', `Suspension: "${el.name}" is under ${mm(limit)} from the border line on the ${BELT_ON[kind].toLowerCase()}, too close to bevel between them. Make it smaller.`);
+            // The straps loop round the belt, so they hide whatever is behind them. A repeat carries on past; one piece of art is spoiled.
+            if (kind === 'belt' && strap && !el.run && P.items.some((it) => mine.some((l) => l.pts.some(([x]) => Math.abs(x + R.xa - it.beltX) < P.strapW / 2)))) once('h', 'info', `Suspension: a strap covers part of "${el.name}" on the belt. Move it along, or make it small enough to sit between the straps.`);
+            if (kind === 'belt' && !strap) {
+              const near = P.items.some((it) => it.slits.some(([sx, sy]) => mine.some((l) => l.pts.some(([x, y]) => Math.abs(x + R.xa - sx) < 4 && Math.abs(y - P.bW - sy) < P.slitLen / 2 + 3))));
+              if (near && el.run) once('s', 'info', `Suspension: "${el.name}" runs across the lace slits, so the pattern is cut there. Cut the slits after tooling, or take the repeat off and place it clear of them.`);
+              else if (near) once('s', 'warn', `Suspension: "${el.name}" runs over a lace slit. Move it along the belt, or make it smaller.`);
+            }
+          });
+          if (borderOnPiece(b, kind) && R.w - 2 * edge < 2 && !seen.has('w' + kind)) { seen.add('w' + kind); push('warn', `Suspension: the border lines nearly fill the ${BELT_ON[kind].toLowerCase()}, which ${kind === 'belt' ? 'is' : 'are'} ${mm(R.w)} wide. Bring them closer to the edges, or use one line.`, 'belt.border.inset'); }
+        });
+      });
+      const nd = O.stripNeed(B.fill, limit);
+      if (B.on && B.second && B.fill !== 'none' && num(B.gap, 4) < nd - 1e-9 && kinds.some((k) => borderOnPiece(b, k))) push('warn', `Suspension: the ${O.FILLS[B.fill].label.toLowerCase()} border is too tight to bevel in a ${mm(num(B.gap, 4))} gap (your limit is ${mm(limit)}). Set the gap to ${mm(nd)} or more.`, 'belt.border.gap');
+    }
+    return w;
+  }
+
+  const E = { WORK, BELT_ON, BORDER_ON, RIM, rimOf, rimWidth, has, shown, surface, metalArt, viewLines, hasBack, onSpec, onFlat, onFront, template, describe, fitTo, tileCount,
+    borderOf, beltHas, beltPiece, beltRegion, onBelt, onHang, describeBelt, fitBelt, warnings };
+  if (typeof module !== 'undefined' && module.exports) module.exports = E;
+  root.SE = E;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -6619,7 +7145,7 @@ ${groups}
    * sideways shift between the bands. */
   const BELT_STYLES = { two: 'Two straps to two bands', one: 'One strap at the throat (frog style)', wrap: 'Belt laced across the scabbard' };
   function beltDefaults() {
-    return { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120 };
+    return { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120, art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' } };
   }
 
   const outerHalf = (m, x) => { const z = m.clampZ(x + m.z0); return m.ho(z) + num(m.p.leather.t) + num(m.p.leather.finish); };
@@ -6702,15 +7228,17 @@ ${groups}
       if (items[1].beltX - items[0].beltX < 30) warnings.push(`The straps are only ${f1(items[1].beltX - items[0].beltX)} mm apart on the belt. Lean the scabbard more or spread the bands.`);
     }
     if (num(b.angle) > 55) warnings.push('Over 55 degrees the scabbard rides almost flat: fine for horseback, awkward on foot.');
-    return { th, drop, items, spacing: items.length === 2 ? items[1].beltX - items[0].beltX : 0, bandW: band, attach: att, warnings, bW, bT, sT };
+    return { th, drop, items, spacing: items.length === 2 ? items[1].beltX - items[0].beltX : 0, bandW: band, attach: att, warnings, bW, bT, sT, strapW: num(b.strapW, 20) };
   }
 
   /* Hang diagram (screen only) above and the strap and band patterns, full size, below. */
   function beltDrawing(m, b, o = {}) {
     const d = new D.Drawing();
     const P = beltPlan(m, b);
-    const wrap = P.style === 'wrap';
+    const wrap = P.style === 'wrap', E = root.SE;
     const ts = 6;
+    // Tooling on the hang diagram: a stretch of belt lies as it is; a strap hangs with its band end down.
+    const hangBelt = () => { if (E && E.beltHas(b, 'belt')) { const R = E.beltRegion('belt', P, P.items[0]); E.onHang(d, b, 'belt', R, ([x, y]) => [x + R.xa, y - P.bW]); } };
     let y0 = 0;
     if (o.diagram !== false) {
       const { th, drop } = P;
@@ -6741,6 +7269,7 @@ ${groups}
       // Belt over the front of the scabbard, laces through it.
       if (wrap) {
         d.rect(minX, -P.bW, maxX - minX, P.bW, { layer: 'view', fill: 'rgba(107,74,46,0.88)', stroke: '#4a3220' });
+        hangBelt();
         P.items.forEach((it) => {
           const [p0, p1] = it.slits;
           d.poly([p0, p1], { layer: 'view', stroke: '#e9dcc4', w: 2.2 });
@@ -6753,15 +7282,17 @@ ${groups}
         y0 = d.bbox().y + d.bbox().h + 40;
       }
       // Bands and straps.
+      if (!wrap) hangBelt();
       if (!wrap) P.items.forEach((it) => {
         const s = [], r = [];
         for (let a = it.a - P.bandW / 2; a <= it.a + P.bandW / 2; a += 2) { const hw = it.half + 1.5; s.push(at(a, hw)); r.push(at(a, -hw)); }
         d.poly(s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#5a3a22', stroke: '#3a2414' });
         const sw = num(b.strapW, 20) / 2;
         d.rect(it.beltX - sw, -P.bW, 2 * sw, P.bW + it.hang, { layer: 'view', fill: 'rgba(90,58,34,0.85)', stroke: '#3a2414' });
+        if (E && E.beltHas(b, 'straps')) E.onHang(d, b, 'straps', E.beltRegion('straps', P, it), ([x, y]) => (x > P.attach + it.hang + P.bW ? null : [it.beltX + y - sw, P.attach + it.hang - x]));
         d.text(it.beltX + sw + 4, it.hang / 2, `${it.name}: ${f1(it.hang)} mm below the belt`, { size: ts, layer: 'view', fill: '#2a2a2a' });
       });
-      if (P.items.length === 2) {
+      if (!wrap && P.items.length === 2) {
         const yA = -P.bW - 10;
         d.line(P.items[0].beltX, yA, P.items[1].beltX, yA, { layer: 'view', stroke: '#2a2a2a' });
         d.text((P.items[0].beltX + P.items[1].beltX) / 2, yA - 3, `${f1(P.spacing)} mm apart on the belt`, { size: ts, anchor: 'middle', layer: 'view', fill: '#2a2a2a' });
@@ -6771,7 +7302,7 @@ ${groups}
         y0 = d.bbox().y + d.bbox().h + 40;
       }
     }
-    if (wrap) { wrapPattern(m, b, P, d, y0); return { d, plan: P }; }
+    if (wrap) { wrapPattern(m, b, P, d, y0, o); return { d, plan: P }; }
     // Patterns, full size: one band and one strap per suspension point.
     let x = 0;
     const W = num(b.strapW, 20), bw = P.bandW, ls = 4;
@@ -6779,6 +7310,7 @@ ${groups}
       let y = y0;
       // Band.
       d.rect(x, y, it.bandLen, bw, { layer: 'cut' });
+      if (E && E.beltHas(b, 'bands')) E.onBelt(d, b, 'bands', E.beltRegion('bands', P, it), x, y, { sel: o.sel });
       if (it.laced) {
         const nh = Math.max(2, Math.floor((bw - 8) / Math.max(3, num(b.lacePitch, 6))) + 1);
         for (let k = 0; k < nh; k++) {
@@ -6795,6 +7327,7 @@ ${groups}
       // Strap, with fold and stitch marks.
       const L = it.strapLen;
       d.rect(x, y, L, W, { layer: 'cut' });
+      if (E && E.beltHas(b, 'straps')) E.onBelt(d, b, 'straps', E.beltRegion('straps', P, it), x, y, { sel: o.sel });
       const marks = [[P.attach, 'band edge'], [P.attach + it.hang, 'belt bottom edge'], [P.attach + it.hang + P.bW, 'fold over the belt'], [P.attach + it.hang + P.bW + P.bT + 2 * P.sT, 'fold'], [L - P.attach, 'end of loop: stitch the end down']];
       marks.forEach(([mx, label]) => {
         d.line(x + mx, y, x + mx, y + W, { layer: 'mark', dash: [3, 2] });
@@ -6806,17 +7339,27 @@ ${groups}
       d.text(x, y - 3, `${it.name}: ${f1(L)} x ${f1(W)} mm (hangs ${f1(it.hang)} mm)`, { size: ls, layer: 'mark' });
       x += Math.max(it.bandLen, L) + 30;
     });
+    // The belt itself, only when it is tooled: the stretch over the scabbard, for its pattern to run on from.
+    if (E && E.beltHas(b, 'belt')) {
+      const R = E.beltRegion('belt', P, P.items[0]), y = y0 + bw + 16 + W + 34;
+      d.rect(0, y, R.x1, P.bW, { layer: 'guide' });
+      E.onBelt(d, b, 'belt', R, 0, y, { sel: o.sel });
+      P.items.forEach((it) => [-1, 1].forEach((sg) => { const sx = it.beltX - R.xa + (sg * W) / 2; d.line(sx, y, sx, y + P.bW, { layer: 'mark', dash: [3, 2] }); }));
+      P.items.forEach((it) => d.text(it.beltX - R.xa, y + P.bW + 5, `${it.name.toLowerCase()} loops over here`, { size: 2.5, anchor: 'middle', layer: 'guide' }));
+      d.text(0, y - 4, `Belt, outside face: ${f1(R.x1)} mm of it over the scabbard, ${f1(P.bW)} mm wide. Bottom edge of the belt at the bottom; carry the pattern on both ways.`, { size: ls, layer: 'mark' });
+    }
     return { d, plan: P };
   }
 
   /* The stretch of belt that crosses the scabbard, full size, with the lace slits to cut.
    * Belt coordinates: x along the belt, y = 0 its top edge, y = beltW its bottom edge. */
-  function wrapPattern(m, b, P, d, y0) {
+  function wrapPattern(m, b, P, d, y0, o = {}) {
     const bW = P.bW, u = [Math.sin(P.th), Math.cos(P.th)];
     const loc = ([x, y]) => [x, y + bW + y0];
     const xs = P.items.flatMap((it) => it.slits.map(([x]) => x));
     const xa = Math.min(...xs) - 60, xb = Math.max(...xs) + 60;
     d.rect(xa, y0, xb - xa, bW, { layer: 'guide' });
+    if (root.SE && root.SE.beltHas(b, 'belt')) root.SE.onBelt(d, b, 'belt', root.SE.beltRegion('belt', P, P.items[0]), xa, y0, { sel: o.sel });
     d.text(xa, y0 - 4, `Belt, outside face: cut ${P.items.length * 2} slits ${f1(P.slitLen)} mm long. Bottom edge of the belt at the bottom.`, { size: 4, layer: 'mark' });
     // The scabbard's edges where it passes under the belt.
     [-1, 1].forEach((sg) => {
@@ -7000,7 +7543,7 @@ ${groups}
       head('Fittings (jeweller)');
       m.fittings.forEach((f) => {
         const fd = m.fittingData(f);
-        kv([[f.name, `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth, ${f2(f.t)} mm metal. Inside at the top ${f2(fd.top.inW)} x ${f2(fd.top.inT)} mm${fd.closesTip ? ', closes the tip' : `, at the bottom ${f2(fd.bottom.inW)} x ${f2(fd.bottom.inT)} mm`}.`]], 1);
+        kv([[f.name, `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth, ${f2(f.t)} mm metal. Inside at the top ${f2(fd.top.inW)} x ${f2(fd.top.inT)} mm${fd.closesTip ? ', closes the tip' : `, at the bottom ${f2(fd.bottom.inW)} x ${f2(fd.bottom.inT)} mm`}.${root.SE && root.SE.has(m, f) ? ` Decoration: ${root.SE.describe(m, f, true).join('; ')}.` : ''}`]], 1);
       });
     }
     if ((m.pieces || []).length) {
@@ -7034,6 +7577,8 @@ ${groups}
     if (m.laminate && m.combo && m.combo.sheets) mats.push(['Core sheets', `spacer stack ${m.combo.sheets.join(' + ')} mm plus ${f1(num(p.core.faceT))} mm faces`]);
     if (o.beltPlan && o.beltPlan.style === 'wrap') mats.push(['Laces', `${o.beltPlan.items.length} of ${f1(o.beltPlan.laceW)} mm lace: ${o.beltPlan.items.map((it) => `${f1(it.laceLen)} mm`).join(', ')}`]);
     else if (o.beltPlan) o.beltPlan.items.forEach((it) => mats.push([it.name, `strap ${f1(it.strapLen)} x ${f1(num(p.belt.strapW))} mm, band ${f1(it.bandLen)} x ${f1(o.beltPlan.bandW)} mm`]));
+    const beltArt = root.SE && p.belt.on ? root.SE.describeBelt(p.belt) : [];
+    if (o.beltPlan && beltArt.length) mats.push(['Belt tooling', `${beltArt.join('; ')}`]);
     const cords = (s.risers || []).filter((r) => r.kind === 'cord');
     if (cords.length) mats.push(['Riser cord', `about ${f1(cords.reduce((t, r) => t + r.len + 20, 0))} mm in all (${cords.length} risers, with 20 mm spare each)`]);
     kv(mats, 1);
@@ -7121,6 +7666,7 @@ ${groups}
   /* ---------- what the customer sees, part by part ---------- */
   const PARTS = { size: 'the size', leather: 'the leather colour', design: 'the design', words: 'the lettering', colours: 'the colours', fittings: 'the fittings', risers: 'the raised lines', belt: 'the suspension' };
   const shownArt = (p) => p.design.art.filter((a) => !a.hidden && !(a.kind === 'image' && a.ref));
+  const shownFit = (o) => (o.art || []).filter((a) => a && !a.hidden && a.kind !== 'image');
   function proofKey(m, p) {
     const ds = p.design, art = shownArt(p), s = m.summary;
     const without = (o, ...ks) => { const c = Object.assign({}, o); ks.forEach((k) => delete c[k]); return c; };
@@ -7135,9 +7681,15 @@ ${groups}
       design: hash([ds.border.on ? (ds.border.fill && ds.border.fill !== 'none' ? without(ds.border, 'tooled') : without(ds.border, 'tooled', 'fill')) : 0, ds.border.on ? ds.dividers : 0, ds.bg && ds.bg.on ? without(ds.bg, 'tooled') : 0, art.map(el)].concat(ds.lattice && ds.lattice.on ? [without(ds.lattice, 'tooled')] : [])),
       words: hash(art.filter((a) => a.kind === 'text').map((a) => a.text)),
       colours: hash(fills),
-      fittings: hash(p.fittings.items),
+      // A fitting's engraving counts only once it has some, so proofs from before there was any still match.
+      fittings: hash(p.fittings.items.map((it) => {
+        const c = without(it, 'art', 'rim'), on = it.material !== 'leather', fa = on ? shownFit(it) : [];
+        if (fa.length) c.art = fa.map((a) => without(a, 'name', 'src'));
+        if (on && it.rim && it.rim.on) c.rim = it.rim;
+        return c;
+      })),
       risers: hash((p.risers || {}).items || []),
-      belt: hash(p.belt.on ? without(p.belt, 'lacePitch', 'tie', 'slitGap') : 0),
+      belt: hash(p.belt.on ? Object.assign(without(p.belt, 'lacePitch', 'tie', 'slitGap', 'art', 'border'), shownFit(p.belt).length ? { art: shownFit(p.belt).map((a) => without(a, 'name', 'src')) } : {}, p.belt.border && p.belt.border.on ? { border: p.belt.border } : {}) : 0),
     };
   }
   // The parts that differ. A finished size within 2 mm in length and 1 mm across is the same scabbard to a customer.
@@ -7177,7 +7729,7 @@ ${groups}
     out.push(['Sword', p.sword.name || '-']);
     out.push(['Scabbard', `${Math.round(m.coreLen)} mm from mouth to tip, ${mm(s.mouthFinished[0])} wide and ${mm(s.mouthFinished[1])} thick at the mouth`]);
     out.push(['Leather', (A.LEATHER[ds.color] || A.LEATHER.tan).label]);
-    m.fittings.forEach((f) => out.push([f.name, `Metal, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
+    m.fittings.forEach((f) => out.push([f.name, `Metal, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}${root.SE && root.SE.has(m, f) ? `, with ${root.SE.describe(m, f, true).join('; ')}` : ''}`]));
     (m.pieces || []).forEach((f) => out.push([f.name, `Leather, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
     if ((m.risers || []).length) out.push(['Raised lines', `${m.risers.length} round the scabbard, ${list(m.risers.map((r) => String(Math.round(r.at))))} mm from the mouth`]);
     const n = A.panels(m, ds).length;
@@ -7189,7 +7741,7 @@ ${groups}
     if (other.length) out.push(['Design', other.map((a) => { const b = A.bboxOf(A.elementPaths(a, m)); return `${a.name}, ${Math.round(b.w)} x ${Math.round(b.h)} mm, ${faceOf(a)}`; }).join('; ')]);
     const up = m.relief ? m.relief.items.filter((q) => q.fillers.length) : [];
     if (up.length) out.push(['Raised', `${list(up.map((q) => q.name))}: ${up.length > 1 ? 'stand' : 'stands'} proud of the leather by ${list([...new Set(up.map((q) => mm(q.h)))])}`]);
-    if (p.belt.on) out.push(['Suspension', `${L.BELT_STYLES[p.belt.style] || L.BELT_STYLES.two}, for a ${mm(num(p.belt.beltW, 40))} belt`]);
+    if (p.belt.on) out.push(['Suspension', `${L.BELT_STYLES[p.belt.style] || L.BELT_STYLES.two}, for a ${mm(num(p.belt.beltW, 40))} belt${root.SE && root.SE.describeBelt(p.belt, true).length ? `, with ${root.SE.describeBelt(p.belt, true).join('; ')}` : ''}`]);
     if (art.some((a) => a.kind === 'image')) out.push(['Pictures', 'Shown as supplied. Engraved in the leather they come out in one dark shade.']);
     return out;
   }
@@ -8424,6 +8976,11 @@ ${groups}
     capFan(mouth, 0, m.n, N, s0.W, s0.T, -1);
 
     const metal = new Mesh(), piece = new Mesh();
+    // An engraved fitting takes its own part of the metal texture: v runs round it as in engrave.js, back seam to back seam.
+    const slotUV = (f) => {
+      const s = texInfo.metal && texInfo.metal.slots.get(f.i);
+      return s ? (x, v) => [s.u0 + ((x - f.x0) / f.len) * (s.u1 - s.u0), (v + 2) / 4] : null;
+    };
     m.fittings.forEach((f) => {
       const extra = (f.under ? t : 0) + m.fitClear + f.t;
       if (f.topShaped || f.botShaped) { shaped(metal, f, extra); return; }
@@ -8431,7 +8988,11 @@ ${groups}
       const fx = X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L) && (!tipClose || x <= last));
       if (fx.length < 2) return;
       const sec = (x) => { const W = 2 * (m.ho(zc(x)) + extra); return { W, T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * extra, W) }; };
-      sweep(metal, fx, m.n, N, sec, null);
+      const uv = slotUV(f);
+      sweep(metal, fx, m.n, N, sec, uv ? (x, sx, sy, i, n) => {
+        const a = mp.F(x, Math.min(1, Math.abs(sx) / Math.max(0.01, sec(x).W / 2))), s = sx < 0 ? -1 : 1;
+        return uv(x, i === 0 ? -2 : i === n ? 2 : sy <= 0 ? s * a : s * (2 - a));
+      } : null);
       const a = sec(f.x0), la = leatherSec(f.x0);
       capFan(metal, f.x0, m.n, N, a.W, a.T, -1, la);
       if (tipClose) {
@@ -8465,7 +9026,7 @@ ${groups}
       const v = cum.map((c) => (2 * Math.abs(c - front)) / (P / 2));
       const sI = v.map((vi) => m.fitEdge(f, 'top', vi));
       const eI = v.map((vi) => (f.botShaped && !tipClose ? m.fitEdge(f, 'bottom', vi) - (f.x1 - xEnd) : xEnd));
-      const span = xEnd - f.x0;
+      const span = xEnd - f.x0, uv = f.leather ? null : slotUV(f);
       const at = (i, k) => sI[i] + ((B[k] - f.x0) / span) * (eI[i] - sI[i]);
       const point = (x, i, secFn) => { const q = secFn(x); return ring(m.n, q.W, q.T, N)[i]; };
       let prev = null;
@@ -8474,7 +9035,7 @@ ${groups}
         for (let i = 0; i <= N; i++) {
           const x = at(i, k), pt = point(x, i, sec);
           const pr = ring(m.n, sec(x).W, sec(x).T, N), nn = ringNormals(pr)[i];
-          row.push(piece.v([x, -pt[0], -pt[1]], [0, -nn[0], -nn[1]]));
+          row.push(piece.v([x, -pt[0], -pt[1]], [0, -nn[0], -nn[1]], uv ? uv(x, i <= N / 2 ? -v[i] : v[i]) : null));
         }
         if (prev) for (let i = 0; i < N; i++) piece.idx.push(prev[i], row[i], prev[i + 1], prev[i + 1], row[i], row[i + 1]);
         prev = row;
@@ -8492,7 +9053,9 @@ ${groups}
       lip(0, -1);
       if (tipClose) {
         const tip = piece.v([L + extra, 0, 0], [1, 0, 0]);
-        for (let i = 0; i < N; i++) piece.idx.push(prev[i], tip, prev[i + 1]);
+        // Its own ring of points, so the engraving isn't dragged out to the tip.
+        const end = prev.map((q) => piece.v(piece.pos.slice(3 * q, 3 * q + 3), piece.nor.slice(3 * q, 3 * q + 3)));
+        for (let i = 0; i < N; i++) piece.idx.push(end[i], tip, end[i + 1]);
       } else lip(B.length - 1, 1);
     }
   }
@@ -8564,9 +9127,9 @@ void main() {
     const U = { mvp: loc('uMVP'), model: loc('uModel'), rot: loc('uRot'), color: loc('uColor'), tex: loc('uTex'), useTex: loc('uUseTex'), spec: loc('uSpec'), shin: loc('uShin'), cam: loc('uCam') };
     const aPos = gl.getAttribLocation(prog, 'aPos'), aNor = gl.getAttribLocation(prog, 'aNor'), aUV = gl.getAttribLocation(prog, 'aUV');
     gl.enable(gl.DEPTH_TEST);
-    const tex = gl.createTexture();
+    const tex = gl.createTexture(), metalTex = gl.createTexture();
 
-    let bufs = [], scene = null, colors = { leather: '#c49a63', metal: '#c9a55c' };
+    let bufs = [], scene = null, engraved = false, colors = { leather: '#c49a63', metal: '#c9a55c' };
     const cam = { yaw: -0.32, roll: 0.42, dist: 1000, panX: 0, panY: 0, fov: 0.5 };
 
     const upload = (mesh) => {
@@ -8623,8 +9186,8 @@ void main() {
       gl.uniformMatrix4fv(U.model, false, model);
       gl.uniformMatrix3fv(U.rot, false, rot3(R));
       gl.uniform3f(U.cam, -cam.panX, -cam.panY, cam.dist);
-      const parts = [[bufs[0], colors.leather, 1, 0.08, 18], [bufs[1], '#2a1c12', 0, 0.02, 8], [bufs[2], colors.metal, 0, 0.9, 60], [bufs[3], colors.piece || colors.leather, 0, 0.1, 20]];
-      parts.forEach(([o, col, useTex, spec, shin]) => {
+      const parts = [[bufs[0], colors.leather, 1, 0.08, 18], [bufs[1], '#2a1c12', 0, 0.02, 8], [bufs[2], engraved ? '#ffffff' : colors.metal, engraved ? 1 : 0, 0.9, 60, metalTex], [bufs[3], colors.piece || colors.leather, 0, 0.1, 20]];
+      parts.forEach(([o, col, useTex, spec, shin, own]) => {
         if (!o || !o.count) return;
         o.attrs.forEach((a) => { gl.bindBuffer(gl.ARRAY_BUFFER, a.b); gl.enableVertexAttribArray(a.attr); gl.vertexAttribPointer(a.attr, a.size, gl.FLOAT, false, 0, 0); });
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.ib);
@@ -8633,14 +9196,14 @@ void main() {
         gl.uniform1f(U.spec, spec);
         gl.uniform1f(U.shin, shin);
         gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.bindTexture(gl.TEXTURE_2D, own && engraved ? own : tex);
         gl.uniform1i(U.tex, 0);
         gl.drawElements(gl.TRIANGLES, o.count, o.type, 0);
       });
     }
 
-    function setTexture(c) {
-      gl.bindTexture(gl.TEXTURE_2D, tex);
+    function setTexture(c, into = tex) {
+      gl.bindTexture(gl.TEXTURE_2D, into);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -8657,6 +9220,8 @@ void main() {
       scene = s;
       colors = col || colors;
       setTexture(texInfo.canvas);
+      engraved = !!texInfo.metal;
+      if (engraved) setTexture(texInfo.metal.canvas, metalTex);
       if (first || refit) fit();
       draw();
     }
@@ -8752,7 +9317,38 @@ void main() {
         g.beginPath(); g.arc(px, py, Math.max(1, 0.55 * k), 0, 2 * PI); g.fill();
       });
     }
-    return { canvas: c, H, len: L, ppm: k };
+    return { canvas: c, H, len: L, ppm: k, metal: metalTexture(m, design, o) };
+  }
+
+  /* The engraved fittings side by side in one picture, in the metal's own colour; null when none is engraved. */
+  const METAL = '#e0c374';
+  function metalTexture(m, design, o = {}) {
+    const E = root.SE, fits = E ? m.fittings.filter((f) => E.has(m, f)) : [];
+    if (!fits.length) return null;
+    const PAD = 2, all = fits.reduce((t, f) => t + f.len + 2 * PAD, PAD), round = Math.max(...fits.map((f) => m.fittingData(f).top.outW * 2 + m.fittingData(f).top.outT * 2));
+    const maxTex = o.maxTex || 4096, k = Math.min(12, maxTex / all, maxTex / round);
+    const c = document.createElement('canvas');
+    c.width = Math.round(all * k); c.height = Math.round(round * k);
+    const g = c.getContext('2d'), slots = new Map();
+    g.fillStyle = METAL; g.fillRect(0, 0, c.width, c.height);
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = Math.max(1.5, 0.45 * k);
+    let x0 = 2 * PAD;
+    fits.forEach((f) => {
+      const px = (x) => (x0 + x - f.x0) * k, py = (v) => ((v + 2) / 4) * c.height;
+      slots.set(f.i, { u0: px(f.x0) / c.width, u1: px(f.x1) / c.width });
+      g.save(); g.beginPath(); g.rect(px(f.x0) - k, 0, (f.len + 2) * k, c.height); g.clip();
+      E.metalArt(m, f).lines.forEach((l) => {
+        g.beginPath();
+        l.pts.forEach(([x, v], i) => { if (i) g.lineTo(px(x), py(v)); else g.moveTo(px(x), py(v)); });
+        if (l.closed) g.closePath();
+        // Cut right through, the leather shows.
+        if (l.work === 'pierce' && l.closed) { g.fillStyle = (A.LEATHER[design.color] || A.LEATHER.tan).color; g.fill(); }
+        g.strokeStyle = 'rgba(74,52,14,0.85)'; g.stroke();
+      });
+      g.restore();
+      x0 += f.len + 2 * PAD;
+    });
+    return { canvas: c, slots };
   }
 
   const S3 = { init, makeTexture, buildScene, ring };
@@ -9195,7 +9791,18 @@ ${fields([
   ['Band width', 'Straps: the width of each band round the scabbard.'],
   ['Band closes with', 'Straps: lacing at the back, or a stitched overlap.'],
   ['Stitched length at each strap end', 'Straps: how much of each strap end is folded and stitched.'],
+  ['Border lines on the belt', 'Tooled lines along the edges of the belt, straps and bands.'],
+  ['Belt border goes on', 'Straps: all the pieces, only the belt, or only the straps and bands.'],
+  ['Belt border in from the edge', 'From the cut edge to the first line. Keep it clear of any edge stitching.'],
+  ['Second belt border line', 'A second line further in, with room for a pattern.'],
+  ['Gap between the belt lines', 'Between the two lines.'],
+  ['Belt border pattern', 'The pattern between the two lines. If it needs more room to bevel, the gap opens up for you.'],
 ])}
+<h4>Art on the belt</h4>
+<p>Add a motif, lettering or an SVG under <b>Art on the belt</b>, then choose under <b>Goes on</b> whether it is for the belt, the
+straps or the bands. Bands and scales run the whole length in whole repeats. Drag art on the patterns to move it. It is tooled
+flat, before the pieces are stitched, and is on the ART layer of the suspension files. Art on the bands is measured from the
+middle of the band. For the belt you get the stretch that sits over the scabbard; carry on the pattern along the rest by hand.</p>
 <p>A laced belt slides down unless something stops it: Checks asks for a riser just below the laces, and warns if one sits under them.</p>`,
     },
     {
@@ -9239,7 +9846,26 @@ ${fields([
   ['Leather runs under it', 'Metal. Untick when the fitting goes straight on the core with no leather beneath.'],
   ['Add band and Add leather band', 'Adds a metal or leather band.'],
   ['×', 'Removes that fitting.'],
-])}`,
+])}
+<h4>Engraving a metal fitting</h4>
+<p>Open <b>Engraving</b> at the foot of a metal fitting's card. The art goes on the jeweller's drawings, the flat sheet, the client
+proof and the 3D preview, and a full-size template is drawn to wrap round the finished metal. On the Fittings tab you can drag a
+piece of art on the front view, or the back view if it is worked there.</p>
+${fig('engraving', 'A throat with two end lines, rope between them and a quatrefoil: seen from the front, and as the template that wraps round it.')}
+${fields([
+  ['Engraved lines round the ends', 'A line all the way round, in from each end of the fitting, following a shaped end. On a chape it is only the top end.'],
+  ['Second line', 'A second line further in, with room for a pattern between the two.'],
+  ['In from the end', 'From the end of the metal to the first line.'],
+  ['Space between them', 'Between the two lines. Choosing a pattern opens it up if the pattern needs more.'],
+  ['Pattern between the end lines', 'Pick from the same patterns as the leather border: Plain, rope, pellets and so on.'],
+  ['Placed', '<b>On the front</b>, <b>On the back</b> or <b>All the way round</b>. Bands and scales go round a whole number of times and meet at the back seam.'],
+  ['Worked', '<b>Engraved</b> into the surface, or <b>Cut right through</b> so the leather shows. Checks warns when too little metal is left beside a hole.'],
+  ['From the top end', 'From the top end of the fitting to the middle of the art.'],
+  ['Round from the front', 'Art repeated round the fitting: how far the first one is turned from the front centre.'],
+  ['Times round', 'Emblems repeated round the fitting. An odd number keeps them off the seam.'],
+  ['Fit to the fitting', 'Sizes and centres the art again, clear of the end lines.'],
+])}
+<p>Ask your jeweller how fine they can work before you settle on small lettering or a tight pattern.</p>`,
     },
     {
       id: 'views', title: 'Side view, Cross-section, 3D and Numbers', views: ['elevation', 'section', '3d', 'numbers'],
@@ -9328,7 +9954,9 @@ from the hide's furthest left and top edges. The SVG and DXF hold every piece at
 <p>What the jeweller needs for each metal fitting: inside sizes, full-size sections, and the flat sheet to cut. Leather
 pieces aren't shown here; they are on the Leather pattern tab. The <b>Jeweller pack</b> under this tab's Export puts it all in one
 PDF, and each fitting has a <b>Buck STL</b>: the exact finished shape to print and form the metal over, with gauge rings
-for its open edges, laid out to fit your printer\'s bed. If they can\'t fit together, there is a <b>Buck STL</b> and a <b>Rings STL</b>.</p>`,
+for its open edges, laid out to fit your printer\'s bed. If they can\'t fit together, there is a <b>Buck STL</b> and a <b>Rings STL</b>.</p>
+<p>An engraved fitting also has its art on the front view and flat sheet, a back view if something is worked there, and an <b>engraving
+template</b> to cut out and wrap round the finished metal. Magenta is engraved and red is cut right through.</p>`,
     },
     {
       id: 'shop', title: 'Workshop tab', views: ['shop'],
@@ -10117,6 +10745,20 @@ ${fields([
     return svg(W, H, 'Side view of the example with its throat, band and chape', b);
   };
 
+  FIG.engraving = () => {
+    const E = root.SE, A = root.SA, { m, p } = project((q) => { q.fittings.items[0].rim = { on: true, inset: 2, second: true, gap: 3, fill: 'rope' }; });
+    const f0 = m.fittings[0], el = E.fitTo(m, f0, A.motifElement('quatrefoil')); p.fittings.items[f0.i].art = [el];
+    const f = m.fittings[0], T = E.template(m, f), art = E.metalArt(m, f), half = art.S.round(f.x0) / 2, W = 680, H = 248, b = [], s = 2.55, ty = 48;
+    const fx = 24 - f.x0 * s, fy = ty + art.S.half(f.x0) * s;
+    b.push(embed(A.frontDrawing(m, p.design, { face: 'front' }), { s, tx: fx, ty: fy, keep: inX(f.x0 - 1, f.x1), clip: [18, ty - 4, f.len * s + 7, 2 * art.S.half(f.x0) * s + 8] }));
+    const tx = 250 + half * s;
+    b.push(embed(T, { s, tx, ty }));
+    b.push(text(24, 22, 'From the front', { bold: true }), text(250, 22, 'Template, wrapped round the metal', { bold: true }));
+    const q = art.S.round(f.x0) / 4;
+    b.push(lead(tx, ty + 45.5 * s, tx + 20, 226, 'Front centre', 'b'), lead(tx - q * s, ty + 40 * s, tx - q * s - 10, 226, 'Scabbard edge', 'b'), lead(tx + half * s - 8, ty + 36 * s, tx + half * s - 66, 226, 'Meets at the back seam', 'b'));
+    return svg(W, H, 'A throat engraved with rope and a quatrefoil, from the front and as its wrap-round template', b);
+  };
+
   FIG.calibrate = () => {
     const W = 680, H = 214, b = [], cx = 150, cy = 92;
     b.push(poly(root.SG.shapePoints(2.6, 200, 70).map(([x, y]) => [cx + x, cy + y]), { fill: COL.wood, stroke: COL.woodEdge }));
@@ -10265,6 +10907,7 @@ ${fields([
     if (doc === hist.doc) project.job.proofs = sent;
     hist.doc = doc;
     if (ui.sel && !project.design.art.some((a) => a.id === ui.sel)) ui.sel = null;
+    if (ui.esel && !workOn(ui.esel)) ui.esel = null;
     ui.drawMode = false; ui.draft = null; ui.measMode = null; ui.prevStations = null;
     ui.hideMode = null; ui.hideDraft = []; ui.hidePins = null; ui.hideShowScale = false;
     buildInputs(); render(); persist();
@@ -10391,6 +11034,13 @@ ${fields([
       { p: 'belt.bandW', label: 'Band width', unit: 'mm', when: straps },
       { p: 'belt.closure', label: 'Band closes with', type: 'select', options: { laced: 'Lacing at the back', stitched: 'A stitched overlap' }, when: straps },
       { p: 'belt.attach', label: 'Stitched length at each strap end', unit: 'mm', when: straps },
+      { p: 'belt.border.on', key: true, label: 'Border lines on the belt', type: 'check', when: (p) => p.belt.on },
+      { p: 'belt.border.where', key: true, label: 'Belt border goes on', type: 'select', options: SE.BORDER_ON, when: (p) => straps(p) && p.belt.border.on },
+      { p: 'belt.border.inset', key: true, label: 'Belt border in from the edge', unit: 'mm', step: 0.5, when: (p) => p.belt.on && p.belt.border.on },
+      { p: 'belt.border.second', key: true, label: 'Second belt border line', type: 'check', when: (p) => p.belt.on && p.belt.border.on },
+      { p: 'belt.border.gap', key: true, label: 'Gap between the belt lines', unit: 'mm', step: 0.5, when: (p) => p.belt.on && p.belt.border.on && p.belt.border.second },
+      { p: 'belt.border.fill', key: true, label: 'Belt border pattern', type: 'pick', wide: true, options: SO.FILLS, pic: SO.fillSample, title: 'Choose a belt border pattern', intro: 'Runs between the two border lines.', pick: (k) => widenGap(project.belt.border, k, project.design.minGap, '#f-belt-border-gap', 'bevelled'), when: (p) => p.belt.on && p.belt.border.on && p.belt.border.second },
+      { beltArt: true },
     ] },
     { title: 'Risers', views: ['leather'], note: 'raised lines under the leather', fields: [
       { risers: true },
@@ -10455,7 +11105,7 @@ ${fields([
     fieldEls.length = 0;
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
-      const make = (f) => (f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
+      const make = (f) => (f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.beltArt ? beltArtEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
       // The fields a first build needs stay in view; the rest, already filled in, fold under More settings.
       const more = g.fields.filter((f) => f.p && !f.key);
       const moreBox = h('div', { class: 'fields' });
@@ -10533,13 +11183,14 @@ ${fields([
     return btn;
   }
   // A border pattern needs room between the lines: widen the gap if it is too tight to bevel.
-  function pickFill(k) {
-    const B = project.design.border, need = SO.stripNeed(k, project.design.minGap);
+  function pickFill(k) { widenGap(project.design.border, k, project.design.minGap, '#f-design-border-gap', 'bevelled'); }
+  function widenGap(B, k, least, box, work) {
+    const need = SO.stripNeed(k, least);
     if (!(need > B.gap)) return;
     B.gap = need;
-    const box = $('#f-design-border-gap');
-    if (box) box.value = need;
-    toast(`Gap between the lines set to ${need} mm, so the ${SO.FILLS[k].label.toLowerCase()} can be bevelled`);
+    const el = $(box);
+    if (el) el.value = need;
+    toast(`Gap between the lines set to ${need} mm, so the ${SO.FILLS[k].label.toLowerCase()} can be ${work}`);
   }
 
   function fieldEl(f) {
@@ -10713,7 +11364,8 @@ ${fields([
             leather && it.type === 'throat' ? num('fold', 'Fold over the mouth', 'mm', 1, 0) : null),
           leather
             ? h('div', { class: 'hint' }, 'Cut from leather and stitched over the finished scabbard. Its pattern is on the Leather pattern tab, below the main piece.')
-            : h('div', { class: 'fit-checks' }, chk('flush', 'Sink core so it sits flush'), chk('leatherUnder', 'Leather runs under it'))));
+            : h('div', { class: 'fit-checks' }, chk('flush', 'Sink core so it sits flush'), chk('leatherUnder', 'Leather runs under it')),
+          leather ? null : engraveEditor(i)));
       });
       const add = (type, extra) => { items().push(newFitting(type, 'metal', extra)); draw(); update(); };
       wrap.append(h('div', { class: 'st-actions' },
@@ -11695,20 +12347,21 @@ ${fields([
   // Drop loaded fonts that no lettering uses any more, so they don't fill the browser's storage.
   function pruneFonts() {
     const d = project.design;
-    d.fonts = (d.fonts || []).filter((f) => d.art.some((a) => a.kind === 'text' && a.font === f.id));
+    const all = d.art.concat(project.belt.art || [], ...project.fittings.items.map((it) => it.art || []));
+    d.fonts = (d.fonts || []).filter((f) => all.some((a) => a.kind === 'text' && a.font === f.id));
   }
-  function loadFont(file, el) {
+  function loadFont(file, el, redraw = artRedraw) {
     const reader = new FileReader();
     reader.onload = () => {
       const src = reader.result;
-      try { SF.parseFont(SF.base64Bytes(src)); } catch (err) { toast(`Could not use ${file.name}: ${err.message}.`); artRedraw(); return; }
+      try { SF.parseFont(SF.base64Bytes(src)); } catch (err) { toast(`Could not use ${file.name}: ${err.message}.`); redraw(); return; }
       const d = project.design;
       d.fonts = d.fonts || [];
       let f = d.fonts.find((x) => x.src && x.src.length === src.length && x.name === file.name.replace(/\.ttf$/i, ''));
       if (!f) { f = { id: SA.newId(), name: file.name.replace(/\.ttf$/i, ''), src }; d.fonts.push(f); }
       el.font = f.id;
       pruneFonts();
-      update(); artRedraw();
+      update(); redraw();
       toast(file.size > 3e6 ? `Using ${f.name}. It is a large font file, so it may not be kept in the browser: use Save project to keep it.` : `Using ${f.name}`);
     };
     reader.onerror = () => toast(`Could not read ${file.name}`);
@@ -11744,17 +12397,19 @@ ${fields([
     motifPics.set(key, svg);
     return svg;
   }
-  function motifPicker() {
+  const motifPicker = () => pickMotif('Click one to add it. Emblems and leaves go in the first empty panel; bands and scales spread along a panel and narrow with the scabbard.', (el) => addArt(el, el.along ? placeAlong(el) : placeInPanel(el)));
+  // groups: headings to use instead, or null to leave a group out.
+  function pickMotif(intro, add, groupNames = SA.MOTIF_GROUPS) {
     let dlg = null;
-    const pick = (k) => { dlg.close(null); const el = SA.motifElement(k); addArt(el, el.along ? placeAlong(el) : placeInPanel(el)); };
-    const groups = Object.entries(SA.MOTIF_GROUPS).map(([g, title]) => {
+    const pick = (k) => { dlg.close(null); add(SA.motifElement(k)); };
+    const groups = Object.entries(groupNames).map(([g, title]) => {
       const keys = Object.keys(SA.MOTIFS).filter((k) => SA.MOTIFS[k].group === g);
       return h('section', { class: 'pick-group' }, h('h3', {}, title),
         h('div', { class: 'pick-grid' }, keys.map((k) => h('button', { type: 'button', class: 'pick-card', onclick: () => pick(k) },
           h('span', { class: 'pic', html: motifPic(k) }), h('span', { class: 'pick-name' }, SA.MOTIFS[k].label)))));
     });
     dlg = modal('Add a motif', h('div', { class: 'picker' },
-      h('p', {}, 'Click one to add it. Emblems and leaves go in the first empty panel; bands and scales spread along a panel and narrow with the scabbard.'), groups),
+      h('p', {}, intro), groups),
     [{ label: 'Close', value: null }], { wide: true });
   }
 
@@ -11900,30 +12555,30 @@ ${fields([
         h('button', { type: 'button', class: 'small ghost', onclick: () => removeArt(el.id) }, 'Remove')));
   }
 
-  function textProps(el, num) {
+  function textProps(el, num, redraw = artRedraw) {
     const fonts = project.design.fonts || [];
     const text = h('textarea', { rows: 2, 'aria-label': `Text for ${el.name}`, spellcheck: 'false', oninput: (e) => {
       const v = e.target.value;
       if (el.name === el.text || el.name === (el.text || '').split('\n')[0] || !el.name) {
         el.name = v.split('\n')[0] || 'Lettering';
-        const nm = document.querySelector('.art-row.sel .art-head .nm'), ni = document.querySelector('.art-row.sel .art-body > .inwrap input');
+        const row = text.closest('.art-row'), nm = row.querySelector('.art-head .nm'), ni = row.querySelector('.art-body > .inwrap input');
         if (nm) nm.textContent = el.name;
         if (ni) ni.value = el.name;
       }
       el.text = v; update();
-    }, onchange: () => artRedraw() });
+    }, onchange: () => redraw() });
     text.value = el.text || '';
     const font = h('select', { 'aria-label': `Font for ${el.name}`, onchange: (e) => {
       const v = e.target.value;
-      if (v === '__load') { e.target.value = el.font || 'builtin'; pickFile('.ttf,font/ttf,application/x-font-ttf', (f) => loadFont(f, el)); return; }
-      el.font = v; pruneFonts(); update(); artRedraw();
+      if (v === '__load') { e.target.value = el.font || 'builtin'; pickFile('.ttf,font/ttf,application/x-font-ttf', (f) => loadFont(f, el, redraw)); return; }
+      el.font = v; pruneFonts(); update(); redraw();
     } },
       h('option', { value: 'builtin' }, 'Built-in capitals'),
       fonts.map((f) => h('option', { value: f.id }, f.name + (f.src ? '' : ' (not loaded)'))),
       h('option', { value: '__load' }, 'Load a font file (.ttf)…'));
     const builtin = !el.font || el.font === 'builtin' || !fonts.some((f) => f.id === el.font);
     font.value = builtin ? 'builtin' : el.font;
-    const style = h('select', { 'aria-label': `Letter style for ${el.name}`, onchange: (e) => { el.style = e.target.value; update(); artRedraw(); } },
+    const style = h('select', { 'aria-label': `Letter style for ${el.name}`, onchange: (e) => { el.style = e.target.value; update(); redraw(); } },
       h('option', { value: 'outline' }, 'Outlined letters'), h('option', { value: 'line' }, 'Single line'));
     style.value = el.style === 'line' ? 'line' : 'outline';
     const sc = () => el.scale || 1;
@@ -11935,6 +12590,151 @@ ${fields([
         num('Letter height', 'mm', () => SF.CAP * sc(), (v) => { if (v > 0) el.scale = v / SF.CAP; }, 0.5),
         num('Letter spacing', 'mm', () => (el.spacing == null ? 2 : el.spacing) * sc(), (v) => { el.spacing = v / sc(); }, 0.25),
         builtin && el.style !== 'line' ? num('Stroke width', 'mm', () => (el.weight || 1.2) * sc(), (v) => { if (v >= 0.2) el.weight = v / sc(); }, 0.1) : null));
+  }
+
+  /* ---------- art on the metal fittings and the belt (engrave.js) ----------
+   * Each fitting keeps its own art and end lines, and the belt keeps its own. ui.esel is the piece selected. */
+  let workRedraw = () => {};
+  const workRows = new Map(); // each list's own redraw, by fitting number or 'belt'
+  function workOn(id) {
+    for (let i = 0; i < project.fittings.items.length; i++) { const el = (project.fittings.items[i].art || []).find((a) => a.id === id); if (el) return { el, item: project.fittings.items[i], i }; }
+    const el = (project.belt.art || []).find((a) => a.id === id);
+    return el ? { el, item: null, i: 'belt' } : null;
+  }
+  workRedraw = () => { workRows.forEach((fn, k) => { if (!fn.box.isConnected) workRows.delete(k); else fn(); }); };
+  function selectWork(id) {
+    const w = workOn(id);
+    ui.esel = w ? id : null;
+    if (w && w.item) ui.engOpen = Object.assign({}, ui.engOpen, { [w.i]: true });
+    const to = w && (w.item ? 'fittings' : 'belt');
+    if (to && ui.view !== to) setView(to); else render();
+    workRedraw();
+  }
+  const METAL_GROUPS = { Emblems: 'Emblems', Leaves: 'Leaves', Bands: 'Bands that run round the fitting', Scales: 'Scales that run round the fitting' };
+  const BELT_GROUPS = { Emblems: 'Emblems', Leaves: 'Leaves', Bands: 'Bands that run along the belt', Scales: 'Scales that run along the belt' };
+  // The buttons that add art, for a fitting (i) or the belt.
+  function workAdd(i) {
+    const metal = i !== 'belt', it = metal ? project.fittings.items[i] : project.belt;
+    const add = (el, msg) => {
+      if (metal) {
+        const f = model.fittings.find((q) => q.i === i);
+        if (!f) { toast('Give this fitting a length first, so the art can be fitted to it.'); return null; }
+        SE.fitTo(model, f, el);
+      } else {
+        el.on = 'belt';
+        SE.fitBelt(SL.beltPlan(model, project.belt), el, project.belt, project.design.minGap);
+      }
+      it.art = (it.art || []).concat([el]);
+      update();
+      selectWork(el.id);
+      persist();
+      toast(msg || (el.run ? `${el.name} runs ${metal ? 'round' : 'along'} the ${metal ? it.name.toLowerCase() : 'belt'}` : `${el.name} fitted to the ${metal ? it.name.toLowerCase() : 'belt'}`));
+      return el;
+    };
+    const where = metal ? `the ${it.name.toLowerCase()}` : 'the belt';
+    return h('div', { class: 'art-add' },
+      h('button', { type: 'button', class: 'small', 'aria-label': `Add a motif to ${where}`, onclick: () => pickMotif(metal ? `Click one to put it on ${where}. Emblems and leaves go in the middle of the front; bands and scales run all the way round.` : 'Click one to put it on the belt. Bands and scales run along it.', (el) => add(el), metal ? METAL_GROUPS : BELT_GROUPS) }, 'Add a motif'),
+      h('button', { type: 'button', class: 'small', 'aria-label': `Add lettering to ${where}`, onclick: () => {
+        if (!add(SA.textElement('AD'), 'Type your own words in the Text box')) return;
+        const box = document.querySelector(`#inputs [data-group="${metal ? 'Fittings' : 'Suspension'}"] .art-row.sel textarea`);
+        if (box) { box.focus(); box.select(); }
+      } }, 'Add lettering'),
+      h('button', { type: 'button', class: 'small', 'aria-label': `Import an SVG onto ${where}`, onclick: () => pickFile('.svg,image/svg+xml', async (file) => {
+        let r;
+        try { r = SA.importSVG(await file.text()); } catch (err) { toast(`Could not read ${file.name}: ${err.message}`); return; }
+        add(SA.makeElement('svg', { name: file.name.replace(/\.svg$/i, ''), paths: r.paths }));
+      }) }, 'Import SVG'));
+  }
+  function workList(i) {
+    const box = h('div', {}), metal = i !== 'belt', owner = () => (metal ? project.fittings.items[i] : project.belt);
+    const redraw = () => {
+      box.innerHTML = '';
+      ((owner() || {}).art || []).forEach((el) => {
+        const sel = el.id === ui.esel;
+        const place = metal ? (el.run ? 'all round' : el.face === 'back' ? 'back' : 'front') : SE.BELT_ON[project.belt.style === 'wrap' ? 'belt' : el.on || 'belt'].toLowerCase();
+        box.append(h('div', { class: 'art-row' + (sel ? ' sel' : '') },
+          h('button', { type: 'button', class: 'art-head', 'aria-expanded': sel ? 'true' : 'false', onclick: () => selectWork(sel ? null : el.id) },
+            h('span', { class: 'nm' }, el.name), h('span', { class: 'face' }, `${place}${metal && el.work === 'pierce' ? ', cut through' : ''}`)),
+          sel ? workProps(el, i, redraw) : null));
+      });
+    };
+    redraw.box = box;
+    workRows.set(i, redraw);
+    redraw();
+    return box;
+  }
+  function workProps(el, i, redraw) {
+    const metal = i !== 'belt', tile = el.run && !!el.tile, wrapStyle = project.belt.style === 'wrap';
+    const set = (k, v) => { el[k] = v; update(); redraw(); };
+    const num = (label, unit, get, put, step = 0.5, fmt = f1) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
+      h('input', { type: 'number', step, value: fmt(get()), 'aria-label': `${label}, ${el.name}`, oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { put(v); update(); } } }), h('span', { class: 'unit' }, unit)));
+    const pick = (label, options, val, on) => { const s = h('select', { 'aria-label': `${label}, ${el.name}`, onchange: (e) => on(e.target.value) }, Object.entries(options).map(([k, v]) => h('option', { value: k }, v))); s.value = val; return h('div', { class: 'row2' }, h('span', { class: 'hint' }, label), s); };
+    const chk = (k, label) => { const c = h('input', { type: 'checkbox', onchange: (e) => set(k, e.target.checked) }); c.checked = !!el[k]; return h('label', { class: 'tog' }, c, label); };
+    const box = SA.shapeBox(Object.assign({}, el, tile ? { rot: 0 } : {}));
+    const size = tile ? num('Height', 'mm', () => box.h * el.scale, (v) => { if (v > 0) el.scale = v / (box.h || 1); })
+      : num('Width', 'mm', () => box.w * el.scale, (v) => { if (v > 0) el.scale = v / (box.w || 1); });
+    const refit = () => {
+      if (metal) { const f = model.fittings.find((q) => q.i === i); if (f) { const keep = { face: el.face, run: el.run }; SE.fitTo(model, f, el); if (!el.tile) Object.assign(el, keep); } } else SE.fitBelt(SL.beltPlan(model, project.belt), el, project.belt, project.design.minGap);
+      update(); redraw();
+    };
+    return h('div', { class: 'art-body' },
+      h('div', { class: 'inwrap' }, h('input', { type: 'text', value: el.name, 'aria-label': 'Name', oninput: (e) => { el.name = e.target.value; persist(); render(); } })),
+      metal ? pick('Placed', { front: 'On the front', back: 'On the back', round: 'All the way round' }, el.run ? 'round' : el.face === 'back' ? 'back' : 'front', (v) => {
+        el.run = v === 'round'; if (!el.run) el.face = v; else if (!el.tile) { el.n = el.n || 3; }
+        // A repeat lying along the front would run lengthwise; turn it so it still crosses the metal.
+        if (el.tile) { el.y = 0; el.rot = el.run ? 0 : 90; }
+        update(); redraw();
+      }) : wrapStyle ? null : pick('Goes on', SE.BELT_ON, el.on || 'belt', (v) => { el.on = v; refit(); }),
+      metal ? pick('Worked', SE.WORK, el.work === 'pierce' ? 'pierce' : 'engrave', (v) => set('work', v)) : null,
+      el.kind === 'text' ? textProps(el, num, redraw) : null,
+      h('div', { class: 'fit-grid' },
+        metal ? num('From the top end', 'mm', () => el.x, (v) => { el.x = v; }) : tile ? null : num(el.run ? 'Shift along' : 'From the middle', 'mm', () => el.x, (v) => { el.x = v; }, 1),
+        metal && tile ? null : num(metal && el.run ? 'Round from the front' : 'Off centre', 'mm', () => el.y || 0, (v) => { el.y = v; }),
+        size,
+        tile ? null : num('Turn', '°', () => el.rot || 0, (v) => { el.rot = v; }, 5),
+        el.run && !el.tile ? num(metal ? 'Times round' : 'Times along', '×', () => el.n || 3, (v) => { if (v >= 1) el.n = Math.min(60, Math.round(v)); }, 1, String) : null),
+      h('div', { class: 'fit-checks' }, chk('mirror', 'Mirror'), metal ? null : chk('run', el.tile ? 'Run it along the whole piece' : 'Repeat it along the piece')),
+      h('div', { class: 'row2' },
+        h('button', { type: 'button', class: 'small', onclick: refit }, metal ? 'Fit to the fitting' : 'Fit to the width'),
+        h('button', { type: 'button', class: 'small', onclick: () => { const c = JSON.parse(JSON.stringify(el)); c.id = SA.newId(); c.name = `${el.name} copy`; c.x += 5; (metal ? project.fittings.items[i] : project.belt).art.push(c); update(); selectWork(c.id); } }, 'Duplicate'),
+        h('button', { type: 'button', class: 'small ghost', onclick: () => {
+          const o = metal ? project.fittings.items[i] : project.belt;
+          o.art = o.art.filter((a) => a !== el);
+          if (el.kind === 'text') pruneFonts();
+          ui.esel = null; update(); redraw(); toast(`Removed ${el.name}`);
+        } }, 'Remove')));
+  }
+  /* A metal fitting's engraving, folded at the foot of its card: lines round its ends, then its art. */
+  function engraveEditor(i) {
+    const it = project.fittings.items[i], count = () => (it.art || []).length + (it.rim && it.rim.on ? 1 : 0);
+    const n = h('span', { class: 'n' }), body = h('div', { class: 'eng-body' });
+    const det = h('details', { class: 'eng', open: !!(ui.engOpen || {})[i] }, h('summary', {}, 'Engraving ', n), body);
+    det.addEventListener('toggle', () => { ui.engOpen = Object.assign({}, ui.engOpen, { [i]: det.open }); });
+    const rim = h('div', { class: 'eng-rim' });
+    const drawRim = () => {
+      rim.innerHTML = '';
+      const R = it.rim || SE.RIM, id = (k) => `f-rim-${i}-${k}`;
+      const chk = (k, label) => { const c = h('input', { type: 'checkbox', 'aria-label': `${label}, ${it.name}`, onchange: (e) => { it.rim = Object.assign({}, SE.RIM, it.rim, { [k]: e.target.checked }); update(); drawRim(); redraw(); } }); c.checked = !!R[k]; return h('label', { class: 'tog' }, c, label); };
+      const num = (k, label) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' }, h('input', { type: 'number', step: 0.5, id: id(k), value: R[k], 'aria-label': `${label}, ${it.name}`, oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { it.rim[k] = v; update(); } } }), h('span', { class: 'unit' }, 'mm')));
+      rim.append(h('div', { class: 'fit-checks' }, chk('on', it.type === 'chape' ? 'Engraved lines round the top end' : 'Engraved lines round the ends'), R.on ? chk('second', 'Second line') : null));
+      if (R.on) rim.append(h('div', { class: 'fit-grid' }, num('inset', 'In from the end'), R.second ? num('gap', 'Space between them') : null));
+      if (R.on && R.second) rim.append(h('span', { class: 'hint' }, 'Pattern between the end lines'), pickField({ p: `fittings.items.${i}.rim.fill`, options: SO.FILLS, pic: SO.fillSample, title: `Choose a pattern for the ${it.name.toLowerCase()}`, intro: 'Runs round the fitting between the two lines.', pick: (k) => widenGap(it.rim, k, 0.6, `#${id('gap')}`, 'engraved') }, id('fill')));
+    };
+    const redraw = () => { const c = count(); n.textContent = c ? `(${c})` : ''; };
+    drawRim();
+    const list = workList(i), inner = workRows.get(i);
+    const both = () => { inner(); redraw(); if ((ui.engOpen || {})[i]) det.open = true; };
+    both.box = list;
+    workRows.set(i, both);
+    redraw();
+    body.append(rim, list, workAdd(i));
+    return det;
+  }
+  function beltArtEditor() {
+    const wrap = h('div', { class: 'field wide', 'data-art-editor': '' });
+    wrap.append(h('div', { class: 'sub-title' }, 'Art on the belt'), workList('belt'), workAdd('belt'));
+    fieldEls.push({ f: { when: (p) => p.belt.on }, el: wrap });
+    return wrap;
   }
 
   /* ---------- canvas: pan and zoom ---------- */
@@ -11979,6 +12779,16 @@ ${fields([
           drag.hide.at0 = Object.assign({}, at);
           if (ui.hideSel !== key) { ui.hideSel = key; draw(); renderHidePanel(); }
         } else if (kind === 'pt') ui.hidePins = ui.hidePins || SH.pins(HD());
+      }
+    }
+    if (ui.view === 'fittings' || ui.view === 'belt') {
+      const t = e.target.closest && e.target.closest('[data-art]'), w = t && workOn(t.getAttribute('data-art'));
+      if (w) {
+        const p = toUser(e), f = w.item && model.fittings.find((q) => q.i === w.i);
+        // The jeweller's front view of a long fitting is drawn smaller than life.
+        drag.work = w.el; drag.p0 = [p.x, p.y]; drag.o0 = [w.el.x, w.el.y || 0]; drag.k = !f ? 1 : w.el.face === 'back' && !w.el.run ? (model.backScale || {})[f.i] || 1 : Math.min(1, 165 / f.len);
+        drag.lock = [!w.item && w.el.run && !!w.el.tile, !!w.item && w.el.run && !!w.el.tile];
+        if (ui.esel !== w.el.id) { ui.esel = w.el.id; draw(); workRedraw(); }
       }
     }
     if (ui.view === 'design' && !ui.drawMode && !ui.paintMode) {
@@ -12031,6 +12841,15 @@ ${fields([
       draw();
       return;
     }
+    if (drag.work) {
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 2) drag.moved = true;
+      if (!drag.moved) return;
+      const to = (i, v) => Math.round((drag.o0[i] + (v - drag.p0[i]) / drag.k) * 10) / 10;
+      if (!drag.lock[0]) drag.work.x = to(0, p.x);
+      if (!drag.lock[1]) drag.work.y = to(1, p.y);
+      draw();
+      return;
+    }
     if (drag.art) {
       if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 2) drag.moved = true;
       drag.art.x = Math.round((drag.o0[0] + p.x - drag.p0[0]) * 10) / 10;
@@ -12047,7 +12866,7 @@ ${fields([
   });
   svg.addEventListener('pointerup', (e) => {
     const wasDrag = drag && drag.moved;
-    const artDrag = drag && drag.art;
+    const artDrag = drag && drag.art, workDrag = drag && drag.work;
     const measDrag = drag && drag.meas;
     const hideDrag = drag && drag.hide;
     drag = null; svg.classList.remove('dragging');
@@ -12066,6 +12885,8 @@ ${fields([
     if (!wasDrag && ui.view === 'hide' && model.measured) { const p = toUser(e); hideClick(p); return; }
     if (measDrag && wasDrag) { update(); return; }
     if (!wasDrag && ui.view === 'photo' && ui.measMode && MS().src) { measClick(toUser(e)); return; }
+    if (workDrag) { if (wasDrag) { update(); workRedraw(); } return; }
+    if (!wasDrag && ui.esel && (ui.view === 'fittings' || ui.view === 'belt')) { ui.esel = null; draw(); workRedraw(); return; }
     if (artDrag) { if (wasDrag) { update(); artRedraw(); } else render(); return; }
     if (!wasDrag && ui.view === 'design') {
       const p = toUser(e);
@@ -12277,7 +13098,7 @@ ${fields([
       case 'fittings': return fittingsDrawing();
       case 'belt': {
         if (!project.belt.on) { const d = new SD.Drawing(); d.text(0, 0, 'Tick "Plan a belt suspension" in the Suspension group to plan the straps.', { size: 12, layer: 'view', fill: '#6b6b6b' }); return d; }
-        return SL.beltDrawing(model, project.belt).d;
+        return SL.beltDrawing(model, project.belt, { sel: ui.esel }).d;
       }
       case 'photo': { const { cal, ax } = measState(); return SP.drawing(MS(), cal, ax); }
       case 'hide': { if (!model.measured) return new SD.Drawing(); const d = hideDrawing(); ui.hideAt = d.at || {}; return d; }
@@ -12296,11 +13117,13 @@ ${fields([
     let x = 0;
     model.fittings.forEach((f) => {
       const fd = model.fittingData(f);
-      const spec = SD.fittingSpec(model, fd), dev = SD.fittingDev(model, fd);
+      const spec = SD.fittingSpec(model, fd, { sel: ui.esel }), dev = SD.fittingDev(model, fd);
       const sb = spec.bbox(), db = dev.bbox();
       d.append(spec, x - sb.x, -sb.y);
       d.append(dev, x - db.x, sb.h + 20 - db.y);
-      x += Math.max(sb.w, db.w) + 40;
+      let wide = Math.max(sb.w, db.w);
+      if (SE.has(model, f)) { const t = SE.template(model, f), tb = t.bbox(); d.append(t, x - tb.x, sb.h + db.h + 40 - tb.y); wide = Math.max(wide, tb.w); }
+      x += wide + 40;
     });
     if (!model.fittings.length) d.text(0, 0, model.pieces.length ? 'No metal fittings. The leather pieces are drawn on the Leather pattern tab.' : 'Choose a metal throat or chape on the left to see the jeweller sheets here.', { size: 6 });
     return d;
@@ -12370,9 +13193,9 @@ ${fields([
       : ui.view === 'belt'
       ? (project.belt.style === 'wrap'
         ? 'Top: how it hangs (screen only)  ·  Below: the belt where it crosses, full size. Red slits to cut  ·  Grey belt and scabbard edges'
-        : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes')
+        : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes') + (SE.describeBelt(project.belt).length ? '  ·  Magenta tooling' : '')
       : ui.view === 'fittings'
-      ? 'Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline'
+      ? `Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline${model.fittings.some((f) => SE.has(model, f)) ? '  ·  Magenta engraved  ·  Red inside the art: cut right through' : ''}`
       : ui.view === 'leather' && leatherView() === 'fillers'
       ? 'Red cut  ·  Black marks and numbers  ·  Top: the fillers  ·  Below: the placing sheet, with a window for each filler'
       : ui.view === 'leather' && leatherView() === 'wrap'
@@ -12436,6 +13259,7 @@ ${fields([
     if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
     if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
     if (model.measured) SR.warnings(model).forEach((w) => extra.push(w));
+    if (model.measured) SE.warnings(model).forEach((w) => extra.push(w));
     if (model.measured && hidePlaced()) hideLayout().warnings.forEach((w) => extra.push(w));
     if (model.measured) SK.warnings(model, project).forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
@@ -12468,6 +13292,7 @@ ${fields([
   };
   function fixName(fix) {
     if (!fix) return '';
+    if (typeof fix === 'object' && (fix.fit || fix.belt)) { const w = workOn(fix.fit || fix.belt); return w ? `"${w.el.name}"` : ''; }
     if (typeof fix === 'object') { const el = fix.art && project.design.art.find((a) => a.id === fix.art); return el ? `"${el.name}"` : ''; }
     if (FIX_EDITORS[fix]) return FIX_EDITORS[fix].name;
     const it = fieldEls.find((x) => x.f.p === fix);
@@ -12476,6 +13301,12 @@ ${fields([
   function goFix(fix, w = {}) {
     if (fix === 'proof') { setView('shop'); requestAnimationFrame(() => { const s = $('#proofBox'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); return; }
     if (fix === 'hide') { ui.hideMode = null; ui.hideShowScale = false; ui.hidePanelOff = false; ui.hideSel = w.key || null; setView('hide'); return; }
+    if (typeof fix === 'object' && (fix.fit || fix.belt)) {
+      if (ui.hideLeft) setPanels(false);
+      selectWork(fix.fit || fix.belt);
+      setTimeout(() => { const row = document.querySelector(`#inputs [data-group="${fix.fit ? 'Fittings' : 'Suspension'}"] .art-row.sel`); if (row) row.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50);
+      return;
+    }
     if (typeof fix === 'object') {
       if (!fix.art) return;
       if (ui.hideLeft) setPanels(false);
@@ -12529,6 +13360,7 @@ ${fields([
     model.fittings.filter((f) => only === undefined || f === only).forEach((f) => {
       const fd = model.fittingData(f);
       out.push({ d: SD.fittingSpec(model, fd), title: `${f.name}: sizes` }, { d: SD.fittingDev(model, fd), title: `${f.name}: flat sheet` });
+      if (SE.has(model, f)) out.push({ d: SE.template(model, f), title: `${f.name}: engraving template` });
     });
     return out;
   };
@@ -12543,6 +13375,12 @@ ${fields([
     const d = new SD.Drawing();
     let x = 0;
     model.fittings.forEach((f) => { const dev = SD.fittingDev(model, model.fittingData(f)); const b = dev.bbox(); d.append(dev, x - b.x, -b.y); x += b.w + 15; });
+    return d;
+  };
+  const templatesDrawing = () => {
+    const d = new SD.Drawing();
+    let x = 0;
+    model.fittings.filter((f) => SE.has(model, f)).forEach((f) => { const t = SE.template(model, f), b = t.bbox(); d.append(t, x - b.x, -b.y); x += b.w + 15; });
     return d;
   };
   /* ---------- design exports ---------- */
@@ -12872,20 +13710,21 @@ ${fields([
 
     if (model.fittings.length) {
       const jPDF = () => jewellerPDF(undefined, 'jeweller-pack'), shSVG = () => fileSVG(sheetsDrawing(), 'fitting-sheets', 'Fitting flat sheets'), shDXF = () => fileDXF(sheetsDrawing(), 'fitting-sheets');
+      const worked = model.fittings.some((f) => SE.has(model, f)), tpSVG = () => fileSVG(templatesDrawing(), 'engraving-templates', 'Engraving templates'), tpDXF = () => fileDXF(templatesDrawing(), 'engraving-templates');
       const buck = (f, part) => () => fileSTL(SM.fittingSet(model, model.fittingData(f), part), `${slug(f.name)}-${part === 'rings' ? 'gauge-rings' : 'buck'}`, `${f.name} ${part === 'rings' ? 'gauge rings' : 'buck'}`);
       // A buck and its rings that will not fit your printer's bed together come as two files.
       const stl = (f) => (SM.setLayout(model, model.fittingData(f)).fits ? [['Buck STL', buck(f)]] : [['Buck STL', buck(f, 'buck')], ['Rings STL', buck(f, 'rings')]]);
       sets.push({ id: 'jeweller', title: 'Jeweller pack', tabs: ['fittings'],
-        note: 'Sizes and full-size sections for every fitting, plus the flat sheet. Each fitting also has a forming buck to print: the exact finished shape, with gauge rings for its open edges.',
-        buttons: [['Jeweller PDF', jPDF, true], ['Flat sheets SVG', shSVG], ['DXF', shDXF]],
+        note: 'Sizes and full-size sections for every fitting, plus the flat sheet. Each fitting also has a forming buck to print: the exact finished shape, with gauge rings for its open edges.' + (worked ? ' Engraved fittings have their art on the front view and flat sheet, and a full-size template to wrap round the finished metal.' : ''),
+        buttons: [['Jeweller PDF', jPDF, true], ['Flat sheets SVG', shSVG], ['DXF', shDXF]].concat(worked ? [['Engraving templates SVG', tpSVG], ['Templates DXF', tpDXF]] : []),
         list: model.fittings.map((f) => [f.name, [['PDF', () => jewellerPDF(f, `${slug(f.name)}-sizes`)]].concat(stl(f))]),
-        bundle: [['jeweller', jPDF], ['jeweller', shSVG], ['jeweller', shDXF]].concat(...model.fittings.map((f) => stl(f).map(([, fn]) => ['jeweller', fn]))) });
+        bundle: [['jeweller', jPDF], ['jeweller', shSVG], ['jeweller', shDXF]].concat(worked ? [['jeweller', tpSVG], ['jeweller', tpDXF]] : [], ...model.fittings.map((f) => stl(f).map(([, fn]) => ['jeweller', fn]))) });
     }
     if (project.belt.on) {
       const bp = () => SL.beltDrawing(model, project.belt, { diagram: false }).d;
       const bPDF = () => filePDF(bp(), 'suspension', 'Suspension straps'), bSVG = () => fileSVG(bp(), 'suspension', 'Suspension straps'), bDXF = () => fileDXF(bp(), 'suspension');
       sets.push({ id: 'belt', title: 'Suspension straps', tabs: ['belt'],
-        note: 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.',
+        note: 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.' + (SE.describeBelt(project.belt).length ? ' The tooling is on the ART layer (magenta).' : ''),
         buttons: [['PDF to print', bPDF, true], ['SVG', bSVG], ['DXF', bDXF]], bundle: [['suspension', bPDF], ['suspension', bSVG], ['suspension', bDXF]] });
     }
     sets.push({ id: 'numbers', title: 'Numbers', tabs: ['numbers', 'elevation'], note: 'Every size at every station, as a spreadsheet file.',
