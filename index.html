@@ -1498,7 +1498,23 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     };
   }
 
+  /* Files come from other people too, so what they hold is checked before use. Pictures and fonts must be data kept in the
+   * file itself, never a link, and colours must be plain colours. Anything else is dropped. Changes and returns `o`. */
+  const EMBEDDED = /^data:[\w.+\/-]*(?:;[\w.+-]+=[\w.+-]+)*;base64,[A-Za-z0-9+\/=]*$/;
+  const COLOUR = /^(?:#[0-9a-f]{3,8}|[a-z]+)$/i;
+  function safeData(o) {
+    if (!o || typeof o !== 'object') return o;
+    Object.keys(o).forEach((k) => {
+      const v = o[k];
+      if (/^(?:src|pic|href)$/.test(k)) { if (v !== null && !(typeof v === 'string' && EMBEDDED.test(v))) o[k] = null; }
+      else if (/colou?r$/i.test(k) && typeof v !== 'object') { if (!COLOUR.test(String(v))) o[k] = '#808080'; }
+      else if (v && typeof v === 'object') safeData(v);
+    });
+    return o;
+  }
+
   const G = {
+    safeData,
     reliefHook: null, // set by relief.js: works out the fillers from a model's sections
     SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, EDGE_G, edgeG, arcFrac, RISER_KINDS, defaultProject, compute, riserProfile,
     perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
@@ -4939,7 +4955,11 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       } else if (el.kind === 'image') {
         if (o.print) return;
         const s = num(el.scale, 1), w = num(el.wmm, 60) * s, h = (num(el.wmm, 60) * num(el.ph, 1) / Math.max(1, num(el.pw, 1))) * s;
-        d.items.push({ type: 'image', x: num(el.x), y: num(el.y), w, h, rot: num(el.rot), mirror: !!el.mirror, href: el.src, opacity: el.ref ? 0.55 : 0.95, layer: 'raster', data: el.id });
+        if (el.src) d.items.push({ type: 'image', x: num(el.x), y: num(el.y), w, h, rot: num(el.rot), mirror: !!el.mirror, href: el.src, opacity: el.ref ? 0.55 : 0.95, layer: 'raster', data: el.id });
+        else { // The picture was not kept: show where it goes.
+          paths.forEach((p) => d.poly(p.pts, { layer: 'view', closed: p.closed, stroke: '#8a7a5a', dash: [2, 1.5] }));
+          d.items.push({ type: 'poly', pts: [[bb.x, bb.y], [bb.x + bb.w, bb.y], [bb.x + bb.w, bb.y + bb.h], [bb.x, bb.y + bb.h]], closed: true, layer: 'view', fill: 'rgba(0,0,0,0)', stroke: 'none', data: el.id });
+        }
       } else {
         // A clear box under the art makes it easy to grab.
         if (!o.print) d.items.push({ type: 'poly', pts: [[bb.x, bb.y], [bb.x + bb.w, bb.y], [bb.x + bb.w, bb.y + bb.h], [bb.x, bb.y + bb.h]], closed: true, layer: 'view', fill: 'rgba(0,0,0,0)', stroke: 'none', data: el.id });
@@ -4990,7 +5010,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
    * Returns null when there are no images to export. */
   async function warpImages(m, design, ppm = 10, o = {}) {
     const mp = mapper(m);
-    const els = (design.art || []).filter((el) => el.kind === 'image' && !el.hidden && (o.includeRef || !el.ref));
+    const els = (design.art || []).filter((el) => el.kind === 'image' && el.src && !el.hidden && (o.includeRef || !el.ref));
     if (!els.length) return null;
     const imgs = await Promise.all(els.map((el) => imageData(el.src)));
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -6526,30 +6546,31 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   /* ---------- SVG ---------- */
   function svgItems(items, screen, layerColor) {
     return items.map((it) => {
-      const stroke = screen && it.stroke ? it.stroke : layerColor;
-      const dash = it.dash ? ` stroke-dasharray="${it.dash.join(' ')}"` : '';
+      const stroke = esc(screen && it.stroke ? it.stroke : layerColor);
+      const dash = it.dash ? ` stroke-dasharray="${esc(it.dash.join(' '))}"` : '';
       const ns = screen ? ' vector-effect="non-scaling-stroke"' : '';
-      const sw = screen ? ` stroke-width="${it.w || 1}"` : '';
+      const sw = screen ? ` stroke-width="${esc(it.w || 1)}"` : '';
       if (it.type === 'poly') {
         const pts = it.pts.map(([x, y]) => `${r3(x)},${r3(y)}`).join(' ');
-        const fill = screen && it.fill ? it.fill : 'none';
+        const fill = esc(screen && it.fill ? it.fill : 'none');
         const data = it.data && screen ? ` data-art="${esc(it.data)}"` : '';
         return `<${it.closed ? 'polygon' : 'polyline'} points="${pts}" fill="${fill}" stroke="${stroke}"${sw}${dash}${ns}${data}/>`;
       }
       if (it.type === 'area') {
         if (!screen) return '';
         const dd = it.loops.map((l) => 'M' + l.map(([x, y]) => `${r3(x)},${r3(y)}`).join('L') + 'Z').join('');
-        return `<path d="${dd}" fill="${it.fill || 'none'}"${it.opacity !== undefined && it.opacity < 1 ? ` fill-opacity="${it.opacity}"` : ''} fill-rule="evenodd" stroke="none"/>`;
+        return `<path d="${dd}" fill="${esc(it.fill || 'none')}"${it.opacity !== undefined && it.opacity < 1 ? ` fill-opacity="${esc(it.opacity)}"` : ''} fill-rule="evenodd" stroke="none"/>`;
       }
       if (it.type === 'image') {
+        if (!it.href) return '';
         const data = it.data && screen ? ` data-art="${esc(it.data)}"` : '';
         const tf = `translate(${r3(it.x)} ${r3(it.y)})${it.rot ? ` rotate(${r3(it.rot)})` : ''}${it.mirror ? ' scale(-1 1)' : ''}`;
-        const op = it.opacity !== undefined && it.opacity < 1 ? ` opacity="${it.opacity}"` : '';
-        return `<image x="${r3(-it.w / 2)}" y="${r3(-it.h / 2)}" width="${r3(it.w)}" height="${r3(it.h)}" preserveAspectRatio="none" transform="${tf}"${op}${data} href="${it.href}" xlink:href="${it.href}"/>`;
+        const op = it.opacity !== undefined && it.opacity < 1 ? ` opacity="${esc(it.opacity)}"` : '';
+        return `<image x="${r3(-it.w / 2)}" y="${r3(-it.h / 2)}" width="${r3(it.w)}" height="${r3(it.h)}" preserveAspectRatio="none" transform="${tf}"${op}${data} href="${esc(it.href)}" xlink:href="${esc(it.href)}"/>`;
       }
-      if (it.type === 'circle') return `<circle cx="${r3(it.x)}" cy="${r3(it.y)}" r="${r3(it.r)}" fill="${screen && it.fill ? it.fill : 'none'}" stroke="${stroke}"${sw}${ns}${it.data && screen ? ` data-art="${esc(it.data)}"` : ''}/>`;
+      if (it.type === 'circle') return `<circle cx="${r3(it.x)}" cy="${r3(it.y)}" r="${r3(it.r)}" fill="${esc(screen && it.fill ? it.fill : 'none')}" stroke="${stroke}"${sw}${ns}${it.data && screen ? ` data-art="${esc(it.data)}"` : ''}/>`;
       const anchor = it.anchor === 'middle' ? 'middle' : it.anchor === 'end' ? 'end' : 'start';
-      return `<text x="${r3(it.x)}" y="${r3(it.y)}" font-size="${r3(it.size)}" text-anchor="${anchor}" font-family="Helvetica, Arial, sans-serif"${it.bold ? ' font-weight="bold"' : ''} fill="${screen && it.fill ? it.fill : layerColor}" stroke="none">${esc(it.str)}</text>`;
+      return `<text x="${r3(it.x)}" y="${r3(it.y)}" font-size="${r3(it.size)}" text-anchor="${anchor}" font-family="Helvetica, Arial, sans-serif"${it.bold ? ' font-weight="bold"' : ''} fill="${esc(screen && it.fill ? it.fill : layerColor)}" stroke="none">${esc(it.str)}</text>`;
     }).join('\n');
   }
 
@@ -6894,7 +6915,7 @@ ${groups}
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
-  const X = { screenSVG, toSVG, toDXF, tiledPDF, pagesPDF, buildPDF, Page, download, zip, crc32, PAPERS, ascii };
+  const X = { esc, screenSVG, toSVG, toDXF, tiledPDF, pagesPDF, buildPDF, Page, download, zip, crc32, PAPERS, ascii };
   if (typeof module !== 'undefined' && module.exports) module.exports = X;
   else root.SX = X;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6927,7 +6948,7 @@ ${groups}
     try {
       if (typeof localStorage === 'undefined') return memory[kind] || [];
       const v = JSON.parse(localStorage.getItem(KEYS[kind]));
-      return Array.isArray(v) ? v : [];
+      return Array.isArray(v) ? G.safeData(v) : [];
     } catch (e) { return []; }
   }
   function write(kind, arr) {
@@ -7652,6 +7673,7 @@ ${groups}
   function importWorkshop(text) {
     const o = JSON.parse(text);
     if (!o || o.kind !== 'scabbard-workshop') throw new Error('this is not a workshop file');
+    G.safeData(o);
     const add = (kind, incoming) => {
       const cur = read(kind), ids = new Set(cur.map((e) => e.id));
       const fresh = (incoming || []).filter((e) => e && e.id && !ids.has(e.id));
@@ -10113,7 +10135,7 @@ project at a time, though, and pictures can be too big for it: when that happens
 only kept in a saved file.</p>
 ${fields([
   ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included. Keep one per job.'],
-  ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first.'],
+  ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first. Pictures and fonts have to be inside the file: a link to one on the internet is dropped.'],
   ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back Start blank, Load example and Open project, but never a saved proof or its approval. The history lasts until you close or reload the page.'],
   ['Workshop file', 'The sword library, stamp log, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
 ])}`,
@@ -10883,7 +10905,7 @@ ${fields([
   // New projects and the example start from your workshop's own bed size and stitch spacing (Workshop tab).
   const exampleProject = () => SA.addExampleArt(SL.applyPrefs(SG.defaultProject()));
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.sword) return merge(SG.defaultProject(), s); } catch (e) { /* fresh start */ }
+    try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.sword) return merge(SG.defaultProject(), SG.safeData(s)); } catch (e) { /* fresh start */ }
     return exampleProject();
   }
   let project = load();
@@ -12567,6 +12589,7 @@ ${fields([
       tooled && !el.raise ? h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Tooled'), tooled) : null,
       el.kind === 'text' ? textProps(el, num) : null,
       el.kind === 'drawn' ? h('div', { class: 'fit-checks' }, chk('smooth', 'Smooth into curves')) : null,
+      el.kind === 'image' && !el.src ? h('div', { class: 'status warn' }, 'This picture isn\'t in the project any more. Add it again, then delete this one.') : null,
       el.kind === 'image' ? h('div', { class: 'fit-checks' }, chk('ref', 'Tracing reference only (not exported)')) : null,
       el.kind === 'image' ? h('div', { class: 'row2' },
         h('button', { type: 'button', class: 'small', disabled: !!el.along || !el.src, title: el.along ? 'Turn off Spread along to trace this picture' : undefined, onclick: () => traceDialog(el) }, 'Trace into lines'),
@@ -13244,8 +13267,8 @@ ${fields([
       ['Wrap', (r) => f1(r.wrap), true, 'neutral axis'], ['Fit width', (r) => f1(r.fit), false, 'after stretch'], ['Cut width', (r) => f1(r.cut), false, 'with trim'],
     ];
     const head = '<tr><th></th>' + cols.map(([t, , g, s]) => `<th class="${g ? 'grp' : ''}">${t}${s ? `<small>${s}</small>` : ''}</th>`).join('') + '</tr>';
-    const rows = model.rows.map((r) => `<tr class="${r.label ? 'key' : ''}"><td>${r.label || ''}</td>` + cols.map(([, fn, g]) => `<td class="${g ? 'grp' : ''}">${fn(r)}</td>`).join('') + '</tr>').join('');
-    const fr = model.fittings.map((f) => { const fd = model.fittingData(f); return `<tr><td>${f.name}</td><td>${f1(f.x0)}–${f1(f.x1)}</td><td>${f2(fd.top.inW)} × ${f2(fd.top.inT)}</td><td>${fd.closesTip ? 'closed tip' : `${f2(fd.bottom.inW)} × ${f2(fd.bottom.inT)}`}</td><td>${f1(fd.top.inPer)}</td><td>${f.t}</td><td>${f.flush ? 'flush' : 'proud'}</td></tr>`; }).join('');
+    const rows = model.rows.map((r) => `<tr class="${r.label ? 'key' : ''}"><td>${SX.esc(r.label || '')}</td>` + cols.map(([, fn, g]) => `<td class="${g ? 'grp' : ''}">${fn(r)}</td>`).join('') + '</tr>').join('');
+    const fr = model.fittings.map((f) => { const fd = model.fittingData(f); return `<tr><td>${SX.esc(f.name)}</td><td>${f1(f.x0)}–${f1(f.x1)}</td><td>${f2(fd.top.inW)} × ${f2(fd.top.inT)}</td><td>${fd.closesTip ? 'closed tip' : `${f2(fd.bottom.inW)} × ${f2(fd.bottom.inT)}`}</td><td>${f1(fd.top.inPer)}</td><td>${SX.esc(f.t)}</td><td>${f.flush ? 'flush' : 'proud'}</td></tr>`; }).join('');
     const ftable = fr ? `<h3 style="margin:22px 0 8px">Fittings</h3><table><tr><th>Fitting</th><th>From mouth</th><th>Inside, top</th><th>Inside, bottom</th><th>Inside perimeter, top</th><th>Metal</th><th>Sits</th></tr>${fr}</table>` : '';
     return `<p>Width and thickness of every layer at each blade station. Wrap is the leather length round the core at mid-thickness. Fit width is the flat width after wet stretch. Cut width adds the seam flanges and the trim margin.</p><table>${head}${rows}</table>${ftable}`;
   }
@@ -13415,7 +13438,7 @@ ${fields([
   const rasterCache = { key: null, val: null, pendingKey: null, pending: null };
   // Pattern pictures and the 3D texture depend on everything but the exports and the photo-measuring state.
   function rasterKey() { return JSON.stringify(project, (k, v) => (k === 'output' || k === 'measure' ? undefined : k === 'src' ? (typeof v === 'string' ? `${v.length}:${v.slice(-40)}` : v) : v)); }
-  const hasPictures = () => project.design.art.some((a) => a.kind === 'image' && !a.ref && !a.hidden);
+  const hasPictures = () => project.design.art.some((a) => a.kind === 'image' && a.src && !a.ref && !a.hidden);
   function patternRaster() {
     const key = rasterKey();
     if (rasterCache.key === key) return Promise.resolve(rasterCache.val);
@@ -14177,7 +14200,7 @@ ${fields([
     try {
       const data = JSON.parse(await file.text());
       if (!data.sword) throw new Error('no sword');
-      replaceProject(merge(SG.defaultProject(), data), `Opened ${file.name}`);
+      replaceProject(merge(SG.defaultProject(), SG.safeData(data)), `Opened ${file.name}`);
     } catch (err) { toast(`${file.name} is not a scabbard project file`); }
     e.target.value = '';
   });
