@@ -797,6 +797,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     },
   };
   const edgeG = (shape) => EDGE_G[shape] || EDGE_G.straight;
+  const SKIVE_UNDER = { none: 'Leave it full thickness', ends: 'Under the throat and chape', all: 'Under every metal fitting' };
   const RISER_KINDS = { cord: 'Round cord', strip: 'Flat leather strip' };
 
   const BLADE_SECTIONS = {
@@ -879,6 +880,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         stitchStart: 5,
         topFold: 15,
         tipExtra: 10,
+        // Skiving (skive.js): under: SKIVE_UNDER, leaving t under the metal and back to full over taper; the rest thin an edge to edgeT over edgeW.
+        skive: { under: 'none', t: 1, taper: 6, fold: false, ends: false, seam: false, strips: false, edgeT: 0.8, edgeW: 10 },
       },
       design: {
         // tooled: TOOLED; border.tooled, lattice.tooled, bg.tooled and each piece of art's own tooled count only when it is 'each'.
@@ -1099,8 +1102,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
    * makes the wrap longer round the scabbard by 2*pi*lift) and the take-up (how much longer
    * the leather is along the scabbard for going up and over). */
   const riserCache = new Map();
-  function riserProfile(kind, size, width, t) {
-    const key = [kind, size, width, t].join('|');
+  // bevel: a strip's long edges skived over this width, down to `low` at the edge.
+  function riserProfile(kind, size, width, t, bevel = 0, low = size) {
+    const key = [kind, size, width, t, bevel, low].join('|');
     if (riserCache.has(key)) return riserCache.get(key);
     const ds = 0.05, rho = Math.max(1, t), a = t / 2 + rho;
     const hw = kind === 'strip' ? width / 2 : size / 2;
@@ -1108,7 +1112,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const hb = new Float64Array(N);
     for (let i = 0; i < N; i++) {
       const s = (i - n) * ds;
-      if (kind === 'strip') hb[i] = Math.abs(s) <= width / 2 ? size : 0;
+      if (kind === 'strip') { const e = width / 2 - Math.abs(s); hb[i] = e < 0 ? 0 : e < bevel ? low + ((size - low) * e) / bevel : size; }
       else { const r = size / 2; hb[i] = Math.abs(s) <= r ? r + Math.sqrt(r * r - s * s) : 0; }
     }
     const disc = (R) => { const k = Math.round(R / ds), o = new Float64Array(2 * k + 1); for (let j = -k; j <= k; j++) o[j + k] = Math.sqrt(Math.max(0, R * R - (j * ds) * (j * ds))); return { k, o }; };
@@ -1280,6 +1284,54 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     // core, so the flat piece is cut shorter by the stretch factor.
     const tl = Math.max(0, num(le.t, 2));
     const stretch = num(le.stretch, 0);
+    const fin = num(le.finish);
+
+    /* Skiving. Under the metal the leather is thinned to sk.t and climbs back to full over sk.taper beside it, so its
+     * thickness depends on where you are: x from the mouth, and v round the scabbard where the metal has shaped ends. */
+    const sq = le.skive || {};
+    const sk = {
+      t: Math.max(0.2, num(sq.t, 1)), taper: Math.max(1, num(sq.taper, 6)), edgeT: Math.max(0.2, num(sq.edgeT, 0.8)), edgeW: Math.max(1, num(sq.edgeW, 10)),
+      fold: !!sq.fold, ends: !!sq.ends, seam: !!sq.seam, strips: !!sq.strips, fits: [], full: tl,
+    };
+    sk.fits = sk.t < tl - 0.01 ? fittings.filter((q) => q.under && (sq.under === 'all' || (sq.under === 'ends' && q.type !== 'band'))) : [];
+    const skived = (q) => sk.fits.includes(q);
+    const opens = (q) => q.x0 < 0.01, closes = (q) => q.x1 >= coreLenRaw - 0.5; // reaches the mouth, or the tip
+    const tAt = (x, v) => {
+      let t = tl;
+      for (const q of sk.fits) {
+        const d = Math.max(opens(q) ? -Infinity : fitEdge(q, 'top', v) - x, closes(q) ? -Infinity : x - fitEdge(q, 'bottom', v), 0);
+        if (d < sk.taper) t = Math.min(t, sk.t + ((tl - sk.t) * d) / sk.taper);
+      }
+      return t;
+    };
+    /* The thickness that sets the wrap's length. Leather only gains length where it turns, so across a shaped end each
+     * place counts by how much of the full turn it makes: nearly all of it at the scabbard's edges. */
+    const turns = new Map(), tmCache = new Map();
+    const turnOf = (q) => {
+      if (turns.has(q)) return turns.get(q);
+      const z = clamp(z0 + (q.x0 + q.x1) / 2, z0, capStart), W = 2 * ho(z) + tl, T = to(z) + tl;
+      const pts = [[0, -T / 2]].concat(shapePoints(n, W, T, 480).filter(([a, b]) => a > 1e-6 && b < -1e-6).sort((a, b) => a[0] - b[0] || a[1] - b[1]), [[W / 2, 0]]);
+      const s = [0], out = [];
+      for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      let was = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const now = i === pts.length - 1 ? Math.PI / 2 : Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]);
+        const v = s[i] / s[s.length - 1], w = (now - was) / Math.PI; // this quarter's share, half to the front and half to the back
+        was = now;
+        if (Math.abs(w) > 1e-9) out.push([v, w], [2 - v, w]);
+      }
+      turns.set(q, out);
+      return out;
+    };
+    const tMean = (x) => {
+      if (!sk.fits.length) return tl;
+      const near = sk.fits.find((q) => (q.topShaped || q.botShaped) && x > q.x0 - sk.taper && x < q.x1 + sk.taper);
+      if (!near) return tAt(x, 0);
+      const key = Math.round(x * 100);
+      let t = tmCache.get(key);
+      if (t === undefined) { t = turnOf(near).reduce((a, [v, w]) => a + w * tAt(x, v), 0); tmCache.set(key, t); }
+      return t;
+    };
 
     // Risers lift the leather off the core, so it needs to be longer round the scabbard there
     // (2*pi*lift, exact for an outward offset) and a little longer along it (the take-up).
@@ -1291,8 +1343,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       if (!(size >= 0.3)) return null;
       const width = kind === 'strip' ? Math.max(1, num(it.w, 6)) : size;
       const at = num(it.at);
-      const pr = riserProfile(kind, size, width, tl);
-      return { i, kind, size, width, at, x0: at - pr.half, x1: at + pr.half, takeup: pr.takeup, peak: pr.peak, pr };
+      // A skived strip has each long edge bevelled over a third of its width.
+      const bevel = kind === 'strip' && sk.strips && size > sk.edgeT + 0.01 ? width / 3 : 0;
+      const pr = bevel ? riserProfile(kind, size, width, tl, bevel, sk.edgeT) : riserProfile(kind, size, width, tl);
+      return { i, kind, size, width, at, bevel, x0: at - pr.half, x1: at + pr.half, takeup: pr.takeup, peak: pr.peak, pr };
     }).filter(Boolean).sort((a, b) => a.at - b.at);
     const lift = (x) => {
       let v = 0;
@@ -1312,10 +1366,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const takeupTotal = risers.reduce((s, r) => s + r.takeup, 0);
     // Fillers under raised art (relief.js, worked out below) need extra leather only where they are.
     let relief = null;
-    const wrap = (z) => per(z) + (widen && risers.length ? 2 * Math.PI * lift(z - z0) : 0) + (relief && relief.widen ? relief.extra(z - z0) : 0) + Math.PI * tl;
+    const wrap = (z) => per(z) + (widen && risers.length ? 2 * Math.PI * lift(z - z0) : 0) + (relief && relief.widen ? relief.extra(z - z0) : 0) + Math.PI * tMean(z - z0);
     const fitW = (z) => wrap(z) * (1 - stretch / 100);
     // Round the outside of the wrapped leather, before any finish: what a paper wrap has to go round.
-    const outside = (z) => per(z) + 2 * Math.PI * (lift(z - z0) + tl);
+    const outside = (z) => per(z) + 2 * Math.PI * (lift(z - z0) + tMean(z - z0));
     const seamSide = le.seam === 'flange' ? Math.max(0, num(le.flange, 6)) : 0;
     const trim = Math.max(0, num(le.trim, 0));
     const clampZ = (z) => clamp(z, z0, capStart);
@@ -1324,16 +1378,15 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const cavLen = cavEnd - z0;
 
     if (G.reliefHook && ((p.design || {}).art || []).some((el) => el.raise)) {
-      relief = G.reliefHook({ p, n, z0, coreLen, coreEnd, capStart, ho, to, per, clampZ, fitW, allFittings, fittings, pieces, risers, fitEdge });
+      relief = G.reliefHook({ p, n, z0, coreLen, coreEnd, capStart, ho, to, per, clampZ, fitW, tAt, tMean, skive: sk, allFittings, fittings, pieces, risers, fitEdge });
     }
 
     /* ---------- fittings for the jeweller ---------- */
-    const fin = num(le.finish);
     // A leather piece wraps the finished scabbard: core + leather + finish, then its own mid-thickness.
     const pieceWrap = (f, x) => per(clampZ(x + z0)) + 2 * Math.PI * (tl + fin) + Math.PI * f.t;
     const pieceFit = (f, x) => pieceWrap(f, x) * (1 - stretch / 100);
     const pieceOutside = (f, x) => pieceWrap(f, x) + Math.PI * f.t;
-    const addOf = (f) => (f.under ? tl + fin : 0) + fitClear;
+    const addOf = (f) => (f.under ? (skived(f) ? sk.t : tl) + fin : 0) + fitClear;
     const edge = (f, z) => {
       const W = 2 * ho(z), T = to(z), a = addOf(f);
       const inW = W + 2 * a, inT = T + 2 * a;
@@ -1354,6 +1407,24 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         sheetAt: (x) => edge(f, Math.min(z0 + x, capStart)).sheet,
         innerAt: (x) => edge(f, Math.min(z0 + x, capStart)),
       };
+    };
+
+    /* A band closed before it goes on has to pass over all the leather to one side of it. Where the leather under it is
+     * thinned, or the core sunk, it may be too small to: how much too small, in mm across, by the easier way on. */
+    const tight = (f) => {
+      const step = 2, N = Math.ceil(coreLen / step), size = (x) => { const z = Math.min(x + z0, capStart); return [2 * (ho(z) + tAt(x, 1) + fin + lift(x)), to(z) + 2 * (tAt(x, 0) + fin + lift(x))]; };
+      const way = (dir) => {
+        let W = 0, T = 0, short = 0;
+        for (let i = 0; i <= N; i++) {
+          const x = dir > 0 ? Math.min(coreLen, i * step) : Math.max(0, coreLen - i * step);
+          if (dir > 0 ? x > f.x1 : x < f.x0) break;
+          const [w, t] = size(x);
+          W = Math.max(W, w); T = Math.max(T, t);
+          if (x >= f.x0 && x <= f.x1) { const e = edge(f, Math.min(z0 + x, capStart)); short = Math.max(short, W - e.inW, T - e.inT); }
+        }
+        return short;
+      };
+      return Math.min(way(1), way(-1));
     };
 
     /* ---------- checks ---------- */
@@ -1405,6 +1476,11 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       if (faceLeft < 1) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves ${faceLeft.toFixed(1)} mm of wall over the blade. Use thinner metal, or let the fitting sit proud.`, 'fittings');
       if (rail - f.t < 2) warn('warn', `Sinking the core under the ${f.name.toLowerCase()} leaves edge walls of ${(rail - f.t).toFixed(1)} mm.`, 'fittings');
       if (f.topShaped || f.botShaped) warn('info', `The ${f.name.toLowerCase()} sits flush and has a shaped end, so the core is sunk only between the shoulders of the shape, ${f.r0.toFixed(0)} to ${f.r1.toFixed(0)} mm from the mouth. Pare the shaped part of the recess by hand, following the metal.`, 'fittings');
+    });
+    fittings.forEach((f) => {
+      if (f.type !== 'band' || !f.under || !(f.flush || skived(f))) return;
+      const s = tight(f);
+      if (s > 0.05) warn('warn', `The ${f.name.toLowerCase()} is ${s.toFixed(1)} mm too small to slide into place over the full leather beside it, because the ${f.flush && skived(f) ? 'core is sunk and the leather skived' : f.flush ? 'core is sunk' : 'leather is skived'} under it. Have it made open and closed on the scabbard${skived(f) ? ', or skive only under the throat and chape' : ', or let it sit proud'}.`, skived(f) ? 'leather.skive.under' : 'fittings');
     });
     // Risers.
     const capX = capStart - z0;
@@ -1474,7 +1550,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const z = clampZ(r.at + z0);
       // Cord: its centreline sits half a diameter out. Strip: its mid-thickness.
       const len = per(z) + (r.kind === 'cord' ? 2 * Math.PI * (r.size / 2) : Math.PI * r.size);
-      return { at: r.at, kind: r.kind, size: r.size, width: r.width, len, takeup: r.takeup, peak: r.peak, widenBy: widen ? 2 * Math.PI * r.peak * (1 - stretch / 100) : 0 };
+      return { at: r.at, kind: r.kind, size: r.size, width: r.width, bevel: r.bevel, len, takeup: r.takeup, peak: r.peak, widenBy: widen ? 2 * Math.PI * r.peak * (1 - stretch / 100) : 0 };
     });
     const seamLen = Math.max(0, capStart - z0 - num(le.stitchStart));
     const mouthRow = rows[0];
@@ -1487,7 +1563,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       holesPerSide: Math.floor(seamLen / Math.max(0.5, num(le.stitchPitch, 4))) + 1,
       threadM: (seamLen * 4) / 1000,
       mouthCore: [mouthRow.coreW, mouthRow.coreT],
-      mouthFinished: [mouthRow.coreW + 2 * (tl + fin), mouthRow.coreT + 2 * (tl + fin)],
+      mouthFinished: [mouthRow.coreW + 2 * (tAt(0, 1) + fin), mouthRow.coreT + 2 * (tAt(0, 0) + fin)],
       spacer: laminate ? { need: tMax, combo } : null,
       risers: riserList, takeup: takeupTotal,
       relief: relief && relief.fillers.length ? { count: relief.fillers.length, peak: relief.peak, peakAt: relief.peakAt, from: relief.from, to: relief.to, widenBy: relief.widen ? relief.peak * (1 - stretch / 100) : 0, areaDm2: relief.fillers.reduce((t, q) => t + q.area, 0) / 1e4 } : null,
@@ -1499,11 +1575,11 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
     return {
       p, st, L, z0, n, laminate, printed, rail, lin,
-      fittings, pieces, allFittings, fittingData, fitEdge, recess, fitClear, hoRaw, toRaw,
+      fittings, pieces, allFittings, fittingData, addOf, fitEdge, recess, fitClear, hoRaw, toRaw,
       risers, lift, u, takeupTotal, widen, relief, pieceWrap, pieceFit, outside, pieceOutside,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
       S, combo, tMax,
-      bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, seamSide, trim, clampZ,
+      bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, tAt, tMean, skive: sk, tight, seamSide, trim, clampZ,
       rows, summary, warnings, measured,
     };
   }
@@ -1527,7 +1603,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const G = {
     safeData,
     reliefHook: null, // set by relief.js: works out the fillers from a model's sections
-    SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, EDGE_G, edgeG, arcFrac, RISER_KINDS, defaultProject, compute, riserProfile,
+    SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, EDGE_G, edgeG, arcFrac, RISER_KINDS, SKIVE_UNDER, defaultProject, compute, riserProfile,
     perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
     sortStations, interp, parseList, clamp, num, BORDER_FRAMES, TOOLED, TOOLED_PART, onScabbard, toolPlan,
   };
@@ -1620,6 +1696,8 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     m.st.forEach((s) => keys.push(s.z - m.z0));
     keys.forEach((k) => { if (k > a && k < b) xs.push(k); });
     if (m.relief && m.relief.from >= 0) for (let x = Math.max(a, m.relief.from - 2); x <= Math.min(b, m.relief.to + 2); x += 1) xs.push(x);
+    // Skived leather is thinner under the metal, and the pattern narrower: sample where that starts and stops.
+    ((m.skive || {}).fits || []).forEach((f) => { const t = m.skive.taper; [f.x0 - t, f.x0, f.r0, f.r1, f.x1, f.x1 + t].forEach((k) => { if (k > a && k < b) xs.push(k); }); });
     // Risers need fine sampling: their bump is only a few millimetres long.
     (m.risers || []).forEach((r) => { for (let x = r.x0 - 0.5; x <= r.x1 + 0.5; x += 0.25) xs.push(x); });
     const c0 = Math.max(a, m.capStart - m.z0), c1 = Math.min(b, m.coreLen);
@@ -1844,7 +1922,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     (m.summary.risers || []).forEach((r) => {
       if (r.kind !== 'strip') return;
       d.rect(0, y, r.len, r.width, { layer: 'cut' });
-      d.text(0, y - 2, `Riser at ${f1(r.at)} mm: ${f1(r.len)} x ${f1(r.width)} mm strip of ${r.size} mm leather. Skive the ends to butt at the back.`, { size: 2.8 });
+      d.text(0, y - 2, `Riser at ${f1(r.at)} mm: ${f1(r.len)} x ${f1(r.width)} mm strip of ${r.size} mm leather. ${r.bevel ? `Skive each long edge from ${f1(r.bevel)} mm in down to ${m.skive.edgeT} mm, and the ends` : 'Skive the ends'} to butt at the back.`, { size: 2.8 });
       y += r.width + 10;
     });
     return d;
@@ -2138,7 +2216,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     // Leather envelope, core, cavity, blade.
     const xs = sampleXs(m, 0, m.coreLen, 2);
     const lift = m.lift || (() => 0);
-    d.poly(symOutline(xs, (x) => m.ho(x + m.z0) + tl + lift(x)), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
+    d.poly(symOutline(xs, (x) => m.ho(x + m.z0) + m.tAt(x, 1) + lift(x)), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
     d.poly(symOutline(xs, (x) => m.ho(x + m.z0)), { layer: 'view', closed: true, fill: COL.wood, stroke: COL.woodEdge });
     const cav = sampleXs(m, 0, m.cavLen, 2);
     d.poly(symOutline(cav, (x) => m.hc(x + m.z0)), { layer: 'view', closed: true, fill: COL.cavity, stroke: COL.woodEdge, dash: [2, 1.5] });
@@ -2160,7 +2238,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const half = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra, thick = (x) => m.to(m.clampZ(x + m.z0)) + 2 * extra;
       return fittingOutline(m, f, sampleXs(m, f.x0, f.x1, 2), half, frontFrac(m, half, thick));
     };
-    m.fittings.forEach((f) => d.poly(outside(f, (f.under ? tl + fin : 0) + m.fitClear + f.t), { layer: 'view', closed: true, fill: COL.brass, stroke: '#7a5f2c' }));
+    m.fittings.forEach((f) => d.poly(outside(f, m.addOf(f) + f.t), { layer: 'view', closed: true, fill: COL.brass, stroke: '#7a5f2c' }));
     (m.pieces || []).forEach((f) => d.poly(outside(f, tl + fin + f.t), { layer: 'view', closed: true, fill: COL.piece, stroke: COL.leatherEdge }));
     (m.risers || []).forEach((r) => {
       const h = m.ho(r.at + m.z0) + tl + r.peak;
@@ -2178,11 +2256,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const d = new Drawing();
     const z = G.clamp(x + m.z0, m.z0, m.coreEnd - 0.5);
     const p = m.p, tl = G.num(p.leather.t), fin = G.num(p.leather.finish);
+    const te = m.tAt(x, 1), tf = m.tAt(x, 0); // the leather at the edges and on the faces: thinner where it is skived
     const W = 2 * m.ho(z), T = m.to(z);
     const cw = 2 * m.hc(z), ct = m.tc(z);
     const pts = (w, t) => G.shapePoints(m.n, w, t);
-    d.poly(pts(W + 2 * (tl + fin), T + 2 * (tl + fin)), { layer: 'view', closed: true, fill: '#a8473c', stroke: COL.leatherEdge, w: 0.6 });
-    d.poly(pts(W + 2 * tl, T + 2 * tl), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
+    d.poly(pts(W + 2 * (te + fin), T + 2 * (tf + fin)), { layer: 'view', closed: true, fill: '#a8473c', stroke: COL.leatherEdge, w: 0.6 });
+    d.poly(pts(W + 2 * te, T + 2 * tf), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
     d.poly(pts(W, T), { layer: 'view', closed: true, fill: COL.wood, stroke: COL.woodEdge });
     if (m.laminate) {
       // Show the laminations.
@@ -2203,7 +2282,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     }
     const fHere = m.fittings.find((f) => x >= f.x0 && x <= f.x1);
     if (fHere) {
-      const a = (fHere.under ? tl + fin : 0) + m.fitClear;
+      const a = m.addOf(fHere);
       d.items.unshift({ type: 'poly', pts: pts(W + 2 * (a + fHere.t), T + 2 * (a + fHere.t)), closed: true, layer: 'view', fill: COL.brass, stroke: '#7a5f2c' });
     }
     const pHere = (m.pieces || []).find((f) => x >= f.x0 && x <= f.x1);
@@ -2230,13 +2309,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       [`Cavity ${f1(cw)} x ${f1(ct)}${m.lin > 0 ? ' incl. lining' : ''}`],
       [`Core outside ${f1(W)} x ${f1(T)}`],
       [`Core perimeter ${f1(m.per(z))}`],
-      [`Leather on ${f1(W + 2 * tl)} x ${f1(T + 2 * tl)}`],
-      [`+ finish ${f1(W + 2 * (tl + fin))} x ${f1(T + 2 * (tl + fin))}`],
+      [`Leather on ${f1(W + 2 * te)} x ${f1(T + 2 * tf)}${Math.min(te, tf) < tl - 0.01 ? `, skived to ${f1(Math.min(te, tf))} mm` : ''}`],
+      [`+ finish ${f1(W + 2 * (te + fin))} x ${f1(T + 2 * (tf + fin))}`],
       [`Wrap (neutral) ${f1(m.wrap(m.clampZ(z)))}`],
       [`Cut to fit ${f1(m.fitW(m.clampZ(z)))} after ${p.leather.stretch}% stretch`, true],
     ];
     if (fHere) {
-      const a = (fHere.under ? tl + fin : 0) + m.fitClear;
+      const a = m.addOf(fHere);
       lines.push([`${fHere.name}: inside ${f1(W + 2 * a)} x ${f1(T + 2 * a)}`, true]);
       lines.push([`metal ${fHere.t} mm${fHere.flush ? ', core sunk to sit flush' : ''}`]);
     }
@@ -2275,7 +2354,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const f = fd.f, t = fd.top, b = fd.bottom;
     const L = [
       `Position: ${f1(f.x0)} to ${f1(f.x1)} mm below the mouth (length ${f1(f.len)} mm)`,
-      `Metal ${f.t} mm, ${f.flush ? 'sits flush (core sunk ' + f.t + ' mm)' : 'sits proud of the leather'}. ${f.under ? 'Leather runs under it' : 'Fits straight on the core'}; clearance ${m.fitClear} mm.`,
+      `Metal ${f.t} mm, ${root.SV && m.skive.fits.includes(f) ? root.SV.stands(m, f) + (f.flush ? ` (core sunk ${f.t} mm)` : '') : f.flush ? 'sits flush (core sunk ' + f.t + ' mm)' : 'sits proud of the leather'}. ${f.under ? `Leather runs under it${m.skive && m.skive.fits.includes(f) ? `, skived to ${m.skive.t} mm` : ''}` : 'Fits straight on the core'}; clearance ${m.fitClear} mm.`,
       `INSIDE at top edge: ${f2(t.inW)} x ${f2(t.inT)} mm, inside perimeter ${f2(t.inPer)} mm`,
       fd.closesTip ? `Closed tip: inside follows the scabbard tip, radius about ${f1(fd.tipR)} mm` : `INSIDE at bottom edge: ${f2(b.inW)} x ${f2(b.inT)} mm, inside perimeter ${f2(b.inPer)} mm`,
       `Outside with metal: top ${f1(t.outW)} x ${f1(t.outT)} mm${fd.closesTip ? '' : `, bottom ${f1(b.outW)} x ${f1(b.outT)} mm`}`,
@@ -2432,7 +2511,20 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return d;
   }
 
-  const D = { LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, frontFrac, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, fittingSpec, fittingDev, fittingLines, printedLayout };
+  // Break text into lines no wider than maxW.
+  function wrapText(s, size, maxW) {
+    const words = String(s || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = '';
+    words.forEach((w) => {
+      const t = cur ? `${cur} ${w}` : w;
+      if (textWidth(t, size) * 0.93 > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  const D = { sampleXs, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, frontFrac, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -3233,9 +3325,10 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const at = (x) => { const fx = clamp(x / step, 0, nx - 1); const i = Math.min(nx - 2, Math.floor(fx)); return [i, fx - i]; };
     const F = (x, u) => { const [i, k] = at(x); return (1 - k) * lookup(rows[i].U, rows[i].F, u) + k * lookup(rows[i + 1].U, rows[i + 1].F, u); };
     const U = (x, f) => { const [i, k] = at(x); return (1 - k) * lookup(rows[i].F, rows[i].U, f) + k * lookup(rows[i + 1].F, rows[i + 1].U, f); };
-    const halfW = (x) => m.ho(zc(x)) + t; // half width the mapping uses (section held at the tip cap)
+    const edgeT = (x) => m.tAt(clamp(x, 0, X1), 1) + G.num(m.p.leather.finish); // at the edges, where skiving under metal thins it
+    const halfW = (x) => m.ho(zc(x)) + edgeT(x); // half width the mapping uses (section held at the tip cap)
     const quarter = (x) => m.fitW(zc(x)) / 4; // front centre to edge, on the flat pattern
-    const trueHalf = (x) => m.ho(Math.min(clamp(x, 0, X1) + m.z0, m.coreEnd)) + t; // real silhouette
+    const trueHalf = (x) => m.ho(Math.min(clamp(x, 0, X1) + m.z0, m.coreEnd)) + edgeT(x); // real silhouette
     const toPattern = (x, y, face) => {
       const q = quarter(x), f = F(x, Math.min(1, Math.abs(y) / halfW(x))), s = y < 0 ? -1 : 1;
       return face === 'back' ? [x, -s * (2 * q - f * q)] : [x, s * f * q];
@@ -4962,7 +5055,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       return fx.length < 2 ? null : D.fittingOutline(m, f, fx, hm, (x, u) => mp.F(x, u));
     };
     m.fittings.forEach((f) => {
-      const ol = outline(f, (f.under ? t : 0) + m.fitClear + f.t);
+      const ol = outline(f, m.addOf(f) + f.t);
       if (!ol) return;
       d.poly(ol, { layer: VL, closed: true, fill: '#d9bd82', stroke: '#86682f' });
       const mid = (f.x0 + Math.min(f.x1, L)) / 2;
@@ -6283,6 +6376,230 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
 </script>
 <script>
+/* Scabbard Pre-Design — skiving: where the leather is thinned on its flesh side, and to what.
+ *
+ * The sizes come from the model: SG.compute works out the thickness under the metal (m.tAt), the narrower pattern
+ * and the smaller fittings that go with it, and the softer lift over a skived riser strip. This file turns that into
+ * the numbered list for the bench (plan), the full-size sheet for the flesh side (sheet), the shading on the pattern
+ * (tint) and the checks. Edges that only lie flat (the fold-over, the seam, the ends of leather pieces) change no sizes.
+ */
+(function (root) {
+  'use strict';
+  const G = root.SG || (typeof require !== 'undefined' ? require('./geometry.js') : null);
+  const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
+  const { num } = G;
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const mm = (v) => `${r1(v)} mm`;
+  const THIN = 0.8;   // thinner than this under metal tears easily, mm
+  const HOLES = 1;    // the least leather worth stitching through, mm
+  const CARVE = 1.2;  // the least leather worth carving, mm
+  const SHADE = '#c98b2b';
+
+  /* ---------- the metal against the leather beside it ---------- */
+  const level = (m, f) => f.t + m.fitClear + m.skive.t - m.skive.full - (f.flush ? f.t : 0);
+  function stands(m, f) {
+    const v = level(m, f);
+    return Math.abs(v) < 0.05 ? 'sits level with the leather' : v > 0 ? `sits ${mm(v)} proud of the leather` : `sits ${mm(-v)} below the leather`;
+  }
+
+  /* ---------- the list ---------- */
+  const foldLen = (m) => Math.max(0, num(m.p.leather.topFold));
+  // The ends of a leather piece that show: not one that folds over the mouth or closes over the tip.
+  const endsOf = (m, f) => [f.type !== 'throat' && 'top', f.type !== 'chape' && f.x1 < m.coreLen - 0.5 && 'bottom'].filter(Boolean);
+  // How wide the bevel at each of those ends can be: the two must not meet at the narrowest part of the piece.
+  const endW = (m, f) => Math.min(m.skive.edgeW, Math.max(1, (f.r1 - f.r0) / endsOf(m, f).length));
+  function plan(m) {
+    const k = m.skive, out = [], tl = k.full;
+    const add = (kind, name, text, x) => out.push(Object.assign({ no: out.length + 1, kind, name, text }, x));
+    k.fits.slice().sort((a, b) => a.x0 - b.x0).forEach((f) => {
+      const top = f.x0 > 0.01, bot = f.x1 < m.coreLen - 0.5;
+      const full = top && bot ? `${mm(Math.max(0, f.x0 - k.taper))} and ${mm(f.x1 + k.taper)}` : mm(top ? Math.max(0, f.x0 - k.taper) : f.x1 + k.taper);
+      const shaped = f.topShaped || f.botShaped;
+      add('metal', f.name, `Leave ${mm(k.t)} under the metal, ${r1(f.x0)} to ${mm(f.x1)} from the mouth${bot ? '' : ' and on over the tip'}, full ${mm(tl)} again at ${full}. ${shaped ? 'Follow the shaped end. ' : ''}The metal then ${stands(m, f)}.`, { f, t: k.t });
+    });
+    if (k.fold && foldLen(m) > 0 && k.edgeT < tl - 0.01) add('fold', 'Fold-over at the mouth', `Thin it from the mouth line down to ${mm(k.edgeT)} over ${mm(Math.min(k.taper, foldLen(m)))}, and leave it ${mm(k.edgeT)} to its edge.`, { t: k.edgeT });
+    if (k.seam && k.edgeT < tl - 0.01) add('seam', 'Back seam edges', `Bevel both long edges from ${mm(k.edgeW)} in down to ${mm(k.edgeT)} at the ${m.seamSide > 0 ? 'edge of the flange' : 'exact fit line'}.`, { t: k.edgeT });
+    if (k.ends) m.pieces.forEach((f) => {
+      const e = endsOf(m, f);
+      if (!e.length || k.edgeT > f.t - 0.01) return;
+      add('end', `${f.name}, leather piece`, `Bevel the ${e.join(' and ')} end${e.length > 1 ? 's' : ''} from ${mm(endW(m, f))} in down to ${mm(k.edgeT)} at the edge${f.depth ? ', following the shape' : ''}.`, { f, t: k.edgeT, ends: e });
+    });
+    (m.summary.risers || []).forEach((r) => { if (r.bevel) add('strip', `Riser strip at ${mm(r.at)}`, `Bevel both long edges from ${mm(r.bevel)} in down to ${mm(k.edgeT)}. This one is skived on top, the side the leather lies on.`, { r, t: k.edgeT }); });
+    return out;
+  }
+  const brief = (m) => plan(m).map((z) => `${z.name.toLowerCase()} ${mm(z.t)}`).join(', ');
+
+  /* ---------- the zones on the flat pattern ----------
+   * Everything is worked out at scabbard positions, then moved by m.u to where it falls on the flat leather. */
+  function frame(m) {
+    const q = (x) => m.fitW(m.clampZ(x + m.z0)) / 4, exact = (x) => 2 * q(x) + m.seamSide;
+    return { q, exact, cut: (x) => exact(x) + m.trim, a: -foldLen(m), b: m.coreLen + num(m.p.leather.tipExtra) };
+  }
+  // One end of a piece of metal or leather across the pattern, `off` mm along from it: points from one long edge to the other.
+  function across(m, f, end, off, q, H) {
+    const out = [], N = 96;
+    for (let i = 0; i <= N; i++) {
+      const s = (2 * i) / N - 1;
+      let x = end === 'top' ? f.x0 : f.x1, y = 0;
+      for (let k = 0; k < 4; k++) { y = s * H(x); x = m.fitEdge(f, end, Math.min(2, Math.abs(y) / q(x))) + off; }
+      out.push([x, y]);
+    }
+    return out;
+  }
+  const straight = (x, H) => [[x, -H(x)], [x, H(x)]];
+  function between(p, q, H) {
+    const side = (a, b, s) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / 2)), out = []; for (let i = 1; i < n; i++) { const x = a + ((b - a) * i) / n; out.push([x, s * H(x)]); } return out; };
+    const e = p[p.length - 1], g = q[q.length - 1];
+    return p.concat(side(e[0], g[0], 1), q.slice().reverse(), side(q[0][0], p[0][0], -1));
+  }
+  // Each zone on the main piece: { no, thin: loop, tapers: [{ edge, full, loop }] }, edge the thin side of a taper.
+  function zones(m) {
+    const F = frame(m), k = m.skive, H = F.cut, out = [];
+    plan(m).forEach((z) => {
+      if (z.kind === 'metal') {
+        const f = z.f, top = f.x0 > 0.01, bot = f.x1 < m.coreLen - 0.5;
+        const p = top ? across(m, f, 'top', 0, F.q, H) : straight(F.a, H), q = bot ? across(m, f, 'bottom', 0, F.q, H) : straight(F.b, H), tapers = [];
+        if (top) { const e = across(m, f, 'top', -k.taper, F.q, H); tapers.push({ edge: p, full: e, loop: between(e, p, H) }); }
+        if (bot) { const e = across(m, f, 'bottom', k.taper, F.q, H); tapers.push({ edge: q, full: e, loop: between(q, e, H) }); }
+        out.push({ no: z.no, t: z.t, at: [(Math.max(f.x0, 0) + Math.min(f.x1, m.coreLen)) / 2, -F.q((f.x0 + f.x1) / 2)], thin: between(p, q, H), tapers });
+      } else if (z.kind === 'fold') {
+        const tp = Math.min(k.taper, foldLen(m)), e = straight(-tp, H), full = straight(0, H);
+        out.push({ no: z.no, t: z.t, room: -tp - F.a, at: [-tp > F.a + 0.01 ? (F.a - tp) / 2 : F.a / 2, F.q(0)], thin: -tp > F.a + 0.01 ? between(straight(F.a, H), e, H) : null, tapers: [{ edge: e, full, loop: between(e, full, H) }] });
+      } else if (z.kind === 'seam') {
+        const xs = D.sampleXs(m, 0, m.coreLen, 4), run = (s, off) => xs.map((x) => [x, s * (F.exact(x) - off)]);
+        out.push({ no: z.no, t: z.t, at: [m.coreLen / 2, F.exact(m.coreLen / 2) - k.edgeW - 9], thin: null, tapers: [-1, 1].map((s) => { const edge = run(s, 0), full = run(s, k.edgeW); return { edge, full, loop: edge.concat(full.slice().reverse()) }; }) });
+      }
+    });
+    return out;
+  }
+  // Shading for the pattern on screen: solid where the leather is thin, lighter across each taper.
+  function tint(d, m) {
+    const U = (pts) => pts.map(([x, y]) => [m.u(x), y]), items = [];
+    zones(m).forEach((z) => {
+      if (z.thin) items.push({ type: 'area', loops: [U(z.thin)], layer: 'view', fill: SHADE, opacity: 0.3 });
+      z.tapers.forEach((t) => items.push({ type: 'area', loops: [U(t.loop)], layer: 'view', fill: SHADE, opacity: 0.14 }));
+    });
+    d.items.unshift(...items);
+    return d;
+  }
+
+  /* ---------- the sheet ---------- */
+  // Slope marks: short lines from the thin edge up the taper, long and short by turns.
+  function slope(d, t, map) {
+    const along = (pts, k) => { const i = Math.min(pts.length - 2, Math.floor(k * (pts.length - 1))), g = k * (pts.length - 1) - i; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * g, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * g]; };
+    const len = t.edge.reduce((v, p, i) => (i ? v + Math.hypot(p[0] - t.edge[i - 1][0], p[1] - t.edge[i - 1][1]) : 0), 0), n = Math.max(2, Math.round(len / 4));
+    for (let i = 1; i < n; i++) {
+      const p = along(t.edge, i / n), q = along(t.full, i / n), k = i % 2 ? 0.9 : 0.45;
+      d.poly(map([p, [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]]), { layer: 'guide' });
+    }
+  }
+  function draw(d, z, map) {
+    if (z.thin) d.items.push({ type: 'area', loops: [map(z.thin)], layer: 'view', fill: SHADE, opacity: 0.3 });
+    z.tapers.forEach((t) => {
+      d.items.push({ type: 'area', loops: [map(t.loop)], layer: 'view', fill: SHADE, opacity: 0.14 });
+      slope(d, t, map);
+      d.poly(map(t.edge), { layer: 'mark' });
+      d.poly(map(t.full), { layer: 'mark', dash: [3, 2] });
+    });
+    const [p] = map([z.at]);
+    d.text(p[0], p[1], String(z.no), { size: 6, bold: true, anchor: 'middle' });
+    d.text(p[0], p[1] + 4.5, mm(z.t), { size: z.room ? G.clamp(z.room * 0.26, 1.8, 3) : 3, anchor: 'middle' }); // small enough for a narrow fold-over
+  }
+  // The outline of a pattern, as something to line up with rather than to cut.
+  function outline(d, src) {
+    src.items.forEach((it) => { if (it.type === 'poly' && (it.layer === 'cut' || it.layer === 'fit')) d.poly(it.pts, { layer: 'guide', closed: it.closed, dash: it.layer === 'fit' ? [2, 2] : undefined }); });
+  }
+  function sheet(m) {
+    const d = new D.Drawing(), list = plan(m), k = m.skive, F = frame(m), same = (pts) => pts;
+    if (!list.length) return d;
+    const U = (pts) => pts.map(([x, y]) => [m.u(x), y]), x0 = m.u(F.a), S = 4;
+    const top = -Math.max(F.cut(0), m.summary.maxCut / 2);
+    d.text(x0, top - 17, `${m.p.name}: skiving sheet`, { size: 5.5, bold: true });
+    D.wrapText('Full size, flesh side up, mouth end to the left. Solid line: thinnest here. Dashed line: back to full thickness. Slope marks run from thin to thick.', 3.2, 155).forEach((ln, i) => d.text(x0, top - 9.5 + i * 4.8, ln, { size: 3.2 }));
+    let y = -top;
+    const main = zones(m);
+    if (main.length) {
+      outline(d, D.leatherPattern(m));
+      d.line(m.u(0), -F.exact(0), m.u(0), F.exact(0), { layer: 'mark', dash: [1.5, 1.5] });
+      d.text(m.u(0) + 1.5, -F.exact(0) + 5 + (k.seam ? k.edgeW : 0), 'MOUTH', { size: 3 });
+      main.forEach((z) => draw(d, z, U));
+    } else y = top;
+    // The leather pieces and riser strips that are skived, in a row underneath.
+    let x = x0, low = y;
+    y += 14;
+    list.filter((z) => z.kind === 'end').forEach((z) => {
+      const f = z.f, p = new D.Drawing(), q = (v) => m.pieceFit(f, Math.max(v, f.x0)) / 4, H = (v) => 2 * q(v) + m.seamSide + m.trim;
+      outline(p, D.piecePattern(m, f));
+      draw(p, { no: z.no, t: z.t, thin: null, at: [(f.x0 + f.x1) / 2, 0],
+        tapers: z.ends.map((e) => { const s = e === 'top' ? 1 : -1, edge = across(m, f, e, 0, q, H), full = across(m, f, e, s * endW(m, f), q, H); return { edge, full, loop: s > 0 ? between(edge, full, H) : between(full, edge, H) }; }) }, same);
+      const b = p.bbox();
+      d.append(p, x - b.x, y - b.y);
+      x += b.w + 15; low = Math.max(low, y + b.h);
+    });
+    y = low + 14;
+    list.filter((z) => z.kind === 'strip').forEach((z) => {
+      const r = z.r, ln = (v) => [[x0, y + v], [x0 + r.len, y + v]];
+      d.rect(x0, y, r.len, r.width, { layer: 'guide' });
+      [[0, r.bevel], [r.width, r.width - r.bevel]].forEach(([e, g]) => { slope(d, { edge: ln(e), full: ln(g) }, same); d.poly(ln(g), { layer: 'mark', dash: [3, 2] }); });
+      d.text(x0 + r.len + 4, y + r.width / 2 + 2, String(z.no), { size: 6, bold: true });
+      y += r.width + 10;
+    });
+    y += 2;
+    // Short lines, so the list stays on the first page when the sheet is printed on A4.
+    list.forEach((z) => D.wrapText(`${z.name}: ${z.text}`, S, 155).forEach((ln, i) => { if (!i) d.text(x0, y, String(z.no), { size: S, bold: true }); d.text(x0 + 7, y, ln, { size: S }); y += S * 1.5; }));
+    y += 1.5;
+    d.text(x0, y, `The rest stays ${mm(k.full)}. Try each cut on an offcut first, and check with a thickness gauge as you go.`, { size: S });
+    return d;
+  }
+
+  /* ---------- checks ---------- */
+  function warnings(m) {
+    const k = m.skive, w = [], q = m.p.leather.skive || {}, tl = k.full, off = Math.max(0, num(m.p.leather.stitchOffset, 3));
+    const say = (level_, text, fix) => w.push({ level: level_, text: `Skiving: ${text}`, fix: `leather.${fix}` });
+    if (q.under && q.under !== 'none') {
+      if (k.t >= tl - 0.01) say('info', `the leather is ${mm(tl)} already, so leaving ${mm(k.t)} under the metal takes nothing off.`, 'skive.t');
+      else if (!k.fits.length) say('info', 'there is no metal fitting with leather running under it to skive for.', 'skive.under');
+      else if (k.t < THIN) say('warn', `${mm(k.t)} under the metal tears easily as it is wetted and pulled round. Leave at least ${mm(THIN)}.`, 'skive.t');
+    }
+    k.fits.forEach((f) => {
+      const v = level(m, f), n = f.name.toLowerCase();
+      if (v > -0.15) return;
+      if (f.flush) say('warn', `the core is sunk under the ${n} as well, so the metal ${stands(m, f)}. Sink the core or skive the leather, not both.`, 'skive.under');
+      else say('info', `the ${n} ${stands(m, f)}. Leave ${mm(tl - f.t - m.fitClear)} under it to bring it level.`, 'skive.t');
+    });
+    // Anything tooled where the leather is already going down to the metal.
+    if (k.fits.length && root.SA) {
+      let min = tl, at = 0;
+      root.SA.patternArt(m, m.p.design).lines.forEach((l) => l.pts.forEach(([x, y]) => { const t = m.tAt(x, Math.min(2, Math.abs(y) / (m.fitW(m.clampZ(x + m.z0)) / 4))); if (t < min) { min = t; at = x; } }));
+      if (min < CARVE) say('info', `the design runs onto a taper ${Math.round(at)} mm from the mouth, where the leather is down to ${mm(min)}. Cut lightly there, shorten the taper, or bring the design further in.`, 'skive.taper');
+    }
+    const edges = [k.fold && 'fold', k.seam && 'seam', k.ends && 'ends', k.strips && 'strips'].filter(Boolean);
+    if (edges.length && k.edgeT < 0.4) say('warn', `an edge of ${mm(k.edgeT)} is close to a feather edge and curls or tears when wet. Leave at least 0.5 mm.`, 'skive.edgeT');
+    // The leather left at a row of holes `off` in from a skived edge.
+    const left = (t, w_ = k.edgeW) => (k.edgeT < t ? k.edgeT + ((t - k.edgeT) * Math.min(w_, off)) / w_ : t);
+    if (k.seam) {
+      const t = m.seamSide > 0 ? (() => { const d = Math.max(0, m.seamSide - off); return k.edgeT < tl ? k.edgeT + ((tl - k.edgeT) * Math.min(k.edgeW, d)) / k.edgeW : tl; })() : left(tl);
+      if (t < HOLES) say('warn', `the back seam's stitch holes go through only ${mm(t)} of leather, which can tear out. Leave more at the edge, or skive a narrower strip.`, 'skive.edgeT');
+    }
+    if (k.ends) m.pieces.forEach((f) => { if (endsOf(m, f).length && left(f.t, endW(m, f)) < HOLES) say('warn', `the stitching along the end of the ${f.name.toLowerCase()} goes through only ${mm(left(f.t, endW(m, f)))} of its leather. Leave more at the edge, or stitch further in.`, 'skive.edgeT'); });
+    if (k.ends && !m.pieces.length) say('info', 'there are no leather pieces to skive the ends of.', 'skive.ends');
+    if (k.strips && !(m.summary.risers || []).some((r) => r.bevel)) say('info', 'there are no riser strips thick enough to skive.', 'skive.strips');
+    if (k.fold && foldLen(m) > 0) {
+      const t = Math.min(k.edgeT, m.tAt(0, 0)), play = Math.min(num(m.p.fit.clearW), num(m.p.fit.clearT)), over = t - play;
+      if (over > 0.05) say('info', `the fold-over is ${mm(t)} thick inside a channel with ${mm(play)} of play. Pare the mouth of the channel back ${mm(over)} on each side, as deep as the fold-over goes, or it will grip the blade.`, 'skive.edgeT');
+    }
+    const a = num(m.p.output.couponAt), b = Math.min(m.coreLen, a + Math.max(20, num(m.p.output.couponLen, 60)));
+    if (k.fits.some((f) => a < f.x1 + k.taper && b > f.x0 - k.taper)) say('info', 'the test strip is taken where the leather is skived, so skive the strip the same way or start it where the leather is full.', 'skive.under');
+    return w;
+  }
+
+  const SV = { plan, brief, stands, level, zones, tint, sheet, warnings };
+  if (typeof module !== 'undefined' && module.exports) module.exports = SV;
+  else root.SV = SV;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — measuring a blade from a photo.
  *
  * 1. Scale: four corners of a known rectangle (a sheet of paper, a cutting mat) give a
@@ -7181,6 +7498,10 @@ ${groups}
     'leather.stitchOffset': { why: 'How far the line of holes sits in from the seam edge.' },
     'leather.stitchStart': { why: 'Where the back stitching starts below the mouth.' },
     'leather.topFold': { why: 'Leather left above the mouth to turn down inside it.' },
+    'leather.skive.t': { why: 'Thin enough to hide the step under 1 mm metal, thick enough to hold. Under 0.8 mm tears easily when wet.' },
+    'leather.skive.taper': { why: 'A slope this long feels smooth beside the metal without thinning leather you will carve.' },
+    'leather.skive.edgeT': { why: 'Thin enough to lie flat, thick enough to stitch and not curl.' },
+    'leather.skive.edgeW': { why: 'About five times what comes off gives a slope you cannot feel.' },
     'leather.tipExtra': { why: 'Leather left past the end of the core, to close over the tip.' },
     'belt.angle': { why: 'About 20 to 40 degrees suits wearing it on foot. Over 55 it rides almost flat, which suits horseback.' },
     'design.lattice.across': { why: 'Two to four suits most blades. More makes finer diamonds, which close up towards the tip.' },
@@ -7204,6 +7525,11 @@ ${groups}
     if (path === 'design.relief.inset') {
       const t = num(getPath(p, 'leather.t'), 2);
       if (Math.abs(t - out.value) > 0.05) out.mine = { value: t, note: 'The thickness of this project\'s leather.' };
+    } else if (path === 'leather.skive.t') {
+      // Level with the leather beside it: what is left makes up the metal and its clearance.
+      const f = ((p.fittings || {}).items || []).find((q) => q.material !== 'leather' && q.leatherUnder !== false && !q.flush);
+      const v = f ? Math.round((num(getPath(p, 'leather.t'), 2) - num(f.t, 1) - num((p.fittings || {}).clear)) * 10) / 10 : 0;
+      if (v >= 0.6) out.mine = { value: v, note: `Brings ${num(f.t, 1)} mm metal level with the leather beside it.` };
     } else if (s.log === 'stretch') {
       const sg = suggestion(log, getPath(p, 'leather.t'), getPath(p, 'leather.name'));
       if (sg.n) out.mine = { value: Math.round(sg.stretch * 10) / 10, note: `Your calibration log, from ${sg.basis}.` };
@@ -7319,8 +7645,8 @@ ${groups}
     return { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', join: 'front', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120, art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' } };
   }
 
-  const outerHalf = (m, x) => { const z = m.clampZ(x + m.z0); return m.ho(z) + num(m.p.leather.t) + num(m.p.leather.finish); };
-  const outerPer = (m, x) => { const z = m.clampZ(x + m.z0); return m.per(z) + 2 * Math.PI * (num(m.p.leather.t) + num(m.p.leather.finish)); };
+  const outerHalf = (m, x) => { const z = m.clampZ(x + m.z0); return m.ho(z) + m.tAt(x, 1) + num(m.p.leather.finish); };
+  const outerPer = (m, x) => { const z = m.clampZ(x + m.z0); return m.per(z) + 2 * Math.PI * (m.tMean(x) + num(m.p.leather.finish)); };
 
   /* Belt laced across the scabbard: the belt runs over the front of the scabbard, which leans
    * `angle` degrees from vertical, so the belt covers beltW / cos(angle) of its length. Each lace
@@ -7593,7 +7919,8 @@ ${groups}
     const plan = G.toolPlan(p.design);
     const signed = ((p.job || {}).proofs || []).some((q) => q && q.approved);
     const steps = (signed ? [] : ['Send the customer the proof sheet and get it signed']).concat(metal ? STEP_SETS.early : STEP_SETS.early.slice(1), core);
-    if (risers) steps.push('Mark the riser lines on the core and glue the risers round it; let them set hard');
+    const thin = m && root.SV ? root.SV.plan(m) : [], strips = thin.some((z) => z.kind === 'strip');
+    if (risers) steps.push(`${strips ? 'Skive the long edges of the riser strips by the skiving sheet. ' : ''}Mark the riser lines on the core and glue the risers round it; let them set hard`);
     const fills = m && m.relief && m.relief.fillers.length;
     if (fills) steps.push('Cut the raised relief fillers, bevel their top edges and glue them to the core through the placing sheet; let them set hard');
     if ([p.hide || {}].concat((p.hide || {}).more || []).some((q) => q && Object.keys(q.place || {}).length)) steps.push('Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
@@ -7614,22 +7941,13 @@ ${groups}
         steps.push('Let it dry on the core');
       } else if (t === 'Dye and finish' && ((p.design || {}).fills || []).length) steps.push('Dye, paint and gild by the paint map (test each colour on an offcut first); then finish');
       else steps.push(t);
+      if (t.startsWith('Cut the leather piece') && thin.some((z) => z.kind !== 'strip')) steps.push('Skive the flesh side by the skiving sheet, testing each cut on an offcut; check with a thickness gauge');
     });
     if (belt) steps.push(...(p.belt && p.belt.style === 'wrap' ? STEP_SETS.wrap : STEP_SETS.belt));
     return steps;
   }
 
-  function wrapText(s, size, maxW) {
-    const words = String(s || '').split(/\s+/).filter(Boolean);
-    const lines = [];
-    let cur = '';
-    words.forEach((w) => {
-      const t = cur ? `${cur} ${w}` : w;
-      if (D.textWidth(t, size) * 0.93 > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
-    });
-    if (cur) lines.push(cur);
-    return lines;
-  }
+  const { wrapText } = D;
 
   /* Pages of an A4 (or the chosen paper) job sheet. o: { suggest, beltPlan, paper } */
   function jobSheet(m, p, o = {}) {
@@ -7746,6 +8064,11 @@ ${groups}
         const closes = f.x1 >= m.coreLen - 0.5;
         kv([[f.name, `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth, ${f2(f.t)} mm leather, cut ${f1(m.pieceFit(f, f.x0))} mm wide at the top${closes ? ', wraps over the tip' : `, ${f1(m.pieceFit(f, f.x1))} mm at the bottom`}. ${G.PIECE_EDGES[f.edge] || 'Straight'} end${f.depth ? `, ${f1(f.depth)} mm deep` : ''}.`]], 1);
       });
+    }
+    const thin = root.SV ? root.SV.plan(m) : [];
+    if (thin.length) {
+      head('Skiving (flesh side)');
+      kv(thin.map((z) => [`${z.no}. ${z.name}`, z.text]), 1);
     }
     if ((s.risers || []).length) {
       head('Risers');
@@ -8927,8 +9250,8 @@ ${groups}
     const z = Math.min(x + m.z0, m.capStart);
     const W = 2 * m.ho(z), T = m.to(z);
     const le = m.p.leather;
-    const a = inZone ? fd.add : G.num(le.t) + G.num(le.finish);
-    return [W + 2 * a, T + 2 * a];
+    const a = (v) => (inZone ? fd.add : m.tAt(x, v) + G.num(le.finish)); // thinner beside a fitting the leather is skived under
+    return [W + 2 * a(1), T + 2 * a(0)];
   }
 
   /* A solid former the jeweller can shape and check the fitting on.
@@ -9155,6 +9478,7 @@ ${groups}
     const c0 = m.capStart - m.z0;
     for (let i = 0; i <= 24; i++) xs.push(c0 + (L - c0) * Math.sin((PI / 2) * (i / 24)));
     (m.allFittings || m.fittings).forEach((f) => xs.push(f.x0, Math.min(f.x1, L)));
+    m.skive.fits.forEach((f) => xs.push(f.x0 - m.skive.taper, f.x1 + m.skive.taper));
     (m.risers || []).forEach((r) => { for (let x = r.x0; x <= r.x1; x += 0.5) xs.push(x); });
     if (rel) rel.items.filter((q) => q.box).forEach((q) => { const st = Math.max(0.6, (q.box.x1 - q.box.x0) / 400); for (let x = q.box.x0; x <= q.box.x1; x += st) xs.push(x); });
     xs.sort((a, b) => a - b);
@@ -9162,8 +9486,8 @@ ${groups}
     const zc = (x) => Math.min(x + m.z0, m.coreEnd);
     const lift = m.lift || (() => 0);
     const leatherSec = (x) => {
-      const e = t + lift(x), W = 2 * (m.ho(zc(x)) + e);
-      return { W, T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * e, W) };
+      const fin = t - m.skive.full, W = 2 * (m.ho(zc(x)) + m.tAt(x, 1) + fin + lift(x));
+      return { W, T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * (m.tAt(x, 0) + fin + lift(x)), W) };
     };
     const tipX = X.filter((x) => leatherSec(x).W > 0.4);
     const last = tipX[tipX.length - 1];
@@ -9201,7 +9525,7 @@ ${groups}
       return s ? (x, v) => [s.u0 + ((x - f.x0) / f.len) * (s.u1 - s.u0), (v + 2) / 4] : null;
     };
     m.fittings.forEach((f) => {
-      const extra = (f.under ? t : 0) + m.fitClear + f.t;
+      const extra = m.addOf(f) + f.t;
       if (f.topShaped || f.botShaped) { shaped(metal, f, extra); return; }
       const tipClose = f.x1 >= m.coreLen - 1;
       const fx = X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L) && (!tipClose || x <= last));
@@ -9766,6 +10090,29 @@ ${fields([
 ${fig('seam', 'The two back seams, end-on. The front of the scabbard is at the top.')}`,
     },
     {
+      id: 'skiving', title: 'Skiving group', group: 'Skiving',
+      html: `
+<p>Where to thin the leather on its flesh side, and to what. Everything starts switched off, so nothing changes until you
+choose it. The places are shaded on the leather pattern, drawn at full size on the skiving sheet, and listed on the job sheet.</p>
+${fig('skive', 'The end of a metal throat, cut along the scabbard. Above, over full leather the metal stands up a whole step; below, over skived leather it sits almost level.')}
+${fields([
+  ['Skive under metal', 'Under the throat and chape only, or under every metal fitting. <b>This changes sizes:</b> thinner leather takes up less room, so the pattern is cut a little narrower there and the fittings are made smaller to match. Choose it before you send the jeweller pack.'],
+  ['Leather left under metal', 'How thick the leather is under the metal. The list says how far the metal then stands above the leather beside it. The <b>?</b> gives the thickness that brings your metal level.'],
+  ['Taper length', 'How far beside the metal the leather takes to get back to full thickness, measured along the scabbard. The fold-over uses it too.'],
+  ['Skive the fold-over', 'Thins the leather that turns down inside the mouth. Checks says how far to pare the mouth of the channel back so the fold does not grip the blade.'],
+  ['Skive the ends of leather pieces', 'Bevels each end that shows on a leather throat, band or chape, so it lies down on the scabbard without a hard step.'],
+  ['Skive the back seam edges', 'Bevels both long edges of the main piece. Most makers leave a butted seam at full thickness so the stitches hold; it helps most on a flange seam, which is less bulky for it.'],
+  ['Skive the riser strips', 'Bevels both long edges of each leather strip, over a third of its width, so the raised line has softer sides. The pattern allows for the shorter path over it. Cords are left round.'],
+  ['Leather left at an edge', 'The thickness at the thin side of the fold-over, seam, leather piece and strip bevels.'],
+  ['Edge bevel width', 'How far in from the edge the seam and leather piece bevels start.'],
+])}
+<p><b>Closed bands:</b> a band that is soldered shut has to slide over the leather on one side of it. If the leather is thin only
+under the band, a closed one will not pass, and Checks says by how much. Have it made open and closed on the scabbard, or skive
+only under the throat and chape.</p>
+<p>Skive the flat piece before you case it, try each cut on an offcut, and check it with a thickness gauge. If the leather under a
+fitting comes out thicker than planned, the fitting will be tight by twice the difference.</p>`,
+    },
+    {
       id: 'design', title: 'Design group and Design tab', group: 'Design', views: ['design'],
       html: `
 <p><b>Panels and borders are different things.</b> Panels are planning areas: the face between fittings, risers and
@@ -10135,6 +10482,7 @@ ${fields([
   ['Background (orange)', 'Shown when the tooled background is on: the outline of the background area and its texture. Untick it to see the design lines on their own.'],
 ])}
 <p>When art is raised, <b>Fillers</b> in the bar shows the shapes to cut and the sheet to place them by.</p>
+<p>When any skiving is on, the pattern shades it on screen, and <b>Skiving</b> in the bar shows the full-size sheet for the flesh side.</p>
 <p>When part of the design is tooled on the scabbard, <b>Leather</b> and <b>Paper wrap</b> in the bar switch between the two
 patterns. On the leather pattern those parts show as pale dashed lines, on screen only.</p>
 <p>The pattern bulges where it crosses a riser, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
@@ -10267,7 +10615,7 @@ tab. If the settings panel is folded away, it opens again.</p>`,
 Core parts, the jeweller pack on Fittings, and so on. The Photo and Workshop tabs have none.</p>
 ${fields([
   ['Export', 'The button at the right of a tab\'s bar. It opens that tab\'s files, with the paper size at the top.'],
-  ['Everything for this job', 'On the right. Saves every file in one zip, with a folder for each part (leather, design, core, test strip, gauges, jeweller, suspension, hide layout), the job sheet, the numbers and a copy of the project. One save instead of dozens.'],
+  ['Everything for this job', 'On the right. Saves every file in one zip, with a folder for each part (leather, skiving, design, core, test strip, gauges, jeweller, suspension, hide layout), the job sheet, the numbers and a copy of the project. One save instead of dozens.'],
   ['See every file one by one', 'On the right. Every file from every tab in one list, to save just the ones you need.'],
 ])}
 <h4>The files</h4>
@@ -10275,7 +10623,8 @@ ${fields([
   ['Printer paper', 'The paper for the PDFs: A4 to A0, or US Letter to Arch E. A pattern too big for it is split into pages to tape together. On A2 and larger, meant for a plotter or a print shop, each drawing comes on the smallest sheet up to that size that holds it whole, and cover sheets, job sheets and proofs stay on A4 or Letter. Ask the shop to print at 100%, then check the 100 mm bar with a ruler.'],
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
   ['Client proof', 'The colour proof for the customer to sign, the same as <b>Save proof PDF</b> on the Workshop tab. It joins <b>Everything for this job</b> once you have saved a proof of the design as it is now.'],
-  ['Job sheet', 'Sizes, materials, fittings, stamps, a step checklist and a calibration record for the bench.'],
+  ['Skiving sheet', 'Full size for the flesh side: where each cut starts and ends, how thin to go, and the numbered list. Shown when any skiving is on.'],
+  ['Job sheet', 'Sizes, materials, fittings, skiving, stamps, a step checklist and a calibration record for the bench.'],
   ['Leather pattern', 'PDF to print and trace, or SVG and DXF for the laser. <b>Include the design</b> adds the art on its own layer.'],
   ['Raised relief fillers', 'Shown when a piece of art is raised. The fillers at full size, as a PDF, SVG or DXF, and a placing sheet with a window for each one, as a PDF or SVG.'],
   ['Paper wrap', 'Shown when part of the design is tooled on the scabbard. Full-size paper to tape round the wrapped leather and trace through, as a PDF to print or an SVG.'],
@@ -10961,6 +11310,30 @@ ${fields([
     return svg(W, H, 'A cord riser under the leather, in section', b);
   };
 
+  FIG.skive = () => {
+    // The end of the throat on the example, along the front centre line, with the leather full and then skived.
+    const W = 680, H = 300, b = [], k = 17, x0 = 40, ex = 330;
+    const row = (under, base, name) => {
+      const { m } = project((p) => { p.leather.skive.under = under; }), f = m.fittings[0], fin = m.p.leather.finish, X = (x) => ex + (x - f.x1) * k, Y = (h) => base - h * k;
+      const a = f.x1 - 17, z = f.x1 + 18, xs = []; for (let x = a; x <= z + 1e-9; x += 0.25) xs.push(x);
+      b.push(rect(X(a), base, (z - a) * k, 20, { fill: COL.wood, stroke: COL.woodEdge }));
+      b.push(poly(xs.map((x) => [X(x), Y(m.tAt(x, 0) + fin)]).concat([[X(z), base], [X(a), base]]), { fill: COL.leather, stroke: COL.leatherEdge }));
+      const add = m.addOf(f);
+      b.push(rect(X(a), Y(add + f.t), (f.x1 - a) * k, f.t * k, { fill: COL.brass, stroke: '#7a5f2c' }));
+      b.push(text(x0, base - 82, name, { bold: true }));
+      const step = add + f.t - (m.tAt(z, 0) + fin);
+      b.push(dim(X(f.x1) + 9, Y(add + f.t), X(f.x1) + 9, Y(m.tAt(z, 0) + fin), { color: LEAD }));
+      b.push(lead(X(f.x1) + 9, Y(add + f.t - step / 2), 430, base - 74, `The metal stands ${r(step)} mm above the leather`, 'r'));
+      return { m, f, X, Y, base };
+    };
+    row('none', 116, 'Full leather under the metal');
+    const s = row('ends', 246, 'Skived under the metal'), t = s.m.skive;
+    b.push(dim(s.X(s.f.x1), 276, s.X(s.f.x1 + t.taper), 276), text(s.X(s.f.x1 + t.taper) + 8, 280, `Taper, ${t.taper} mm`));
+    b.push(lead(s.X(s.f.x1 - 9), s.Y(t.t / 2), 120, 284, `${t.t} mm of leather left`, 'l', {}));
+    b.push(text(W - 8, 14, 'Section along the scabbard, drawn by the app', { a: 'end', size: 10.5, fill: MUTED, italic: true }));
+    return svg(W, H, 'A metal throat over full leather and over skived leather', b);
+  };
+
   FIG.fittings = () => {
     const { m } = example(), W = 680, H = 190, b = [], d = root.SD.elevation(m), bb = d.bbox(0, true);
     const s = 640 / bb.w, tx = 20 - bb.x * s, ty = 98, X = (x) => tx + x * s, Y = (y) => ty + y * s;
@@ -11294,6 +11667,17 @@ ${fields([
       { p: 'leather.stitchStart', label: 'First stitch below the mouth', unit: 'mm', step: 1 },
       { p: 'leather.topFold', label: 'Fold-over at the mouth', unit: 'mm', step: 1 },
       { p: 'leather.tipExtra', label: 'Extra past the tip', unit: 'mm', step: 1 },
+    ] },
+    { title: 'Skiving', views: ['leather', 'section', 'fittings'], note: 'thinning the flesh side', fields: [
+      { p: 'leather.skive.under', key: true, label: 'Skive under metal', type: 'select', wide: true, options: SG.SKIVE_UNDER, hint: 'Thins the leather where metal goes over it. The pattern is cut narrower there and the fittings are made smaller to match.' },
+      { p: 'leather.skive.t', key: true, label: 'Leather left under metal', unit: 'mm', step: 0.1, min: 0.2, when: (p) => p.leather.skive.under !== 'none' },
+      { p: 'leather.skive.taper', key: true, label: 'Taper length', unit: 'mm', step: 1, min: 1, hint: 'From the edge of the metal back to full thickness', when: (p) => p.leather.skive.under !== 'none' || p.leather.skive.fold },
+      { p: 'leather.skive.fold', key: true, label: 'Skive the fold-over', type: 'check' },
+      { p: 'leather.skive.ends', key: true, label: 'Skive the ends of leather pieces', type: 'check' },
+      { p: 'leather.skive.seam', key: true, label: 'Skive the back seam edges', type: 'check' },
+      { p: 'leather.skive.strips', key: true, label: 'Skive the riser strips', type: 'check', hint: 'Bevels both long edges, so the raised line has softer sides. Cords are left round.' },
+      { p: 'leather.skive.edgeT', key: true, label: 'Leather left at an edge', unit: 'mm', step: 0.1, min: 0.2, when: (p) => ['fold', 'ends', 'seam', 'strips'].some((k) => p.leather.skive[k]) },
+      { p: 'leather.skive.edgeW', key: true, label: 'Edge bevel width', unit: 'mm', step: 1, min: 1, hint: 'For the seam and the ends of leather pieces', when: (p) => p.leather.skive.ends || p.leather.skive.seam },
     ] },
     { title: 'Design', views: ['design', '3d'], note: 'tooling and art', fields: [
       { p: 'design.tooled', key: true, label: 'Where the design is tooled', type: 'select', options: SG.TOOLED, hint: 'Parts tooled on the scabbard come off the leather pattern and go on a full-size paper wrap to trace through' },
@@ -13361,9 +13745,10 @@ ${fields([
         return h('label', { class: 'tog' }, cb, h('span', { class: 'swatch', style: `background:${col}` }), label);
       };
       const now = leatherView();
-      const which = hasWrap() || hasFillers() ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Pattern to show' }, [['main', 'Leather']].concat(hasWrap() ? [['wrap', 'Paper wrap']] : [], hasFillers() ? [['fillers', 'Fillers']] : []).map(([v, label]) =>
+      const which = hasWrap() || hasFillers() || hasSkive() ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Pattern to show' }, [['main', 'Leather']].concat(hasWrap() ? [['wrap', 'Paper wrap']] : [], hasFillers() ? [['fillers', 'Fillers']] : [], hasSkive() ? [['skive', 'Skiving']] : []).map(([v, label]) =>
         h('button', { type: 'button', 'aria-pressed': now === v ? 'true' : 'false', onclick: () => { ui.wrapView = v; ui.fitNext = true; render(); } }, label))) : null;
-      if (now === 'fillers') tb.append(which, h('span', { class: 'note' }, 'Cut the fillers, then glue them to the bare core through the windows in the placing sheet below them.'), h('span', { class: 'spacer' }), fitBtn());
+      if (now === 'skive') tb.append(which, h('span', { class: 'note' }, 'Lay the sheet on the flesh side, line up the outline and mark where each cut starts and ends.'), h('span', { class: 'spacer' }), fitBtn());
+      else if (now === 'fillers') tb.append(which, h('span', { class: 'note' }, 'Cut the fillers, then glue them to the bare core through the windows in the placing sheet below them.'), h('span', { class: 'spacer' }), fitBtn());
       else if (now === 'wrap') tb.append(which, h('span', { class: 'note' }, 'Cut out each piece and tape it round the wrapped scabbard with its edges meeting at the back seam, then trace through it.'), h('span', { class: 'spacer' }), fitBtn());
       else tb.append(...(which ? [which] : []), tog('cut', 'Cut line', '#ff0000'), tog('fit', 'Exact fit line', '#0000ff'), tog('stitch', 'Stitch holes', '#00c000'), tog('mark', 'Marks and labels', '#2a2a2a'), tog('art', 'Design', '#ff00ff'), ...(project.design.bg && project.design.bg.on ? [tog('bg', 'Background', '#ff8000')] : []),
         h('span', { class: 'spacer' }), fitBtn());
@@ -13397,7 +13782,7 @@ ${fields([
         if (model.printed) return SD.printedLayout(model, SM.printSegments(model));
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
-      case 'leather': return leatherView() === 'wrap' ? SA.paperWrap(model, project.design) : leatherView() === 'fillers' ? fillersDrawing() : leatherDrawing(true, rasterNow());
+      case 'leather': return leatherView() === 'wrap' ? SA.paperWrap(model, project.design) : leatherView() === 'fillers' ? fillersDrawing() : leatherView() === 'skive' ? SV.sheet(model) : leatherDrawing(true, rasterNow());
       case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), noLattice: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null, marks: drag && drag.art && drag.moved ? null : ui.cutMarks });
       default: return SD.elevation(model, ui.selX);
     }
@@ -13489,10 +13874,12 @@ ${fields([
       ? `Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline${model.fittings.some((f) => SE.has(model, f)) ? '  ·  Magenta engraved  ·  Red inside the art: cut right through' : ''}`
       : ui.view === 'leather' && leatherView() === 'fillers'
       ? 'Red cut  ·  Black marks and numbers  ·  Top: the fillers  ·  Below: the placing sheet, with a window for each filler'
+      : ui.view === 'leather' && leatherView() === 'skive'
+      ? 'Flesh side up  ·  Shaded: skived  ·  Black solid: thinnest from here  ·  Black dashed: back to full thickness  ·  Grey: the pattern\'s outline and slope marks'
       : ui.view === 'leather' && leatherView() === 'wrap'
       ? `Red cut  ·  Magenta lines to trace${SG.onScabbard(project.design, 'bg') && project.design.bg.on ? '  ·  Orange edge of the background' : ''}  ·  Black dashed: front centre and the two scabbard edges`
       : ui.view === 'leather'
-      ? `Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only${model.pieces.length || model.risers.length ? '  ·  Leather pieces and riser strips are below the main piece' : ''}${hasWrap() ? '  ·  Pale dashed: tooled on the scabbard, not in the files' : ''}`
+      ? `Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only${model.pieces.length || model.risers.length ? '  ·  Leather pieces and riser strips are below the main piece' : ''}${hasWrap() ? '  ·  Pale dashed: tooled on the scabbard, not in the files' : ''}${SV.zones(model).length ? '  ·  Shaded: skived on the flesh side, not in the files' : ''}`
       : ui.view === 'core'
       ? 'Red cut  ·  Blue exact fit line  ·  Green stitch holes  ·  Black marks  ·  Grey reference only'
       : 'Steel blade  ·  Wood core  ·  Leather  ·  Dashed: blade channel';
@@ -13551,6 +13938,7 @@ ${fields([
     if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
     if (model.measured) SR.warnings(model).forEach((w) => extra.push(w));
     if (model.measured) SE.warnings(model).forEach((w) => extra.push(w));
+    if (model.measured) SV.warnings(model).forEach((w) => extra.push(w));
     if (model.measured) SH.warnings(hideLayouts()).forEach((w) => extra.push(w));
     if (model.measured) SK.warnings(model, project).forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
@@ -13638,6 +14026,7 @@ ${fields([
       `Leather piece ${f1(s.rectNeed[0])} x ${f1(s.rectNeed[1])} mm, ${f2(s.areaSqft)} sq ft${s.pieces.length ? ` (${f2(s.totalSqft)} sq ft with the leather pieces)` : ''}. Stitch holes: ${s.holesPerSide} per side at ${le.stitchPitch} mm.`,
       `Finished size at the mouth (leather + finish): ${f1(s.mouthFinished[0])} x ${f1(s.mouthFinished[1])} mm.`,
     );
+    if (hasSkive()) lines.push(`Skived on the flesh side: ${SV.brief(model)}.`);
     model.fittings.forEach((f) => { const fd = model.fittingData(f); lines.push(`${f.name}: ${f1(f.x0)}-${f1(f.x1)} mm from mouth, inside top ${f2(fd.top.inW)} x ${f2(fd.top.inT)} mm, metal ${f.t} mm${f.flush ? ', flush' : ''}.`); });
     model.pieces.forEach((f) => lines.push(`${f.name}: leather piece ${f.t} mm, ${f1(f.x0)}-${f1(f.x1)} mm from mouth, cut ${f1(model.pieceFit(f, f.x0))} mm wide at the top.`));
     s.risers.forEach((r) => lines.push(`Riser at ${f1(r.at)} mm: ${r.kind === 'cord' ? `${r.size} mm cord` : `${r.size} x ${r.width} mm strip`}, ${f1(r.len)} mm round; lifts the leather ${f1(r.peak)} mm.`));
@@ -13721,9 +14110,10 @@ ${fields([
   }
   /* Is there a paper wrap: is anything on show tooled on the wrapped scabbard? */
   const hasWrap = () => SG.toolPlan(project.design).scabbard.length > 0;
+  const hasSkive = () => SV.plan(model).length > 0;
   const hasFillers = () => !!(model.relief && model.relief.fillers.length);
-  /* What the Leather pattern tab shows: 'main', the paper 'wrap' or the 'fillers'. */
-  const leatherView = () => (ui.wrapView === 'wrap' && hasWrap() ? 'wrap' : ui.wrapView === 'fillers' && hasFillers() ? 'fillers' : 'main');
+  /* What the Leather pattern tab shows: 'main', the paper 'wrap', the 'fillers' or the 'skive' sheet. */
+  const leatherView = () => (ui.wrapView === 'wrap' && hasWrap() ? 'wrap' : ui.wrapView === 'fillers' && hasFillers() ? 'fillers' : ui.wrapView === 'skive' && hasSkive() ? 'skive' : 'main');
   function fillersDrawing() {
     const d = SR.fillerSheet(model), b = d.bbox(), s = SR.stencil(model), sb = s.bbox();
     d.append(s, b.x - sb.x, b.y + b.h + 20 - sb.y);
@@ -13740,7 +14130,7 @@ ${fields([
       pieceArt = new Map([...pa.pieceArt].map(([k, ls]) => [k, ls.filter(flat)]));
       if (raster) o.art.image = { x: raster.x + raster.w / 2, y: raster.y + raster.h / 2, w: raster.w, h: raster.h, href: raster.href, pdf: raster.pdf };
     }
-    const d = SD.leatherPattern(model, o);
+    const d = SV.tint(SD.leatherPattern(model, o), model); // the skived parts, shaded on screen only
     // Leather pieces and riser strips go in a row under the main piece.
     const extra = SD.leatherPieces(model, { pieceArt });
     if (extra.items.length) {
@@ -13924,6 +14314,14 @@ ${fields([
         note: 'The shapes to cut and glue to the core under the leather, already cut in from the design, and a sheet with a window for each to place them by. The numbers match.',
         buttons: [['Fillers PDF', fPDF, true], ['SVG', fSVG], ['DXF', fDXF], ['Placing sheet PDF', sPDF], ['Placing sheet SVG', sSVG]],
         bundle: [['fillers', fPDF], ['fillers', fSVG], ['fillers', fDXF], ['fillers', sPDF], ['fillers', sSVG]] });
+    }
+
+    if (hasSkive()) {
+      const kPDF = () => filePDF(SV.sheet(model), 'skiving', 'Skiving sheet', ['Tape the sheets together, line the outline up with the leather, flesh side up and mouth end to the left, and prick through the solid and dashed lines.', 'Skive before casing the leather, and check each part with a thickness gauge.']);
+      const kSVG = () => fileSVG(SV.sheet(model), 'skiving', 'Skiving sheet');
+      sets.push({ id: 'skive', title: 'Skiving sheet', tabs: ['leather'],
+        note: 'Where to thin the flesh side and to what, at full size, with a numbered list. The same list is on the job sheet.',
+        buttons: [['PDF to print', kPDF, true], ['SVG', kSVG]], bundle: [['skiving', kPDF], ['skiving', kSVG]] });
     }
 
     const engrave = async () => {
