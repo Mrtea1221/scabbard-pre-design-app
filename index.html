@@ -70,7 +70,7 @@
   --r: 6px;
 }
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden], .off-tab { display: none !important; }
 html, body { height: 100%; margin: 0; }
 body {
   overflow: hidden;
@@ -1073,6 +1073,18 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     }
   }
 
+  /* The blade channel in a shaped core: the blade's outline moved out by gw at each edge and gt at each face, all the way
+   * across, so the room is the same on the bevels as at the middle. (Scaling the outline up instead leaves the bevels tight.) */
+  function channelPoints(type, w, t, gw, gt) {
+    const out = [];
+    bladeSectionPoints(type, Math.max(0, w), Math.max(0, t)).forEach(([x, y], i, all) => {
+      const sx = Math.abs(x) < 1e-9 ? 0 : Math.sign(x), sy = Math.abs(y) < 1e-9 ? 0 : Math.sign(y), top = i < all.length / 2;
+      const put = (a, b) => out.push([x + a * gw, y + b * gt]);
+      if (!sy && x <= 0 && i === 0) { put(-1, 1); put(-1, -1); } else if (!sy) { put(1, -1); put(1, 1); } else if (!sx) { put(top ? -1 : 1, sy); put(top ? 1 : -1, sy); } else put(sx, sy);
+    });
+    return out;
+  }
+
   /* Pick spacer sheets from stock so the gap is at least `target` thick. */
   function chooseStock(stock, target) {
     const list = [...new Set(stock)].sort((a, b) => b - a);
@@ -1604,7 +1616,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     safeData,
     reliefHook: null, // set by relief.js: works out the fillers from a model's sections
     SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, EDGE_G, edgeG, arcFrac, RISER_KINDS, SKIVE_UNDER, defaultProject, compute, riserProfile,
-    perimeter, perimeterSum, shapePoints, bladeSectionPoints, chooseStock,
+    perimeter, perimeterSum, shapePoints, bladeSectionPoints, channelPoints, chooseStock,
     sortStations, interp, parseList, clamp, num, BORDER_FRAMES, TOOLED, TOOLED_PART, onScabbard, toolPlan,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = G;
@@ -2206,7 +2218,28 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     brass: '#b89350', guide: '#8c8c8c', piece: '#5a1c18',
   };
 
-  function elevation(m, selX) {
+  /* The faces of the blade, shaded by how they slope, so its cross-section shows from the side:
+   * one ridge on a diamond, two on a hexagon, a flat with narrow bevels, and an even curve on a lenticular blade. */
+  function bladeFaces(d, m, xs) {
+    const type = m.p.sword.section, round = type === 'lenticular';
+    const across = (x) => { // the outline's corners across one face, from edge to edge
+      const w = Math.max(0.01, m.bw(x + m.z0)), t = Math.max(0.01, m.bt(x + m.z0)), pts = G.bladeSectionPoints(type, w, t);
+      const face = pts.slice(0, pts.findIndex((q) => q[0] >= w / 2 - 1e-9) + 1);
+      return round ? face.filter((q, i) => i % 6 === 0) : face;
+    };
+    const rows = xs.map(across), ref = rows[0], n = ref.length;
+    const slopes = ref.slice(1).map((q, i) => (q[1] - ref[i][1]) / ((q[0] - ref[i][0]) || 1)), most = Math.max(...slopes.map(Math.abs)) || 1;
+    const line = (i) => xs.map((x, r) => [x, rows[r][i][0]]);
+    for (let i = 0; i < n - 1; i++) {
+      const v = (c) => Math.round(G.clamp(c - (slopes[i] / most) * 26, 0, 255)); // light from above
+      d.poly(line(i).concat(line(i + 1).reverse()), { layer: 'view', closed: true, fill: `rgb(${v(201)},${v(206)},${v(211)})`, stroke: 'none' });
+    }
+    if (!round) for (let i = 1; i < n - 1; i++) d.poly(line(i), { layer: 'view', stroke: COL.steelEdge, w: 0.6 });
+    d.poly(symOutline(xs, (x) => m.bw(x + m.z0) / 2), { layer: 'view', closed: true, stroke: COL.steelEdge });
+  }
+
+  // end: also draw the blade end-on, enlarged, where the section line is.
+  function elevation(m, selX, end) {
     const d = new Drawing();
     const sw = m.p.sword, tl = G.num(m.p.leather.t);
     const gx = -m.z0, gh = G.num(sw.guardHeight, 12), span = G.num(sw.guardSpan, 200);
@@ -2222,6 +2255,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     d.poly(symOutline(cav, (x) => m.hc(x + m.z0)), { layer: 'view', closed: true, fill: COL.cavity, stroke: COL.woodEdge, dash: [2, 1.5] });
     const bl = sampleXs(m, -m.z0, m.L - m.z0, 2).filter((x) => x >= -m.z0);
     d.poly(symOutline(bl, (x) => m.bw(x + m.z0) / 2), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
+    bladeFaces(d, m, bl);
     d.line(-m.z0 - gh - 110, 0, m.coreLen + 10, 0, { layer: 'view', stroke: COL.steelEdge, dash: [6, 2, 1, 2], w: 0.6 });
 
     // Dimensions. Text scales with the scabbard so it stays legible at "fit".
@@ -2248,6 +2282,12 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       const h = m.ho(selX + m.z0) + tl + ts * 0.8;
       d.line(selX, -h, selX, h, { layer: 'view', stroke: '#1f6feb', w: 2 });
       d.text(selX + ts * 0.3, -h - ts * 0.3, `section ${f1(selX)}`, { layer: 'view', size: ts * 0.8, fill: '#1f6feb' });
+      const z = Math.min(selX + m.z0, m.L * 0.95), bw = m.bw(z), bt = m.bt(z);
+      if (end && bw > 0 && bt > 0) {
+        const k = 4, cx = m.coreLen / 2, cy = m.ho(m.z0) + tl + ts * 3.2 + (bt * k) / 2;
+        d.poly(G.bladeSectionPoints(sw.section, bw * k, bt * k).map(([a, b]) => [cx + a, cy + b]), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
+        d.text(cx, cy + (bt * k) / 2 + ts * 1.3, `Blade end-on, ${k} times size: ${f1(bw)} x ${f1(bt)} mm, ${f1(z)} from the cross`, { layer: 'view', anchor: 'middle', size: ts * 0.8, fill: '#222' });
+      }
     }
     return d;
   }
@@ -2273,11 +2313,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       });
     }
     if (cw > 0 && ct > 0) {
+      const bw0 = Math.min(cw, m.bw(z)), bt0 = Math.min(ct, m.bt(z)); // less: the lining on each side
+      const channel = (less) => G.channelPoints(p.sword.section, bw0, bt0, Math.max(0, (cw - bw0) / 2 - less), Math.max(0, (ct - bt0) / 2 - less));
       const cavShape = m.laminate
         ? [[-cw / 2, -ct / 2], [cw / 2, -ct / 2], [cw / 2, ct / 2], [-cw / 2, ct / 2]]
-        : G.bladeSectionPoints(p.sword.section, cw, ct);
+        : channel(0);
       if (m.lin > 0) d.poly(cavShape, { layer: 'view', closed: true, fill: COL.lining, stroke: '#5f6b50' });
-      const inner = cavShape.map(([px, py]) => [px * (cw - 2 * m.lin) / cw, py * (ct - 2 * m.lin) / ct]);
+      const inner = m.laminate ? cavShape.map(([px, py]) => [px * (cw - 2 * m.lin) / cw, py * (ct - 2 * m.lin) / ct]) : channel(m.lin);
       d.poly(inner, { layer: 'view', closed: true, fill: COL.cavity, stroke: COL.woodEdge, w: 0.5 });
     }
     const fHere = m.fittings.find((f) => x >= f.x0 && x <= f.x1);
@@ -9180,7 +9222,8 @@ ${groups}
     const z = x + m.z0;
     const w = 2 * m.hc(z), t = m.tc(z);
     if (w < 0.3 || t < 0.3) return null;
-    return innerLoop(outer, G.bladeSectionPoints(m.p.sword.section, w, t));
+    const bw = Math.min(w, m.bw(z)), bt = Math.min(t, m.bt(z));
+    return innerLoop(outer, G.channelPoints(m.p.sword.section, bw, bt, (w - bw) / 2, (t - bt) / 2));
   }
 
   function printSegments(m) {
@@ -10000,7 +10043,7 @@ ${fields([
   ['Sword', 'A name for the sword, for example its maker and type. It goes on the job sheet and into the sword library.'],
   ['Measure widths from a photo', 'Opens the Photo tab, which reads the blade\'s widths from one photo. Thicknesses still come from calipers.'],
   ['Blade length', 'From the underside of the cross to the point, in a straight line. This sets the length of the scabbard.'],
-  ['Blade cross-section', 'The shape of the blade across its width: diamond, lenticular, hexagonal, or flat or fullered. It shapes the blade channel in carved and printed cores and the blade drawn in the cross-section. A laminate channel is always cut straight-sided.'],
+  ['Blade cross-section', 'The shape of the blade across its width, chosen from pictures: diamond, lenticular, hexagonal, or flat or fullered. The Side view shades the blade to match and draws it end-on, enlarged, below the scabbard; the Cross-section draws it inside the core; you can change it on either tab. In carved and printed cores the channel follows this shape, with your clearances kept all the way across. A laminated channel is always a straight-sided slot, so its sizes stay the same whichever you choose.'],
   ['Cross width', 'From one end of the cross to the other. Only used to draw the side view.'],
   ['Cross depth at the blade', 'How deep the cross is where the blade leaves it, measured along the blade. Only used to draw the side view.'],
   ['Blade stations', 'One row per measuring point. <b>From cross</b> is the distance from the underside of the cross. <b>Width</b> is edge to edge. <b>Thickness</b> is at the thickest point, usually the ridge or the edges of a fuller. Measure every 50 to 100 mm and once at the point (width 0). Add extra stations near the point and the ricasso, where the shape changes fastest.'],
@@ -11576,12 +11619,14 @@ ${fields([
   // Something goes to the 3D printer: a printed core, or a forming buck for a metal fitting.
   const prints = (p) => printed(p) || (p.fittings.items || []).some((it) => it.material !== 'leather' && +it.length > 0.5);
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
+  const bladePic = (k) => ({ box: [-30, -11, 60, 22], lines: [{ closed: true, pts: SG.bladeSectionPoints(k, 54, 16) }] });
+  // only: on that tab, show just these fields of the group.
   const GROUPS = [
-    { title: 'Sword', views: ['elevation', 'photo', 'shop'], note: 'measure with calipers', fields: [
+    { title: 'Sword', views: ['elevation', 'photo', 'section', 'shop'], only: { section: ['sword.section'] }, note: 'measure with calipers', fields: [
       { p: 'sword.name', key: true, label: 'Sword', type: 'text', wide: true },
       { photoLink: true },
       { p: 'sword.bladeLength', key: true, label: 'Blade length', unit: 'mm', hint: 'Underside of the cross to the point' },
-      { p: 'sword.section', key: true, label: 'Blade cross-section', type: 'select', options: SG.BLADE_SECTIONS },
+      { p: 'sword.section', key: true, label: 'Blade cross-section', type: 'pick', wide: true, options: Object.fromEntries(Object.entries(SG.BLADE_SECTIONS).map(([k, label]) => [k, { label }])), pic: bladePic, title: 'Choose the blade cross-section', intro: 'The blade seen end-on, drawn thicker than life so the shape is clear. Carved and printed cores shape the channel to it.', hint: 'Shapes the channel in carved and printed cores. A laminated channel is always a straight-sided slot, so there its sizes stay the same.' },
       { p: 'sword.guardSpan', label: 'Cross width', unit: 'mm', hint: 'Only used for the side view' },
       { p: 'sword.guardHeight', label: 'Cross depth at the blade', unit: 'mm' },
       { stations: true },
@@ -11752,7 +11797,11 @@ ${fields([
     const bar = $('#forTab');
     if (!bar) return;
     const own = groupsFor(ui.view), all = ui.allGroups || !own.length;
-    document.querySelectorAll('#inputs details.group').forEach((d) => { d.hidden = !all && !own.some((g) => g.title === d.dataset.group); });
+    document.querySelectorAll('#inputs details.group').forEach((d) => { 
+      d.hidden = !all && !own.some((g) => g.title === d.dataset.group);
+      const g = GROUPS.find((q) => q.title === d.dataset.group), only = !all && g.only && g.only[ui.view];
+      d.querySelectorAll('.fields > .field, details.more').forEach((e) => e.classList.toggle('off-tab', !!only && !only.some((p) => e.querySelector(`#f-${p.replace(/\./g, '-')}`))));
+    });
     bar.innerHTML = '';
     const name = VIEW_NAMES[ui.view] || '';
     const label = !own.length ? `${name} has no settings of its own. Every group is shown.`
@@ -13784,7 +13833,7 @@ ${fields([
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
       case 'leather': return leatherView() === 'wrap' ? SA.paperWrap(model, project.design) : leatherView() === 'fillers' ? fillersDrawing() : leatherView() === 'skive' ? SV.sheet(model) : leatherDrawing(true, rasterNow());
       case 'design': return SA.frontDrawing(model, project.design, { face: ui.face, sel: ui.sel, warped: frontWarps(), noBg: !!(drag && drag.art && drag.moved), noLattice: !!(drag && drag.art && drag.moved), draft: ui.draft ? ui.draft.concat(ui.hover ? [ui.hover] : []) : null, paintHover: ui.paintMode ? ui.paintHover : null, marks: drag && drag.art && drag.moved ? null : ui.cutMarks });
-      default: return SD.elevation(model, ui.selX);
+      default: return SD.elevation(model, ui.selX, true);
     }
   }
 
