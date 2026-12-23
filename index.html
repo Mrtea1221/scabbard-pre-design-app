@@ -3478,17 +3478,31 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return val;
   }
 
+  // The engraved pictures' edges on the pattern, for the background and the lattice to stop at.
+  const shownPicture = (el) => el.kind === 'image' && !el.hidden && !el.ref;
+  function pictureLoops(m, design) {
+    const mp = mapper(m);
+    return (design.art || []).filter((el) => shownPicture(el) && el.face !== 'back').map((el) => pictureEdge(el, m).map((p) => {
+      const pts = densify(p.pts, true, 1);
+      pts.pop();
+      return pts.map(([x, y]) => mp.toPattern(x, y, 'front'));
+    }));
+  }
+  // Which pictures' outlines are known so far, for the caches that depend on them.
+  const shapeMark = (design) => (design.art || []).filter(shownPicture).map((el) => `${String(el.src || '').slice(-40)}${shapeReg.has(el.src) ? 1 : 0}`).join();
+
   // The front art as it sits on the pattern, closed shapes whole, for the lattice to keep clear of.
   function latticeArt(m, design) {
     const out = [];
     (design.art || []).forEach((el) => {
-      if (el.hidden || el.face === 'back' || (el.kind === 'image' && el.ref)) return;
+      if (el.hidden || el.face === 'back' || el.kind === 'image') return;
       elementPaths(el, m).forEach((p) => {
         const pts = densify(p.pts, p.closed, 1);
         if (p.closed) pts.pop();
         out.push({ closed: p.closed, pts: pts.map(([x, y]) => mapper(m).toPattern(x, y, 'front')) });
       });
     });
+    pictureLoops(m, design).forEach((loops) => loops.forEach((pts) => out.push({ closed: true, pts })));
     return out;
   }
   /* ---------- lattice ----------
@@ -3500,7 +3514,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     if (!L.on) return { on: false, lines: [], least: Infinity, regions: [], inStrap: null };
     useFonts(design);
     const key = JSON.stringify([L, design.border, design.dividers, (design.art || []).filter((el) => !el.hidden && el.face !== 'back')], (k, v) => (k === 'src' || k === 'name' ? undefined : v))
-      + (design.fonts || []).map((f) => `${f.id}${fontReg.has(f.id)}`).join();
+      + (design.fonts || []).map((f) => `${f.id}${fontReg.has(f.id)}`).join() + shapeMark(design);
     if (m._lattice && m._lattice.key === key) return m._lattice.val;
     const mp = mapper(m), B = borderInfo(design), art = latticeArt(m, design), regions = [];
     bgRegions(m, design, L.panels).forEach((P) => {
@@ -3854,6 +3868,41 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return el.smooth ? paths.map((p) => ({ closed: p.closed, pts: catmull(p.pts, p.closed) })) : paths;
   }
 
+  /* ---------- where a picture ends ----------
+   * A picture with see-through parts ends at the outline of what shows; any other ends at its frame. The outlines
+   * come from the pixels, so they are kept here, by picture, and never in the project (like the fonts). */
+  const shapeReg = new Map();
+  /* The outer outlines of what shows in a picture, as fractions of its width and height; null when it fills its frame.
+   * Holes are left out: the ground doesn't start again inside a line drawing. Read at up to 400 cells on the long
+   * side, each as solid as its most solid pixel, so a fine line is never lost. */
+  function pictureShape(rgba, w, h) {
+    const k = Math.max(1, Math.max(w, h) / 400), W = Math.max(1, Math.round(w / k)), H = Math.max(1, Math.round(h / k));
+    const v = new Float32Array(W * H);
+    for (let y = 0; y < h; y++) {
+      const r = Math.min(H - 1, Math.floor((y * H) / h)) * W;
+      for (let x = 0; x < w; x++) { const c = r + Math.min(W - 1, Math.floor((x * W) / w)), a = rgba[(y * w + x) * 4 + 3]; if (a > v[c]) v[c] = a; }
+    }
+    if (v.every((a) => a > 127.5)) return null;
+    // See-through cells joined to the outside, found from the frame inwards. Any others are holes.
+    const out = new Uint8Array(W * H), todo = [];
+    const visit = (i, j) => { if (i < 0 || j < 0 || i >= W || j >= H) return; const c = j * W + i; if (!out[c] && v[c] <= 127.5) { out[c] = 1; todo.push(c); } };
+    for (let i = 0; i < W; i++) { visit(i, 0); visit(i, H - 1); }
+    for (let j = 0; j < H; j++) { visit(0, j); visit(W - 1, j); }
+    while (todo.length) { const c = todo.pop(), i = c % W, j = (c - i) / W; visit(i - 1, j); visit(i + 1, j); visit(i, j - 1); visit(i, j + 1); }
+    for (let c = 0; c < v.length; c++) if (!out[c] && v[c] <= 127.5) v[c] = 255;
+    return traceOutlines(v, W, H, { invert: true, threshold: 127.5, tol: 0.25, maxLoops: 400 }).loops.map((l) => l.pts.map(([x, y]) => [x / W, y / H]));
+  }
+  /* The closed outlines where a picture ends, on the front or back view. */
+  function pictureEdge(el, m) {
+    const shape = shapeReg.get(el.src);
+    if (!shape) return elementPaths(el, m);
+    const w = num(el.wmm, 60), h = (w * num(el.ph, 1)) / Math.max(1, num(el.pw, 1));
+    const own = shape.map((l) => ({ closed: true, pts: l.map(([u, v]) => [(u - 0.5) * w, (v - 0.5) * h]) }));
+    const { fwd } = transformOf(el.along && m ? Object.assign({}, el, { x: 0, y: 0, scale: 1 }) : el);
+    const placed = own.map((p) => ({ closed: true, pts: p.pts.map(fwd) }));
+    return el.along && m ? alongPaths(el, m, placed) : placed;
+  }
+
   function transformOf(el) {
     const s = num(el.scale, 1), r = (num(el.rot, 0) * PI) / 180, c = Math.cos(r), sn = Math.sin(r), mx = el.mirror ? -1 : 1;
     const fwd = ([lx, ly]) => { const X = lx * mx * s, Y = ly * s; return [num(el.x) + X * c - Y * sn, num(el.y) + X * sn + Y * c]; };
@@ -3909,12 +3958,13 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     const ux = el.tile && straight ? el.tile.x0 : bb.x, uw = el.tile && straight ? el.tile.w : bb.w;
     return { paths, bb, ux, uw };
   }
-  function alongPaths(el, m) {
+  // own: other outlines in the same repeat, such as a picture's shape inside its frame.
+  function alongPaths(el, m, own) {
     const A = alongMap(m, el), { paths, bb, ux, uw } = tileOf(el);
     if (!(uw > 0)) return [];
     const cy = bb.y + bb.h / 2, hh = bb.h / 2 || 1, y0 = num(el.y), out = [];
     const step = Math.max(0.05, bb.w / 120);
-    const dense = paths.map((p) => { const d = densify(p.pts, p.closed, step); if (p.closed) d.pop(); return { closed: p.closed, pts: d }; });
+    const dense = (own || paths).map((p) => { const d = densify(p.pts, p.closed, step); if (p.closed) d.pop(); return { closed: p.closed, pts: d }; });
     for (let k = 0; k < A.n; k++) {
       const sg = el.alt && k % 2 ? -1 : 1;
       dense.forEach((p) => out.push({ closed: p.closed, pts: p.pts.map(([lx, ly]) => {
@@ -4166,6 +4216,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   /* ---------- tooled background ----------
    * The background fills each chosen panel inside the border lines, keeping a set space
    * clear round every design line and leaving closed shapes (leaves, letters) raised.
+   * An engraved picture stays plain leather too, the whole of it, whatever is drawn over it.
    * It is worked out on the flat pattern, so the texture is even on the leather:
    *   f(x, y) = min(distance to the nearest design line, distance in from the border) - space
    * with f < 0 inside closed shapes; the area is where f > 0, traced as outlines, and
@@ -4263,13 +4314,14 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   function background(m, design) {
     const bg = design.bg || {};
     if (!bg.on) return null;
-    const key = JSON.stringify(m.p, (k, v) => (k === 'measure' || k === 'output' || k === 'job' || k === 'belt' ? undefined : k === 'src' ? (typeof v === 'string' ? v.length : v) : v));
+    const key = JSON.stringify(m.p, (k, v) => (k === 'measure' || k === 'output' || k === 'job' || k === 'belt' ? undefined : k === 'src' ? (typeof v === 'string' ? v.length : v) : v)) + shapeMark(design);
     if (bgCache.key === key) return bgCache.val;
     const mp = mapper(m), B = borderInfo(design);
     const clear = Math.max(0, num(bg.clear, 1)), size = Math.max(0.4, num(bg.size, 1.6));
     const style = BG_STYLES[bg.style] ? bg.style : 'pebble';
     // The ground keeps clear of a lattice as it does of the art, and its straps stay raised.
     const art = patternArt(m, design).lines.filter((l) => l.part !== 'border'), strap = lattice(m, design).inStrap;
+    const pics = pictureLoops(m, design);
 
     const area = [], marks = [];
     let seed = 1;
@@ -4299,7 +4351,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       // Only distances up to the largest mark's radius past the clear space matter.
       const D = new Float32Array(nx * ny).fill(1e9), reach = clear + 0.45 * size + 2 * res;
       const inside = new Uint8Array(nx * ny);
-      art.forEach((l) => {
+      const lay = (l, inside) => {
         const pts = l.pts, n = pts.length, segs = l.closed ? n : n - 1;
         for (let s2 = 0; s2 < segs; s2++) {
           const [ax, ay] = pts[s2], [bx, by] = pts[(s2 + 1) % n];
@@ -4332,6 +4384,16 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
             }
           });
         }
+      };
+      art.forEach((l) => lay(l, inside));
+      // Pictures are solid, each on its own: lines or another picture over one don't let the ground back in.
+      const solid = new Uint8Array(nx * ny);
+      pics.forEach((loops) => {
+        const near = loops.filter((pts) => pts.some(([x]) => x > xa - reach) && pts.some(([x]) => x < xb + reach));
+        if (!near.length) return;
+        const own = new Uint8Array(nx * ny);
+        near.forEach((pts) => lay({ closed: true, pts }, own));
+        for (let k = 0; k < own.length; k++) if (own[k]) solid[k] = 1;
       });
       // Distance in from shaped ends: square to the line near it, along the panel further off (never less).
       const DE = [LA, LB].map((L) => {
@@ -4355,7 +4417,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
           const dA = x >= xA ? Math.min(x - xA, DE[0][k]) : -Math.min(xA - x, DE[0][k]);
           const dB = x <= xB ? Math.min(xB - x, DE[1][k]) : -Math.min(x - xB, DE[1][k]);
           const fb = Math.min(dA, dB, qh[i] - Math.abs(y)) - clear;
-          F[k] = inside[k] || (strap && fb > 0 && strap(x, y)) ? Math.min(fb, -res) : Math.min(fb, D[k] - clear);
+          F[k] = inside[k] || solid[k] || (strap && fb > 0 && strap(x, y)) ? Math.min(fb, -res) : Math.min(fb, D[k] - clear);
         }
       }
       for (let i = 0; i < nx; i++) { F[i] = Math.min(F[i], -res); F[(ny - 1) * nx + i] = Math.min(F[(ny - 1) * nx + i], -res); }
@@ -5017,6 +5079,22 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return p;
   }
 
+  /* Find the outlines of any see-through pictures a background or lattice has to stop at. Gives how many are new. */
+  const learning = new Map();
+  async function learnShapes(design) {
+    if (!((design.bg && design.bg.on) || (design.lattice && design.lattice.on))) return 0;
+    let fresh = 0;
+    await Promise.all((design.art || []).filter((el) => shownPicture(el) && el.src && !shapeReg.has(el.src)).map((el) => {
+      const src = el.src;
+      if (/^data:image\/jpe?g/i.test(src)) { shapeReg.set(src, null); return null; } // no see-through parts
+      if (!learning.has(src)) {
+        learning.set(src, imageData(src).then((im) => pictureShape(im.data, im.w, im.h), () => null).then((s) => { shapeReg.set(src, s); learning.delete(src); if (s) fresh++; }));
+      }
+      return learning.get(src);
+    }));
+    return fresh;
+  }
+
   /* Rasterise image art onto the flat pattern at ppm pixels per mm.
    * Returns null when there are no images to export. */
   async function warpImages(m, design, ppm = 10, o = {}) {
@@ -5361,7 +5439,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const A = {
     LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, raisedLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, borderFill, lattice, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
-    densify, offsetLine, patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
+    densify, offsetLine, patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, pictureShape, pictureEdge, learnShapes, knowShape: (src, s) => shapeReg.set(src, s), importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.SA = A;
@@ -9424,6 +9502,7 @@ void main() {
       g.fill('evenodd');
     });
     // Tooled background: matted darker, with its texture.
+    await A.learnShapes(design);
     const bg = A.background(m, design);
     if (bg) {
       g.fillStyle = 'rgba(60,38,22,0.34)';
@@ -9759,12 +9838,16 @@ up, and when a border pattern needs a wider gap.</p>
 the ground between is tooled down. It fills each panel inside the border lines, keeps plain leather round every design
 line and leaves closed shapes such as leaves and letters raised. Inside a ring or the hole of a letter O it fills again.
 It is worked out on the flat leather, so the texture is even where you tool it.</p>
+<p>It also stops at the edge of an engraved picture. If the picture has see-through parts (some PNGs do), that edge is
+the outline of what shows, and any holes inside it stay plain. Otherwise it is the picture's frame, so a drawing on white
+paper keeps a plain box round it: use <b>Trace into lines</b> to have the background follow the drawing instead. A picture
+used as a tracing reference is ignored.</p>
 ${fig('background', 'Part of the Design tab with a running vine and a pebbled background, drawn by the app.')}
 ${fields([
   ['Tooled background', 'Turns the background on. It shows shaded on the Design tab and in the 3D preview, and goes on its own layers in the pattern files.'],
   ['Texture', '<b>Pebble</b>: rounded pebbles of mixed size, like a pebble or seeder stamp. <b>Stipple dots</b>: fine dots. <b>Lines</b>: parallel lines at 45 degrees. <b>Cross-hatch</b>: lines both ways.'],
   ['Texture size', 'How far apart the pebbles or dots are, or the lines. Match it to your stamp.'],
-  ['Space round the design', 'Plain leather left between the background and every design line and border line, so there is room for the bevel. 1 mm suits most bevellers.'],
+  ['Space round the design', 'Plain leather left between the background and every design line, border line and engraved picture, so there is room for the bevel. 1 mm suits most bevellers.'],
   ['Closest cut lines', 'The least space you can bevel between two cut lines. Checks flags any design lines closer than this, and raised parts inside a shape (such as a letter\'s stroke) narrower than half of it. Set it to suit your smallest beveller. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Panels to fill', 'The panel numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty to fill every panel. Inside a frame the background stops short of the border; neighbouring panels inside one joined frame are filled as one area.'],
 ])}
@@ -13667,6 +13750,7 @@ ${fields([
     return d;
   }
   async function leatherForExport(forPDF) {
+    await SA.learnShapes(project.design);
     const withD = project.output.withDesign !== false;
     const r = withD && hasPictures() ? await patternRaster() : null;
     if (r && forPDF && !r.pdf) {
@@ -14335,6 +14419,8 @@ ${fields([
 
   function render() {
     model = SG.compute(project);
+    // The background and lattice stop at a see-through picture's outline, once it has been read.
+    SA.learnShapes(project.design).then((n) => { if (n) render(); });
     $('#projName').value === project.name || ($('#projName').value = project.name);
     toolbar();
     draw();
