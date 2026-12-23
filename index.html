@@ -280,16 +280,22 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .sheet-list { display: grid; gap: 4px; margin-top: 4px; font-size: var(--fs-small); }
 .sheet-list div { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .paper { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.paper .paper-note { grid-column: 1 / -1; margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--muted); }
+.exp-dialog .paper .paper-note { color: var(--ink-2); }
 .paper label { font-size: var(--fs-small); color: var(--muted); display: grid; gap: 3px; }
 
+.toasts {
+  position: fixed; inset: auto 0 18px; margin: 0 auto; width: fit-content; max-width: 92vw; padding: 0; border: 0; background: none; overflow: visible;
+  pointer-events: none;
+}
+.toasts, .toasts:popover-open { display: grid; justify-items: center; gap: 6px; }
 .toast {
-  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
   background: var(--brass); color: var(--on-brass); padding: 8px 14px; border-radius: var(--r);
   font-weight: 600; font-size: var(--fs-ui); box-shadow: 0 4px 18px var(--shadow);
 }
 @media (prefers-reduced-motion: no-preference) {
   .toast { animation: rise .18s ease-out; }
-  @keyframes rise { from { opacity: 0; transform: translate(-50%, 6px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 }
 
 /* fittings editor */
@@ -361,6 +367,8 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .meas-step details summary { cursor: pointer; color: var(--muted); font-size: var(--fs-small); }
 .meas-step ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; }
 #content text, #content [data-layer="guide"] :not([data-art]) { pointer-events: none; }
+.photo-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.photo-row button[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); color: var(--brass-hi); }
 .meas-step .tog { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); }
 .meas-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: var(--fs-small); color: var(--muted); }
 .meas-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
@@ -407,7 +415,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .shop table.stamps td small { display: block; color: var(--ink-3); }
 .shop table.stamps td.acts { white-space: normal; }
 .shop table.stamps img, .stamp-pic img { width: 48px; height: 48px; object-fit: cover; border-radius: var(--r); display: block; }
-.stamp-pic { font-size: var(--fs-small); color: var(--ink-3); }
+.stamp-pic { display: flex; flex-wrap: wrap; gap: 10px; font-size: var(--fs-small); color: var(--ink-3); }
 .shop .suggest .ok { color: var(--ok-ink); font-size: var(--fs-ui); }
 @media (max-width: 900px) { .shop .sgrid, .shop .sgrid.two { grid-template-columns: 1fr; } }
 .shop button:not(.primary) { background: var(--paper); color: var(--ink); border: 1px solid var(--line-2); }
@@ -508,6 +516,7 @@ dialog.pop label.tog { display: flex; gap: 6px; align-items: center; font-size: 
 .trace-ctl button.small { align-self: flex-start; }
 .ai { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
 .ai-ref { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: var(--fs-ui); }
+.ref { display: inline-flex; align-items: center; gap: 8px; }
 .ai-ref img { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line-2); }
 .ai-out { min-height: 220px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r); padding: 12px; }
 .ai-prev { width: 100%; max-height: 360px; fill: none; stroke: var(--art); stroke-linejoin: round; }
@@ -900,10 +909,11 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
         ],
         fills: [],
       },
-      measure: { src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'a4', rectW: 297, rectH: 210, rulerMM: 300, calibPts: [], axis: [], step: 25, start: 3, stations: [], stale: false, bias: 0, scaleAdj: 1, checkZ: 100, checkW: 0, thick: 'keep', t0: 7, t1: 2.5 },
+      // The photo in front has its settings here; `more` holds the others and `at` its place in the row (photo.js, shelf).
+      measure: { more: [], at: 0, use: 'all', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'a4', rectW: 297, rectH: 210, rulerMM: 300, calibPts: [], axis: [], step: 25, start: 3, stations: [], stale: false, bias: 0, scaleAdj: 1, checkZ: 100, checkW: 0, thick: 'keep', t0: 7, t1: 2.5 },
       // The hide the leather is cut from (hide.js). edge, back and each flaw's pts are in photo pixels, or mm on a plain sheet;
       // place holds where each piece lies, in mm: { key: { x, y, rot } }; use says which pieces come from this hide.
-      hide: { source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
+      hide: { more: [], at: 0, source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
       // proofs: each client proof saved from this project and its approval; stamps: which of your stamps it uses (records.js).
       job: { customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], stamps: [] },
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', join: 'front', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120,
@@ -1507,6 +1517,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     Object.keys(o).forEach((k) => {
       const v = o[k];
       if (/^(?:src|pic|href)$/.test(k)) { if (v !== null && !(typeof v === 'string' && EMBEDDED.test(v))) o[k] = null; }
+      else if (k === 'pics' && Array.isArray(v)) o[k] = v.filter((q) => typeof q === 'string' && EMBEDDED.test(q));
       else if (/colou?r$/i.test(k) && typeof v !== 'object') { if (!COLOUR.test(String(v))) o[k] = '#808080'; }
       else if (v && typeof v === 'object') safeData(v);
     });
@@ -6213,6 +6224,9 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
   const PRESETS = {
     a4: { label: 'A4 sheet, 297 x 210', w: 297, h: 210 },
     a3: { label: 'A3 sheet, 420 x 297', w: 420, h: 297 },
+    a2: { label: 'A2 sheet, 594 x 420', w: 594, h: 420 },
+    a1: { label: 'A1 sheet, 841 x 594', w: 841, h: 594 },
+    a0: { label: 'A0 sheet, 1189 x 841', w: 1189, h: 841 },
     letter: { label: 'US Letter, 279.4 x 215.9', w: 279.4, h: 215.9 },
     tabloid: { label: 'Tabloid, 431.8 x 279.4', w: 431.8, h: 279.4 },
     custom: { label: 'Something else', w: null, h: null },
@@ -6492,10 +6506,49 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 
   /* Stations for the sword: width from the photo, thickness from a function of z. */
   function toSwordStations(ms, thickAt) {
-    return (ms.stations || [])
-      .map((s) => ({ z: s.z, w: widthOf(s, ms) }))
+    return swordStations((ms.stations || []).map((s) => ({ z: s.z, w: widthOf(s, ms) })), thickAt);
+  }
+  function swordStations(list, thickAt) {
+    return list
       .filter((s) => Number.isFinite(s.w))
       .map((s) => ({ z: Math.round(s.z * 10) / 10, w: Math.round(s.w * 10) / 10, t: Math.round(thickAt(s.z) * 100) / 100 }));
+  }
+
+  /* ---------- several photos ----------
+   * One photo is in front: its settings are on the state itself, where everything reads them. The others wait in
+   * state.more, and state.at is where the front one comes in the row. `keys` are the settings each photo has of its own. */
+  const KEYS = ['src', 'pw', 'ph', 'name', 'method', 'preset', 'rectW', 'rectH', 'rulerMM', 'calibPts', 'axis', 'stations', 'stale', 'bias', 'scaleAdj', 'checkZ', 'checkW'];
+  function shelf(S, keys) {
+    const list = (Array.isArray(S.more) ? S.more : []).filter((q) => q && typeof q === 'object'), at = clamp(Math.round(num(S.at)), 0, list.length);
+    list.splice(at, 0, Object.fromEntries(keys.map((k) => [k, S[k]])));
+    return { list, at };
+  }
+  const setShelf = (S, list, at) => { S.at = clamp(at, 0, list.length - 1); Object.assign(S, list[S.at]); S.more = list.filter((_, i) => i !== S.at); return S; };
+  const showPhoto = (S, keys, i) => setShelf(S, shelf(S, keys).list, i);
+  const addPhoto = (S, keys, item) => { const { list } = shelf(S, keys); list.push(Object.assign({}, list[list.length - 1], item)); return setShelf(S, list, list.length - 1); };
+  // Takes one out. `blank` stands in when it was the only one.
+  const dropPhoto = (S, keys, i, blank) => {
+    const { list, at } = shelf(S, keys), last = list.splice(i, 1)[0];
+    if (!list.length) list.push(Object.assign({}, last, blank));
+    return setShelf(S, list, at > i || at >= list.length ? at - 1 : at);
+  };
+  /* The photos with finished, up-to-date edges, each with its blade length. */
+  function measured(S) {
+    return shelf(S, KEYS).list.map((ms, i) => { const ax = axisOf(ms, calibration(ms)); return { ms, no: i + 1, len: ax ? ax.len : 0 }; })
+      .filter((q) => q.len && !q.ms.stale && (q.ms.stations || []).length > 1);
+  }
+  /* One set of widths from several photos of the same blade: each place along the blade is matched by its share of that
+   * photo's own blade length, and the widths there are averaged. worst: where the photos differ most. */
+  function combine(list) {
+    if (!list.length) return null;
+    const len = list.reduce((s, q) => s + q.len, 0) / list.length, base = list.reduce((a, q) => (q.ms.stations.length > a.ms.stations.length ? q : a));
+    let worst = { d: 0, z: 0 };
+    const stations = base.ms.stations.filter((s) => Number.isFinite(widthOf(s, base.ms))).map((s) => {
+      const u = s.z / base.len, w = list.map((q) => widthAt(q.ms, u * q.len)).filter(Number.isFinite), d = Math.max(...w) - Math.min(...w);
+      if (d > worst.d) worst = { d, z: u * len };
+      return { z: u * len, w: w.reduce((a, v) => a + v, 0) / w.length };
+    });
+    return { len, stations, worst, lenDiff: Math.max(...list.map((q) => q.len)) - Math.min(...list.map((q) => q.len)) };
   }
 
   /* ---------- browser: photo loading ---------- */
@@ -6518,7 +6571,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
     return p;
   }
 
-  const P = { PRESETS, defaults, homography, calibration, axisOf, detectAt, findEdges, flag, widthOf, widthAt, drawing, dragEdge, toSwordStations, imageData, sampler };
+  const P = { PRESETS, defaults, homography, calibration, axisOf, detectAt, findEdges, flag, widthOf, widthAt, drawing, dragEdge, toSwordStations, swordStations, KEYS, shelf, showPhoto, addPhoto, dropPhoto, measured, combine, imageData, sampler };
   if (typeof module !== 'undefined' && module.exports) module.exports = P;
   else root.SP = P;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6648,7 +6701,22 @@ ${groups}
 
   /* ---------- PDF ---------- */
   const PT = 72 / 25.4;
-  const PAPERS = { A4: [210, 297], A3: [297, 420], Letter: [215.9, 279.4], Tabloid: [279.4, 431.8] };
+  const PAPERS = {
+    A4: [210, 297], A3: [297, 420], A2: [420, 594], A1: [594, 841], A0: [841, 1189],
+    Letter: [215.9, 279.4], Tabloid: [279.4, 431.8], 'ANSI C': [431.8, 558.8], 'ANSI D': [558.8, 863.6], 'ANSI E': [863.6, 1117.6], 'Arch D': [609.6, 914.4], 'Arch E': [914.4, 1219.2],
+  };
+  // The metric sizes and the US ones, smallest first.
+  const PAPER_SETS = { 'A sizes': ['A4', 'A3', 'A2', 'A1', 'A0'], 'US sizes': ['Letter', 'Tabloid', 'ANSI C', 'ANSI D', 'Arch D', 'ANSI E', 'Arch E'] };
+  const paperLabel = (k) => `${k}, ${PAPER_SETS['US sizes'].includes(k) ? PAPERS[k].map((v) => +(v / 25.4).toFixed(1)).join(' x ') + ' in' : PAPERS[k].join(' x ') + ' mm'}`;
+  const isBig = (k) => !!PAPERS[k] && PAPERS[k][0] > 300; // past A3 or Tabloid: a plotter or a print shop
+  /* The sizes a page may use, smallest first. On big paper, whatever fits a smaller sheet at full size prints on that sheet. */
+  const paperChoices = (k) => {
+    if (!isBig(k)) return [PAPERS[k] ? k : 'A4'];
+    const set = Object.values(PAPER_SETS).find((q) => q.includes(k));
+    return set.slice(0, set.indexOf(k) + 1).filter((q) => !isBig(q) || q.slice(0, 4) === k.slice(0, 4) || /^A\d/.test(k)); // ANSI and Arch paper don't mix
+  };
+  // Pages of text and small pictures (job sheets, proofs, cover sheets) stay on desk-printer paper.
+  const deskPaper = (k) => paperChoices(k)[0];
   const hexRGB = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => v.toFixed(3)).join(' '); };
   // PDF text uses WinAnsi, which matches Latin-1 for accented letters, so keep those.
   const latin = (s) => String(s).replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
@@ -6779,21 +6847,21 @@ ${groups}
       const rows = Math.max(1, Math.ceil((bb.h - overlap) / sy));
       return { PW, PH, pw, ph, sx, sy, cols, rows, n: cols * rows };
     };
-    const [a, b] = PAPERS[o.paper] || PAPERS.A4;
-    const portrait = plan(a, b), landscape = plan(b, a);
-    const P = landscape.n < portrait.n ? landscape : portrait;
+    const best = (k) => { const [a, b] = PAPERS[k], portrait = plan(a, b), landscape = plan(b, a); return Object.assign(landscape.n < portrait.n ? landscape : portrait, { size: k }); };
+    const plans = paperChoices(o.paper).map(best), P = plans.find((q) => q.n === 1) || plans[plans.length - 1];
     const pages = [];
 
     // Cover page: what this is, key numbers, and a map of the tiles.
-    const cover = new Page(P.PW, P.PH);
+    const desk = PAPERS[deskPaper(P.size)], wide = P.PW > P.PH, CW = Math[wide ? 'max' : 'min'](...desk), CH = Math[wide ? 'min' : 'max'](...desk);
+    const cover = new Page(CW, CH);
     cover.fill('#000000').text(m, m + 7, o.title || 'Pattern', 6, { bold: true });
     cover.text(m, m + 13, o.subtitle || '', 3.4);
     let y = m + 22;
     (o.info || []).forEach((line) => { cover.fill('#000000').text(m, y, line, 3); y += 4.6; });
     y += 3;
     cover.text(m, y, `Print every page at 100% / "Actual size", no "fit to page". Check the 100 mm bar on each page with a ruler.`, 3, { bold: true }); y += 4.6;
-    cover.text(m, y, `${P.n} pages, ${P.cols} across x ${P.rows} down, ${overlap} mm overlap. Line up the round targets, then tape.`, 3); y += 8;
-    const mapW = P.PW - 2 * m, mapH = P.PH - y - bottom - 4;
+    cover.text(m, y, P.n === 1 ? `The pattern is on one ${P.size} page.` : `${P.n} ${P.size} pages, ${P.cols} across x ${P.rows} down, ${overlap} mm overlap. Line up the round targets, then tape.`, 3); y += 8;
+    const mapW = CW - 2 * m, mapH = CH - y - bottom - 4;
     const sc = Math.min(mapW / bb.w, mapH / bb.h);
     const ox = m + (mapW - bb.w * sc) / 2, oy = y;
     drawInto(cover, d, (x, yy) => [ox + (x - bb.x) * sc, oy + (yy - bb.y) * sc], sc);
@@ -6839,18 +6907,18 @@ ${groups}
       pg.text(P.PW - m, fy + 3.5, `Page ${idx} of ${P.n}  (row ${r + 1}, column ${c + 1})`, 2.8, { anchor: 'end' });
       pages.push(pg);
     }
-    return { pdf: buildPDF(pages), pages: P.n, paper: P };
+    return { pdf: buildPDF(pages), pages: P.n, paper: P, size: P.size };
   }
 
   /* One drawing per page at full size, choosing portrait or landscape to fit.
    * A drawing too big for the paper is shrunk to fit and clearly marked. */
   function pagesPDF(items, o = {}) {
-    const [a, b] = PAPERS[o.paper] || PAPERS.A4;
     const m = 10, bottom = 16;
-    const pages = [];
+    const pages = [], sizes = paperChoices(o.paper);
     items.forEach((it, idx) => {
       const bb = it.d.bbox(2, false);
       const fits = (PW, PH) => bb.w <= PW - 2 * m && bb.h <= PH - m - bottom - 4;
+      const key = sizes.find((k) => fits(...PAPERS[k]) || fits(PAPERS[k][1], PAPERS[k][0])) || sizes[sizes.length - 1], [a, b] = PAPERS[key];
       let [PW, PH] = fits(a, b) ? [a, b] : fits(b, a) ? [b, a] : (bb.w > bb.h ? [b, a] : [a, b]);
       if (it.landscape) [PW, PH] = [Math.max(a, b), Math.min(a, b)];
       const avW = PW - 2 * m, avH = PH - m - bottom - 4;
@@ -6915,7 +6983,7 @@ ${groups}
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
-  const X = { esc, screenSVG, toSVG, toDXF, tiledPDF, pagesPDF, buildPDF, Page, download, zip, crc32, PAPERS, ascii };
+  const X = { esc, screenSVG, toSVG, toDXF, tiledPDF, pagesPDF, buildPDF, Page, download, zip, crc32, PAPERS, PAPER_SETS, paperLabel, isBig, deskPaper, ascii };
   if (typeof module !== 'undefined' && module.exports) module.exports = X;
   else root.SX = X;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6934,6 +7002,7 @@ ${groups}
   const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
   const X = root.SX || (typeof require !== 'undefined' ? require('./export.js') : null);
   const { num, clamp } = G;
+  const fromPhoto = (p) => [p.measure].concat((p.measure || {}).more || []).some((q) => q && q.stations && q.stations.length > 0);
   const f1 = (v) => (Number.isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : '-');
   const f2 = (v) => (Number.isFinite(v) ? (Math.round(v * 100) / 100).toFixed(2) : '-');
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -7076,7 +7145,7 @@ ${groups}
       name: o.name || sw.name || 'Unnamed sword',
       notes: o.notes || '',
       saved: today(),
-      source: p.measure && p.measure.stations && p.measure.stations.length ? 'photo' : 'calipers',
+      source: fromPhoto(p) ? 'photo' : 'calipers',
       bladeLength: num(sw.bladeLength),
       crossW: st.length ? st[0].w : NaN,
       crossT: st.length ? st[0].t : NaN,
@@ -7449,7 +7518,7 @@ ${groups}
     if (risers) steps.push('Mark the riser lines on the core and glue the risers round it; let them set hard');
     const fills = m && m.relief && m.relief.fillers.length;
     if (fills) steps.push('Cut the raised relief fillers, bevel their top edges and glue them to the core through the placing sheet; let them set hard');
-    if (Object.keys((p.hide || {}).place || {}).length) steps.push('Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
+    if ([p.hide || {}].concat((p.hide || {}).more || []).some((q) => q && Object.keys(q.place || {}).length)) steps.push('Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
     STEP_SETS.leather.forEach((t) => {
       if (t.startsWith('Case the leather') && risers) steps.push('Case the leather, wrap the core, line up the riser marks and close the back seam', 'Work the leather down hard either side of each riser with a creaser');
       else if (t.startsWith('Fit the throat')) {
@@ -7486,7 +7555,7 @@ ${groups}
 
   /* Pages of an A4 (or the chosen paper) job sheet. o: { suggest, beltPlan, paper } */
   function jobSheet(m, p, o = {}) {
-    const [PWa, PHa] = (X.PAPERS[o.paper] || X.PAPERS.A4);
+    const [PWa, PHa] = X.PAPERS[X.deskPaper(o.paper)];
     const PW = Math.min(PWa, PHa), PH = Math.max(PWa, PHa);
     const M = 14, CW = PW - 2 * M;
     const pages = [];
@@ -7535,7 +7604,7 @@ ${groups}
       ['Sword', p.sword.name || '-'],
       ['Blade', `${f1(m.L)} mm, ${(G.BLADE_SECTIONS[p.sword.section] || p.sword.section)} section`],
       ['At the cross', st.length ? `${f1(st[0].w)} x ${f2(st[0].t)} mm` : '-'],
-      ['Measured by', p.measure && p.measure.stations && p.measure.stations.length ? 'photo, thickness by calipers' : 'calipers'],
+      ['Measured by', fromPhoto(p) ? 'photo, thickness by calipers' : 'calipers'],
     ]);
 
     // Side outline with fittings and suspension bands.
@@ -7852,7 +7921,7 @@ ${groups}
    * o: { no, date, maker, paper, view3d: { jpeg, pw, ph }, pictures: { front, back } }.
    * A picture is a face's engraved pictures as one JPEG placed at x, y, w, h in face mm. */
   function proofSheet(m, p, o = {}) {
-    const [a, b] = X.PAPERS[o.paper] || X.PAPERS.A4, PW = Math.max(a, b), PH = Math.min(a, b);
+    const [a, b] = X.PAPERS[X.deskPaper(o.paper)], PW = Math.max(a, b), PH = Math.min(a, b);
     const M = 14, CW = PW - 2 * M, INK = '#1f1b17', SOFT = '#5c554c', RULE = '#b9b1a4', job = p.job || {};
     const pages = [], pics = o.pictures || {};
     const no = o.no || 1, date = o.date || L.today();
@@ -8008,6 +8077,7 @@ ${groups}
     mark: { label: 'Maker\'s mark' },
     other: { label: 'Other' },
   };
+  const STAMP_PICS = 6; // pictures kept for one stamp
   const kindOrder = Object.keys(STAMP_KINDS);
   const stamps = () => L.read('stamps').filter((s) => s && s.id);
   const pos = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
@@ -8017,11 +8087,12 @@ ${groups}
     if (!name) return { error: 'Give the stamp a name you will know it by.' };
     const kind = STAMP_KINDS[o.kind] ? o.kind : 'other';
     for (const [k, t] of [['w', 'Width'], ['h', 'Height'], ['grain', 'Grain size']]) if (o[k] !== undefined && o[k] !== null && String(o[k]).trim() !== '' && pos(o[k]) === null) return { error: `${t} must be more than 0 mm, or left empty.` };
+    const pics = (Array.isArray(o.pics) ? o.pics : [o.pic]).filter((q) => typeof q === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(q)).slice(0, STAMP_PICS);
     return { stamp: {
       id: o.id || `st${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, kind,
       w: pos(o.w), h: pos(o.h), grain: STAMP_KINDS[kind].bg ? pos(o.grain) : null,
       ref: String(o.ref || '').trim(), notes: String(o.notes || '').trim(),
-      pic: typeof o.pic === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.pic) ? o.pic : null, added: o.added || L.today(),
+      pic: pics[0] || null, pics, added: o.added || L.today(),
     } };
   }
   function saveStamp(o) {
@@ -8052,7 +8123,7 @@ ${groups}
   }
   const stampLines = (p) => jobStamps(p).map((s) => [(STAMP_KINDS[s.kind] || STAMP_KINDS.other).label, [s.name, stampSize(s), s.ref].filter(Boolean).join(', ')]);
 
-  const K = { PARTS, proofKey, changedParts, changedText, proofStatus, recordProof, warnings, proofLines, proofPaints, proofSheet, STAMP_KINDS, stamps, stampEntry, saveStamp, removeStamp, findStamps, stampSize, jobStamps, usesStamp, setJobStamp, canGround, groundWith, stampLines };
+  const K = { PARTS, proofKey, changedParts, changedText, proofStatus, recordProof, warnings, proofLines, proofPaints, proofSheet, STAMP_KINDS, STAMP_PICS, stamps, stampEntry, saveStamp, removeStamp, findStamps, stampSize, jobStamps, usesStamp, setJobStamp, canGround, groundWith, stampLines };
   if (typeof module !== 'undefined' && module.exports) module.exports = K;
   else root.SK = K;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8250,14 +8321,36 @@ ${groups}
   /* The turn that lies along the backbone, whichever way round is nearer. */
   const along = (turn, angle) => { const d = (((turn - angle) % 360) + 540) % 360 - 180; return angle + (Math.abs(d) > 90 ? 180 : 0); };
 
+  /* ---------- several hides ----------
+   * Each photo or sheet is its own hide, with its own marks and pieces; the ticks and the space round pieces are shared.
+   * They are kept as the Photo tab keeps its photos (photo.js, shelf). */
+  const KEYS = ['source', 'src', 'pw', 'ph', 'name', 'method', 'preset', 'rectW', 'rectH', 'rulerMM', 'calibPts', 'scaleAdj', 'w', 'h', 'edge', 'back', 'flaws', 'place'];
+  const hides = (H) => { const n = P.shelf(H, KEYS).list.length; return Array.from({ length: n }, (_, i) => P.showPhoto(Object.assign({}, H), KEYS, i)); };
+  // Which other hide each piece is on: { piece key: hide number }.
+  function elsewhere(H) {
+    const { list, at } = P.shelf(H, KEYS), out = {};
+    list.forEach((q, i) => { if (i !== at) Object.keys(q.place || {}).forEach((k) => { if (!(H.place || {})[k]) out[k] = i + 1; }); });
+    return out;
+  }
+  /* The layouts with pieces on them, each { no, n, H, lay }, and the checks for all of them together. */
+  function layouts(m, o = {}) {
+    const all = hides(m.p.hide || {});
+    return all.map((H, i) => ({ no: i + 1, n: all.length, H, lay: Object.keys(H.place || {}).length ? layout(m, Object.assign({}, o, { hide: H })) : null })).filter((q) => q.lay);
+  }
+  function warnings(list) {
+    let waited = false;
+    return list.flatMap((q) => q.lay.warnings.filter((w) => { if (!w.wait) return true; const first = !waited; waited = true; return first; })
+      .map((w) => Object.assign({}, w, { hide: q.no }, q.n > 1 && !w.wait ? { text: w.text.replace('Hide layout:', `Hide ${q.no}:`) } : {})));
+  }
+
   /* ---------- the layout ---------- */
   function layout(m, o = {}) {
-    const H = m.p.hide || {}, hide = read(H), all = o.pieces || pieces(m, o);
-    const list = all.filter((q) => q.use).map((q) => {
+    const H = o.hide || m.p.hide || {}, hide = read(H), away = elsewhere(H), all = (o.pieces || pieces(m, o)).map((q) => (away[q.key] ? Object.assign({}, q, { on: away[q.key] }) : q));
+    const list = all.filter((q) => q.use && !q.on).map((q) => {
       const at = (H.place || {})[q.key];
       return Object.assign({}, q, { at: at || null, poly: at ? outline(q, at) : null });
     });
-    const out = { hide, all, list, gap: Math.max(0, num(H.gap, 8)) };
+    const out = { hide, all, list, gap: Math.max(0, num(H.gap, 8)), many: (H.more || []).length > 0 };
     out.used = list.filter((q) => q.at).reduce((s, q) => s + q.area, 0);
     out.warnings = check(m, out);
     return out;
@@ -8311,7 +8404,7 @@ ${groups}
       }
     });
     const wait = list.filter((q) => !q.at);
-    if (wait.length) warn('info', `${cap(wait.map((q) => (q.main ? 'the main piece' : lc(q.name))).join(', '))} ${wait.length > 1 ? 'are' : 'is'} not on the hide yet.`);
+    if (wait.length) { warn('info', `${cap(wait.map((q) => (q.main ? 'the main piece' : lc(q.name))).join(', '))} ${wait.length > 1 ? 'are' : 'is'} not on ${lay.many ? 'a' : 'the'} hide yet.`); w[w.length - 1].wait = true; }
     return w.map((q) => Object.assign(q, { text: `Hide layout: ${cap(q.text.slice(13))}` }));
   }
 
@@ -8482,11 +8575,11 @@ ${groups}
     });
   }
   /* For the job sheet. */
-  function jobLines(lay) {
+  function jobLines(lay, no) {
     const put = lay.list.filter((q) => q.at), wait = lay.list.filter((q) => !q.at);
     if (!put.length || !lay.hide.ok) return null;
-    const out = [['On this hide', put.map((q) => q.name.toLowerCase()).join(', ')]];
-    if (lay.hide.area) out.push(['Hide', `${(lay.hide.area / 1e4).toFixed(1)} dm2 (${(lay.hide.area / 92903.04).toFixed(1)} sq ft); these pieces use ${Math.round((100 * lay.used) / lay.hide.area)}% of it`]);
+    const out = [[no ? `On hide ${no}` : 'On this hide', put.map((q) => q.name.toLowerCase()).join(', ')]];
+    if (lay.hide.area) out.push([no ? `Hide ${no}` : 'Hide', `${(lay.hide.area / 1e4).toFixed(1)} dm2 (${(lay.hide.area / 92903.04).toFixed(1)} sq ft); these pieces use ${Math.round((100 * lay.used) / lay.hide.area)}% of it`]);
     if (wait.length) out.push(['Not placed yet', wait.map((q) => q.name.toLowerCase()).join(', ')]);
     return out;
   }
@@ -8543,7 +8636,7 @@ ${groups}
     return { x: F.x0 + b.w / 2, y: F.y0 + b.h / 2, w: b.w, h: b.h, href, pdf: { jpeg: atob(href.split(',')[1]), pw: w, ph: h } };
   }
 
-  const X = { KINDS, MAX_TURN, calibration, read, pins, repin, along, jobLines, pieces, frame, layout, check, autoPlace, drawing, sheet, fullSize, table, outline, placePt, localPt, offGrain, gapBetween, within, inside, area, thin, level };
+  const X = { KINDS, KEYS, hides, elsewhere, layouts, warnings, MAX_TURN, calibration, read, pins, repin, along, jobLines, pieces, frame, layout, check, autoPlace, drawing, sheet, fullSize, table, outline, placePt, localPt, offGrain, gapBetween, within, inside, area, thin, level };
   if (typeof module !== 'undefined' && module.exports) module.exports = X;
   else root.SH = X;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -9516,16 +9609,16 @@ ${fields([
     {
       id: 'photo', title: 'Measuring from a photo', views: ['photo'],
       html: `
-<p>The Photo tab reads the blade's width profile from one photo taken from straight above. The steps panel on the
+<p>The Photo tab reads the blade's width profile from a photo taken from straight above. Load two or three and it can average them. The steps panel on the
 right of the drawing walks you through it. <b>Hide steps</b> gives the photo more room.</p>
 ${fig('photo', 'Seen from the camera. The sword and sheet lie flat on a plain cloth; click the sheet\'s corners in order, then the blade under the cross and at the point.')}
 <ol>
-  <li><b>Photo.</b> Lay the sword flat on a plain cloth that contrasts with the steel, with an A4 or A3 sheet (or a ruler) flat beside it. Use soft, even light from above so the blade casts no shadow beside it. Shoot from straight above, then choose <b>Load photo</b>.</li>
+  <li><b>Photo.</b> Lay the sword flat on a plain cloth that contrasts with the steel, with an A4 or A3 sheet (or a ruler) flat beside it. Use soft, even light from above so the blade casts no shadow beside it. Shoot from straight above, then choose <b>Load photos</b>: you can pick several at once. Each photo keeps its own scale, blade and edges; the numbered buttons switch between them, and a tick marks the ones that are measured.</li>
   <li><b>Scale.</b> Click the sheet's four corners in order round it. This also takes out camera tilt. A ruler needs only two clicks, but then the camera must be square on.</li>
   <li><b>Blade.</b> Click the centre of the blade just under the cross, then the very point.</li>
   <li><b>Edges.</b> <b>Find edges</b> reads a width every 25 mm. Orange dots read faintly or jump from their neighbours: drag any dot onto the true edge.</li>
   <li><b>Check with calipers.</b> Measure one width well away from the point and type it in. <b>Add the difference to every width</b> when the edges look soft or shadowed; <b>Rescale</b> when the sheet wasn't at the blade's height. <b>Undo the corrections</b> takes both back out.</li>
-  <li><b>Use the widths.</b> <b>Copy to the sword</b> replaces the stations and blade length. Thicknesses are kept from your readings, or filled in as a straight taper. <b>Undo copy</b> puts the old stations back.</li>
+  <li><b>Use the widths.</b> <b>Copy to the sword</b> replaces the stations and blade length. With two or more photos measured, choose the <b>average</b> of them or one photo; it says how closely they agree. Thicknesses are kept from your readings, or filled in as a straight taper. <b>Undo copy</b> puts the old stations back.</li>
 </ol>
 <p>Press Esc or <b>Stop clicking</b> to stop placing points. Any point can be dragged afterwards.</p>`,
     },
@@ -9679,12 +9772,12 @@ ${fields([
 <h4>Adding art</h4>
 ${fields([
   ['Import SVG', 'Outline art from a drawing program. Only outlines come in: convert text to paths first. It comes in at its own size if a panel has room, otherwise it is scaled to fit one.'],
-  ['Import image', 'A picture, to engrave as a picture or to trace over.'],
+  ['Import images', 'One or more pictures, to engrave as pictures or to trace over. Each goes in an empty panel, or the one with the least in it.'],
   ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
   ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
   ['Design starters', 'Thirteen ready-made designs to start from: Plain, Gothic, Celtic, Norse, Heraldic, Oak and acorn, Renaissance, Military, Geometric, Trellis, Waves, Dragon scale and Minimal. Each one is shown on your own sword. A starter is a recipe, not a fixed drawing: it divides the leather between your fittings into panels of about the right length, sets the border, lattice and background, and fits each motif to its panel, so it suits any blade. It only places what can be cut at that size: small lettering is set in single line, a band stops short of the tip where it gets too fine, and a piece with no room is left out. Pick one, then move, resize or swap anything. It replaces the art, border, panels, lattice and background you had; Undo brings them back. Measure the blade first.'],
   ['Add a motif', 'Opens a page of pictures: click one to add it. <b>Emblems</b> (heater shield, quatrefoil, cross pattée, lozenge, roundel, fleur-de-lis, eight-point star, triquetra knot, laurel wreath, crossed swords) and <b>Leaves</b> (oak spray, acorn) go in the first empty panel. <b>Bands</b> (running vine, arabesque scroll, knotwork band, ring-chain, rope, chevron band, lozenge chain) and <b>Scales</b> (wave scales, dragon scales) are spread along the longest run of panels between fittings, narrowing with the scabbard; each repeat joins the next exactly.'],
-  ['Draw with Claude', 'Only when the app is opened inside Claude. Describe a design, add a reference picture if you have one, and Claude draws it as tooling lines for the panel you choose. See <a href="#g-claude">Using the app inside Claude</a>.'],
+  ['Draw with Claude', 'Only when the app is opened inside Claude. Describe a design, add up to four reference pictures if you have them, and Claude draws it as tooling lines for the panel you choose. See <a href="#g-claude">Using the app inside Claude</a>.'],
 ])}
 <h4>Each piece of art</h4>
 <p>Click art on the drawing, or its name in the list, to select it and show its settings.</p>
@@ -9972,6 +10065,7 @@ ${fig('hide', 'A hide with its marks, and the example\'s pieces placed clear of 
 <h4>The hide</h4>
 ${fields([
   ['A photo of the hide', 'Lay it flat, grain side up, and shoot from as high as you can with the whole hide in the frame. The photo is laid flat to true size, so distances on the drawing are real millimetres.'],
+  ['More than one hide', '<b>Load photos</b> and <b>Add photos of other hides</b> take several pictures at once. Each photo is its own hide, with its own scale, marks and pieces, and numbered buttons switch between them. A piece placed on one hide is left off the others. Two photos of the same hide are not joined: use one that shows all of it.'],
   ['A plain sheet of a known size', 'No photo: type the <b>Length</b> and <b>Width</b>. For an offcut, use <b>Draw an odd-shaped edge</b>.'],
   ['Scale', 'As on the Photo tab: click the four corners of a rectangle you know, or two points on a rule. Use the biggest rectangle you have, such as a cutting mat or a sheet of board about 1000 x 500 mm, near the middle of the hide. With one that size, a click one pixel out moves the far edges of a 2 m hide by up to 7 mm; with an A3 sheet it is about 20 mm.'],
   ['Adjust the points', 'Shows the photo as taken again, to drag a corner. Your marks and pieces stay on the same leather.'],
@@ -9994,7 +10088,7 @@ ${fields([
 <p>A piece turns red when it hangs over the edge, overlaps another, lies on a flaw, or, for the main piece, is turned more
 than 15° from the backbone. <b>Checks</b> says which. For the main piece it also says where on the scabbard the flaw would
 come out, and when a metal fitting would hide it. A photo can't show thickness or loose grain: feel the leather and look at the back before you cut.</p>
-<p><b>Layout sheet PDF</b> under this tab's Export prints the hide with its pieces on one page, and how far each piece's two ends are
+<p><b>Layout sheet PDF</b> under this tab's Export prints each hide with its pieces on a page, and how far each piece's two ends are
 from the hide's furthest left and top edges. The SVG and DXF hold every piece at full size where it lies.</p>`,
     },
     {
@@ -10051,7 +10145,7 @@ ${fields([
 and measure the mark, not the stamp.</p>
 ${fig('stamps', 'Measure the mark in the leather: width, height and, for a background stamp, the grain.')}
 ${fields([
-  ['Add a stamp', 'Its name, kind, width and height, maker and number, notes and a picture. Only the name is needed.'],
+  ['Add a stamp', 'Its name, kind, width and height, maker and number, notes and up to six pictures. Only the name is needed.'],
   ['Grain size', 'For pebble, seeder and matting stamps: the distance from one pebble, dot or line to the next.'],
   ['This job', 'Tick the stamps this scabbard uses. They are printed on its job sheet and saved in its project, so you can match the work years later.'],
   ['Use for the background', 'For stamps with a grain size. Sets the design\'s tooled background to that texture and size, so the drawing and the proof look like your own stamp.'],
@@ -10095,7 +10189,7 @@ ${fields([
 ])}
 <h4>The files</h4>
 ${fields([
-  ['Printer paper', 'The paper size for every PDF. Big patterns are split into pages.'],
+  ['Printer paper', 'The paper for the PDFs: A4 to A0, or US Letter to Arch E. A pattern too big for it is split into pages to tape together. On A2 and larger, meant for a plotter or a print shop, each drawing comes on the smallest sheet up to that size that holds it whole, and cover sheets, job sheets and proofs stay on A4 or Letter. Ask the shop to print at 100%, then check the 100 mm bar with a ruler.'],
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
   ['Client proof', 'The colour proof for the customer to sign, the same as <b>Save proof PDF</b> on the Workshop tab. It joins <b>Everything for this job</b> once you have saved a proof of the design as it is now.'],
   ['Job sheet', 'Sizes, materials, fittings, stamps, a step checklist and a calibration record for the bench.'],
@@ -10151,13 +10245,13 @@ Claude</b>, which uses your Claude plan. Only you can see the artifact unless yo
 ${fields([
   ['What to draw', 'Describe the design in your own words: the motif, the style, anything to include. For example: a running oak-leaf vine with acorns, Celtic style.'],
   ['Where it goes', 'A panel, or the longest run of panels for a design that runs down the scabbard and narrows with it. Claude is told the size of that area.'],
-  ['Add a reference picture', 'Optional. A scabbard, carving or motif you like. Claude draws a design in its spirit as clean lines; it does not copy the photo.'],
+  ['Add reference pictures', 'Optional, up to four. Scabbards, carvings or motifs you like. Claude draws one design in their spirit as clean lines; it does not copy the photos.'],
   ['Mirror-symmetric', 'Asks for a design that matches above and below the centre line.'],
   ['Take more care', 'Uses Claude\'s most capable level. Slower, and uses more of your plan.'],
   ['Draw it', 'Sends the request. The drawing appears in the dialog; press <b>Draw again</b> for another version, or <b>Stop</b> to cancel.'],
   ['Add to design', 'Adds the drawing to your design, fitted to the area you chose. It is ordinary art from then on: move it, resize it, spread it, or undo it.'],
 ])}
-<p>What you type and the reference picture are sent to Claude, and each drawing counts towards your plan's usage like a
+<p>What you type and the reference pictures are sent to Claude, and each drawing counts towards your plan's usage like a
 message in a chat. The first time, Claude asks your permission. Claude only draws: it never changes a measurement,
 the core, the leather pattern or a fitting size. Every line comes back as plain outlines with nothing else in them.</p>
 <h4>What else is different inside Claude</h4>
@@ -10995,20 +11089,27 @@ ${fields([
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try { localStorage.setItem(STORE, JSON.stringify(project)); } catch (e) {
-        // Keep everything but the pictures, so a reload never loses the measurements.
-        try { localStorage.setItem(STORE, JSON.stringify(project, (k, v) => (k === 'src' ? null : v))); } catch (e2) { /* nothing more to try */ }
-        if (!quotaWarned) { quotaWarned = true; toast('The photos are too big to keep in the browser. Use Save project to keep them in a file.'); }
+        // Let go of the photos waiting behind the one in front, then of every picture, so a reload never loses the measurements.
+        const bare = (S) => Object.assign({}, S, { more: (S.more || []).map((q) => Object.assign({}, q, { src: null })) });
+        try { localStorage.setItem(STORE, JSON.stringify(Object.assign({}, project, { measure: bare(project.measure), hide: bare(project.hide) }))); } catch (e2) {
+          try { localStorage.setItem(STORE, JSON.stringify(project, (k, v) => (k === 'src' ? null : v))); } catch (e3) { /* nothing more to try */ }
+        }
+        if (!quotaWarned) { quotaWarned = true; toast('Not all the photos fit in the browser. Use Save project to keep them in a file.', 6000); }
       }
     }, 250);
   };
   let raf = 0;
   const update = () => { persist(); cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
 
-  function toast(msg) {
+  function toast(msg, ms = 2200) {
     if (ui.quiet) return;
     const t = h('div', { class: 'toast', role: 'status' }, msg);
-    document.body.append(t);
-    setTimeout(() => t.remove(), 2200);
+    // Messages stack, newest at the bottom, so one never covers another. The stack is a popover, to show over an open dialog.
+    let box = document.querySelector('.toasts');
+    if (!box) document.body.append(box = h('div', { class: 'toasts', popover: 'manual' }));
+    box.append(t);
+    try { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); } catch (e) { box.removeAttribute('popover'); }
+    setTimeout(() => { t.remove(); if (!box.children.length) box.remove(); }, ms);
   }
 
   /* ---------- input form ---------- */
@@ -11473,34 +11574,79 @@ ${fields([
   function measState() { measCal = SP.calibration(MS()); measAx = SP.axisOf(MS(), measCal); return { cal: measCal, ax: measAx }; }
   const markStale = () => { if (MS().stations.length) MS().stale = true; };
 
-  function loadPhoto(file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const im = new Image();
+  /* A picture file drawn onto a canvas no bigger than max pixels. */
+  function pictureCanvas(file, max) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
       im.onload = () => {
-        const k = Math.min(1, 4000 / Math.max(im.naturalWidth, im.naturalHeight));
-        const c = document.createElement('canvas');
-        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        Object.assign(MS(), { src: c.toDataURL('image/jpeg', 0.92), pw: c.width, ph: c.height, name: file.name, calibPts: [], axis: [], stations: [], stale: false, scaleAdj: 1, bias: 0 });
-        ui.measMode = 'calib';
-        ui.fitNext = true;
-        update();
-        toast(`Photo loaded, ${c.width} x ${c.height} pixels. Now click the ${MS().method === 'ruler' ? 'two ruler points' : 'four corners'}.`);
+        URL.revokeObjectURL(url); res(c);
       };
-      im.onerror = () => toast(`${file.name} is not a photo this browser can open`);
-      im.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('not a picture')); };
+      im.src = url;
+    });
+  }
+  /* Read several picture files, one after another. Returns the ones that opened as { file, c }, and says which did not. */
+  async function readPictures(files, max) {
+    const out = [], bad = [];
+    for (const file of files) { try { out.push({ file, c: await pictureCanvas(file, max) }); } catch (e) { bad.push(file.name); } }
+    if (bad.length) toast(`${bad.join(', ')} ${bad.length > 1 ? 'are not pictures' : 'is not a picture'} this browser can open. Try JPEG or PNG.`, 6000);
+    return out;
+  }
+  const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+  /* Put loaded photos in a row of them (photo.js, shelf). How: 'add' them, or 'replace' the one in front with the first.
+   * A photo the browser had let go of gets its marks back when the same one is loaded again. Shows the first one loaded. */
+  function shelvePhotos(S, keys, got, how, quality, blank) {
+    let first = -1, kept = false;
+    got.forEach(({ file, c }, i) => {
+      const pic = { src: c.toDataURL('image/jpeg', quality), pw: c.width, ph: c.height, name: file.name }, { list, at } = SP.shelf(S, keys);
+      const same = (q) => !q.src && q.name === pic.name && q.pw === pic.pw && q.ph === pic.ph, lost = same(list[at]) ? at : list.findIndex(same);
+      if (lost >= 0) { SP.showPhoto(S, keys, lost); S.src = pic.src; kept = true; } else if (i === 0 && (how === 'replace' || (!S.src && !S.pw && S.source !== 'plain'))) Object.assign(S, pic, blank());
+      else SP.addPhoto(S, keys, Object.assign(pic, blank()));
+      if (i === 0) first = S.at;
+    });
+    if (first >= 0) SP.showPhoto(S, keys, first);
+    return kept;
+  }
+  /* The row of numbered buttons for switching between photos; nothing until there are two. done: is that one finished? */
+  function photoRow(S, keys, what, done, show) {
+    const { list, at } = SP.shelf(S, keys);
+    if (list.length < 2) return null;
+    return h('div', { class: 'photo-row', role: 'group', 'aria-label': `${what}s` }, list.map((q, i) => {
+      const nm = q.source === 'plain' ? 'Plain sheet' : q.name || what;
+      return h('button', { type: 'button', class: 'small', 'aria-pressed': i === at ? 'true' : 'false', title: nm, 'aria-label': `${what} ${i + 1}: ${nm}${done(q) ? ', done' : ''}`, onclick: () => show(i) }, `${i + 1}${done(q) ? ' ✓' : ''}`);
+    }));
+  }
+  /* Bring another photo to the front. One with no scale points yet starts from the scale settings of the photo you were on. */
+  function frontPhoto(S, keys, i) {
+    const was = Object.fromEntries(['method', 'preset', 'rectW', 'rectH', 'rulerMM'].map((k) => [k, S[k]]));
+    SP.showPhoto(S, keys, i);
+    if (!S.calibPts.length) Object.assign(S, was);
+    return S.src && !S.calibPts.length ? 'calib' : null;
+  }
+  const measBlank = () => ({ calibPts: [], axis: [], stations: [], stale: false, scaleAdj: 1, bias: 0, checkW: 0 });
+  function measShow(i) { ui.measMode = frontPhoto(MS(), SP.KEYS, i); ui.fitNext = true; update(); }
+  async function loadPhotos(files, how = 'add') {
+    const got = await readPictures(files, 4000);
+    if (!got.length) return;
+    const kept = shelvePhotos(MS(), SP.KEYS, got, how, 0.92, measBlank), ms = MS();
+    ui.measMode = ms.calibPts.length ? null : 'calib';
+    ui.fitNext = true;
+    update();
+    const next = kept ? 'Your marks are still on it.' : `Now click the ${ms.method === 'ruler' ? 'two ruler points' : 'four corners'}.`;
+    toast(got.length > 1 && kept ? `${got.length} photos loaded. The ones you had already kept their marks.` : got.length > 1 ? `${got.length} photos loaded. Work through them one at a time, starting with photo ${ms.at + 1}.` : `Photo loaded, ${ms.pw} x ${ms.ph} pixels. ${next}`, 4000);
   }
 
   async function runEdges() {
     const ms = MS();
-    const { cal, ax } = measState();
-    if (!cal.ok || !ax || !ms.src) return;
+    const { cal, ax } = measState(), src = ms.src;
+    if (!cal.ok || !ax || !src) return;
     ui.measBusy = true; renderMeasPanel();
     try {
-      const img = await SP.imageData(ms.src);
+      const img = await SP.imageData(src);
+      if (MS().src !== src) { ui.measBusy = false; renderMeasPanel(); return; } // another photo was picked meanwhile
       ms.stations = SP.findEdges(img, cal, ax, ms);
       ms.stale = false;
       const n = ms.stations.length - 1, f = ms.stations.filter((s) => s.flag).length;
@@ -11547,13 +11693,17 @@ ${fields([
 
     // 1. Photo
     box.append(step('1', 'Photo', !!ms.src, false,
-      h('div', { class: 'btns' }, btn(ms.src ? 'Load another photo' : 'Load photo', () => pickFile('image/*', loadPhoto), { primary: !ms.src })),
+      photoRow(ms, SP.KEYS, 'Photo', (q) => q.stations.length > 0 && !q.stale, measShow),
+      h('div', { class: 'btns' }, btn(ms.src ? 'Add photos' : ms.pw ? 'Load it again' : 'Load photos', () => pickFiles('image/*', (f) => loadPhotos(f)), { primary: !ms.src }),
+        ms.src ? btn('Replace this one', () => pickFile('image/*', async (f) => { if (!ms.stations.length || await ask('Replace this photo? Its scale points and edges go with it.', 'Replace it')) loadPhotos([f], 'replace'); })) : null,
+        ms.pw || ms.more.length ? btn('Remove', async () => { if (ms.calibPts.length && !(await ask('Remove this photo? Its scale points and edges go with it. Widths already copied to the sword stay.', 'Remove it'))) return; SP.dropPhoto(ms, SP.KEYS, ms.at, Object.assign({ src: null, pw: 0, ph: 0, name: '' }, measBlank())); ui.measMode = null; ui.fitNext = true; update(); }) : null),
       ms.src ? h('div', { class: 'status' }, `${ms.name || 'Photo'}, ${ms.pw} x ${ms.ph} px`) : (ms.calibPts.length ? h('div', { class: 'status warn' }, 'The photo was not kept in the browser. Load it again, or open the saved project file.') : null),
       h('details', {}, h('summary', {}, 'How to take the photo'), h('ul', {},
         h('li', {}, 'Lay the sword flat on a plain cloth that contrasts with the steel: dark for bright steel.'),
         h('li', {}, 'Put a sheet of A4 or A3, or a ruler, flat beside the blade near its middle.'),
         h('li', {}, 'Shoot straight down from 1.5 m or more, zoomed in, so the blade fills the frame.'),
-        h('li', {}, 'Use soft, even light from above, so the blade casts no shadow beside it.')))));
+        h('li', {}, 'Use soft, even light from above, so the blade casts no shadow beside it.'),
+        h('li', {}, 'Take two or three, moving the camera or turning the sword between them. Their widths can be averaged.')))));
 
     // 2. Scale
     const method = h('select', { 'aria-label': 'Scale method', onchange: (e) => { ms.method = e.target.value; ms.calibPts = []; ui.measMode = ms.src ? 'calib' : null; markStale(); update(); } },
@@ -11630,6 +11780,14 @@ ${fields([
       thick.value = ms.thick;
       const kids6 = [h('div', { class: 'hint' }, 'A photo cannot see thickness. Keep the caliper readings you already have (filled in between), or give a straight taper.'), thick];
       if (ms.thick === 'taper') kids6.push(h('div', { class: 'grid2' }, numIn('t0', 'At the cross', 'mm', 0.1), numIn('t1', 'Near the point', 'mm', 0.1)));
+      const ready = SP.measured(ms), all = ready.length > 1 ? SP.combine(ready) : null;
+      if (all) {
+        const use = h('select', { 'aria-label': 'Widths from', onchange: (e) => { ms.use = e.target.value; e.target.blur(); persist(); renderMeasPanel(); } },
+          h('option', { value: 'all' }, `Average of ${ready.length} photos`), h('option', { value: 'one' }, `Photo ${ms.at + 1} only`));
+        use.value = ms.use === 'one' ? 'one' : 'all';
+        const off = all.worst.d > 0.8 || all.lenDiff > 5;
+        kids6.push(use, h('div', { class: 'status' + (off ? ' warn' : '') }, `Photos ${ready.map((q) => q.no).join(', ')}: widths agree within ${f2(all.worst.d)} mm (furthest apart ${Math.round(all.worst.z)} mm from the cross), lengths within ${f1(all.lenDiff)} mm.${off ? ' That is more than it should be: check the scale points and the edges, or use one photo.' : ''}`));
+      }
       kids6.push(h('div', { class: 'btns' }, btn('Copy to the sword', copyToSword, { primary: true, disabled: ms.stale }),
         ui.prevStations ? btn('Undo copy', () => { project.sword.stations = ui.prevStations.st; project.sword.bladeLength = ui.prevStations.len; ui.prevStations = null; buildInputs(); update(); toast('Previous stations put back'); }) : null));
       box.append(step('6', 'Use the widths', false, ms.stale, ...kids6));
@@ -11641,11 +11799,12 @@ ${fields([
     const { ax } = measState();
     if (!ax) return;
     const old = SG.sortStations(project.sword.stations);
-    const L = ax.len;
+    const ready = SP.measured(ms), all = ms.use !== 'one' && ready.length > 1 ? SP.combine(ready) : null;
+    const L = all ? all.len : ax.len;
     const thickAt = ms.thick === 'taper' ? (z) => ms.t0 + ((ms.t1 - ms.t0) * z) / L : (z) => SG.interp(old, (z / L) * (old.length ? old[old.length - 1].z : L), 't');
-    const st = SP.toSwordStations(ms, thickAt);
+    const st = all ? SP.swordStations(all.stations, thickAt) : SP.toSwordStations(ms, thickAt);
     if (st.length < 2) { toast('No widths to copy yet'); return; }
-    if (!(await ask(`Replace your ${old.length} blade stations with ${st.length} from the photo, and set the blade length to ${f1(L)} mm?`))) return;
+    if (!(await ask(`Replace your ${old.length} blade stations with ${st.length} from ${all ? `the average of ${ready.length} photos` : 'the photo'}, and set the blade length to ${f1(L)} mm?`))) return;
     ui.prevStations = { st: project.sword.stations, len: project.sword.bladeLength };
     project.sword.stations = st;
     project.sword.bladeLength = Math.round(L * 10) / 10;
@@ -11676,6 +11835,10 @@ ${fields([
   }
   const hideLayout = () => SH.layout(model, { pieces: hidePieces() });
   const hidePlaced = () => Object.keys(HD().place || {}).length > 0;
+  const hideLayouts = () => ([HD()].concat(HD().more).some((q) => q && Object.keys(q.place || {}).length) ? SH.layouts(model, { pieces: hidePieces() }) : []); // every hide with pieces on it
+  const hideBlank = () => ({ source: 'photo', calibPts: [], scaleAdj: 1, edge: [], back: [], flaws: [], place: {} });
+  function hideReset() { hideStop(); ui.hideSel = null; ui.hidePins = null; ui.hideShowScale = false; ui.fitNext = true; }
+  function hideShow(i) { hideReset(); const mode = frontPhoto(HD(), SH.KEYS, i); ui.hideMode = hidePhoto() ? mode : null; update(); }
   function hideKey() { const H = HD(); return H.src ? JSON.stringify([H.src.length, H.src.slice(-80), H.calibPts, H.method, H.rectW, H.rectH, H.rulerMM, H.scaleAdj]) : ''; }
   async function hideLevel() {
     if (!hidePhoto() || !HD().src || !SH.calibration(HD()).ok) return null;
@@ -11738,24 +11901,15 @@ ${fields([
     }
     if (ui.hideSel) { ui.hideSel = null; render(); }
   }
-  function loadHide(file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const k = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        const again = HD().edge.length + HD().flaws.length + HD().back.length > 0 || hidePlaced();
-        Object.assign(HD(), { src: c.toDataURL('image/jpeg', 0.85), pw: c.width, ph: c.height, name: file.name, calibPts: [], scaleAdj: 1, edge: [], back: [], flaws: [], place: {} });
-        ui.hideMode = 'calib'; ui.hideSel = null; ui.hidePins = null; ui.hideShowScale = false; ui.fitNext = true;
-        update();
-        toast(again ? 'Photo loaded. The marks and pieces from the last hide are cleared; Undo brings them back.' : `Photo loaded. Now click the ${HD().method === 'ruler' ? 'two ruler points' : 'four corners'}.`);
-      };
-      im.onerror = () => toast(`${file.name} is not a photo this browser can open`);
-      im.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+  async function loadHides(files, how = 'add') {
+    const got = await readPictures(files, 3000);
+    if (!got.length) return;
+    const again = how === 'replace' && (HD().edge.length + HD().flaws.length + HD().back.length > 0 || hidePlaced());
+    const kept = shelvePhotos(HD(), SH.KEYS, got, how, 0.85, hideBlank), H = HD();
+    hideReset();
+    ui.hideMode = H.calibPts.length ? null : 'calib';
+    update();
+    toast(got.length > 1 && kept ? `${got.length} photos loaded. The hides you had already kept their marks and pieces.` : got.length > 1 ? `${got.length} hides loaded, one for each photo. Start with hide ${H.at + 1}.` : kept ? 'Photo loaded. Your marks and pieces are still on it.' : again ? 'Photo loaded. The marks and pieces from the last one are cleared; Undo brings them back.' : `Photo loaded. Now click the ${H.method === 'ruler' ? 'two ruler points' : 'four corners'}.`, 4000);
   }
   /* keep: the pieces already on the hide stay where they are. */
   function hideAuto(keep) {
@@ -11797,19 +11951,26 @@ ${fields([
       const v = e.target.value; e.target.blur();
       if (marks && !(await ask('Change this? The marks on the hide and the placed pieces are cleared.', 'Change it'))) { renderHidePanel(); return; }
       Object.assign(H, { source: v, edge: [], back: [], flaws: [], place: {} });
-      hideStop(); ui.hideSel = null; ui.hidePins = null; ui.hideShowScale = false; ui.fitNext = true; update();
+      hideReset(); update();
     } }, h('option', { value: 'photo' }, 'A photo of the hide'), h('option', { value: 'plain' }, 'A plain sheet of a known size'));
     source.value = H.source;
-    const k1 = [source];
+    const nHides = H.more.length + 1;
+    const addHides = btn(H.src || !photo ? 'Add photos of other hides' : H.pw ? 'Load it again' : 'Load photos', () => pickFiles('image/*', (f) => loadHides(f)), { primary: photo && !H.src });
+    const dropHide = nHides > 1 ? btn('Remove this hide', async () => {
+      if (marks && !(await ask('Remove this hide? Its marks go with it, and its pieces wait to be placed again.', 'Remove it'))) return;
+      SP.dropPhoto(H, SH.KEYS, H.at, hideBlank()); hideReset(); update();
+    }) : null;
+    const k1 = [photoRow(H, SH.KEYS, 'Hide', (q) => Object.keys(q.place || {}).length > 0, hideShow), source];
     if (photo) {
-      k1.push(h('div', { class: 'btns' }, btn(H.src ? 'Load another photo' : 'Load photo', () => pickFile('image/*', loadHide), { primary: !H.src })),
+      k1.push(h('div', { class: 'btns' }, addHides,
+        H.src ? btn('Replace this photo', () => pickFile('image/*', async (f) => { if (!marks || await ask('Replace this photo? The marks on the hide and the placed pieces are cleared.', 'Replace it')) loadHides([f], 'replace'); })) : null, dropHide),
         H.src ? h('div', { class: 'status' }, `${H.name || 'Photo'}, ${H.pw} x ${H.ph} px`) : (H.pw ? h('div', { class: 'status warn' }, 'The photo was not kept in the browser, but your marks were. Open the saved project file to see it again.') : null),
         h('details', {}, h('summary', {}, 'How to take the photo'), h('ul', {},
           h('li', {}, 'Lay the hide flat, grain side up, and smooth out the bumps.'),
           h('li', {}, 'Put something with square corners and a known size on it: a cutting mat or a big sheet of board. The bigger, the better.'),
           h('li', {}, 'Stand on something and shoot from as high as you can, with the whole hide in the frame.'),
           h('li', {}, 'Light from one side shows scars and loose grain best.'))));
-    } else k1.push(h('div', { class: 'grid2' }, numIn('w', 'Length', 'mm', 10), numIn('h', 'Width', 'mm', 10)));
+    } else k1.push(h('div', { class: 'grid2' }, numIn('w', 'Length', 'mm', 10), numIn('h', 'Width', 'mm', 10)), h('div', { class: 'btns' }, addHides, dropHide));
     box.append(step(String(++n), 'Hide', photo ? !!H.pw : true, false, ...k1));
 
     if (photo) {
@@ -11851,10 +12012,10 @@ ${fields([
     // The pieces.
     const put = lay.list.filter((q) => q.at), wait = lay.list.length - put.length, sel = lay.list.find((q) => q.key === ui.hideSel && q.at);
     const other = lay.all.filter((q) => !q.same);
-    const k4 = [h('div', { class: 'hint' }, 'Tick the pieces to cut from this hide.'), h('table', { class: 'meas-table hide-pieces' }, h('tbody', {}, lay.all.map((q) => {
-      const cb = h('input', { type: 'checkbox', onchange: (e) => { H.use = Object.assign({}, H.use, { [q.key]: e.target.checked }); if (!e.target.checked) delete H.place[q.key]; e.target.blur(); update(); } });
+    const k4 = [h('div', { class: 'hint' }, nHides > 1 ? 'Tick the pieces to cut from these hides. A piece placed on one hide is left off the others.' : 'Tick the pieces to cut from this hide.'), h('table', { class: 'meas-table hide-pieces' }, h('tbody', {}, lay.all.map((q) => {
+      const cb = h('input', { type: 'checkbox', onchange: (e) => { H.use = Object.assign({}, H.use, { [q.key]: e.target.checked }); if (!e.target.checked) [H].concat(H.more).forEach((s) => delete (s.place || {})[q.key]); e.target.blur(); update(); } });
       cb.checked = q.use;
-      return h('tr', {}, h('td', {}, h('label', { class: 'tog' }, cb, `${q.no}  ${q.name}`)), h('td', {}, `${f1(q.t)} mm`), h('td', {}, !q.use ? '' : (H.place || {})[q.key] ? 'placed' : 'waiting'));
+      return h('tr', {}, h('td', {}, h('label', { class: 'tog' }, cb, `${q.no}  ${q.name}`)), h('td', {}, `${f1(q.t)} mm`), h('td', {}, !q.use ? '' : (H.place || {})[q.key] ? 'placed' : q.on ? `on hide ${q.on}` : 'waiting'));
     })))];
     if (other.length) k4.push(h('div', { class: 'hint' }, `Pieces of another thickness than the ${f1(+project.leather.t || 0)} mm wrap start unticked, as they come from other leather.`));
     k4.push(numIn('gap', 'Space round each piece', 'mm', 1));
@@ -11879,11 +12040,12 @@ ${fields([
   /* ---------- design: art list ---------- */
   let artRedraw = () => {};
   const selEl = () => project.design.art.find((a) => a.id === ui.sel) || null;
-  function pickFile(accept, fn) {
-    const inp = h('input', { type: 'file', accept, style: 'display:none', onchange: (e) => { const f = e.target.files[0]; inp.remove(); if (f) fn(f); } });
+  function pickFiles(accept, fn, multiple = true) {
+    const inp = h('input', { type: 'file', accept, multiple, style: 'display:none', onchange: (e) => { const f = [...e.target.files]; inp.remove(); if (f.length) fn(f); } });
     document.body.append(inp);
     inp.click();
   }
+  const pickFile = (accept, fn) => pickFiles(accept, (f) => fn(f[0]), false);
   function selectArt(id, opts = {}) {
     ui.sel = id;
     const el = selEl();
@@ -11900,13 +12062,11 @@ ${fields([
     artRedraw();
     if (msg) toast(msg);
   }
-  /* Put new art in the first panel that has nothing in it yet. */
+  /* Put new art in the first panel with nothing in it yet, or the one with the least in it. */
   function placeInPanel(el, maxScale) {
     const P = SA.panels(model, project.design);
     if (!P.length) { el.x = model.coreLen / 3; el.y = 0; return 'Placed on the front'; }
-    const used = new Set(project.design.art.filter((a) => (a.face || 'front') === 'front').map((a) => P.findIndex((pp) => a.x >= pp.x0 && a.x <= pp.x1)));
-    let idx = P.findIndex((_, i) => !used.has(i));
-    if (idx < 0) idx = 0;
+    const n = P.map((pp) => project.design.art.filter((a) => (a.face || 'front') === 'front' && a.x >= pp.x0 && a.x <= pp.x1).length), idx = n.indexOf(Math.min(...n));
     SA.fitToPanel(model, project.design, el, idx, 4, maxScale);
     return maxScale ? `Placed in panel ${idx + 1}` : `Scaled to fit panel ${idx + 1}`;
   }
@@ -11922,24 +12082,15 @@ ${fields([
     if (roomy) { el.x = (roomy.x0 + roomy.x1) / 2; el.y = 0; msg = `Imported at its own size, ${f1(r.w)} x ${f1(r.h)} mm`; } else msg = placeInPanel(el);
     addArt(el, msg + (r.notes.length ? `. Note: ${r.notes.join('; ')}.` : ''));
   }
-  function importImageFile(file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        const png = /png|gif|svg/.test(file.type);
-        const src = c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.9);
-        const el = SA.makeElement('image', { name: file.name.replace(/\.[a-z0-9]+$/i, ''), src, pw: c.width, ph: c.height, wmm: 60, ref: false });
-        addArt(el, placeInPanel(el));
-      };
-      im.onerror = () => toast(`${file.name} is not an image this browser can open`);
-      im.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+  async function importImageFiles(files) {
+    const got = await readPictures(files, 2400);
+    got.forEach(({ file, c }) => {
+      const png = /png|gif|svg|webp/.test(file.type), src = c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.9);
+      const el = SA.makeElement('image', { name: file.name.replace(/\.[a-z0-9]+$/i, ''), src, pw: c.width, ph: c.height, wmm: 60, ref: false });
+      const msg = placeInPanel(el);
+      addArt(el, got.length > 1 ? '' : msg);
+    });
+    if (got.length > 1) toast(`${got.length} pictures added, each in an empty panel or the one with the least in it. Drag any that overlap.`, 4000);
   }
   /* ---------- Small dialogs ----------
    * Inside Claude the browser's own confirm box is switched off, so questions use the page's own dialog. */
@@ -12107,7 +12258,7 @@ ${fields([
         ? 'It will run down the scabbard front and be bent to follow the blade\'s taper, so draw it as a straight band. The left end is nearest the hilt.'
         : 'It is one panel on the front of the scabbard. The left end is nearest the hilt.'}`,
       `The customer's request: ${o.text || 'a traditional tooling design that suits a sword scabbard'}`,
-      o.image ? 'A reference picture is attached. Draw a design in its spirit (its motif, rhythm and composition) as clean tooling lines. Do not copy photographic detail, shading or texture.' : '',
+      o.images ? `${o.images > 1 ? `${o.images} reference pictures are attached. Draw one design in their shared spirit (their motifs, rhythm and composition)` : 'A reference picture is attached. Draw a design in its spirit (its motif, rhythm and composition)'} as clean tooling lines. Do not copy photographic detail, shading or texture.` : '',
       o.sym ? 'Make the design mirror-symmetric about its horizontal centre line.' : '',
       'How to draw it:',
       `- Reply with one SVG document and nothing else. Use viewBox="0 0 ${a.L} ${a.H}"; one unit is one millimetre. Fill most of the box, leaving about 2 mm clear at the edges.`,
@@ -12121,7 +12272,7 @@ ${fields([
     if (!host.sample) { toast('Draw with Claude works when the app is opened inside Claude'); return; }
     const P = SA.panels(model, project.design);
     const used = new Set(project.design.art.filter((a) => (a.face || 'front') === 'front').map((a) => P.findIndex((pp) => a.x >= pp.x0 && a.x <= pp.x1)));
-    const st = { ref: null, busy: false, result: null, ctrl: null };
+    const st = { refs: [], busy: false, result: null, ctrl: null };
     const target = h('select', { 'aria-label': 'Where it goes' },
       P.map((pp) => h('option', { value: pp.i }, `Panel ${pp.i + 1} (${Math.round(pp.len)} mm long)`)),
       P.length ? h('option', { value: 'along' }, 'Spread along the longest run of panels') : h('option', { value: 'free' }, 'On the front'));
@@ -12130,14 +12281,20 @@ ${fields([
     const text = h('textarea', { rows: 3, placeholder: 'For example: a running oak-leaf vine with acorns, in a Celtic style', 'aria-label': 'What to draw' });
     const sym = h('input', { type: 'checkbox' }), care = h('input', { type: 'checkbox' });
     const thumb = h('div', { class: 'ai-ref' });
-    const setRef = (src, name) => {
-      st.ref = src ? { src, name } : null;
+    const REFS = 4; // enough to show a style without using up the plan
+    const showRefs = () => {
       thumb.innerHTML = '';
-      if (st.ref) thumb.append(h('img', { src, alt: '' }), h('span', {}, name), h('button', { type: 'button', class: 'small ghost', onclick: () => setRef(null) }, 'Remove'));
-      else thumb.append(h('button', { type: 'button', class: 'small', disabled: !host.images, onclick: () => pickFile('image/*', (f) => { const rd = new FileReader(); rd.onload = () => setRef(rd.result, f.name); rd.readAsDataURL(f); }) }, 'Add a reference picture'),
-        h('span', { class: 'hint' }, host.images ? 'Optional: a scabbard or motif you like.' : 'Pictures can\'t be sent to Claude from here.'));
+      st.refs.forEach((r, i) => thumb.append(h('span', { class: 'ref' }, h('img', { src: r.src, alt: '' }), h('span', {}, r.name), h('button', { type: 'button', class: 'small ghost', 'aria-label': `Remove ${r.name}`, onclick: () => { st.refs.splice(i, 1); showRefs(); } }, 'Remove'))));
+      if (st.refs.length < REFS) thumb.append(h('button', { type: 'button', class: 'small', disabled: !host.images, onclick: () => pickFiles('image/*', async (fs) => {
+        const room = REFS - st.refs.length;
+        (await readPictures(fs.slice(0, room), 1568)).forEach(({ file, c }) => st.refs.push({ src: c.toDataURL('image/jpeg', 0.88), name: file.name }));
+        if (fs.length > room) toast(`Claude can use ${REFS} reference pictures at a time, so only the first ${room} were added.`, 4000);
+        showRefs();
+      }) }, 'Add reference pictures'));
+      if (!st.refs.length) thumb.append(h('span', { class: 'hint' }, host.images ? `Optional: up to ${REFS} scabbards or motifs you like.` : 'Pictures can\'t be sent to Claude from here.'));
     };
-    setRef(fromImg && fromImg.src && host.images ? fromImg.src : null, fromImg ? fromImg.name : '');
+    if (fromImg && fromImg.src && host.images) st.refs.push({ src: fromImg.src, name: fromImg.name });
+    showRefs();
     const prev = h('div', { class: 'ai-out' }, h('p', { class: 'hint' }, 'The drawing appears here. Nothing is added to your design until you press Add to design.'));
     const status = h('div', { class: 'status' });
     const goBtn = h('button', { type: 'button', class: 'primary', onclick: () => go() }, 'Draw it');
@@ -12149,8 +12306,8 @@ ${fields([
       goBtn.textContent = 'Stop'; addBtn.disabled = true; status.className = 'status'; status.textContent = 'Asking Claude…';
       try {
         const opts = { modelTier: care.checked ? 'complex' : 'default', signal: st.ctrl.signal, onText: ({ text: t }) => { status.textContent = t ? `Claude is drawing… ${(t.match(/<path/g) || []).length} lines so far` : 'Claude is thinking…'; } };
-        if (st.ref) opts.images = [dataURLBlob(await shrunkJPEG(st.ref.src, 1568))];
-        const r = await host.sample(drawPrompt({ area, text: text.value.trim(), image: !!st.ref, sym: sym.checked }), opts);
+        if (st.refs.length) opts.images = await Promise.all(st.refs.map(async (r) => dataURLBlob(await shrunkJPEG(r.src, 1568))));
+        const r = await host.sample(drawPrompt({ area, text: text.value.trim(), images: st.refs.length, sym: sym.checked }), opts);
         const c = SA.cleanSVG(r.text);
         const imp = SA.importSVG(c.svg);
         st.result = { paths: imp.paths, name: c.title || 'Claude design', area, w: imp.w, h: imp.h };
@@ -12185,7 +12342,7 @@ ${fields([
         thumb,
         h('label', { class: 'tog' }, sym, 'Mirror-symmetric'),
         h('label', { class: 'tog' }, care, 'Take more care (slower, uses more of your plan)'),
-        h('p', { class: 'hint' }, 'Your words and the picture go to Claude and count towards your Claude plan\'s usage. Claude only draws the design: your measurements and pattern sizes never change.')),
+        h('p', { class: 'hint' }, 'Your words and any pictures go to Claude and count towards your Claude plan\'s usage. Claude only draws the design: your measurements and pattern sizes never change.')),
       h('div', {}, prev, status));
     const dlg = modal('Draw with Claude', body, [h('button', { type: 'button', onclick: () => { if (st.ctrl) st.ctrl.abort(); dlg.close(); } }, 'Cancel'), goBtn, addBtn], { wide: true, onClose: () => { if (st.ctrl) st.ctrl.abort(); } });
     text.focus();
@@ -12465,7 +12622,7 @@ ${fields([
 
   // A starter tried on this sword without touching the project: its front view, without labels.
   function starterPic(key) {
-    const base = JSON.parse(JSON.stringify(Object.assign({}, project, { measure: Object.assign({}, project.measure, { src: null }), hide: Object.assign({}, project.hide, { src: null }), design: Object.assign({}, project.design, { art: [], fonts: [] }) })));
+    const base = JSON.parse(JSON.stringify(Object.assign({}, project, { measure: Object.assign({}, project.measure, { src: null, more: [] }), hide: Object.assign({}, project.hide, { src: null, more: [] }), design: Object.assign({}, project.design, { art: [], fonts: [] }) })));
     SA.applyStarter(base, key);
     const m = SG.compute(base), d = SA.frontDrawing(m, base.design);
     d.items = d.items.filter((it) => it.type !== 'text');
@@ -12512,8 +12669,8 @@ ${fields([
       const motif = h('button', { type: 'button', class: 'small', onclick: motifPicker }, 'Add a motif');
       wrap.append(h('div', { class: 'art-add' },
         h('button', { type: 'button', class: 'small primary', onclick: starterPicker }, 'Design starters'),
-        h('button', { type: 'button', class: 'small', onclick: () => pickFile('.svg,image/svg+xml', importSVGFile) }, 'Import SVG'),
-        h('button', { type: 'button', class: 'small', onclick: () => pickFile('image/*', importImageFile) }, 'Import image'),
+        h('button', { type: 'button', class: 'small', onclick: () => pickFiles('.svg,image/svg+xml', async (fs) => { for (const f of fs) await importSVGFile(f); }) }, 'Import SVG'),
+        h('button', { type: 'button', class: 'small', onclick: () => pickFiles('image/*', importImageFiles) }, 'Import images'),
         h('button', { type: 'button', class: 'small', onclick: startDraw }, 'Draw lines'),
         h('button', { type: 'button', class: 'small', onclick: addLettering }, 'Add lettering'),
         host.sample ? h('button', { type: 'button', class: 'small claude', onclick: () => claudeDialog(null) }, 'Draw with Claude') : null,
@@ -13311,7 +13468,7 @@ ${fields([
     if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
     if (model.measured) SR.warnings(model).forEach((w) => extra.push(w));
     if (model.measured) SE.warnings(model).forEach((w) => extra.push(w));
-    if (model.measured && hidePlaced()) hideLayout().warnings.forEach((w) => extra.push(w));
+    if (model.measured) SH.warnings(hideLayouts()).forEach((w) => extra.push(w));
     if (model.measured) SK.warnings(model, project).forEach((w) => extra.push(w));
     const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
     if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
@@ -13351,7 +13508,7 @@ ${fields([
   }
   function goFix(fix, w = {}) {
     if (fix === 'proof') { setView('shop'); requestAnimationFrame(() => { const s = $('#proofBox'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); return; }
-    if (fix === 'hide') { ui.hideMode = null; ui.hideShowScale = false; ui.hidePanelOff = false; ui.hideSel = w.key || null; setView('hide'); return; }
+    if (fix === 'hide') { ui.hideMode = null; ui.hideShowScale = false; ui.hidePanelOff = false; if (w.hide && w.hide - 1 !== HD().at) hideShow(w.hide - 1); ui.hideSel = w.key || null; setView('hide'); return; }
     if (typeof fix === 'object' && (fix.fit || fix.belt)) {
       if (ui.hideLeft) setPanels(false);
       selectWork(fix.fit || fix.belt);
@@ -13623,7 +13780,7 @@ ${fields([
     const bytes = new Uint8Array(r.pdf.length);
     for (let i = 0; i < r.pdf.length; i++) bytes[i] = r.pdf.charCodeAt(i) & 255;
     SX.download(`${name()}-${suffix}.pdf`, new Blob([bytes], { type: 'application/pdf' }));
-    toast(`PDF saved: ${r.pages} ${project.output.paper} pages plus a cover sheet`);
+    toast(`PDF saved: ${many(r.pages, `${r.size} page`)} plus a cover sheet`);
   };
 
   function gaugeXs() {
@@ -13739,17 +13896,21 @@ ${fields([
       opts: h('div', { class: 'opts' }, optInput('output.couponAt', 'Start, from mouth', 'mm'), optInput('output.couponLen', 'Length', 'mm')),
       buttons: [['PDF', cpPDF], ['SVG', cpSVG, true], ['DXF', cpDXF]], bundle: [['test-strip', cpPDF], ['test-strip', cpSVG], ['test-strip', cpDXF]] });
 
-    if (hidePlaced() && SH.calibration(HD()).ok) {
+    const laid = hideLayouts().filter((q) => q.lay.hide.ok);
+    if (laid.length) {
+      const nm = (q) => (q.n > 1 ? `${project.name}, hide ${q.no}` : project.name), suf = (q) => (q.n > 1 ? `hide-layout-${q.no}` : 'hide-layout');
       const sheet = async () => {
-        const lay = hideLayout(), img = await SH.level(HD(), SH.frame(lay)).catch(() => null);
-        const r = SX.pagesPDF([{ d: SH.sheet(lay, project.name, img), title: 'Hide layout', scaled: true, note: 'Laying-out sheet', landscape: true }], { paper: project.output.paper, title: `${project.name}: hide layout` });
-        SX.download(`${name()}-hide-layout.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf))); toast('Hide layout sheet saved');
+        const pages = [];
+        for (const q of laid) pages.push({ d: SH.sheet(q.lay, nm(q), await SH.level(q.H, SH.frame(q.lay)).catch(() => null)), title: q.n > 1 ? `Hide ${q.no}` : 'Hide layout', scaled: true, note: 'Laying-out sheet', landscape: true });
+        const r = SX.pagesPDF(pages, { paper: project.output.paper, title: `${project.name}: hide layout` });
+        SX.download(`${name()}-hide-layout.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf))); toast(laid.length > 1 ? `Hide layout sheet saved, a page for each of ${laid.length} hides` : 'Hide layout sheet saved');
       };
-      const full = () => SH.fullSize(hideLayout());
-      const hSVG = () => fileSVG(full(), 'hide-layout', 'Hide layout, full size'), hDXF = () => fileDXF(full(), 'hide-layout');
+      const hSVG = (q) => () => fileSVG(SH.fullSize(q.lay), suf(q), `${q.n > 1 ? `Hide ${q.no}` : 'Hide layout'}, full size`), hDXF = (q) => () => fileDXF(SH.fullSize(q.lay), suf(q));
       sets.push({ id: 'hide', title: 'Hide layout', tabs: ['hide'],
         note: 'The sheet shows where each piece lies, with distances to measure from the edge of the hide. The SVG and DXF hold every piece at full size where it lies, with the hide\'s edge and flaws on the GUIDE layer.' + (hasPictures() ? ' Engraved pictures are only in the leather pattern\'s own files.' : ''),
-        buttons: [['Layout sheet PDF', sheet, true], ['SVG', hSVG], ['DXF', hDXF]], bundle: [['hide-layout', sheet], ['hide-layout', hSVG], ['hide-layout', hDXF]] });
+        buttons: [['Layout sheet PDF', sheet, true]].concat(laid.length === 1 ? [['SVG', hSVG(laid[0])], ['DXF', hDXF(laid[0])]] : []),
+        list: laid.length > 1 ? laid.map((q) => [`Hide ${q.no}`, [['SVG', hSVG(q)], ['DXF', hDXF(q)]]]) : undefined,
+        bundle: [['hide-layout', sheet]].concat(...laid.map((q) => [['hide-layout', hSVG(q)], ['hide-layout', hDXF(q)]])) });
     }
 
     const gg = () => SD.sectionGauges(model, gaugeXs());
@@ -13788,11 +13949,13 @@ ${fields([
       set.list ? h('div', { class: 'sheet-list' }, set.list.map(([label, btns]) => h('div', {}, h('span', {}, label), buttons(btns)))) : null);
   }
   function paperOpts() {
-    const paperSel = h('select', { 'aria-label': 'Paper size', onchange: (e) => { project.output.paper = e.target.value; persist(); } }, Object.keys(SX.PAPERS).map((k) => h('option', { value: k }, k)));
+    const paperSel = h('select', { 'aria-label': 'Paper size', onchange: (e) => { project.output.paper = e.target.value; persist(); say(); } }, Object.entries(SX.PAPER_SETS).map(([set, ks]) => h('optgroup', { label: set }, ks.map((k) => h('option', { value: k }, SX.paperLabel(k))))));
     paperSel.value = project.output.paper;
+    const note = h('p', { class: 'paper-note' }), say = () => { const k = project.output.paper, d = SX.deskPaper(k); note.hidden = !SX.isBig(k); note.textContent = `For a plotter or a print shop: ask for 100%, not fit to page. Each drawing comes on the smallest sheet up to ${k} that holds it at full size. Cover sheets, job sheets and proofs stay on ${d}.`; };
+    say();
     return h('div', { class: 'paper' },
       h('label', {}, 'Printer paper', h('div', { class: 'inwrap' }, paperSel)),
-      h('label', {}, 'Page overlap', h('div', { class: 'inwrap' }, h('input', { type: 'number', value: project.output.overlap, oninput: (e) => { project.output.overlap = parseFloat(e.target.value) || 0; persist(); } }), h('span', { class: 'unit' }, 'mm'))));
+      h('label', {}, 'Page overlap', h('div', { class: 'inwrap' }, h('input', { type: 'number', value: project.output.overlap, oninput: (e) => { project.output.overlap = parseFloat(e.target.value) || 0; persist(); } }), h('span', { class: 'unit' }, 'mm'))), note);
   }
   const exportsFor = (v) => exportSets().filter((st) => st.tabs.includes(v));
   function exportDialog(v) {
@@ -13840,10 +14003,16 @@ ${fields([
         h('button', { type: 'button', class: 'linkish', onclick: () => exportDialog(null) }, 'See every file one by one')));
   }
 
+  /* What comes off each hide, for the job sheet. What is still waiting is said once. */
+  function hideJobLines() {
+    const all = hideLayouts(), rows = all.map((q) => SH.jobLines(q.lay, q.n > 1 ? q.no : 0)).filter(Boolean);
+    return rows.length ? rows.flatMap((r, i) => (i < rows.length - 1 ? r.filter(([k]) => k !== 'Not placed yet') : r)) : null;
+  }
+
   /* ---------- workshop ---------- */
   function jobSheetPDF() {
     if (!model.measured) { toast('Measure the blade first: the job sheet is made from its sizes.'); return; }
-    const r = SL.jobSheet(model, project, { paper: project.output.paper, suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name), beltPlan: project.belt.on ? SL.beltPlan(model, project.belt) : null, hide: hidePlaced() ? SH.jobLines(hideLayout()) : null, proof: proofLine(), stamps: SK.stampLines(project) });
+    const r = SL.jobSheet(model, project, { paper: project.output.paper, suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name), beltPlan: project.belt.on ? SL.beltPlan(model, project.belt) : null, hide: hideJobLines(), proof: proofLine(), stamps: SK.stampLines(project) });
     const bytes = new Uint8Array(r.pdf.length);
     for (let i = 0; i < r.pdf.length; i++) bytes[i] = r.pdf.charCodeAt(i) & 255;
     SX.download(`${name()}-job-sheet.pdf`, new Blob([bytes], { type: 'application/pdf' }));
@@ -13924,7 +14093,7 @@ ${fields([
   }
   /* Add a stamp, or change one. */
   function stampForm(s = {}) {
-    let pic = s.pic || null;
+    let pics = (s.pics || [s.pic]).filter(Boolean).slice();
     const inp = (k, type = 'text', step) => h('input', { type, step, min: type === 'number' ? 0 : undefined, value: s[k] === null || s[k] === undefined ? '' : s[k] });
     const F = { name: inp('name'), w: inp('w', 'number', 0.1), h: inp('h', 'number', 0.1), grain: inp('grain', 'number', 0.1), ref: inp('ref'), notes: h('textarea', { rows: 2 }, s.notes || '') };
     const kind = h('select', { onchange: () => sync() }, Object.entries(SK.STAMP_KINDS).map(([k, o]) => h('option', { value: k }, o.label)));
@@ -13933,19 +14102,21 @@ ${fields([
     const mmIn = (label, input, hint) => fld(label, h('div', { class: 'inwrap' }, input, h('span', { class: 'unit' }, 'mm')), hint);
     const grain = mmIn('Grain size', F.grain, 'From one pebble, dot or line to the next');
     const shown = h('div', { class: 'stamp-pic' }), err = h('p', { class: 'form-err', role: 'alert' });
-    const drop = h('button', { type: 'button', class: 'small', onclick: () => { pic = null; sync(); } }, 'Remove picture');
     function sync() {
       grain.hidden = !SK.STAMP_KINDS[kind.value].bg;
-      shown.innerHTML = ''; shown.append(pic ? h('img', { src: pic, alt: 'The stamp\'s impression' }) : h('span', {}, 'No picture'));
-      drop.hidden = !pic;
+      shown.innerHTML = ''; if (!pics.length) shown.append(h('span', {}, 'No picture'));
+      pics.forEach((q, i) => shown.append(h('span', { class: 'ref' }, h('img', { src: q, alt: `The stamp's impression, picture ${i + 1}` }), h('button', { type: 'button', class: 'small', 'aria-label': `Remove picture ${i + 1}`, onclick: () => { pics.splice(i, 1); sync(); } }, 'Remove'))));
+      add.disabled = pics.length >= SK.STAMP_PICS;
     }
-    const pick = () => pickFile('image/*', async (f) => {
-      const url = URL.createObjectURL(f);
-      try { pic = await shrunkJPEG(url, 240); err.textContent = ''; sync(); } catch (e) { err.textContent = 'That picture could not be opened. Try a JPEG or PNG.'; } finally { URL.revokeObjectURL(url); }
-    });
+    const add = h('button', { type: 'button', class: 'small', onclick: () => pickFiles('image/*', async (fs) => {
+      const room = SK.STAMP_PICS - pics.length;
+      (await readPictures(fs.slice(0, room), 240)).forEach(({ c }) => pics.push(c.toDataURL('image/jpeg', 0.88)));
+      err.textContent = fs.length > room ? `A stamp keeps ${SK.STAMP_PICS} pictures, so only the first ${room} were added.` : '';
+      sync();
+    }) }, 'Add pictures');
     sync();
     const save = () => {
-      const r = SK.saveStamp({ id: s.id, added: s.added, name: F.name.value, kind: kind.value, w: F.w.value, h: F.h.value, grain: F.grain.value, ref: F.ref.value, notes: F.notes.value, pic });
+      const r = SK.saveStamp({ id: s.id, added: s.added, name: F.name.value, kind: kind.value, w: F.w.value, h: F.h.value, grain: F.grain.value, ref: F.ref.value, notes: F.notes.value, pics });
       if (r.error) { err.textContent = r.error; return; }
       box.close(true);
       toast(`${r.stamp.name} ${s.id ? 'updated in' : 'added to'} the stamp log`);
@@ -13956,7 +14127,7 @@ ${fields([
       h('div', { class: 'sgrid' }, mmIn('Width', F.w, 'Across the impression'), mmIn('Height', F.h, 'Top to bottom'), grain),
       fld('Maker and number', F.ref),
       fld('Stamp notes', F.notes, 'What it is good for, and how damp the leather should be'),
-      h('div', { class: 'row' }, shown, h('button', { type: 'button', class: 'small', onclick: pick }, 'Choose a picture'), drop), err),
+      h('div', { class: 'row' }, shown, add), err),
       [{ label: 'Cancel', value: null }, h('button', { type: 'button', class: 'primary', onclick: save }, s.id ? 'Save changes' : 'Add to the log')]);
     F.name.focus();
   }
@@ -14078,7 +14249,7 @@ ${fields([
       h('p', {}, 'Your own stamps with the size of the impression each one leaves. Tick the ones this job uses and they are printed on its job sheet, so you can match the work later.'),
       h('div', { class: 'row' }, sbtn('Add a stamp', () => stampForm(), true), findable ? sSearch : null, findable ? sKind : null),
       found.length ? h('table', { class: 'stamps' }, h('thead', {}, h('tr', {}, ['', 'Stamp', 'Kind', 'Impression', 'This job', ''].map((t) => h('th', {}, t)))),
-        h('tbody', {}, found.map((s) => h('tr', {}, h('td', {}, s.pic ? h('img', { src: s.pic, alt: '' }) : null),
+        h('tbody', {}, found.map((s) => h('tr', {}, h('td', {}, s.pic ? h('img', { src: s.pic, alt: '' }) : null, s.pics && s.pics.length > 1 ? h('small', {}, `+${s.pics.length - 1} more`) : null),
           h('td', {}, h('b', {}, s.name), s.ref || s.notes ? h('small', {}, [s.ref, s.notes].filter(Boolean).join('. ')) : null),
           h('td', {}, SK.STAMP_KINDS[s.kind].label), h('td', {}, SK.stampSize(s) || 'Not measured'), h('td', {}, onJob(s)),
           h('td', { class: 'acts' }, SK.canGround(s) ? sbtn('Use for the background', () => ground(s)) : null, sbtn('Change', () => stampForm(s)), sbtn('Remove', async () => { if (await ask(`Remove "${s.name}" from your stamp log?`, 'Remove')) { SK.removeStamp(s.id); refresh(); } }))))))
