@@ -689,6 +689,32 @@ dialog.pop .setup-grid button.pick-card { justify-content: flex-start; text-alig
 .shop table.styles th:nth-child(2) { text-align: left; }
 .shop table.styles td:nth-child(2) { white-space: normal; text-align: left; min-width: 260px; }
 
+/* ---------- My scabbards ---------- */
+dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
+.jobs-dlg .grow { flex: 1; }
+.jobs-dlg .pop-foot { border-top: 1px solid var(--line); padding-top: 12px; flex-wrap: wrap; }
+.jobs-top { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 10px; }
+.jobs-top input { flex: 1; min-width: 0; font-size: var(--fs-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r); padding: 6px 10px; }
+.jobs ul { list-style: none; margin: 0; padding: 0; }
+.job { display: grid; grid-template-columns: 220px minmax(0, 1fr) 210px 118px; gap: 18px; align-items: center; padding: 14px 10px; border-top: 1px solid var(--line); }
+.job.now { background: var(--brass-wash); }
+.job-pic { display: grid; place-items: center; height: 56px; color: var(--ink-3); font-size: var(--fs-small); }
+.job-pic img { max-width: 100%; max-height: 100%; }
+.job h3 { margin: 0 0 2px; font-size: var(--fs-head); overflow-wrap: anywhere; }
+.jobs-dlg .job p { margin: 0; font-size: var(--fs-ui); overflow-wrap: anywhere; }
+.job-stage { display: grid; gap: 5px; }
+.jobs-dlg .job-stage select { font-size: var(--fs-ui); padding: 5px 6px; }
+.job-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.job-bar i { height: 5px; border-radius: 2px; background: var(--card-3); }
+.job-bar i.on { background: var(--brass-ink); }
+.jobs-dlg .job p.job-late { color: var(--error-ink); font-weight: 600; }
+.jobs-dlg .job p.job-soon { color: var(--brass-ink); font-weight: 600; }
+.job-acts { display: grid; gap: 6px; }
+.job-now { padding: 4px 0; text-align: center; font-size: var(--fs-ui); font-weight: 600; color: var(--brass-ink); }
+.jobs summary { padding: 12px 10px; border-top: 1px solid var(--line); cursor: pointer; color: var(--ink-2); }
+.jobs-dlg .jobs-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 860px) { .job { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; } .job-acts { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -705,9 +731,7 @@ dialog.pop .setup-grid button.pick-card { justify-content: flex-start; text-alig
     </div>
     <button type="button" id="btnGuide">Guide</button>
     <button type="button" id="btnNew">New scabbard</button>
-    <button type="button" id="btnExample">Load example</button>
-    <button type="button" id="btnOpen">Open project…</button>
-    <input type="file" id="fileOpen" accept=".json,application/json" hidden>
+    <button type="button" id="btnJobs">My scabbards</button>
     <button type="button" id="btnSave" class="primary">Save project</button>
   </div>
 </header>
@@ -974,7 +998,7 @@ dialog.pop .setup-grid button.pick-card { justify-content: flex-start; text-alig
       // place holds where each piece lies, in mm: { key: { x, y, rot } }; use says which pieces come from this hide.
       hide: { more: [], at: 0, source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
       // proofs: each client proof saved from this project and its approval; stamps: which of your stamps it uses (records.js).
-      job: { customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], stamps: [] },
+      job: { id: '', stage: '', customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], stamps: [] },
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', join: 'front', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120,
         // Tooling on the belt (engrave.js): art as on the scabbard, with on: belt, straps or bands; border: lines along the edges.
         art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' } },
@@ -8854,6 +8878,198 @@ ${groups}
 
 </script>
 <script>
+/* My scabbards: every job kept in this browser, with how far along it is.
+ *
+ * The open project is still saved in localStorage as before. Each project worth keeping is also stored here
+ * under its own number (project.job.id), with its photos, so another one can be opened without losing it.
+ * The records are in IndexedDB, which has room for photos. Where that is switched off they go to
+ * localStorage, without pictures if they don't fit.
+ *
+ * A record is an `info` (what the list shows) and the project as JSON text. Everything but `store` is pure. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const G = node ? (root.SG || require('./geometry.js')) : root.SG;
+  const K = () => root.SK;
+
+  /* ---------- how far along ----------
+   * The first four follow the project by themselves. The last three can only be told. */
+  const STAGES = [
+    { id: 'measure', label: 'Measuring' },
+    { id: 'design', label: 'Designing' },
+    { id: 'approval', label: 'Waiting for approval' },
+    { id: 'ready', label: 'Approved, ready to make' },
+    { id: 'making', label: 'In the making', told: true },
+    { id: 'done', label: 'Finished', told: true },
+    { id: 'out', label: 'Delivered', told: true },
+  ];
+  const told = (id) => STAGES.some((s) => s.told && s.id === id);
+  const stageLabel = (id) => (STAGES.find((s) => s.id === id) || STAGES[0]).label;
+  const stageNo = (id) => Math.max(0, STAGES.findIndex((s) => s.id === id));
+  const isOver = (id) => id === 'done' || id === 'out';
+  // The stage the project itself shows. A design changed after it was approved is waiting again.
+  function autoStage(m, p) {
+    if (!m.measured) return 'measure';
+    const st = K() ? K().proofStatus(m, p) : { approved: null, last: null, changed: [] };
+    if (st.approved && !st.changed.length) return 'ready';
+    return st.last ? 'approval' : 'design';
+  }
+  const stageOf = (m, p) => (told((p.job || {}).stage) ? p.job.stage : autoStage(m, p));
+
+  /* ---------- one line of the list ---------- */
+  const newId = () => 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const goodId = (id) => typeof id === 'string' && /^[a-z0-9]{6,40}$/i.test(id);
+  const words = (v, n = 120) => String(v === null || v === undefined ? '' : v).slice(0, n);
+  function info(m, p, at = Date.now()) {
+    const st = K() && m.measured ? K().proofStatus(m, p) : null;
+    return {
+      id: p.job.id, name: words(p.name) || 'Scabbard with no name', saved: at,
+      customer: words(p.job.customer), ref: words(p.job.ref), due: /^\d{4}-\d\d-\d\d$/.test(p.job.due) ? p.job.due : '',
+      sword: words(p.sword.name), length: m.measured ? Math.round(m.coreLen) : 0,
+      auto: autoStage(m, p), stage: stageOf(m, p), changed: !!(st && st.approved && st.changed.length),
+    };
+  }
+
+  /* ---------- due dates ---------- */
+  const dayNo = (s) => { const q = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return q ? Date.UTC(+q[1], q[2] - 1, +q[3]) / 864e5 : null; };
+  function due(date, today, stage) {
+    const a = dayNo(date), b = dayNo(today);
+    if (a === null || b === null) return null;
+    const n = a - b, days = (k) => `${k} day${k === 1 ? '' : 's'}`;
+    if (isOver(stage)) return { days: n, late: false, soon: false, text: '' };
+    return { days: n, late: n < 0, soon: n >= 0 && n <= 14, text: n < 0 ? `${days(-n)} late` : n === 0 ? 'due today' : n === 1 ? 'due tomorrow' : `due in ${days(n)}` };
+  }
+  // Work still to do comes first: the earliest due, then the last changed. Finished work follows, newest first.
+  function sort(list) {
+    const d = (j) => (j.due && dayNo(j.due) !== null ? dayNo(j.due) : Infinity);
+    return list.slice().sort((a, b) => (isOver(a.stage) - isOver(b.stage)) || (isOver(a.stage) || d(a) === d(b) ? 0 : d(a) - d(b)) || b.saved - a.saved);
+  }
+  function find(list, q) {
+    const ws = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+    return list.filter((j) => { const t = [j.name, j.customer, j.ref, j.sword, stageLabel(j.stage)].join(' ').toLowerCase(); return ws.every((w) => t.includes(w)); });
+  }
+
+  /* ---------- copies ---------- */
+  // Another scabbard like this one: the same build and design, with nothing sent, approved or promised yet.
+  function copyOf(p, name) {
+    const c = JSON.parse(JSON.stringify(p));
+    c.name = name || `${words(p.name) || 'Scabbard'} copy`;
+    Object.assign(c.job, { id: newId(), proofs: [], stage: '', due: '', ref: '' });
+    return c;
+  }
+  // Which list of proofs to keep when two versions of one job meet: never the one that forgets an approval.
+  const signed = (a) => (a || []).filter((q) => q && q.approved).length;
+  const fuller = (a, b) => (signed(a) !== signed(b) ? (signed(a) > signed(b) ? a : b) : ((a || []).length >= (b || []).length ? a : b)) || [];
+  const noPics = (p) => JSON.parse(JSON.stringify(p, (k, v) => (k === 'src' ? null : v)));
+  // Put back pictures a cut-down copy had to let go, from the full copy of the same job.
+  function fillPics(p, full) {
+    if (!p || !full || typeof p !== 'object' || typeof full !== 'object') return p;
+    Object.keys(p).forEach((k) => {
+      if (k === 'src') { if (p.src === null && typeof full.src === 'string' && (p.name === undefined || p.name === full.name)) p.src = full.src; return; }
+      const a = p[k], b = full[k];
+      if (Array.isArray(a) && Array.isArray(b)) a.forEach((q, i) => fillPics(q, q && q.id !== undefined ? b.find((r) => r && r.id === q.id) : b[i]));
+      else if (a && typeof a === 'object') fillPics(a, b);
+    });
+    return p;
+  }
+
+  /* ---------- the backup file: every scabbard and the workshop's records ---------- */
+  const KIND = 'scabbard-backup';
+  // `jobs` is [{ info, json }]. The projects go in as they are, so a big photo is never parsed and written again.
+  function backup(jobs, workshop, today) {
+    return `{"kind":"${KIND}","version":1,"saved":${JSON.stringify(today)},"workshop":${workshop || 'null'},"jobs":[\n${jobs.map((j) => `{"saved":${+j.info.saved || 0},"project":${j.json}}`).join(',\n')}\n]}`;
+  }
+  const isBackup = (o) => !!o && o.kind === KIND && Array.isArray(o.jobs);
+  // What a backup would change: jobs not here are added, newer ones replace, the rest are left alone.
+  function plan(o, here) {
+    const have = new Map(here.map((j) => [j.id, j])), out = { add: [], replace: [], same: 0, bad: 0 }, seen = new Set();
+    o.jobs.forEach((q) => {
+      const p = q && q.project;
+      if (!p || typeof p !== 'object' || !p.sword || typeof p.sword !== 'object' || !p.job || !goodId(p.job.id) || seen.has(p.job.id)) { out.bad++; return; }
+      seen.add(p.job.id);
+      const h = have.get(p.job.id), at = Number.isFinite(+q.saved) ? +q.saved : 0;
+      if (!h) out.add.push({ project: p, saved: at });
+      else if (at > h.saved) out.replace.push({ project: p, saved: at });
+      else out.same++;
+    });
+    return out;
+  }
+
+  /* ---------- where the records are kept ---------- */
+  const DB = 'scabbard-jobs', LIST = 'scabbard-jobs-v1', ONE = 'scabbard-job-';
+  const done = (rq) => new Promise((res, rej) => { rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+  function openDB(idb, ms) {
+    return new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('slow')), ms);
+      let rq; try { rq = idb.open(DB, 1); } catch (e) { clearTimeout(t); rej(e); return; }
+      rq.onupgradeneeded = () => { rq.result.createObjectStore('info', { keyPath: 'id' }); rq.result.createObjectStore('project'); };
+      rq.onsuccess = () => { clearTimeout(t); res(rq.result); };
+      rq.onerror = () => { clearTimeout(t); rej(rq.error); };
+    });
+  }
+  function bigStore(db) {
+    const tx = (mode, fn) => new Promise((res, rej) => {
+      const t = db.transaction(['info', 'project'], mode); let out;
+      t.oncomplete = () => res(out); t.onabort = t.onerror = () => rej(t.error || new Error('not saved'));
+      Promise.resolve(fn(t.objectStore('info'), t.objectStore('project'))).then((v) => { out = v; }).catch((e) => { try { t.abort(); } catch (e2) { /* already over */ } rej(e); });
+    });
+    return {
+      photos: true,
+      list: () => tx('readonly', (a) => done(a.getAll())),
+      info: (id) => tx('readonly', (a) => done(a.get(id))),
+      json: (id) => tx('readonly', (a, b) => done(b.get(id))),
+      // One transaction, so what the list says and the project can never come apart.
+      put: (inf, json) => tx('readwrite', async (a, b) => {
+        const was = await done(a.get(inf.id));
+        a.put(Object.assign({ made: inf.saved }, was, inf)); b.put(json, inf.id);
+        return was || null;
+      }),
+      pic: (id, pic, at) => tx('readwrite', async (a) => { const q = await done(a.get(id)); if (q && q.saved === at) a.put(Object.assign(q, { pic, picAt: at })); }),
+      remove: (id) => tx('readwrite', (a, b) => { a.delete(id); b.delete(id); }),
+    };
+  }
+  function smallStore(ls) {
+    const read = () => { try { const a = JSON.parse(ls.getItem(LIST) || '[]'); return Array.isArray(a) ? a.filter((j) => j && goodId(j.id)) : []; } catch (e) { return []; } };
+    const write = (a) => ls.setItem(LIST, JSON.stringify(a));
+    return {
+      photos: false,
+      list: async () => read(),
+      info: async (id) => read().find((j) => j.id === id),
+      json: async (id) => ls.getItem(ONE + id) || undefined,
+      put: async (inf, json) => {
+        const a = read(), was = a.find((j) => j.id === inf.id) || null;
+        try { ls.setItem(ONE + inf.id, json); } catch (e) { ls.setItem(ONE + inf.id, JSON.stringify(noPics(JSON.parse(json)))); }
+        write(a.filter((j) => j.id !== inf.id).concat([Object.assign({ made: inf.saved }, was, inf)]));
+        return was;
+      },
+      pic: async () => {}, // room is short here, so pictures are drawn afresh each time
+      remove: async (id) => { ls.removeItem(ONE + id); write(read().filter((j) => j.id !== id)); },
+    };
+  }
+  /* The store waits for whichever kind works. Calls run one after another, in the order they were made. */
+  function store(env = root, ms = 4000) {
+    const st = { ready: null, works: false, photos: false };
+    let line = Promise.resolve();
+    st.ready = (async () => {
+      let k = null;
+      try { if (env.indexedDB) k = bigStore(await openDB(env.indexedDB, ms)); } catch (e) { k = null; }
+      if (!k) { try { env.localStorage.setItem('scabbard-probe', '1'); env.localStorage.removeItem('scabbard-probe'); k = smallStore(env.localStorage); } catch (e) { k = null; } }
+      st.works = !!k; st.photos = !!k && k.photos;
+      return k;
+    })();
+    ['list', 'info', 'json', 'put', 'pic', 'remove'].forEach((f) => {
+      st[f] = (...a) => { const run = line.then(() => st.ready).then((k) => { if (!k) throw new Error('This browser keeps nothing'); return k[f](...a); }); line = run.catch(() => {}); return run; };
+    });
+    return st;
+  }
+
+  const J = { STAGES, told, stageLabel, stageNo, isOver, autoStage, stageOf, newId, goodId, info, due, sort, find, copyOf, fuller, noPics, fillPics, backup, isBackup, plan, store, smallStore, LIST, ONE };
+  if (node) module.exports = J;
+  else root.SJ = J;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — laying the leather pieces out on a hide.
  *
  * The hide is a photo with a known rectangle or ruler in it (scaled the same way as Measuring from a photo)
@@ -10255,8 +10471,8 @@ readings on the left, read the widths from a photo, or use a sword from your lib
 length and a station at the cross and the point, every drawing, size and file appears.</p>
 <p>The pictures in this guide are drawn from the example sword by the app itself. Beside each setting the guide
 explains, <b>Show me</b> closes the guide and points at that setting on the left, opening a tab that uses it if needed.</p>
-<p>Your work is kept in this browser as you go. To keep a job safely, or to move it to another computer, use
-<b>Save project</b>. See <a href="#g-saving">Saving, projects and undo</a>.</p>`,
+<p>Your work is kept in this browser as you go, and every scabbard you start is listed under <b>My scabbards</b>. To keep
+them safely, or to move them to another computer, back them up. See <a href="#g-saving">My scabbards, saving and undo</a>.</p>`,
     },
     {
       id: 'screen', title: 'The screen and controls',
@@ -10292,8 +10508,7 @@ ${fields([
   ['Guide', 'Opens this guide at the part for the tab you are on.'],
   ['New scabbard', 'The guided setup: a few questions that set up a whole project. See <a href="#g-setup">Starting a new scabbard</a>.'],
   ['Start blank instead', 'On the first question of <b>New scabbard</b>. A new project with nothing made up: the blade length and the stations start empty, with the first row at the cross. Until there is a blade length and two stations, the drawing shows <b>Measure the sword first</b> instead of sizes, and the key numbers and files wait.'],
-  ['Load example', 'The example longsword with art, fittings and a suspension, to explore.'],
-  ['Open project…', 'Opens a project file you saved earlier.'],
+  ['My scabbards', 'Every scabbard kept in this browser, with a picture, its customer, when it is due and how far along it is. Open one, copy it or remove it, open a project file, load the example, or back them all up. See <a href="#g-saving">My scabbards, saving and undo</a>.'],
   ['Save project', 'Downloads the project as a <i>.scabbard.json</i> file, pictures included.'],
 ])}`,
     },
@@ -10897,6 +11112,7 @@ ${fields([
 <h4>This job</h4>
 ${fields([
   ['Customer, Order reference, Due', 'Printed at the top of the job sheet.'],
+  ['Progress', 'How far along this scabbard is, as shown in <b>My scabbards</b>. It follows the project by itself until you choose <b>In the making</b>, <b>Finished</b> or <b>Delivered</b>.'],
   ['Notes for the bench', 'Anything to remember while making it. Printed on the job sheet.'],
 ])}
 <h4>Client proof</h4>
@@ -11012,15 +11228,29 @@ ${fig('calibrate', 'Measure the gap left at the back seam once the strip is form
 <p>Every real job you log makes the suggestion better.</p>`,
     },
     {
-      id: 'saving', title: 'Saving, projects and undo',
+      id: 'saving', title: 'My scabbards, saving and undo',
       html: `
-<p>Every change is kept in this browser as you go, so closing the window loses nothing. The browser only keeps one
-project at a time, though, and pictures can be too big for it: when that happens you'll be told, and the pictures are
-only kept in a saved file.</p>
+<p>Every change is kept in this browser as you go, photos included, so closing the window loses nothing. Each scabbard is
+kept on its own: starting or opening another one never replaces it. The example only joins the list once you change it.</p>
+<p>They are kept in this browser on this computer only. Clearing the browser's data removes them, and Safari can remove what a
+website keeps after seven days of use without a visit to it. The copy inside Claude, the website and the file on your
+computer each keep their own list. So use <b>Back up all</b> often, and keep the file somewhere safe.</p>
+<h4>My scabbards</h4>
+<p>Work still to do comes first, the earliest due at the top. Finished and delivered scabbards fold away underneath.</p>
 ${fields([
-  ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included. Keep one per job.'],
-  ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first. Pictures and fonts have to be inside the file: a link to one on the internet is dropped.'],
-  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back New scabbard, Start blank, Load example and Open project, but never a saved proof or its approval. The history lasts until you close or reload the page.'],
+  ['Progress', 'The bar and the list beside each scabbard. <b>Measuring</b>, <b>Designing</b>, <b>Waiting for approval</b> and <b>Approved, ready to make</b> follow the project by themselves: a saved proof is waiting until you record its approval, and waits again if the design changes. Choose <b>In the making</b>, <b>Finished</b> or <b>Delivered</b> yourself. The first entry in the list hands it back to the app.'],
+  ['Due', 'From <b>This job</b> on the Workshop tab. It stands out from 14 days before, and turns red when it is late.'],
+  ['Open', 'Opens that scabbard. The one you were on is kept first.'],
+  ['Make a copy', 'The same sword, build, design and customer under a new name, without the proofs, order reference, due date or progress.'],
+  ['Remove', 'Deletes it from this browser with its photos and proofs. This can\'t be undone. The open scabbard can\'t be removed: open another first.'],
+  ['Open a project file…', 'Adds a project file or a backup. If that scabbard is already here and differs, you choose whether to keep both.'],
+  ['Load the example', 'The example longsword with art, fittings and a suspension, to explore.'],
+  ['Back up all', 'Saves every scabbard, and your sword library, build styles, stamps, calibration log and workshop settings, in one file. Opening it on another computer adds what is missing there, and replaces a scabbard only with a newer one. Workshop settings are only taken where you haven\'t set your own.'],
+])}
+<h4>One scabbard at a time</h4>
+${fields([
+  ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included, to send to someone or keep with the job. Pictures and fonts have to be inside a file you open: a link to one on the internet is dropped.'],
+  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes you back after starting or opening another scabbard, but never takes back a saved proof, its approval or the progress. It can\'t bring back a scabbard you removed. The history lasts until you close or reload the page.'],
   ['Workshop file', 'The sword library, build styles, stamp log, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
 ])}`,
     },
@@ -11048,7 +11278,7 @@ the core, the leather pattern or a fitting size. Every line comes back as plain 
 ${fields([
   ['Saving files', 'Every PDF, SVG, STL, picture and project file is offered through Claude, which asks you to confirm each save.'],
   ['DXF files', 'Claude can\'t hand out DXF files directly, so they come inside a zip. Unzip it before loading it into your laser software.'],
-  ['Keeping your work', 'Your project is kept in the browser between visits, as on the website. If a bar at the top says it can\'t be kept, use Save project before you close the page and Open project to carry on.'],
+  ['Keeping your work', 'Your project is kept in the browser between visits, as on the website. If a bar at the top says it can\'t be kept, use Save project before you close the page. To carry on, choose My scabbards, then Open a project file.'],
 ])}`,
     },
     {
@@ -11189,7 +11419,7 @@ ${fields([
     b.push(rect(0, 0, W, H, { fill: dark, rx: 8 }));
     b.push(text(14, 23, 'Scabbard Pre-Design', { fill: brass, bold: true, size: 13 }));
     const btn = (x, w, s, hi) => rect(x, 9, w, 19, { fill: hi ? brass : '#343c34', rx: 4 }) + text(x + w / 2, 22, s, { a: 'middle', size: 10, fill: hi ? dark : LIGHT });
-    b.push(btn(372, 40, 'Undo'), btn(416, 40, 'Redo'), btn(462, 44, 'Guide'), btn(512, 66, 'Open project'), btn(584, 84, 'Save project', true));
+    b.push(btn(372, 40, 'Undo'), btn(416, 40, 'Redo'), btn(462, 44, 'Guide'), btn(512, 66, 'My scabbards'), btn(584, 84, 'Save project', true));
     // Sidebar: the groups for the tab on show (Leather pattern), under the "Settings for" bar.
     b.push(rect(0, 36, 160, H - 36, { fill: side }));
     b.push(rect(0, 36, 160, 24, { fill: dark }), text(10, 52, 'Settings for this tab', { size: 8.5, fill: '#9aa094' }));
@@ -11812,11 +12042,16 @@ ${fields([
   }
   // New projects and the example start from your workshop's own bed size and stitch spacing (Workshop tab).
   const exampleProject = () => SA.addExampleArt(SL.applyPrefs(SG.defaultProject()));
+  let startBare = false; // the copy in localStorage had to leave its pictures out
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.sword) return merge(SG.defaultProject(), SG.safeData(s)); } catch (e) { /* fresh start */ }
+    try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.sword) { startBare = !!s.bare; return merge(SG.defaultProject(), SG.safeData(s)); } } catch (e) { /* fresh start */ }
     return exampleProject();
   }
   let project = load();
+  if (!SJ.goodId(project.job.id)) project.job.id = SJ.newId();
+  const startId = project.job.id;
+  const jobs = SJ.store();
+  const jobsUi = { up: false, timer: 0, json: null, me: SJ.newId(), known: new Set(), seen: new Map(), kept: new Map(), fullSaid: false, otherSaid: false };
   let model = null;
   const ui = { measMode: null, measBusy: false, measHide: false, prevStations: null, view: 'elevation', lastInStep: { measure: 'elevation', build: 'section', leather: 'leather', workshop: 'numbers' }, ...(() => { try { const u = JSON.parse(localStorage.getItem('scabbard-ui-v1') || '{}'); return { allGroups: !!u.allGroups, hideLeft: !!u.hideLeft, hideRight: !!u.hideRight, moreOpen: u.moreOpen && typeof u.moreOpen === 'object' ? u.moreOpen : {} }; } catch (e) { return { allGroups: false, hideLeft: false, hideRight: false, moreOpen: {} }; } })(), selX: 100, sheet: 'all', hidden: {}, vb: null, fitNext: true, face: 'front', sel: null, drawMode: false, draft: null, hover: null, g3: null, g3key: null };
 
@@ -11859,9 +12094,12 @@ ${fields([
   function restore(str, msg) {
     hist.restoring = true;
     // A proof that has gone to the customer can't be taken back, so its record and approval outlast undo.
+    // Nor does undo touch how far along a job is, even when it steps back into another scabbard.
     const sent = project.job.proofs, doc = parseInt(str, 10);
+    jobsUi.kept.set(project.job.id, { proofs: sent, stage: project.job.stage });
     project = unsnap(str);
-    if (doc === hist.doc) project.job.proofs = sent;
+    const mine = jobsUi.kept.get(project.job.id);
+    if (mine) { project.job.stage = mine.stage; project.job.proofs = doc === hist.doc ? sent : SJ.fuller(mine.proofs, project.job.proofs); }
     hist.doc = doc;
     if (ui.sel && !project.design.art.some((a) => a.id === ui.sel)) ui.sel = null;
     if (ui.esel && !workOn(ui.esel)) ui.esel = null;
@@ -11901,17 +12139,22 @@ ${fields([
   const persist = () => {
     noteChange();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try { localStorage.setItem(STORE, JSON.stringify(project)); } catch (e) {
-        // Let go of the photos waiting behind the one in front, then of every picture, so a reload never loses the measurements.
-        const bare = (S) => Object.assign({}, S, { more: (S.more || []).map((q) => Object.assign({}, q, { src: null })) });
-        try { localStorage.setItem(STORE, JSON.stringify(Object.assign({}, project, { measure: bare(project.measure), hide: bare(project.hide) }))); } catch (e2) {
-          try { localStorage.setItem(STORE, JSON.stringify(project, (k, v) => (k === 'src' ? null : v))); } catch (e3) { /* nothing more to try */ }
-        }
-        if (!quotaWarned) { quotaWarned = true; toast('Not all the photos fit in the browser. Use Save project to keep them in a file.', 6000); }
-      }
-    }, 250);
+    saveTimer = setTimeout(saveNow, 250);
+    clearTimeout(jobsUi.timer);
+    jobsUi.timer = setTimeout(keepJob, 900);
   };
+  function saveNow() {
+    clearTimeout(saveTimer); saveTimer = null;
+    try { localStorage.setItem(STORE, JSON.stringify(project)); } catch (e) {
+      // Let go of the photos waiting behind the one in front, then of every picture, so a reload never loses the measurements.
+      const bare = (S) => Object.assign({}, S, { more: (S.more || []).map((q) => Object.assign({}, q, { src: null })) });
+      try { localStorage.setItem(STORE, JSON.stringify(Object.assign({ bare: true }, project, { measure: bare(project.measure), hide: bare(project.hide) }))); } catch (e2) {
+        try { localStorage.setItem(STORE, JSON.stringify(Object.assign({ bare: true }, project), (k, v) => (k === 'src' ? null : v))); } catch (e3) { /* nothing more to try */ }
+      }
+      // The full copy is in My scabbards, which has room for photos, and is put back at the next visit.
+      if (!quotaWarned && !jobs.photos) { quotaWarned = true; toast('Not all the photos fit in the browser. Use Save project to keep them in a file.', 6000); }
+    }
+  }
   let raf = 0;
   const update = () => { persist(); cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
 
@@ -12965,12 +13208,14 @@ ${fields([
       data = new Blob([SX.zip([{ name, data: content }])], { type: 'application/zip' });
       if (!host.zipNoted) { host.zipNoted = true; setTimeout(() => toast('Inside Claude, DXF files come in a zip. Unzip it before loading it into your laser software.'), 2300); }
     }
-    host.downloads.save({ filename, data }).catch((e) => {
+    // Resolves to false if the file was not saved.
+    return host.downloads.save({ filename, data }).then(() => true).catch((e) => {
       const code = e && e.code;
       if (code === 'declined') toast(`${filename} was not saved`);
       else if (code === 'rate_limited') toast('Another save is still waiting for you. Finish that one first.');
       else if (code === 'host_unavailable') toast('This Claude app cannot save files. Open the page in a browser on a computer to save it.');
       else toast(`Could not save ${filename}. Try again, or use the website copy of the app.`);
+      return false;
     });
   }
   function storageWorks() {
@@ -15026,7 +15271,8 @@ ${fields([
     const job = project.job;
     const jobIn = (k, type = 'text') => h('input', { type, value: job[k] || '', oninput: (e) => { job[k] = e.target.value; persist(); } });
     box.append(h('section', {}, h('h3', {}, 'This job'),
-      h('div', { class: 'sgrid' }, field('Customer', jobIn('customer')), field('Order reference', jobIn('ref')), field('Due', jobIn('due', 'date'))),
+      h('div', { class: 'sgrid' }, field('Customer', jobIn('customer')), field('Order reference', jobIn('ref')), field('Due', jobIn('due', 'date')),
+        field('Progress', stageSelect(SJ.info(model, project), (v) => setStage(job.id, v)))),
       field('Notes for the bench', h('textarea', { rows: 3, oninput: (e) => { job.notes = e.target.value; persist(); } }, job.notes || '')),
       h('div', { class: 'row' }, sbtn('Job sheet PDF', jobSheetPDF, true))));
 
@@ -15364,7 +15610,7 @@ ${fields([
           fix.length ? h('div', { class: 'setup-fix' }, h('strong', {}, `${fix.length} thing${fix.length === 1 ? '' : 's'} to look at. ${fix.length === 1 ? 'It stays' : 'They stay'} in Checks, with a link to the setting:`), h('ul', {}, fix.slice(0, 4).map((w) => h('li', {}, w.text)), fix.length > 4 ? h('li', {}, `and ${fix.length - 4} more`) : null)) : h('p', { class: 'ok-note' }, 'No problems found with these choices.'),
           h('div', { class: 'setup-two' }, field('Project name', nameIn), field('Customer', h('input', { type: 'text', value: S.customer, oninput: (e) => { S.customer = e.target.value; } }))),
           h('label', { class: 'tog' }, keep, 'Save this as a build style for other swords'), keepBox,
-          model.measured && !untouched() ? h('p', { class: 'setup-warn' }, h('span', {}, `This takes the place of "${project.name}", the project open now. Save it first if you want to keep it.`), h('button', { type: 'button', class: 'small', onclick: () => $('#btnSave').click() }, 'Save project')) : null];
+          jobs.works ? (worthKeeping() || jobsUi.known.has(project.job.id) ? h('p', { class: 'hint' }, `"${project.name}", open now, stays in My scabbards.`) : null) : model.measured && !untouched() ? h('p', { class: 'setup-warn' }, h('span', {}, `This takes the place of "${project.name}", the project open now. Save it first if you want to keep it.`), h('button', { type: 'button', class: 'small', onclick: () => $('#btnSave').click() }, 'Save project')) : null];
       },
     };
     const NOW = {
@@ -15507,24 +15753,252 @@ ${fields([
     exportsPanel();
   }
 
+  /* ---------- My scabbards ----------
+   * Every scabbard is kept in the browser under its own number as you work (jobs.js). keepJob writes the
+   * open one a moment after each change; replaceProject keeps the one being left first. */
+  const BACKED = 'scabbard-backup-v1';
+  // Has anything been put into this project yet? The example as it comes, and an empty blank, are not worth a place.
+  function worthKeeping() {
+    if (untouched()) return false;
+    const p = project, s = p.sword;
+    return !!(model.measured || s.name || s.bladeLength || p.measure.src || p.hide.src || p.job.customer || (p.name && p.name !== 'New scabbard'));
+  }
+  function keepJob() {
+    clearTimeout(jobsUi.timer); jobsUi.timer = 0;
+    const id = project.job.id;
+    if (!jobsUi.up || !jobs.works || !model || (!jobsUi.known.has(id) && !worthKeeping())) return Promise.resolve();
+    const json = JSON.stringify(project);
+    if (json === jobsUi.json) return Promise.resolve();
+    jobsUi.json = json; jobsUi.known.add(id);
+    const inf = Object.assign(SJ.info(SG.compute(project), project), { by: jobsUi.me }), before = jobsUi.seen.get(id) || 0;
+    jobsUi.seen.set(id, inf.saved);
+    return jobs.put(inf, json).then((was) => {
+      if (was && was.by && was.by !== jobsUi.me && was.saved > before && !jobsUi.otherSaid) { jobsUi.otherSaid = true; toast(`${inf.name} is also being changed in another window. Close one of them, or the last change made wins.`, 8000); }
+    }).catch(() => {
+      if (jobsUi.json === json) jobsUi.json = null;
+      if (!jobsUi.fullSaid) { jobsUi.fullSaid = true; toast('There is no room left in this browser to keep this scabbard. Use Save project to keep it in a file.', 8000); }
+    });
+  }
+  async function readJob(id) {
+    const raw = JSON.parse((await jobs.json(id)) || 'null');
+    if (!raw || !raw.sword) throw new Error('missing');
+    const p = merge(SG.defaultProject(), SG.safeData(raw));
+    p.job.id = id;
+    return p;
+  }
+  async function openJob(id) {
+    if (id === project.job.id) return true;
+    try {
+      const inf = await jobs.info(id), p = await readJob(id);
+      ui.sel = null; ui.esel = null;
+      replaceProject(p, `Opened ${p.name}`);
+      jobsUi.seen.set(id, inf ? inf.saved : 0);
+      // Opening is not a change, so it keeps its date.
+      jobsUi.json = JSON.stringify(project);
+      return true;
+    } catch (e) { toast('That scabbard could not be read. If you have a project file or a backup of it, open that.', 6000); return false; }
+  }
+  async function setStage(id, v) {
+    const stage = SJ.told(v) ? v : '';
+    if (id === project.job.id) { project.job.stage = stage; persistRecord(); await keepJob(); return; }
+    const p = await readJob(id);
+    p.job.stage = stage;
+    jobsUi.kept.set(id, Object.assign({ proofs: [] }, jobsUi.kept.get(id), { stage }));
+    await jobs.put(Object.assign(SJ.info(SG.compute(p), p), { by: jobsUi.me }), JSON.stringify(p));
+  }
+  const stageSelect = (inf, onPick) => {
+    const s = h('select', { 'aria-label': `Progress of ${inf.name}`, onchange: (e) => onPick(e.target.value) },
+      h('option', { value: '' }, SJ.stageLabel(inf.auto)), SJ.STAGES.filter((q) => q.told).map((q) => h('option', { value: q.id }, q.label)));
+    s.value = SJ.told(inf.stage) ? inf.stage : '';
+    return s;
+  };
+  const stageBar = (id) => h('span', { class: 'job-bar', 'aria-hidden': 'true' }, SJ.STAGES.map((q, i) => h('i', { class: i <= SJ.stageNo(id) ? 'on' : '' })));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const dayText = (v) => new Date(typeof v === 'number' ? v : `${v}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // The front of the scabbard as a small picture, drawn once and kept until the scabbard changes.
+  function smallPic(p) {
+    return new Promise((res) => {
+      const svg = colourPic(p), box = /viewBox="([^"]+)"/.exec(svg)[1].split(' ').map(Number), W = 640, H = Math.max(24, Math.round((W * box[3]) / box[2]));
+      const im = new Image();
+      im.onload = () => { try { const c = h('canvas', { width: W, height: H }); c.getContext('2d').drawImage(im, 0, 0, W, H); res(c.toDataURL('image/png')); } catch (e) { res(''); } };
+      im.onerror = () => res('');
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" `));
+    });
+  }
+
+  async function openJobs() {
+    let alive = true, all = [], q = '', showOver = false;
+    const list = h('div', { class: 'jobs' }), note = h('p', { class: 'hint jobs-note' });
+    const search = h('input', { type: 'search', placeholder: 'Name, customer, order or sword', 'aria-label': 'Search my scabbards', oninput: (e) => { q = e.target.value; show(); } });
+    const top = h('div', { class: 'jobs-top' }, search, h('button', { type: 'button', class: 'primary', onclick: () => { dlg.close(null); openSetup(); } }, 'New scabbard'));
+    const act = (label, fn, extra = {}) => h('button', Object.assign({ type: 'button', class: 'small', onclick: fn }, extra), label);
+    const dlg = modal('My scabbards', [top, list, note], [
+      h('button', { type: 'button', onclick: () => pickFile('.json,application/json', async (f) => { if (await openFile(f)) dlg.close(null); else reload(); }) }, 'Open a project file…'),
+      h('button', { type: 'button', onclick: () => { dlg.close(null); ui.sel = null; replaceProject(exampleProject(), 'Example loaded'); } }, 'Load the example'),
+      h('span', { class: 'grow' }),
+      h('button', { type: 'button', class: 'back-up', onclick: async () => { await backUp(); reload(); } }, 'Back up all'),
+      h('button', { type: 'button', onclick: () => dlg.close(null) }, 'Close'),
+    ], { wide: true, onClose: () => { alive = false; } });
+    dlg.dlg.classList.add('jobs-dlg');
+
+    const row = (j) => {
+      const now = j.id === project.job.id, due = SJ.due(j.due, SL.today(), j.stage);
+      const pic = h('div', { class: 'job-pic' }, j.pic ? h('img', { src: j.pic, alt: '' }) : h('span', {}, j.length ? '' : 'Not measured yet'));
+      pic.dataset.id = j.id;
+      return h('li', { class: 'job' + (now ? ' now' : ''), 'data-job': j.id }, pic,
+        h('div', { class: 'job-main' }, h('h3', {}, j.name),
+          h('p', {}, [j.customer, j.ref ? `order ${j.ref}` : ''].filter(Boolean).join(', ') || 'No customer yet'),
+          h('p', { class: 'hint' }, [j.sword, j.length ? `${j.length} mm scabbard` : ''].filter(Boolean).join(', '))),
+        h('div', { class: 'job-stage' }, stageBar(j.stage), stageSelect(j, async (v) => { try { await setStage(j.id, v); } catch (e) { toast('That could not be saved. Open the scabbard and try again.'); } if (ui.view === 'shop') render(); await reload(); const s = list.querySelector(`[data-job="${j.id}"] select`); if (s) s.focus(); }),
+          j.changed && !SJ.told(j.stage) ? h('p', { class: 'job-late' }, 'Changed since it was approved') : null,
+          due ? h('p', { class: due.late ? 'job-late' : due.soon ? 'job-soon' : 'hint' }, due.text ? `${due.text[0].toUpperCase()}${due.text.slice(1)}, ${dayText(j.due)}` : `Due ${dayText(j.due)}`) : null,
+          h('p', { class: 'hint' }, `Changed ${dayText(j.saved)}`)),
+        h('div', { class: 'job-acts' },
+          now ? h('span', { class: 'job-now' }, 'Open now') : act('Open', async () => { if (await openJob(j.id)) dlg.close(null); }, { 'aria-label': `Open ${j.name}` }),
+          act('Make a copy', async () => {
+            try { const p = SJ.copyOf(await readJob(j.id)); await jobs.put(Object.assign(SJ.info(SG.compute(p), p), { by: jobsUi.me }), JSON.stringify(p)); jobsUi.known.add(p.job.id); toast(`${p.name} added`); } catch (e) { toast('There is no room left in this browser for a copy.'); }
+            reload();
+          }, { 'aria-label': `Make a copy of ${j.name}` }),
+          act('Remove', async () => {
+            if (!(await ask(`Remove ${j.name} from this browser, with its photos and proofs? This can't be undone. If you may want it again, open it and use Save project first.`, 'Remove'))) return;
+            try { await jobs.remove(j.id); jobsUi.known.delete(j.id); toast(`${j.name} removed`); } catch (e) { toast('It could not be removed. Reload the page and try again.'); }
+            reload();
+          }, { 'aria-label': `Remove ${j.name}`, disabled: now, title: now ? 'Open another scabbard first' : '' })));
+    };
+    function show() {
+      const hit = SJ.sort(SJ.find(all, q)), todo = hit.filter((j) => !SJ.isOver(j.stage)), over = hit.filter((j) => SJ.isOver(j.stage));
+      search.hidden = all.length < 2;
+      list.replaceChildren();
+      if (!jobs.works) list.append(h('p', { class: 'empty' }, 'This browser won\'t keep anything between visits. Use Save project to keep each scabbard in a file, and Open a project file to carry on.'));
+      else if (!all.length) list.append(h('p', { class: 'empty' }, 'Nothing here yet. Start a new scabbard, or change anything in the example, and it is kept here as you work.'));
+      else if (!hit.length) list.append(h('p', { class: 'empty' }, `No scabbard matches "${q.trim()}". Try part of the name or the customer.`));
+      if (todo.length) list.append(h('ul', {}, todo.map(row)));
+      if (over.length) {
+        const open = showOver || !!q.trim() || !todo.length;
+        list.append(h('details', { open, ontoggle: (e) => { if (!q.trim() && todo.length) showOver = e.target.open; } }, h('summary', {}, `Finished and delivered (${over.length})`), h('ul', {}, over.map(row))));
+      }
+      let last = 0; try { last = +localStorage.getItem(BACKED) || 0; } catch (e) { /* private window */ }
+      const since = all.filter((j) => j.saved > last).length;
+      note.textContent = !all.length ? '' : `Kept in this browser, on this computer only${jobs.photos ? '' : ', and without photos when they don\'t fit'}. ${last ? `Last backed up ${dayText(last)}${since ? `, ${since} changed since` : ', nothing changed since'}.` : 'Never backed up. Back up all saves every scabbard and your workshop records in one file.'}`;
+      dlg.dlg.querySelector('.back-up').disabled = !all.length;
+    }
+    async function reload() {
+      try { all = await jobs.list(); } catch (e) { all = []; }
+      if (!alive) return;
+      show(); draw1();
+    }
+    // Pictures are drawn one at a time after the list is up, and only for scabbards that changed.
+    let drawing = false;
+    async function draw1() {
+      if (drawing) return; drawing = true;
+      for (;;) {
+        const j = alive && SJ.sort(all).find((x) => x.length && x.picAt !== x.saved && !x.tried);
+        if (!j) break;
+        j.tried = true;
+        try {
+          j.pic = await smallPic(await readJob(j.id));
+          if (j.pic) { j.picAt = j.saved; jobs.pic(j.id, j.pic, j.saved).catch(() => {}); const at = list.querySelector(`.job-pic[data-id="${j.id}"]`); if (at) at.replaceChildren(h('img', { src: j.pic, alt: '' })); }
+        } catch (e) { /* the list works without it */ }
+        await new Promise((r) => setTimeout(r));
+      }
+      drawing = false;
+    }
+    await keepJob();
+    await reload();
+    if (navigator.storage && navigator.storage.persist && all.length) navigator.storage.persist().catch(() => {});
+  }
+
+  /* ---------- project files and backups ---------- */
+  async function backUp() {
+    await keepJob();
+    try {
+      const all = SJ.sort(await jobs.list()), out = [];
+      for (const info of all) { const json = await jobs.json(info.id); if (json) out.push({ info, json }); }
+      const ok = await SX.download(`my-scabbards-${SL.today()}.json`, SJ.backup(out, SL.exportWorkshop(), SL.today()), 'application/json');
+      if (ok === false) return;
+      try { localStorage.setItem(BACKED, String(Date.now())); } catch (e) { /* private window */ }
+      toast(`${plural(out.length, 'scabbard')} backed up with your workshop records`);
+    } catch (e) { toast('The backup could not be made. Use Save project on each scabbard instead.', 6000); }
+  }
+  // Opens a project file or a backup. True once something is open or added.
+  async function openFile(file) {
+    let o;
+    try { o = JSON.parse(await file.text()); } catch (e) { o = null; }
+    if (SJ.isBackup(o)) return restoreBackup(o, file.name);
+    if (o && o.kind === 'scabbard-workshop') { toast(`${file.name} is a workshop file. Open it on the Workshop tab, under Workshop file.`, 6000); return false; }
+    if (!o || typeof o !== 'object' || !o.sword || typeof o.sword !== 'object') { toast(`${file.name} is not a scabbard project file`); return false; }
+    let p;
+    try { p = merge(SG.defaultProject(), SG.safeData(o)); SG.compute(p); } catch (e) { toast(`${file.name} is damaged and can't be opened`); return false; }
+    if (!SJ.goodId(p.job.id)) p.job.id = SJ.newId();
+    await keepJob();
+    const here = await jobs.info(p.job.id).catch(() => null);
+    if (here) {
+      const mine = await readJob(p.job.id).catch(() => null);
+      if (mine && JSON.stringify(mine) === JSON.stringify(p)) { if (p.job.id !== project.job.id) await openJob(p.job.id); else toast(`${p.name} is already open`); return true; }
+      const pick = await new Promise((res) => modal('Already in My scabbards', h('p', {}, `${here.name} is here already, last changed ${dayText(here.saved)}, and the file is different. Keep both, or let the file take its place?`),
+        [{ label: 'Cancel', value: null }, { label: 'Use the file instead', value: 'file' }, { label: 'Keep both', value: 'both', primary: true }], { onClose: res }));
+      if (!pick) return false;
+      if (pick === 'both') { p.job.id = SJ.newId(); p.name = `${p.name} from file`; }
+    }
+    ui.sel = null; ui.esel = null;
+    jobsUi.known.add(p.job.id);
+    replaceProject(p, `Opened ${file.name}`);
+    return true;
+  }
+  async function restoreBackup(o, from) {
+    await keepJob();
+    if (!jobs.works) { toast('This browser won\'t keep anything between visits, so a backup can\'t be put back here.', 6000); return false; }
+    const todo = SJ.plan(o, await jobs.list().catch(() => [])), n = todo.add.length + todo.replace.length;
+    const says = [todo.add.length ? `${todo.add.length} to add` : '', todo.replace.length ? `${todo.replace.length} newer than the one here` : '', todo.same ? `${todo.same} already here and left alone` : '', todo.bad ? `${todo.bad} damaged and left out` : ''].filter(Boolean).join(', ');
+    if (!(await ask(`${from} holds ${plural(o.jobs.length, 'scabbard')}${says ? `: ${says}` : ''}. Your sword library, build styles, stamps and calibration results are added to what is here.`, 'Put it back'))) return false;
+    let put = 0, bad = 0;
+    for (const q of todo.add.concat(todo.replace)) {
+      try {
+        const p = merge(SG.defaultProject(), SG.safeData(q.project));
+        await jobs.put(SJ.info(SG.compute(p), p, Math.min(q.saved || Date.now(), Date.now())), JSON.stringify(p));
+        jobsUi.known.add(p.job.id); put++;
+        // The open scabbard is one of them: show the newer version.
+        if (p.job.id === project.job.id) { replaceProject(p, ''); jobsUi.json = JSON.stringify(project); }
+      } catch (e) { bad++; }
+    }
+    try {
+      const w = o.workshop && Object.assign({}, o.workshop);
+      if (w) { if (localStorage.getItem('scabbard-workshop-v1')) delete w.prefs; SL.importWorkshop(JSON.stringify(w)); }
+    } catch (e) { bad++; }
+    toast(`${plural(put, 'scabbard')} put back${bad ? `. ${plural(bad, 'part')} could not be read or did not fit` : ''}`, bad ? 6000 : 2200);
+    render();
+    return false; // stay on the list, to pick one
+  }
+
+  // At the start: list what is here, give back photos localStorage had no room for, and keep the open one.
+  async function startJobs() {
+    try { (await jobs.list()).forEach((j) => { jobsUi.known.add(j.id); jobsUi.seen.set(j.id, j.saved); }); } catch (e) { /* works stays false */ }
+    try {
+      const mine = jobs.works && jobsUi.known.has(startId) ? await readJob(startId) : null;
+      if (mine && project.job.id === startId) {
+        if (startBare) { SJ.fillPics(project, mine); hist.cur = snap(); buildInputs(); render(); }
+        if (JSON.stringify(mine) === JSON.stringify(project)) jobsUi.json = JSON.stringify(project);
+      }
+    } catch (e) { /* kept afresh below */ }
+    jobsUi.up = true;
+    keepJob();
+  }
+  const saveOnLeave = () => { if (saveTimer) saveNow(); if (jobsUi.timer) keepJob(); };
+  addEventListener('pagehide', saveOnLeave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveOnLeave(); });
+
   /* ---------- top bar ---------- */
   $('#projName').addEventListener('input', (e) => { project.name = e.target.value; persist(); });
-  const replaceProject = (p, msg, ms) => { if (hist.timer) commitChange(); project = p; hist.doc = ++hist.docs; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.', ms); };
-  $('#btnExample').addEventListener('click', () => { ui.sel = null; replaceProject(exampleProject(), 'Example loaded'); });
+  const replaceProject = (p, msg, ms) => {
+    if (hist.timer) commitChange();
+    keepJob(); // the scabbard being left, before it goes
+    jobsUi.kept.set(project.job.id, { proofs: project.job.proofs, stage: project.job.stage });
+    if (!SJ.goodId(p.job.id)) p.job.id = SJ.newId();
+    project = p; jobsUi.json = null; hist.doc = ++hist.docs; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.', ms); };
+  $('#btnJobs').addEventListener('click', openJobs);
   $('#btnNew').addEventListener('click', () => openSetup());
   $('#btnSave').addEventListener('click', () => { SX.download(`${name()}.scabbard.json`, JSON.stringify(project, null, 2), 'application/json'); toast('Project saved'); });
-  $('#btnOpen').addEventListener('click', () => $('#fileOpen').click());
-  $('#fileOpen').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      if (!data.sword) throw new Error('no sword');
-      replaceProject(merge(SG.defaultProject(), SG.safeData(data)), `Opened ${file.name}`);
-    } catch (err) { toast(`${file.name} is not a scabbard project file`); }
-    e.target.value = '';
-  });
-
   $('#btnUndo').addEventListener('click', undo);
   $('#btnRedo').addEventListener('click', redo);
 
@@ -15664,7 +16138,8 @@ ${fields([
   setView('elevation');
   hist.cur = snap();
   syncUndo();
-  if (!storageWorks()) banner('This browser won\'t keep your project between visits. Use Save project before you close the page, and Open project to carry on.');
+  startJobs();
+  if (!storageWorks()) banner('This browser won\'t keep your project between visits. Use Save project before you close the page, and My scabbards, Open a project file to carry on.');
   connectClaude();
   addEventListener('load', connectClaude);
   setTimeout(connectClaude, 1500);
