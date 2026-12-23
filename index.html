@@ -1002,7 +1002,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', join: 'front', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120,
         // Tooling on the belt (engrave.js): art as on the scabbard, with on: belt, straps or bands; border: lines along the edges.
         art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' } },
-      output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, gauges: '0, 200, 400, 600', withDesign: true },
+      output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, draftLen: 200, gauges: '0, 200, 400, 600', withDesign: true },
     };
   }
 
@@ -9613,15 +9613,6 @@ ${groups}
     }
     return Number.isFinite(best) ? best : 0;
   }
-  // A convex inner shape resampled along the directions of the outer loop's vertices.
-  function innerLoop(outer, poly) {
-    return outer.map(([x, y]) => {
-      const r = Math.hypot(x, y) || 1;
-      const dx = x / r, dy = y / r;
-      const t = rayHit(poly, dx, dy);
-      return [dx * t, dy * t];
-    });
-  }
   const lerpLoop = (a, b, k) => a.map(([x, y], i) => [x + (b[i][0] - x) * k, y + (b[i][1] - y) * k]);
   const growLoop = (a, d) => a.map(([x, y]) => { const r = Math.hypot(x, y) || 1; const s = Math.max(0, (r + d) / r); return [x * s, y * s]; });
 
@@ -9714,13 +9705,32 @@ ${groups}
   }
 
   /* ---------- 3D-printed core sleeve ---------- */
-  function coreOuter(m, x) { const z = x + m.z0; return outerLoop(m.n, 2 * m.ho(z), m.to(z)); }
-  function coreInner(m, x, outer) {
-    const z = x + m.z0;
-    const w = 2 * m.hc(z), t = m.tc(z);
-    if (w < 0.3 || t < 0.3) return null;
-    const bw = Math.min(w, m.bw(z)), bt = Math.min(t, m.bt(z));
-    return innerLoop(outer, G.channelPoints(m.p.sword.section, bw, bt, (w - bw) / 2, (t - bt) / 2));
+  // The blade channel at x, as every way of making the core cuts it: shaped to the blade, or a straight-sided slot in a laminate.
+  function channelAt(m, x) {
+    const z = x + m.z0, w = Math.max(0.3, 2 * m.hc(z)), t = Math.max(0.3, m.tc(z));
+    if (m.laminate) return [[-w / 2, -t / 2], [w / 2, -t / 2], [w / 2, t / 2], [-w / 2, t / 2]];
+    const bw = Math.max(0.01, Math.min(w, m.bw(z))), bt = Math.max(0.01, Math.min(t, m.bt(z)));
+    return G.channelPoints(m.p.sword.section, bw, bt, (w - bw) / 2, (t - bt) / 2);
+  }
+  // Points worth a vertex of their own: every corner, and one in three along a smooth curve.
+  const keyPoints = (poly) => poly.filter((q, i) => {
+    const a = poly[(i + poly.length - 1) % poly.length], b = poly[(i + 1) % poly.length];
+    const u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]];
+    return i % 3 === 0 || Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])) > 0.14;
+  });
+  /* The core's outside and its channel at x, paired point by point. Both are read along the same rays from the centre: one
+   * through each point of the outside and one through each corner of the channel, so no corner is cut across. */
+  function coreLoops(m, x) {
+    const z = x + m.z0, o = outerLoop(m.n, 2 * m.ho(z), m.to(z)), chan = channelAt(m, x);
+    const turn = ([px, py]) => { const a = Math.atan2(py, px); return a < -1e-9 ? a + 2 * Math.PI : Math.max(0, a); };
+    const rays = o.concat(channelKeys(m, chan)).map(turn).sort((a, b) => a - b).map((a) => [Math.cos(a), Math.sin(a)]);
+    const read = (poly) => rays.map(([dx, dy]) => { const t = rayHit(poly, dx, dy); return [dx * t, dy * t]; });
+    return { outer: read(o), inner: 2 * m.hc(z) < 0.3 || m.tc(z) < 0.3 ? null : read(chan) };
+  }
+  // Which of the channel's points get a ray is settled at the mouth, so every section along the core has the same number.
+  function channelKeys(m, chan) {
+    if (!m._chanKeys) { const c = channelAt(m, 0); m._chanKeys = keyPoints(c).map((q) => c.indexOf(q)); }
+    return m._chanKeys.map((i) => chan[i]);
   }
 
   function printSegments(m) {
@@ -9743,8 +9753,7 @@ ${groups}
     const top = last ? b : Math.min(m.coreLen - 0.3, b + jl);
     const rings = [];
     const ring = (x, mode) => {
-      const o = coreOuter(m, x);
-      const i = coreInner(m, x, o);
+      const { outer: o, inner: i } = coreLoops(m, x);
       const iFull = i || o.map(() => [0, 0]);
       const mid = lerpLoop(iFull, o, 0.5);
       let outer = o, inner = i;
@@ -9765,6 +9774,23 @@ ${groups}
       } else ring(x, 'plain');
     });
     return sweep(rings, [], offset);
+  }
+
+  /* ---------- draft fit ----------
+   * The first stretch of the core from the mouth, in one piece, to print and try on the sword before the real core is made.
+   * It is the core as designed, however that is made, so a laminate's draft has the laminate's straight-sided slot. */
+  function draftPlan(m) {
+    const want = Math.max(20, G.num(m.p.output.draftLen, 200)), bed = bedOf(m), core = m.coreLen - 0.3;
+    const len = Math.max(5, Math.min(want, core, bed.Z));
+    let W = 0, T = 0, room = Infinity;
+    zSamples(m, 0, len, 5).forEach((x) => { const z = x + m.z0; W = Math.max(W, 2 * m.ho(z)); T = Math.max(T, m.to(z)); });
+    // Pushed right up to the cross, each part of the blade sits deeper by the gap left below the cross: the least room left there.
+    for (let z = 0; z <= Math.min(m.L, m.z0 + len); z += 2) room = Math.min(room, m.hc(z + m.z0) - m.bw(z) / 2, (m.tc(z + m.z0) - m.bt(z)) / 2);
+    return { len, want, W, T, room, short: len > want - 0.05 ? '' : len < core - 0.05 ? 'printer' : 'core', fits: fitsBed(W, T, bed), bed, mouthW: 2 * m.hc(m.z0), mouthT: m.tc(m.z0) };
+  }
+  // Mouth down on the bed, so the face that meets the cross is the flattest one.
+  function draftFit(m) {
+    return sweep(zSamples(m, 0, draftPlan(m).len).map((x) => Object.assign({ z: x }, coreLoops(m, x))));
   }
 
   function printedCore(m) {
@@ -9887,7 +9913,7 @@ ${groups}
     return out;
   }
 
-  const M = { N, outerLoop, innerLoop, sweep, toSTL, bounds, printSegments, printedSegment, printedCore, fittingBuck, gaugeRing, fittingSet, setLayout, printWarnings };
+  const M = { N, outerLoop, sweep, toSTL, bounds, printSegments, printedSegment, printedCore, coreLoops, channelAt, draftPlan, draftFit, fittingBuck, gaugeRing, fittingSet, setLayout, printWarnings };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else root.SM = M;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -10542,7 +10568,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
 <ol>
   <li><b>Measure the sword.</b> Blade length and a width and thickness every 50 to 100 mm, in the Sword group. A photo can give the widths: see <a href="#g-photo">Measuring from a photo</a>.</li>
   <li><b>Set the fit.</b> Clearances and any lining, in the Fit group.</li>
-  <li><b>Choose the core.</b> Laser-cut laminate, carved shells or a 3D print, in the Core group. Check the Cross-section tab at a few points.</li>
+  <li><b>Choose the core.</b> Laser-cut laminate, carved shells or a 3D print, in the Core group. Check the Cross-section tab at a few points. With a 3D printer, <a href="#g-draft">print a draft fit</a> and try it on the sword.</li>
   <li><b>Set the leather.</b> Thickness, wet stretch, seam and stitching, in the Leather group.</li>
   <li><b>Calibrate the stretch</b> on a test strip before you cut the hide. See <a href="#g-calibrate">Calibrating wet stretch</a>.</li>
   <li><b>Add fittings or leather pieces, and risers.</b> Throat, chape and bands; raised lines.</li>
@@ -10620,8 +10646,8 @@ ${fields([
   ['Solid tip block', 'The length of solid core beyond the end of the channel. It protects the point and gives the chape something to grip.'],
   ['Width at the very tip', 'How wide the rounded end of the core is.'],
   ['Laser kerf', 'The width the laser burns away. Parts are drawn half a kerf oversize so they come out at the true size. Measure it on a test cut. New projects start with yours from Your workshop on the Workshop tab.'],
-  ['Printer bed width and depth', 'Shown when something goes to the 3D printer: a printed core, or a forming buck for a metal fitting. Checks warns if a piece is too big for the bed, either way round. A buck and its gauge rings are laid out to fit: side by side, or the rings in a second row. If they still don\'t fit together, the Jeweller pack gives them as two files. New projects start with yours from Your workshop on the Workshop tab.'],
-  ['Printer build height', 'The tallest piece your printer can make. Core pieces stand mouth-end down, so the core is split into pieces no taller than this. Checks warns if a fitting\'s buck is taller. New projects start with yours from Your workshop on the Workshop tab.'],
+  ['Printer bed width and depth', 'For anything you print: a draft fit, a printed core, or a forming buck for a metal fitting. Checks warns if a piece is too big for the bed, either way round. A buck and its gauge rings are laid out to fit: side by side, or the rings in a second row. If they still don\'t fit together, the Jeweller pack gives them as two files. New projects start with yours from Your workshop on the Workshop tab.'],
+  ['Printer build height', 'The tallest piece your printer can make. Core pieces stand mouth-end down, so a printed core is split into pieces no taller than this, and a draft fit is never longer. Checks warns if a fitting\'s buck is taller. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Joint length', 'Printed only. How far each piece\'s sleeve slides into the next.'],
   ['Joint clearance', 'Printed only. The gap in each joint, for glue and print tolerance.'],
   ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers. New projects start with your own bed from the Workshop tab.'],
@@ -11030,6 +11056,24 @@ ${fields([
 <b>Riser marks PDF</b> from this tab's Export at full size and mark each printed piece from it.</p>`,
     },
     {
+      id: 'draft', title: 'Print draft fit', views: ['core', 'section'],
+      html: `
+<p>Before you cut or carve the real core, print the first part of it and slide it onto the sword. It costs a little filament
+and shows straight away if a measurement is wrong. You need a 3D printer, but it works for every kind of core.</p>
+<ol>
+  <li>Open <b>Export</b> on the Side view, Cross-section or Core parts tab and find <b>Print draft fit</b>.</li>
+  <li>Set <b>Length, from the mouth</b>. 200 mm (20 cm) is the usual length. It is never longer than your printer's build height, or than the core.</li>
+  <li>Save <b>Draft fit STL</b> and print it at 100%, standing on its mouth as it loads, with no supports. PLA is fine.</li>
+  <li>Trim any lip the printer bed left round the mouth. Then measure the channel with calipers against the size shown beside the button: printers often make a slot 0.1 to 0.2 mm tight.</li>
+  <li>Slide it onto the blade slowly. Don't force it.</li>
+</ol>
+${fields([
+  ['Too tight or too loose', 'If the channel measured right, check the stations nearest the mouth first. Then change <b>Edge clearance, each side</b> or <b>Face clearance, each side</b> in the Fit group and print again.'],
+  ['Flush with the cross', 'Pushed right up, the mouth should touch the cross flat all the way round. The finished scabbard stops short of it by your <b>Gap below the cross</b>. If it rocks or shows a gap on one side, the underside of the cross isn\'t square to the blade: file the real mouth to match.'],
+  ['What it leaves out', 'It is the bare core. Leather turned down inside the mouth, a lining, the wrap and the metal throat are not there, and each takes up room.'],
+])}`,
+    },
+    {
       id: 'leathertab', title: 'Leather pattern tab', views: ['leather'],
       html: `
 <p>The flat pattern at full size, with the leather pieces drawn below the main piece.</p>
@@ -11189,7 +11233,7 @@ tab. If the settings panel is folded away, it opens again.</p>`,
 Core parts, the jeweller pack on Fittings, and so on. The Photo and Workshop tabs have none.</p>
 ${fields([
   ['Export', 'The button at the right of a tab\'s bar. It opens that tab\'s files, with the paper size at the top.'],
-  ['Everything for this job', 'On the right. Saves every file in one zip, with a folder for each part (leather, skiving, design, core, test strip, gauges, jeweller, suspension, hide layout), the job sheet, the numbers and a copy of the project. One save instead of dozens.'],
+  ['Everything for this job', 'On the right. Saves every file in one zip, with a folder for each part (leather, skiving, design, core, test strip, gauges, jeweller, suspension, hide layout, draft fit), the job sheet, the numbers and a copy of the project. One save instead of dozens.'],
   ['See every file one by one', 'On the right. Every file from every tab in one list, to save just the ones you need.'],
 ])}
 <h4>The files</h4>
@@ -11204,6 +11248,7 @@ ${fields([
   ['Paper wrap', 'Shown when part of the design is tooled on the scabbard. Full-size paper to tape round the wrapped leather and trace through, as a PDF to print or an SVG.'],
   ['Design', 'A scaled sheet of the front and back, in colour, for your own file; the customer\'s copy is the client proof. Once areas are coloured, <b>Paint map PDF</b> shows both faces with every coloured area numbered, and a key giving each number\'s colour, kind, place and area on the leather, with a total for each colour. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
   ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF.'],
+  ['Print draft fit', 'The first part of the core as an STL file, to 3D-print and try on the sword. See <a href="#g-draft">Print draft fit</a>.'],
   ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
   ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
   ['Jeweller pack', 'Shown when there are metal fittings. Sizes, sections and flat sheets, plus a buck STL per fitting.'],
@@ -12174,8 +12219,6 @@ ${fields([
   const wrapped = (p) => p.belt.on && p.belt.style === 'wrap';
   const straps = (p) => p.belt.on && p.belt.style !== 'wrap';
   const printed = (p) => p.core.method === 'printed';
-  // Something goes to the 3D printer: a printed core, or a forming buck for a metal fitting.
-  const prints = (p) => printed(p) || (p.fittings.items || []).some((it) => it.material !== 'leather' && +it.length > 0.5);
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const bladePic = (k) => ({ box: [-30, -11, 60, 22], lines: [{ closed: true, pts: SG.bladeSectionPoints(k, 54, 16) }] });
   // only: on that tab, show just these fields of the group.
@@ -12209,9 +12252,9 @@ ${fields([
       { p: 'core.tipBlock', label: 'Solid tip block', unit: 'mm', step: 1 },
       { p: 'core.endWidth', label: 'Width at the very tip', unit: 'mm', step: 0.5 },
       { p: 'core.kerf', label: 'Laser kerf', unit: 'mm', step: 0.01, when: (p) => !printed(p) },
-      { p: 'core.printX', label: 'Printer bed width', unit: 'mm', when: prints },
-      { p: 'core.printY', label: 'Printer bed depth', unit: 'mm', when: prints },
-      { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Core pieces print standing up, mouth end down', when: prints },
+      { p: 'core.printX', label: 'Printer bed width', unit: 'mm' },
+      { p: 'core.printY', label: 'Printer bed depth', unit: 'mm' },
+      { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Core pieces print standing up, mouth end down' },
       { p: 'core.jointLen', label: 'Joint length', unit: 'mm', step: 1, hint: 'Each piece has a sleeve that slides into the next', when: printed },
       { p: 'core.jointClear', label: 'Joint clearance', unit: 'mm', step: 0.05, when: printed },
       { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', when: lam },
@@ -14977,6 +15020,26 @@ ${fields([
         note: 'Outline, blade channel and thickness at every station. Glue the print to the blank and carve to the lines.',
         buttons: [['PDF to print', pdf, true], ['SVG', svgF], ['DXF', dxf]], bundle: [['core', pdf], ['core', svgF], ['core', dxf]] });
     }
+
+    // Draft fit: the first stretch of the core, printed to try on the sword.
+    const draftSay = h('p', { 'aria-live': 'polite' }), sayDraft = () => {
+      const d = SM.draftPlan(model), lin = +project.fit.lining || 0, gap = model.z0, at = (v) => `${+v.toFixed(1)} mm`;
+      draftSay.textContent = [
+        d.short === 'printer' ? `Your printer's build height is ${at(d.bed.Z)}, so the draft is ${at(d.len)} long.` : d.short === 'core' ? `The whole core is ${at(d.len)} long, so all of it is printed.` : '',
+        d.fits ? '' : `It is ${Math.round(d.W)} × ${Math.round(d.T)} mm across, too big for your ${Math.round(d.bed.X)} × ${Math.round(d.bed.Y)} mm printer bed.`,
+        `Its channel should measure ${d.mouthW.toFixed(1)} × ${d.mouthT.toFixed(1)} mm at the mouth${model.laminate ? '' : ', at its widest and thickest'}.`,
+        d.room < 0.05 ? 'The blade is wider or thicker above the mouth, so the draft will stop short of the cross.' : gap > 0 ? `Pushed right up, its mouth should sit flat against the cross. The finished scabbard stops ${at(gap)} below it.` : 'Its mouth should sit flat against the cross.',
+        lin > 0 ? `It leaves room for your ${at(lin)} lining on each side, so it is loose without one.` : '',
+      ].filter(Boolean).join(' ');
+    };
+    const draftLen = optInput('output.draftLen', 'Length, from the mouth', 'mm');
+    draftLen.addEventListener('input', sayDraft);
+    sayDraft();
+    const draftSTL = () => fileSTL(SM.draftFit(model), `draft-fit-${Math.round(SM.draftPlan(model).len)}mm`, 'draft fit');
+    sets.push({ id: 'draft', title: 'Print draft fit', tabs: ['elevation', 'section', 'core'],
+      note: 'The first part of the core in one 3D-printed piece, to try on the sword before you make the real one. It stands mouth down on the printer, and is the bare core: no leather or metal.',
+      opts: h('div', {}, h('div', { class: 'opts' }, draftLen), draftSay),
+      buttons: [['Draft fit STL', draftSTL, true]], bundle: [['draft-fit', draftSTL]] });
 
     const cp = () => SD.coupon(model, +project.output.couponAt || 0, Math.max(20, +project.output.couponLen || 60));
     const cpPDF = () => filePDF(cp(), 'test-strip', 'Test strip'), cpSVG = () => fileSVG(cp(), 'test-strip', 'Test strip'), cpDXF = () => fileDXF(cp(), 'test-strip');
