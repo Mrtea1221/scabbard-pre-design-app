@@ -935,6 +935,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         printZ: 250,
         jointLen: 10,
         jointClear: 0.2,
+        joint: 'sleeve', // how printed pieces join: 'sleeve', 'rods' (flat ends with metal rods in the edge walls) or 'flat' (flat ends, glue only)
+        rodD: 3,
+        rodLen: 40,
       },
       fittings: {
         clear: 0.1,
@@ -1549,11 +1552,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     } else if (!printed && num(c.shellWall) < 1.5) warn('warn', 'Shell walls under 1.5 mm are fragile once carved.', 'core.shellWall');
     if (printed) {
       const wall = num(c.shellWall, 2.5), jl = num(c.jointLen, 10), jc = num(c.jointClear, 0.2);
-      const maxSeg = num(c.printZ, 250) - jl - 2;
+      const rods = c.joint === 'rods', flat = rods || c.joint === 'flat', maxSeg = num(c.printZ, 250) - (flat ? 0 : jl) - 2;
       if (wall < 1.6) warn('warn', 'Printed face walls under 1.6 mm are only three or four perimeters thick and crack easily.', 'core.shellWall');
-      if (wall / 2 - jc / 2 < 0.8) warn('warn', `The joint lip over the blade faces is only ${(wall / 2 - jc / 2).toFixed(2)} mm. Thicken the wall or shorten the joint.`, 'core.shellWall');
-      if (maxSeg < 40) warn('error', 'The printer height is too small for the joint length. Raise the build height or shorten the joint.', 'core.printZ');
-      else if (coreLen > maxSeg) warn('info', `The sleeve prints standing up in ${Math.ceil(coreLen / maxSeg)} pieces of up to ${maxSeg.toFixed(0)} mm, joined with ${jl} mm sleeve joints.`, 'core.printZ');
+      if (!flat && wall / 2 - jc / 2 < 0.8) warn('warn', `The joint lip over the blade faces is only ${(wall / 2 - jc / 2).toFixed(2)} mm. Thicken the wall or shorten the joint.`, 'core.shellWall');
+      if (maxSeg < 40) warn('error', flat ? 'The printer height is under 42 mm, too small for core pieces. Raise the build height.' : 'The printer height is too small for the joint length. Raise the build height or shorten the joint.', 'core.printZ');
+      else if (coreLen > maxSeg) warn('info', `The sleeve prints standing up in ${Math.ceil(coreLen / maxSeg)} pieces of up to ${maxSeg.toFixed(0)} mm, ${rods ? `joined with ${num(c.rodD, 3)} mm metal rods` : flat ? 'with flat ends to glue' : `joined with ${jl} mm sleeve joints`}.`, 'core.printZ');
     }
     // Fittings.
     (fc.items || []).forEach((it) => { if (!(num(it.length) > 0.5)) warn('warn', `${it.name || 'A fitting'} has no length, so it is left out.`, 'fittings'); });
@@ -2600,7 +2603,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   }
 
   /* Plan view of 3D-printed sleeve pieces, for the Core parts tab. */
-  function printedLayout(m, segs) {
+  // rod: SM.rodPlan's answer when the pieces join with metal rods.
+  function printedLayout(m, segs, rod = null) {
     const d = new Drawing();
     const { cuts, jl, jc } = segs;
     const n = cuts.length - 1;
@@ -2623,7 +2627,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         d.poly(cav.map((x) => [x - a, -m.hc(x + m.z0)]), { layer: 'fit', dash: [2, 1.5] });
         d.poly(cav.map((x) => [x - a, m.hc(x + m.z0)]), { layer: 'fit', dash: [2, 1.5] });
       }
-      if (j > 0) { d.line(jl, -mid(a + jl) - 1, jl, mid(a + jl) + 1, { layer: 'mark', dash: [1, 1] }); d.text(1, -hm - 2, `socket ${jl} mm`, { size: 2.6 }); }
+      if (rod) [[j - 1, 0, 1], [j, b - a, -1]].forEach(([k, at, dir]) => {
+        const q = rod.joints[k];
+        if (q) [-1, 1].forEach((s) => { const c = s * q.at, r = rod.hole / 2, e = at + dir * rod.depth; d.poly([[at, c - r], [e, c - r], [e, c + r], [at, c + r]], { layer: 'mark', dash: [1, 1] }); });
+      });
+      if (j > 0 && jl) { d.line(jl, -mid(a + jl) - 1, jl, mid(a + jl) + 1, { layer: 'mark', dash: [1, 1] }); d.text(1, -hm - 2, `socket ${jl} mm`, { size: 2.6 }); }
       d.text(4, 1, `Piece ${j + 1} of ${n}${j === 0 ? ' (mouth)' : last ? ' (tip)' : ''}: prints ${f1(top - a)} mm tall, mouth end down`, { size: 3.4, bold: true });
       riserMarks(m, d, a, b, { across: true, label: true, dx: a });
       d.items.forEach((it) => { if (!it._placed) { it._placed = true; if (it.type === 'poly') it.pts = it.pts.map(([px, py]) => [px, py + y]); else it.y += y; } });
@@ -7554,6 +7562,7 @@ ${groups}
     { key: 'printX', path: 'core.printX', label: 'Printer bed width', unit: 'mm', step: 10, hint: 'Left to right', section: '3D printer' },
     { key: 'printY', path: 'core.printY', label: 'Printer bed depth', unit: 'mm', step: 10, hint: 'Front to back', section: '3D printer' },
     { key: 'printZ', path: 'core.printZ', label: 'Printer build height', unit: 'mm', step: 10, hint: 'The tallest piece your printer makes', section: '3D printer' },
+    { key: 'rodD', path: 'core.rodD', label: 'Rod diameter', unit: 'mm', step: 0.5, hint: 'The metal rods you join printed core pieces with', section: '3D printer' },
     { key: 'stitchPitch', path: 'leather.stitchPitch', label: 'Stitch spacing', unit: 'mm', step: 0.5, hint: 'From one stitch hole to the next', section: 'Stitching' },
     { key: 'holeD', path: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1, hint: 'Your iron or punch', section: 'Stitching' },
     { key: 'minGap', path: 'design.minGap', label: 'Closest cut lines', unit: 'mm', step: 0.1, hint: 'The least space your bevellers need between two cuts', section: 'Tooling' },
@@ -7611,6 +7620,7 @@ ${groups}
     'core.tipBlock': { why: 'Solid core past the channel protects the point and gives the chape something to grip.' },
     'core.jointLen': { why: 'How far each printed piece slides into the next. A longer joint is stronger but needs more height.' },
     'core.jointClear': { why: 'The gap in each printed joint, for glue and print tolerance.' },
+    'core.rodLen': { why: 'Half goes into each piece. A longer rod holds the pieces straighter; the pieces must be long enough to take it.' },
     'core.dowelSpacing': { why: 'Pins this far apart along the core keep the layers lined up while the glue sets.' },
     'fittings.clear': { why: 'Added all round to the finished leather size, so metal fittings slide on.' },
     'leather.stretch': { why: 'A common starting figure for veg-tan, which usually stretches 1 to 6%. This is the one number the maths cannot know: cut a test strip, wet and wrap it, and log the seam on the Workshop tab to find yours.', log: 'stretch' },
@@ -8037,10 +8047,11 @@ ${groups}
   };
   function jobSteps(p, belt, m) {
     const method = p.core.method;
-    const core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved;
+    let core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved;
     const metal = m ? m.fittings.length > 0 : true, pieces = m ? (m.pieces || []).length > 0 : false, risers = m ? (m.risers || []).length > 0 : false;
     const plan = G.toolPlan(p.design);
     const signed = ((p.job || {}).proofs || []).some((q) => q && q.approved);
+    if (method === 'printed' && p.core.joint === 'rods') core = core.map((t) => (t.startsWith('Join the pieces') ? 'Glue the rods into the core pieces and join them on a flat surface; check the blade goes in with even play' : t));
     const steps = (signed ? [] : ['Send the customer the proof sheet and get it signed']).concat(metal ? STEP_SETS.early : STEP_SETS.early.slice(1), core);
     const thin = m && root.SV ? root.SV.plan(m) : [], strips = thin.some((z) => z.kind === 'strip');
     if (risers) steps.push(`${strips ? 'Skive the long edges of the riser strips by the skiving sheet. ' : ''}Mark the riser lines on the core and glue the risers round it; let them set hard`);
@@ -8215,6 +8226,8 @@ ${groups}
       ['Thread', `about ${f1(s.threadM)} m for the back seam`],
     ];
     if (m.laminate && m.combo && m.combo.sheets) mats.push(['Core sheets', `spacer stack ${m.combo.sheets.join(' + ')} mm plus ${f1(num(p.core.faceT))} mm faces`]);
+    const rod = m.printed && root.SM && root.SM.rodPlan(m);
+    if (rod && rod.count) mats.push(['Core rods', `${rod.count} metal rods, ${rod.D} mm across and ${rod.len.toFixed(0)} mm long`]);
     if (o.beltPlan && o.beltPlan.style === 'wrap') mats.push(['Laces', `${o.beltPlan.items.length} of ${f1(o.beltPlan.laceW)} mm lace: ${o.beltPlan.items.map((it) => `${f1(it.laceLen)} mm`).join(', ')}`]);
     else if (o.beltPlan) o.beltPlan.items.forEach((it) => mats.push([it.name, `strap ${f1(it.strapLen)} x ${f1(num(p.belt.strapW))} mm, band ${f1(it.bandLen)} x ${f1(o.beltPlan.bandW)} mm, ${joinWords(p.belt)}`]));
     const beltArt = root.SE && p.belt.on ? root.SE.describeBelt(p.belt) : [];
@@ -9616,8 +9629,40 @@ ${groups}
   const lerpLoop = (a, b, k) => a.map(([x, y], i) => [x + (b[i][0] - x) * k, y + (b[i][1] - y) * k]);
   const growLoop = (a, d) => a.map(([x, y]) => { const r = Math.hypot(x, y) || 1; const s = Math.max(0, (r + d) / r); return [x * s, y * s]; });
 
+  /* Triangles that fill a flat patch (anticlockwise) round a hole in it (also anticlockwise). The hole is joined to the patch
+   * by its shortest clear link, then the best-shaped corner is cut off until nothing is left. Every point is kept as a
+   * corner, so the patch meets the faces beside it exactly. */
+  function fillRound(patch, hole) {
+    const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+    const ring = patch.filter((p, i) => !same(p, patch[(i + patch.length - 1) % patch.length]));
+    const edges = [ring, hole].flatMap((l) => l.map((p, i) => [p, l[(i + 1) % l.length]]));
+    const clear = (a, b) => edges.every(([p, q]) => same(p, a) || same(q, a) || same(p, b) || same(q, b) || !(side(a, b, p) * side(a, b, q) <= 0 && side(p, q, a) * side(p, q, b) <= 0));
+    const links = ring.flatMap((p, i) => hole.map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1]), i, j])).sort((a, b) => a[0] - b[0]);
+    const [, i0, j0] = links.find(([, i, j]) => clear(ring[i], hole[j])) || links[0];
+    const back = hole.slice(j0).concat(hole.slice(0, j0)).reverse(); // clockwise, ending at the link
+    let pts = ring.slice(0, i0 + 1).concat([hole[j0]], back, ring.slice(i0));
+    const out = [];
+    while (pts.length > 3) {
+      let best = -1, score = -Infinity;
+      pts.forEach((b, i) => {
+        const a = pts[(i + pts.length - 1) % pts.length], c = pts[(i + 1) % pts.length], area = side(a, b, c);
+        if (area <= 1e-9) return;
+        if (pts.some((p) => !same(p, a) && !same(p, b) && !same(p, c) && side(a, b, p) >= -1e-9 && side(b, c, p) >= -1e-9 && side(c, a, p) >= -1e-9)) return;
+        const long = Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(a[0] - c[0], a[1] - c[1]));
+        if (area / (long * long) > score) { score = area / (long * long); best = i; }
+      });
+      if (best < 0) break;
+      out.push([pts[(best + pts.length - 1) % pts.length], pts[best], pts[(best + 1) % pts.length]]);
+      pts = pts.filter((_, i) => i !== best);
+    }
+    if (pts.length === 3) out.push(pts);
+    return out;
+  }
+
   /* ---------- sweep to triangles ---------- */
-  function sweep(rings, tris = [], offset = [0, 0, 0]) {
+  // holes: round blind holes in the end faces, { bottom, top }, each a list of { x, r, depth } centred on the width axis.
+  function sweep(rings, tris = [], offset = [0, 0, 0], holes = {}) {
     const [ox, oy, oz] = offset;
     const P = (pt, z) => [pt[0] + ox, pt[1] + oy, z + oz];
     const center = (z) => [ox, oy, z + oz];
@@ -9650,19 +9695,42 @@ ${groups}
         }
       }
     }
+    /* A blind hole in an end face. The strips of the face it crosses are taken out as one patch and filled in round the hole;
+     * then come the hole's wall and its flat end. */
+    const bore = (ring, up, { x, r, depth }, done) => {
+      const o = ring.outer, n = o.length, a0 = x < 0 ? Math.PI : 0;
+      const off = o.map((p) => { const a = Math.atan2(p[1], p[0]) - a0; return Math.atan2(Math.sin(a), Math.cos(a)); });
+      const need = Math.asin(Math.min(1, (r + 0.15) / Math.abs(x)));
+      let lo = -1, hi = -1;
+      off.forEach((a, i) => { if (a <= -need && (lo < 0 || a > off[lo])) lo = i; if (a >= need && (hi < 0 || a < off[hi])) hi = i; });
+      const run = [lo]; while (run[run.length - 1] !== hi) run.push((run[run.length - 1] + 1) % n);
+      run.slice(0, -1).forEach((i) => done.add(i));
+      const patch = run.map((i) => o[i]).concat(ring.inner ? run.slice().reverse().map((i) => ring.inner[i]) : [[0, 0]]);
+      const S = 32, R = r / Math.cos(Math.PI / S), circle = Array.from({ length: S }, (_, i) => { const a = (2 * Math.PI * (i + 0.5)) / S; return [x + R * Math.cos(a), R * Math.sin(a)]; });
+      fillRound(patch, circle).forEach(([a, b, c]) => { const [p, q, s] = [a, b, c].map((v) => P(v, ring.z)); if (up) add(p, q, s); else add(p, s, q); });
+      const z0 = up ? ring.z - depth : ring.z, z1 = up ? ring.z : ring.z + depth, mid = P([x, 0], up ? z0 : z1);
+      circle.forEach((p, i) => {
+        const q = circle[(i + 1) % S], a = P(p, z0), b = P(q, z0), c = P(q, z1), d = P(p, z1);
+        add(a, c, b); add(a, d, c);
+        if (up) add(mid, a, b); else add(mid, c, d);
+      });
+    };
     // End caps: annulus (or disc) between outer and inner loops.
-    const cap = (ring, up) => {
+    const cap = (ring, up, bores = []) => {
       const o = loopPts(ring, 'outer');
       const N = o.length;
       const inr = loopPts(ring, 'inner') || Array(N).fill(center(ring.z));
+      const done = new Set();
+      bores.forEach((b) => bore(ring, up, b, done));
       for (let i = 0; i < N; i++) {
         const j = (i + 1) % N;
+        if (done.has(i)) continue;
         if (up) { add(o[i], o[j], inr[j]); add(o[i], inr[j], inr[i]); }
         else { add(o[i], inr[j], o[j]); add(o[i], inr[i], inr[j]); }
       }
     };
-    cap(rings[0], false);
-    cap(rings[rings.length - 1], true);
+    cap(rings[0], false, holes.bottom);
+    cap(rings[rings.length - 1], true, holes.top);
     return tris;
   }
 
@@ -9720,8 +9788,8 @@ ${groups}
   });
   /* The core's outside and its channel at x, paired point by point. Both are read along the same rays from the centre: one
    * through each point of the outside and one through each corner of the channel, so no corner is cut across. */
-  function coreLoops(m, x) {
-    const z = x + m.z0, o = outerLoop(m.n, 2 * m.ho(z), m.to(z)), chan = channelAt(m, x);
+  function coreLoops(m, x, grow = 0) { // grow: how much wider to make each edge wall, to try a size
+    const z = x + m.z0, o = outerLoop(m.n, 2 * (m.ho(z) + grow), m.to(z)), chan = channelAt(m, x);
     const turn = ([px, py]) => { const a = Math.atan2(py, px); return a < -1e-9 ? a + 2 * Math.PI : Math.max(0, a); };
     const rays = o.concat(channelKeys(m, chan)).map(turn).sort((a, b) => a - b).map((a) => [Math.cos(a), Math.sin(a)]);
     const read = (poly) => rays.map(([dx, dy]) => { const t = rayHit(poly, dx, dy); return [dx * t, dy * t]; });
@@ -9735,19 +9803,73 @@ ${groups}
 
   function printSegments(m) {
     const c = m.p.core;
-    const jl = Math.max(3, G.num(c.jointLen, 10));
+    const rods = c.joint === 'rods', flat = rods || c.joint === 'flat', jl = flat ? 0 : Math.max(3, G.num(c.jointLen, 10));
     const maxLen = Math.max(40, G.num(c.printZ, 250) - jl - 2);
     const total = m.coreLen - 0.3;
     const n = Math.max(1, Math.ceil(total / maxLen));
     const cuts = Array.from({ length: n + 1 }, (_, i) => (total * i) / n);
-    return { cuts, jl, jc: Math.max(0, G.num(c.jointClear, 0.2)), n };
+    return { cuts, jl, jc: Math.max(0, G.num(c.jointClear, 0.2)), n, rods, flat };
+  }
+
+  /* ---------- metal rods between the pieces ----------
+   * Two rods cross each joint, one in each edge wall, straight along the scabbard and half in each piece. The core narrows
+   * and the rod doesn't, so its place is the one with the most plastic round it over its whole length. */
+  const ROD_WALL = 1.2; // the least plastic round a rod hole: three passes of a 0.4 mm nozzle
+  const lineDist = (poly, x) => { // from (x, 0) to a closed outline
+    let best = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length], ex = bx - ax, ey = by - ay, L = ex * ex + ey * ey;
+      const t = L ? Math.max(0, Math.min(1, ((x - ax) * ex - ay * ey) / L)) : 0;
+      best = Math.min(best, Math.hypot(ax + t * ex - x, ay + t * ey));
+    }
+    return best;
+  };
+  function rodPlan(m) {
+    if (m._rodPlan === undefined) m._rodPlan = planRods(m);
+    return m._rodPlan;
+  }
+  function planRods(m) {
+    const segs = printSegments(m);
+    if (!segs.rods) return null;
+    const c = m.p.core, D = Math.max(0.5, G.num(c.rodD, 3)), hole = D + segs.jc, want = Math.max(10, G.num(c.rodLen, 40)) / 2;
+    // Half a millimetre of spare depth at each end, and never more than half a short piece.
+    const depth = Math.min(want + 0.5, segs.cuts[1] / 2 - 2), half = depth - 0.5;
+    const place = (x, grow) => {
+      const cuts = [-1, -0.5, 0, 0.5, 1].map((k) => coreLoops(m, x + k * depth, grow));
+      const least = Math.max(...cuts.map((q) => (q.inner ? Math.max(...q.inner.map((p) => p[0])) : 0)), hole / 2 + ROD_WALL), most = Math.min(...cuts.map((q) => Math.max(...q.outer.map((p) => p[0]))));
+      const room = (r) => Math.min(...cuts.map((q) => Math.min(lineDist(q.outer, r), q.inner ? lineDist(q.inner, r) : Infinity))) - hole / 2;
+      let at = least, best = -Infinity;
+      for (let step = (most - least) / 20, a = least, b = most; step > 0.004; step /= 5) {
+        for (let r = a; r <= b + 1e-9; r += step) { const v = room(r); if (v > best) { best = v; at = r; } }
+        a = Math.max(least, at - step); b = Math.min(most, at + step);
+      }
+      return { x, at, room: best };
+    };
+    const xs = segs.cuts.slice(1, -1), joints = xs.map((x) => place(x, 0));
+    const room = joints.length ? Math.min(...joints.map((j) => j.room)) : Infinity, ok = room >= ROD_WALL - 0.005, rail = G.num(c.rail, 6);
+    // The edge wall that would make room, to the next half millimetre.
+    let need = rail;
+    if (!ok) for (need = Math.floor(rail * 2 + 1) / 2; need < rail + 30 && xs.some((x) => place(x, need - rail).room < ROD_WALL - 0.005); need += 0.5);
+    // The thickest rod there is room for as things stand, to the half millimetre below.
+    const fits = joints.length ? Math.floor(2 * (D + 2 * (room - ROD_WALL)) + 0.02) / 2 : D, wide = need < rail + 30;
+    return { fits, wide, D, hole, depth, len: 2 * half, short: half < want - 0.05, joints, count: 2 * joints.length, room, ok, need, rail };
+  }
+  // Every piece in one, uncut, for cutting up and adding connectors in the slicer.
+  function wholeCore(m) {
+    return sweep(zSamples(m, 0, m.coreLen - 0.3).map((x) => Object.assign({ z: x }, coreLoops(m, x))));
   }
 
   /* One printed piece between cuts[j] and cuts[j+1], mouth end at Z = 0.
    * Upper end: a spigot (outer stepped in to mid-wall) that slides into
    * the socket (inner stepped out to mid-wall) of the next piece. */
   function printedSegment(m, j, offset = [0, 0, 0]) {
-    const { cuts, jl, jc } = printSegments(m);
+    const segs = printSegments(m), { cuts, jl, jc } = segs;
+    if (segs.flat) {
+      const plan = rodPlan(m) || { joints: [] }, a = cuts[j], b = cuts[j + 1];
+      // A joint with no room at all is left without holes: a hole through the wall can't be printed.
+      const holes = (i) => (plan.joints[i] && plan.joints[i].room > 0.3 ? [1, -1].map((s) => ({ x: s * plan.joints[i].at, r: plan.hole / 2, depth: plan.depth })) : []);
+      return sweep(zSamples(m, a, b).map((x) => Object.assign({ z: x - a }, coreLoops(m, x))), [], offset, { bottom: holes(j - 1), top: holes(j) });
+    }
     const a = cuts[j], b = cuts[j + 1];
     const last = j === cuts.length - 2;
     const top = last ? b : Math.min(m.coreLen - 0.3, b + jl);
@@ -9904,6 +10026,13 @@ ${groups}
       zSamples(m, 0, m.coreLen, 5).forEach((x) => { const z = x + m.z0; W = Math.max(W, 2 * m.ho(z)); T = Math.max(T, m.to(z)); });
       if (!fitsBed(W, T, bed)) out.push({ level: 'error', text: `The printed core is ${sz(W, T)} at its widest, too big to stand on your ${bedTxt} printer bed.`, fix: 'core.printX' });
     }
+    const rods = m.printed && rodPlan(m);
+    if (rods && !rods.ok) {
+      const thin = rods.fits >= 1 ? `use rods of ${rods.fits} mm or less` : 'use thinner rods', left = rods.room > 0.05 ? `only ${rods.room.toFixed(1)} mm of plastic is left beside the hole` : 'the hole would break through';
+      out.push(rods.wide ? { level: 'warn', text: `The edge walls are too narrow for ${rods.D} mm rods: ${left}, and it needs ${ROD_WALL} mm. Set Edge wall width to ${rods.need} mm or more, or ${thin}.`, fix: 'core.rail' }
+        : { level: 'warn', text: `The core is too thin for ${rods.D} mm rods, however wide its edge walls: ${left}, and it needs ${ROD_WALL} mm. ${thin[0].toUpperCase()}${thin.slice(1)}, or raise Wall over the blade faces.`, fix: 'core.rodD' });
+    }
+    if (rods && rods.count && rods.short) out.push({ level: 'info', text: `The printed pieces are short, so their rods can be ${Math.floor(rods.len)} mm long at most.`, fix: 'core.rodLen' });
     m.fittings.forEach((f) => {
       const lay = setLayout(m, m.fittingData(f)), name = f.name || 'fitting';
       if (lay.buck.H > bed.Z) out.push({ level: 'warn', text: `The ${name} buck is ${Math.round(lay.buck.H)} mm tall, more than your ${bed.Z} mm build height. Cut it in two in your slicer and glue it.`, fix: 'core.printZ' });
@@ -9913,7 +10042,7 @@ ${groups}
     return out;
   }
 
-  const M = { N, outerLoop, sweep, toSTL, bounds, printSegments, printedSegment, printedCore, coreLoops, channelAt, draftPlan, draftFit, fittingBuck, gaugeRing, fittingSet, setLayout, printWarnings };
+  const M = { N, outerLoop, sweep, toSTL, bounds, printSegments, printedSegment, printedCore, rodPlan, wholeCore, ROD_WALL, coreLoops, channelAt, draftPlan, draftFit, fittingBuck, gaugeRing, fittingSet, setLayout, printWarnings };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else root.SM = M;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -10634,10 +10763,10 @@ ${fields([
 ${fig('shapes', 'The outside cross-sections, drawn by the app at the same size.')}
 ${fig('laminate', 'The example\'s laminate core at the mouth: the layers the tool picked from the sheets you stock, then glued and sanded.')}
 ${fields([
-  ['Construction', '<b>Laser-cut laminate:</b> a stack of sheets glued up, with the blade channel cut out of spacer layers between two face skins. <b>Carved two-shell:</b> two halves carved by hand from a printed paper template. <b>3D-printed sleeve:</b> printed pieces that slide together.'],
+  ['Construction', '<b>Laser-cut laminate:</b> a stack of sheets glued up, with the blade channel cut out of spacer layers between two face skins. <b>Carved two-shell:</b> two halves carved by hand from a printed paper template. <b>3D-printed sleeve:</b> printed pieces that join end to end, with sleeves, metal rods or glue alone.'],
   ['Outside cross-section', 'The shape of the core seen end-on: flat faces with fully rounded edges, a soft oval (a sanded laminate), an ellipse or lens, boxy with rounded corners, or your own roundness.'],
   ['Roundness', 'Only for a custom shape. 2 is an ellipse; 4 is close to a box.'],
-  ['Edge wall width', 'The wood beside each blade edge (the rails). This, plus the channel, sets the core\'s width.'],
+  ['Edge wall width', 'The wood beside each blade edge (the rails). This, plus the channel, sets the core\'s width. Metal rods between printed pieces run through it, so it must be wide enough for the rod and at least 1.2 mm of plastic beside it; Checks gives the width to set if it isn\'t.'],
   ['Face skin thickness', 'Laminate only. The sheet over each face of the blade.'],
   ['Sand the faces thinner towards the tip', 'Laminate only. The face skins are sanded down along the length, so the scabbard slims towards the point.'],
   ['Face skin at the tip', 'How thin each face skin ends up at the tip when sanding thinner.'],
@@ -10648,8 +10777,11 @@ ${fields([
   ['Laser kerf', 'The width the laser burns away. Parts are drawn half a kerf oversize so they come out at the true size. Measure it on a test cut. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Printer bed width and depth', 'For anything you print: a draft fit, a printed core, or a forming buck for a metal fitting. Checks warns if a piece is too big for the bed, either way round. A buck and its gauge rings are laid out to fit: side by side, or the rings in a second row. If they still don\'t fit together, the Jeweller pack gives them as two files. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Printer build height', 'The tallest piece your printer can make. Core pieces stand mouth-end down, so a printed core is split into pieces no taller than this, and a draft fit is never longer. Checks warns if a fitting\'s buck is taller. New projects start with yours from Your workshop on the Workshop tab.'],
-  ['Joint length', 'Printed only. How far each piece\'s sleeve slides into the next.'],
-  ['Joint clearance', 'Printed only. The gap in each joint, for glue and print tolerance.'],
+  ['How the pieces join', 'Printed only. <b>Sleeves:</b> the end of each piece is thinned and slides into the next. <b>Metal rods:</b> the ends are flat, and two rods cross each joint, one in each edge wall. The pieces come with the rod holes already in them, placed where the wall leaves the most plastic round the rod. <b>Flat ends, glue only:</b> flat ends with nothing in them, to glue or join your own way. To cut the core and add connectors yourself in PrusaSlicer, choose either flat-ended way and save <b>Whole core STL</b> from the Core parts tab\'s Export instead.'],
+  ['Joint length', 'Printed only, with sleeves. How far each piece\'s sleeve slides into the next.'],
+  ['Rod diameter', 'Printed only, with metal rods. The size of the rod itself; the hole is wider by the Joint clearance. New projects start with yours from Your workshop on the Workshop tab.'],
+  ['Rod length', 'Printed only, with metal rods. The whole rod: half goes into each piece. Each hole is 0.5 mm deeper than that, so the faces can close up.'],
+  ['Joint clearance', 'Printed only. With sleeves, the gap in each joint, for glue and print tolerance. With metal rods, how much wider each hole is than its rod.'],
   ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers. New projects start with your own bed from the Workshop tab.'],
   ['Holes for alignment pins', 'Laminate only. Cuts matching holes in every layer so pins line the stack up while it is glued.'],
   ['Pin diameter and spacing', 'The size of the pins you use and how far apart the holes are along the core. New projects start with your pin diameter from Your workshop on the Workshop tab.'],
@@ -11050,7 +11182,7 @@ Glue the layers with pins through the holes so they line up, then shape and sand
 ${fields([
   ['Laser-cut laminate', 'Every layer laid out on your laser bed (the grey frames). The menu shows one sheet at a time. Each sheet is one thickness of stock.'],
   ['Carved two-shell', 'The paper template for one shell: outline, channel and thickness at every station. Make two; the second is the mirror image.'],
-  ['3D-printed sleeve', 'A plan view of each printed piece. The blue dashed line is the blade channel; the narrow end is the joint sleeve.'],
+  ['3D-printed sleeve', 'A plan view of each printed piece. The blue dashed line is the blade channel; the narrow end is the joint sleeve. The other joints have flat ends; with metal rods, the black dashed lines are the rod holes.'],
 ])}
 <p>Riser positions show as black marks on the core parts. The 3D-print files can't carry marks, so print the
 <b>Riser marks PDF</b> from this tab's Export at full size and mark each printed piece from it.</p>`,
@@ -11147,7 +11279,7 @@ set them once. In the sidebar they sit under <b>More settings</b>, and their <b>
 ${fields([
   ['Laser: bed width, depth and kerf', 'The size of your laser\'s bed, and the width it burns away. Laminate core layers longer than the bed are cut in pieces.'],
   ['Core: spacer sheets and pin diameter', 'The spacer thicknesses you keep and the alignment pins you use.'],
-  ['3D printer: bed width, depth and build height', 'The size your printer can make, for the printed core and the fitting bucks.'],
+  ['3D printer: bed width, depth, build height and rod diameter', 'The size your printer can make, for the printed core and the fitting bucks, and the metal rods you join printed core pieces with.'],
   ['Stitching: spacing and hole size', 'Your usual distance between stitch holes, and the size your iron or punch makes.'],
   ['Tooling: closest cut lines', 'The least space your bevellers need between two cuts. Checks flags design lines closer than this.'],
   ['Your name or workshop', 'Printed on the client proof. Leave it empty to print no name.'],
@@ -11247,7 +11379,7 @@ ${fields([
   ['Raised relief fillers', 'Shown when a piece of art is raised. The fillers at full size, as a PDF, SVG or DXF, and a placing sheet with a window for each one, as a PDF or SVG.'],
   ['Paper wrap', 'Shown when part of the design is tooled on the scabbard. Full-size paper to tape round the wrapped leather and trace through, as a PDF to print or an SVG.'],
   ['Design', 'A scaled sheet of the front and back, in colour, for your own file; the customer\'s copy is the client proof. Once areas are coloured, <b>Paint map PDF</b> shows both faces with every coloured area numbered, and a key giving each number\'s colour, kind, place and area on the leather, with a total for each colour. With pictures in the design, <b>Engrave picture PNG</b> gives the picture at its exact size and dpi.'],
-  ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF.'],
+  ['Core', 'Laminate sheets as SVG, DXF or PDF (one file per sheet suits LightBurn best), the carved template as a PDF, or the printed pieces as STL files, with the riser marks PDF. With flat ends, with or without metal rods, there is also the whole core in one uncut STL.'],
   ['Print draft fit', 'The first part of the core as an STL file, to 3D-print and try on the sword. See <a href="#g-draft">Print draft fit</a>.'],
   ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
   ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
@@ -12218,7 +12350,7 @@ ${fields([
   const lam = (p) => p.core.method === 'laminate';
   const wrapped = (p) => p.belt.on && p.belt.style === 'wrap';
   const straps = (p) => p.belt.on && p.belt.style !== 'wrap';
-  const printed = (p) => p.core.method === 'printed';
+  const printed = (p) => p.core.method === 'printed', rodded = (p) => printed(p) && p.core.joint === 'rods';
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const bladePic = (k) => ({ box: [-30, -11, 60, 22], lines: [{ closed: true, pts: SG.bladeSectionPoints(k, 54, 16) }] });
   // only: on that tab, show just these fields of the group.
@@ -12255,8 +12387,11 @@ ${fields([
       { p: 'core.printX', label: 'Printer bed width', unit: 'mm' },
       { p: 'core.printY', label: 'Printer bed depth', unit: 'mm' },
       { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Core pieces print standing up, mouth end down' },
-      { p: 'core.jointLen', label: 'Joint length', unit: 'mm', step: 1, hint: 'Each piece has a sleeve that slides into the next', when: printed },
-      { p: 'core.jointClear', label: 'Joint clearance', unit: 'mm', step: 0.05, when: printed },
+      { p: 'core.joint', key: true, label: 'How the pieces join', type: 'select', options: { sleeve: 'Sleeves', rods: 'Metal rods', flat: 'Flat ends, glue only' }, when: printed },
+      { p: 'core.jointLen', label: 'Joint length', unit: 'mm', step: 1, hint: 'Each piece has a sleeve that slides into the next', when: (p) => printed(p) && p.core.joint === 'sleeve' },
+      { p: 'core.rodD', key: true, label: 'Rod diameter', unit: 'mm', step: 0.5, hint: 'Two rods cross each joint, one in each edge wall', when: rodded },
+      { p: 'core.rodLen', label: 'Rod length', unit: 'mm', step: 5, hint: 'Half goes into each piece', when: rodded },
+      { p: 'core.jointClear', label: 'Joint clearance', unit: 'mm', step: 0.05, when: (p) => printed(p) && p.core.joint !== 'flat' },
       { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', when: lam },
       { p: 'core.bedH', label: 'Laser bed depth', unit: 'mm', when: lam },
       { p: 'core.dowels', label: 'Holes for alignment pins', type: 'check', when: lam },
@@ -14327,7 +14462,7 @@ ${fields([
         if (ui.sheet !== 'all' && +ui.sheet >= sheets.length) ui.sheet = 'all';
         sel.value = ui.sheet;
         tb.append(h('span', {}, 'Show'), h('div', { class: 'inwrap', style: 'width:340px' }, sel), h('span', { class: 'note' }, 'Grey frames are your laser bed.'));
-      } else if (model.printed) tb.append(h('span', { class: 'note' }, 'Plan view of each printed piece. Blue dashed is the blade channel; the narrow end is the joint sleeve.'));
+      } else if (model.printed) tb.append(h('span', { class: 'note' }, 'Plan view of each printed piece. Blue dashed is the blade channel; ' + (SM.rodPlan(model) ? 'black dashed is the holes for the rods.' : SM.printSegments(model).flat ? 'the ends are flat.' : 'the narrow end is the joint sleeve.')));
       else tb.append(h('span', { class: 'note' }, 'Paper template for one shell. Make two; the second is the mirror image.'));
       tb.append(h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'photo') {
@@ -14431,7 +14566,7 @@ ${fields([
       case 'photo': { const { cal, ax } = measState(); return SP.drawing(MS(), cal, ax); }
       case 'hide': { if (!model.measured) return new SD.Drawing(); const d = hideDrawing(); ui.hideAt = d.at || {}; return d; }
       case 'core':
-        if (model.printed) return SD.printedLayout(model, SM.printSegments(model));
+        if (model.printed) return SD.printedLayout(model, SM.printSegments(model), SM.rodPlan(model));
         if (!model.laminate) return SD.carvedTemplate(model);
         { const L = SD.laminateSheets(model); return ui.sheet === 'all' ? L.all : (L.sheets[+ui.sheet] || L.sheets[0]).d; }
       case 'leather': return leatherView() === 'wrap' ? SA.paperWrap(model, project.design) : leatherView() === 'fillers' ? fillersDrawing() : leatherView() === 'skive' ? SV.sheet(model) : leatherDrawing(true, rasterNow());
@@ -15005,12 +15140,12 @@ ${fields([
         list: per.map((q) => [`Sheet ${q.i + 1}, ${q.sh.t} mm`, [['SVG', q.svg], ['DXF', q.dxf]]]),
         bundle: [['core', allPDF]].concat(per.flatMap((q) => [['core', q.svg], ['core', q.dxf]])) });
     } else if (model.printed) {
-      const sg = SM.printSegments(model);
-      const marks = () => filePDF(SD.printedLayout(model, sg), 'core-riser-marks', 'Printed core with riser marks');
+      const sg = SM.printSegments(model), rod = SM.rodPlan(model);
+      const marks = () => filePDF(SD.printedLayout(model, sg, rod), 'core-riser-marks', 'Printed core with riser marks');
       const piece = (j) => () => fileSTL(SM.printedSegment(model, j), `printed-core-piece${j + 1}`, `core piece ${j + 1}`);
       sets.push({ id: 'core', title: 'Core, 3D-printed sleeve', tabs: ['core'],
-        note: `${sg.n} pieces that stand mouth-end down on the bed. Each slides ${sg.jl} mm into the next. Print in PETG or PLA with 4 or more perimeters.` + (model.risers.length ? ' The STL pieces carry no marks: print the riser marks PDF at full size and mark the risers onto each piece from it.' : ''),
-        buttons: [['All pieces STL', () => fileSTL(SM.printedCore(model).all, 'printed-core-all', 'printed core'), true]].concat(model.risers.length ? [['Riser marks PDF', marks]] : []),
+        note: `${sg.n} pieces that stand mouth-end down on the bed. ${sg.flat ? (!rod ? 'The ends are flat, to glue or join your own way. ' : rod.count ? `The ends are flat, with holes ${rod.hole.toFixed(1)} mm wide and ${rod.depth.toFixed(1)} mm deep. You need ${rod.count} rods, ${rod.D} mm across and ${+rod.len.toFixed(0)} mm long. ` : '') + 'Whole core is one uncut piece, to cut and add connectors yourself in PrusaSlicer.' : `Each slides ${sg.jl} mm into the next.`} Print in PETG or PLA with 4 or more perimeters.` + (model.risers.length ? ' The STL pieces carry no marks: print the riser marks PDF at full size and mark the risers onto each piece from it.' : ''),
+        buttons: [['All pieces STL', () => fileSTL(SM.printedCore(model).all, 'printed-core-all', 'printed core'), true]].concat(sg.flat ? [['Whole core STL', () => fileSTL(SM.wholeCore(model), 'printed-core-whole', 'whole core')]] : [], model.risers.length ? [['Riser marks PDF', marks]] : []),
         list: Array.from({ length: sg.n }, (_, j) => [`Piece ${j + 1}${j === 0 ? ' (mouth)' : j === sg.n - 1 ? ' (tip)' : ''}`, [['STL', piece(j)]]]),
         bundle: Array.from({ length: sg.n }, (_, j) => ['core', piece(j)]).concat(model.risers.length ? [['core', marks]] : []) });
     } else {
@@ -15623,7 +15758,7 @@ ${fields([
           cards([{ k: '', label: 'Choose step by step', blurb: 'Starts from working values' }].concat(list), S.style || '', (k) => { S.style = k || null; S.ans = {}; }, 'wide')];
       },
       core() {
-        const say = { laminate: 'Flat layers cut on a laser and glued up. The channel is a straight-sided slot.', carved: 'Two halves carved from solid wood by templates and gauges. The channel follows the blade.', printed: 'Printed in lengths that sleeve together. The channel follows the blade.' };
+        const say = { laminate: 'Flat layers cut on a laser and glued up. The channel is a straight-sided slot.', carved: 'Two halves carved from solid wood by templates and gauges. The channel follows the blade.', printed: 'Printed in lengths that join together. The channel follows the blade.' };
         return [cards(Object.entries(SG.METHODS).map(([k, label]) => ({ k, label, blurb: say[k], key: `core ${k}`, pic: () => sectionPic(bare({ method: k })) })), like({}).core.method, set('method')),
           h('p', { class: 'hint' }, 'Seen end-on, a third of the way down this sword.')];
       },
