@@ -633,6 +633,62 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
 .cp-msg { min-height: 16px; color: var(--error-ink); font-size: var(--fs-small); }
 .cp-foot { display: flex; justify-content: flex-end; }
 
+/* ---------- guided setup: steps down the side, one question at a time ---------- */
+dialog.pop.setup-dlg { width: min(1080px, 96vw); }
+.setup-dlg .pop-body { padding: 0; max-height: none; overflow: hidden; }
+.setup { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: min(72vh, 720px); }
+.setup-nav { list-style: none; margin: 0; padding: 12px 10px; overflow: auto; background: var(--card-2); border-right: 1px solid var(--line); }
+dialog.pop .setup-nav button { display: flex; flex-direction: column; gap: 1px; width: 100%; height: auto; padding: 7px 10px; text-align: left; white-space: normal; border-color: transparent; background: none; }
+dialog.pop .setup-nav button:hover:not(:disabled) { background: var(--card-3); }
+dialog.pop .setup-nav button[aria-current] { background: var(--paper); border-color: var(--brass-line); font-weight: 600; }
+.setup-nav small { color: var(--ink-3); font-weight: 400; line-height: 1.3; }
+.setup-page { padding: 16px 20px 20px; overflow: auto; }
+.setup-page h3 { margin: 0 0 12px; font-family: var(--cond); font-weight: 600; font-size: var(--fs-title); outline: none; }
+.setup-page h4 { margin: 18px 0 8px; font-size: var(--fs-body); color: var(--ink-2); }
+.setup-page p { margin: 0 0 12px; }
+.setup-page .setup-count { margin: 0; color: var(--ink-3); font-size: var(--fs-ui); }
+.setup-page .pick-grid + .hint { margin-top: 10px; }
+.setup-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.setup-grid.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.setup-grid.small { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+dialog.pop .setup-grid button.pick-card { justify-content: flex-start; text-align: left; padding: 10px 12px; }
+.setup-grid .pick-name { font-size: var(--fs-body); font-weight: 600; color: var(--ink); }
+.setup-grid.small .pick-name { font-size: var(--fs-ui); font-weight: 400; }
+.pick-blurb { color: var(--ink-3); line-height: 1.35; }
+.setup-grid .pic { height: 104px; color: var(--ink-2); font-size: var(--fs-small); }
+.setup-grid.wide .pic { height: 64px; }
+.setup-grid.tall .pic { height: 190px; }
+.setup-grid.small .pic { height: 44px; }
+.setup-grid .pic.loading, .setup-big.loading { background: var(--line); border-radius: var(--r); }
+.setup-swatch { display: block; width: 100%; height: 34px; border-radius: var(--r); border: 1px solid var(--line-2); }
+.setup-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin-top: 14px; }
+.setup-page input[type=text], .setup-page input[type=number] { width: 100%; font-size: var(--fs-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r); padding: 7px 9px; }
+.setup-page .inwrap { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; border: 0; background: none; }
+.setup-page .unit { color: var(--ink-3); padding: 0; }
+.setup-page .status.warn { margin: 12px 0; font-weight: 600; }
+.setup-page .status.warn:empty { margin: 0; }
+.setup-read { margin-top: 16px; }
+.setup-read table { border-collapse: collapse; margin: 0 0 10px; max-width: 520px; width: 100%; }
+.setup-read th { text-align: left; font-weight: 600; font-size: var(--fs-ui); color: var(--ink-2); padding: 4px 8px 4px 0; }
+.setup-read td { padding: 3px 8px 3px 0; }
+.setup-read .at-point { color: var(--ink-2); padding-left: 10px; }
+.setup-big { display: block; height: 150px; margin-bottom: 12px; }
+.setup-big svg { width: 100%; height: 100%; }
+.setup-sizes { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 14px; }
+.setup-sizes dt { color: var(--ink-3); font-size: var(--fs-ui); }
+.setup-sizes dd { margin: 0; font-weight: 600; }
+.setup-fix ul { margin: 6px 0 0; padding-left: 18px; }
+.setup-fix li { margin: 0 0 4px; max-width: 70ch; }
+.setup-page .ok-note { color: var(--ok-ink); }
+.setup-keep-name { max-width: 360px; margin: 4px 0 8px 22px; }
+.setup-page .setup-warn { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); max-width: none; }
+.setup-dlg .grow { flex: 1; }
+.setup-dlg .pop-foot { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 760px) { .setup { grid-template-columns: 1fr; } .setup-nav { display: none; } .setup-two { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { .setup .pic.loading { animation: pick-wait 1.2s ease-in-out infinite alternate; } }
+.shop table.styles th:nth-child(2) { text-align: left; }
+.shop table.styles td:nth-child(2) { white-space: normal; text-align: left; min-width: 260px; }
+
 </style>
 </head>
 <body>
@@ -648,7 +704,7 @@ dialog.pop button.starter-row { display: grid; grid-template-columns: minmax(180
       <button type="button" id="btnRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.5 6.5h-7a4 4 0 0 0 0 8h3"/></svg></button>
     </div>
     <button type="button" id="btnGuide">Guide</button>
-    <button type="button" id="btnNew">Start blank</button>
+    <button type="button" id="btnNew">New scabbard</button>
     <button type="button" id="btnExample">Load example</button>
     <button type="button" id="btnOpen">Open project…</button>
     <input type="file" id="fileOpen" accept=".json,application/json" hidden>
@@ -7429,7 +7485,7 @@ ${groups}
 <script>
 /* Scabbard Pre-Design — the workshop: sword library, calibration log, belt suspension and job sheets.
  *
- * The library, the log and your stamps (records.js) belong to the workshop, not to one project, so they live in their
+ * The library, the log, your stamps (records.js) and build styles (setup.js) belong to the workshop, not to one project, so they live in their
  * own browser stores and travel in a "workshop file". Everything here is plain data in and
  * plain data out; app.js does the screens.
  */
@@ -7448,7 +7504,7 @@ ${groups}
   const median = (a) => { const s = a.slice().sort((p, q) => p - q); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
 
   /* ---------- stores ---------- */
-  const KEYS = { library: 'scabbard-library-v1', log: 'scabbard-calibration-v1', stamps: 'scabbard-stamps-v1', prefs: 'scabbard-workshop-v1' };
+  const KEYS = { library: 'scabbard-library-v1', log: 'scabbard-calibration-v1', stamps: 'scabbard-stamps-v1', styles: 'scabbard-styles-v1', prefs: 'scabbard-workshop-v1' };
   const memory = {};
   function read(kind) {
     try {
@@ -7859,6 +7915,7 @@ ${groups}
         y0 = d.bbox().y + d.bbox().h + 40;
       }
     }
+    if (o.patterns === false) return { d, plan: P };
     if (wrap) { wrapPattern(m, b, P, d, y0, o); return { d, plan: P }; }
     // Patterns, full size: one band and one strap per suspension point.
     let x = 0;
@@ -8180,7 +8237,7 @@ ${groups}
 
   /* ---------- workshop file ---------- */
   function exportWorkshop() {
-    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), prefs: prefs(), library: read('library'), log: read('log'), stamps: read('stamps') }, null, 1);
+    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), prefs: prefs(), library: read('library'), log: read('log'), stamps: read('stamps'), styles: read('styles') }, null, 1);
   }
   function importWorkshop(text) {
     const o = JSON.parse(text);
@@ -8195,7 +8252,7 @@ ${groups}
     // A workshop file restores your workshop's settings too (older files have none).
     const hadPrefs = !!(o.prefs && typeof o.prefs === 'object');
     if (hadPrefs) setPrefs(o.prefs);
-    return { swords: add('library', o.library), results: add('log', o.log), stamps: add('stamps', o.stamps), prefs: hadPrefs };
+    return { swords: add('library', o.library), results: add('log', o.log), stamps: add('stamps', o.stamps), styles: add('styles', o.styles), prefs: hadPrefs };
   }
 
   const L = { JOINS, joinWords, today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
@@ -8569,6 +8626,230 @@ ${groups}
   const K = { PARTS, proofKey, changedParts, changedText, proofStatus, recordProof, warnings, proofLines, proofPaints, proofSheet, STAMP_KINDS, STAMP_PICS, stamps, stampEntry, saveStamp, removeStamp, findStamps, stampSize, jobStamps, usesStamp, setJobStamp, canGround, groundWith, stampLines };
   if (typeof module !== 'undefined' && module.exports) module.exports = K;
   else root.SK = K;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Scabbard Pre-Design — starting a new scabbard: your saved build styles, and turning the guided
+ * setup's answers into a project. Pure logic, no DOM; the dialog itself is in app.js.
+ *
+ * A build style is how you build (fit, core, leather, fittings, risers, suspension, and the look of
+ * the border, ground and colours) without the sword, the art or the job. Styles belong to the
+ * workshop, so they are kept with the sword library (SL.KEYS) and in the workshop file. */
+(function (root) {
+  'use strict';
+  const G = root.SG || require('./geometry.js');
+  const A = root.SA || require('./design.js');
+  const L = root.SL || require('./shop.js');
+  const num = (v, d = 0) => (v !== '' && v !== null && Number.isFinite(+v) ? +v : d);
+  const has = (v) => v !== '' && v !== null && v !== undefined && Number.isFinite(+v);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const f1 = (v) => String(Math.round(num(v) * 10) / 10);
+
+  /* ---------- build styles ---------- */
+  // What a style carries, by project group. `not` stays behind: art belongs to one job, and the
+  // workshop's own bed, kerf, stitching and so on (SL.PREF_FIELDS) always come from the workshop.
+  const PARTS = {
+    fit: [], core: [], fittings: [], risers: [], leather: [],
+    design: ['art', 'fonts', 'fills'], belt: ['art'],
+  };
+  const PREFS = new Set(L.PREF_FIELDS.map((f) => f.path).filter(Boolean));
+  const carried = (part) => Object.keys(G.defaultProject()[part]).filter((k) => !PARTS[part].includes(k) && !PREFS.has(`${part}.${k}`));
+  const noArt = (it) => { const o = Object.assign({}, it); delete o.art; return o; };
+
+  function styleFrom(p, o = {}) {
+    const m = G.compute(p), s = {};
+    Object.keys(PARTS).forEach((part) => { s[part] = {}; carried(part).forEach((k) => { if (p[part] && p[part][k] !== undefined) s[part][k] = clone(p[part][k]); }); });
+    s.fittings.items = (s.fittings.items || []).map(noArt);
+    return { id: `sty${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, name: String(o.name || '').trim() || 'My style', saved: L.today(), coreLen: m.measured ? Math.round(m.coreLen * 10) / 10 : 0, parts: s };
+  }
+  const styles = () => L.read('styles').filter((s) => s && s.id && s.parts && typeof s.parts === 'object');
+  function saveStyle(p, o = {}) {
+    const all = styles(), e = styleFrom(p, o);
+    const same = all.findIndex((x) => String(x.name).trim().toLowerCase() === e.name.toLowerCase());
+    if (same >= 0 && !o.replace) return { ok: false, clash: true, entry: all[same] };
+    if (same >= 0) { e.id = all[same].id; all[same] = e; } else all.unshift(e);
+    return { ok: L.write('styles', all), clash: false, replaced: same >= 0, entry: e };
+  }
+  function removeStyle(id) { L.write('styles', styles().filter((s) => s.id !== id)); }
+
+  // Take only settings the app knows, and only of the right kind, so an old or edited file can't break a project.
+  function take(base, over) {
+    if (over === undefined || over === null) return base;
+    if (Array.isArray(base)) return Array.isArray(over) ? clone(over) : base;
+    if (base && typeof base === 'object') { if (typeof over === 'object' && !Array.isArray(over)) Object.keys(base).forEach((k) => { base[k] = take(base[k], over[k]); }); return base; }
+    if (typeof base === 'number') return has(over) ? +over : base;
+    return typeof over === typeof base ? over : base;
+  }
+
+  /* Put a style on a project. Sizes stay as saved; anything placed along the scabbard (bands, risers,
+   * dividers, straps) moves in proportion to its length, bands and risers by their middles.
+   * Nothing moves on a scabbard of the same length. */
+  function applyStyle(p, style) {
+    const def = G.defaultProject(), S = style.parts || {};
+    Object.keys(PARTS).forEach((part) => {
+      const src = S[part];
+      if (!src || typeof src !== 'object') return;
+      carried(part).forEach((k) => { p[part][k] = take(clone(def[part][k]), src[k]); });
+    });
+    p.fittings.items = p.fittings.items.filter((it) => it && G.FITTING_TYPES[it.type]).map(noArt);
+    p.risers.items = p.risers.items.filter((r) => r && typeof r === 'object');
+    const m = G.compute(p), k = m.measured && num(style.coreLen) > 0 ? m.coreLen / style.coreLen : 1;
+    if (Math.abs(k - 1) < 0.002) return { k: 1 };
+    const to = (v) => Math.round(num(v) * k);
+    p.fittings.items.forEach((it) => { if (it.type === 'band') it.at = Math.max(0, Math.round((num(it.at) + num(it.length) / 2) * k - num(it.length) / 2)); });
+    p.risers.items.forEach((r) => { r.at = to(r.at); });
+    p.belt.upper = to(p.belt.upper);
+    p.belt.lower = to(p.belt.lower);
+    p.design.dividers = G.parseList(p.design.dividers).map(to).join(', ');
+    // The throat and chape keep their size, so on a shorter scabbard a band or strap can end up on them: slide it clear.
+    const end = (type) => p.fittings.items.filter((it) => it.type === type).reduce((a, it) => Math.max(a, num(it.length)), 0);
+    p.fittings.items.forEach((it) => { if (it.type === 'band') it.at = Math.round(Math.max(end('throat') && end('throat') + 5, Math.min(it.at, m.coreLen - (end('chape') && end('chape') + 5) - num(it.length)))); });
+    clearStraps(p);
+    return { k };
+  }
+
+  /* A style in a few plain words. */
+  function describe(p) {
+    const its = p.fittings.items || [], names = (mat) => its.filter((i) => (i.material === 'leather') === (mat === 'leather')).map((i) => ({ throat: 'throat', chape: 'chape', band: 'band' })[i.type]).filter(Boolean);
+    const join = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
+    const count = (a) => { const b = a.filter((x) => x === 'band').length, o = a.filter((x) => x === 'throat').slice(0, 1); if (b) o.push(b > 1 ? `${b} bands` : 'band'); return o.concat(a.filter((x) => x === 'chape').slice(0, 1)); };
+    const metal = names('metal'), leather = names('leather'), fit = [];
+    if (metal.length) fit.push(`metal ${join(count(metal))}`);
+    if (leather.length) fit.push(`leather ${join(count(leather))}`);
+    const r = (p.risers.items || []).length;
+    return {
+      core: G.METHODS[p.core.method] || G.METHODS.laminate,
+      shape: (G.SHAPES[p.core.shape] || G.SHAPES.soft).label,
+      leather: `${f1(p.leather.t)} mm${p.leather.name ? ` ${p.leather.name}` : ''}, ${p.leather.seam === 'flange' ? 'flange' : 'butted'} seam`,
+      fittings: (fit.length ? fit.join(', ') : 'none').replace(/^./, (c) => c.toUpperCase()) + (r ? `, ${r} riser${r > 1 ? 's' : ''}` : ''),
+      belt: p.belt.on ? L.BELT_STYLES[p.belt.style] || L.BELT_STYLES.two : 'No belt suspension',
+    };
+  }
+  function describeStyle(s) {
+    const p = G.defaultProject();
+    applyStyle(p, Object.assign({}, s, { coreLen: 0 }));
+    const d = describe(p);
+    return `${d.core}. Leather ${d.leather}. Fittings: ${d.fittings.charAt(0).toLowerCase()}${d.fittings.slice(1)}. ${d.belt}.`;
+  }
+
+  /* ---------- the sword, typed in ---------- */
+  // Where to measure a blade this long: evenly down it, then closer together at the point.
+  function stationPlan(len) {
+    const len0 = num(len);
+    if (!(len0 >= 100)) return [];
+    const step = len0 < 500 ? 50 : 100, out = [], near = [80, 30].filter((d) => len0 - d > step);
+    for (let z = 0; z <= len0 - 80 - step * 0.6; z += step) out.push(z);
+    near.forEach((d) => out.push(Math.round(len0 - d)));
+    out.push(len0);
+    return out;
+  }
+  // The rows for a new length, keeping every reading already typed.
+  function planRows(len, old = []) {
+    const L0 = num(len), typed = old.filter((r) => !r.tip && (has(r.w) || has(r.t))), tip = old.find((r) => r.tip);
+    const zs = stationPlan(len), rows = zs.slice(0, -1).filter((z) => !typed.some((r) => +r.z === z)).map((z) => ({ z, w: '', t: '' }));
+    return zs.length ? rows.concat(typed.map((r) => Object.assign({}, r))).sort((a, b) => num(a.z) - num(b.z)).concat([{ z: L0, w: tip ? tip.w : 0, t: tip ? tip.t : '', tip: true }]) : old;
+  }
+  /* A sword from what was typed, or what is still needed. Empty rows are skipped; a point with no
+   * thickness takes the reading above it, which only ever leaves more room. */
+  function typedSword(e) {
+    const problems = [], len = num(e.bladeLength);
+    if (!(len > 0)) return { problems: ['Enter the blade length, from the underside of the cross to the point.'] };
+    if (len < 100) return { problems: [`A ${f1(len)} mm blade is shorter than a finger. Enter the length in millimetres (1 inch is 25.4 mm).`] };
+    const st = [];
+    (e.rows || []).slice().sort((a, b) => num(a.z) - num(b.z)).forEach((r) => {
+      const w = has(r.w), t = has(r.t), at = r.tip ? 'the point' : `${f1(r.z)} mm`;
+      if (r.tip) { const last = st[st.length - 1]; if (last) st.push({ z: len, w: w ? +r.w : 0, t: t ? +r.t : last.t }); return; }
+      if (!w && !t) return;
+      if (!has(r.z)) problems.push('One row has no distance from the cross.');
+      else if (num(r.z) > len) problems.push(`The reading at ${at} is past the point of a ${f1(len)} mm blade.`);
+      else if (!w || !t) problems.push(`Enter the ${w ? 'thickness' : 'width'} at ${at}, or clear that row.`);
+      else if (!(+r.w > 0) || !(+r.t > 0)) problems.push(`The width and thickness at ${at} must be more than 0.`);
+      else if (!st.some((q) => q.z === +r.z)) st.push({ z: +r.z, w: +r.w, t: +r.t });
+      else problems.push(`There are two readings at ${at}. Clear one of them.`);
+    });
+    const body = st.filter((q) => q.z < len);
+    if (!problems.length) {
+      if (!body.length || body[0].z > 0) problems.push('Enter the width and thickness at the cross (0 mm).');
+      else if (Math.max(...body.map((q) => q.w)) < 8) problems.push('These widths are too small for a sword. Enter them in millimetres (1 inch is 25.4 mm).');
+    }
+    if (problems.length) return { problems };
+    const def = G.defaultProject().sword;
+    return { problems, thin: body.length < 3, sword: { name: String(e.name || '').trim() || 'Unnamed sword', bladeLength: len, section: G.BLADE_SECTIONS[e.section] ? e.section : def.section, guardSpan: def.guardSpan, guardHeight: def.guardHeight, stations: st } };
+  }
+
+  /* ---------- fittings to choose from ---------- */
+  // Sizes for a long blade; on a shorter one they shrink with it, down to the smallest that still works.
+  const FULL = 860, SHORT = 500;
+  const sizes = (len) => { const k = Math.min(1, num(len, FULL) / FULL); return { throat: Math.max(25, Math.round(55 * k)), band: Math.max(12, Math.round(18 * k)), chape: Math.max(35, Math.round(110 * k)) }; };
+  const FIT_SETS = {
+    bands: { label: 'Metal throat, band and chape', blurb: 'The full set for the jeweller, with a mount for a strap.', of: ['throat', 'band', 'chape'] },
+    metal: { label: 'Metal throat and chape', blurb: 'Both ends protected, plain leather between.', of: ['throat', 'chape'] },
+    chape: { label: 'Metal chape only', blurb: 'The tip protected; the leather is turned in at the mouth.', of: ['chape'] },
+    leather: { label: 'Leather throat and chape', blurb: 'Tooled leather pieces stitched over the scabbard. No jeweller needed.', of: ['throat', 'chape'], leather: true },
+    none: { label: 'No fittings', blurb: 'One wrapped piece from the mouth to the tip.', of: [] },
+  };
+  function fittingItems(key, len, coreLen, t) {
+    const S = FIT_SETS[key] || FIT_SETS.bands, z = sizes(len), name = { throat: 'Throat', band: 'Suspension band', chape: 'Chape' };
+    return S.of.map((type) => Object.assign({ type, material: S.leather ? 'leather' : 'metal', name: name[type] }, type === 'band' ? { at: Math.max(z.throat + 10, Math.round((199 / 889) * coreLen - z.band / 2)) } : {},
+      { length: z[type], t: S.leather ? Math.max(1, num(t, 2)) : 1, flush: false, leatherUnder: true, edge: 'straight', edgeDepth: 12 }));
+  }
+
+  /* Slide the strap bands (or the crossing belt) clear of the fittings, 5 mm at least, keeping their order. */
+  function clearStraps(p) {
+    const b = p.belt, m = G.compute(p);
+    if (!b.on || !m.measured) return;
+    const half = b.style === 'wrap' ? num(b.beltW) / 2 / Math.cos((num(b.angle) * Math.PI) / 180) : num(b.bandW) / 2;
+    const place = (want, taken) => {
+      const no = m.allFittings.map((f) => [f.x0 - half - 5, f.x1 + half + 5]).concat(taken);
+      const ok = (x) => x >= half && x <= m.coreLen - half && no.every(([a, z]) => x <= a || x >= z);
+      for (let d = 0; d <= m.coreLen; d++) { if (ok(want + d)) return want + d; if (ok(want - d)) return want - d; }
+      return want;
+    };
+    b.upper = place(Math.round(num(b.upper)), []);
+    if (b.style === 'two') b.lower = place(Math.round(num(b.lower)), [[-Infinity, b.upper + 2 * half + 20]]);
+  }
+
+  /* ---------- the answers as a project ----------
+   * Everything is worked out afresh from the answers each time, so going back and changing one
+   * (the sword, say) puts everything after it right. An answer left out keeps the style's own, or the
+   * starting value. a: { sword, style, method, shape, t, leather, seam, color, fit, belt, design, name, customer, measure } */
+  let house = null;
+  function build(a) {
+    const p = L.applyPrefs(G.defaultProject()), notes = [];
+    p.sword = Object.assign(p.sword, clone(a.sword || {}));
+    p.name = String(a.name || '').trim() || (a.sword && a.sword.name ? `${a.sword.name} scabbard` : 'New scabbard');
+    p.job.customer = String(a.customer || '').trim();
+    if (a.measure) p.measure = Object.assign(p.measure, clone(a.measure));
+    house = house || styleFrom(G.defaultProject());
+    const { k } = applyStyle(p, a.style || house);
+    if (a.style && k !== 1) notes.push(`${a.style.name} was saved on a ${f1(a.style.coreLen)} mm scabbard. Bands, risers, dividers and straps are placed in proportion on this one.`);
+    if (G.METHODS[a.method]) p.core.method = a.method;
+    if (G.SHAPES[a.shape]) p.core.shape = a.shape;
+    if (num(a.t) > 0) p.leather.t = +a.t;
+    if (a.leather !== undefined) p.leather.name = String(a.leather).trim();
+    if (a.seam) p.leather.seam = a.seam === 'flange' ? 'flange' : 'butted';
+    if (A.LEATHER[a.color]) p.design.color = a.color;
+    // Your own results beat a starting value, but not a number you saved in a style for this leather.
+    if (!a.style || num(a.t) > 0 || a.leather !== undefined) {
+      const sg = L.suggestion(L.read('log'), p.leather.t, p.leather.name);
+      if (sg.n) { p.leather.stretch = sg.stretch; notes.push(`Wet stretch is ${f1(sg.stretch)}%, from ${sg.basis} in your calibration log.`); }
+    }
+    const len = num(p.sword.bladeLength), m = G.compute(p);
+    if (FIT_SETS[a.fit] || !a.style) p.fittings.items = fittingItems(a.fit || 'bands', len, m.coreLen, p.leather.t);
+    // Two bands on a dagger sit too close together to hold it steady, so a short blade starts with one strap.
+    const belt = a.belt || (!a.style && len < SHORT ? 'one' : '');
+    if (belt === 'none') p.belt.on = false;
+    else if (L.BELT_STYLES[belt]) { p.belt.on = true; p.belt.style = belt; }
+    if (FIT_SETS[a.fit] || !a.style || belt) clearStraps(p);
+    const design = a.design || (a.style ? 'style' : 'plain');
+    if (design === 'none') { p.design.border.on = false; p.design.bg.on = false; p.design.lattice.on = false; p.design.dividers = ''; } else if (A.STARTERS[design] && G.compute(p).measured) A.applyStarter(p, design);
+    return { project: p, notes };
+  }
+
+  const B = { styles, styleFrom, saveStyle, removeStyle, applyStyle, describe, describeStyle, stationPlan, planRows, typedSword, FIT_SETS, fittingItems, clearStraps, build };
+  if (typeof module !== 'undefined' && module.exports) module.exports = B;
+  else root.SB = B;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -9967,9 +10248,9 @@ Change any measurement and every drawing, size and file follows it.</p>
 <p>All lengths are in millimetres. Distances along the blade are measured from the underside of the cross;
 distances along the scabbard are measured from the mouth.</p>
 <p>The first time you open it you'll see an example longsword, so you can look round every tab before measuring
-anything. When you're ready, choose <b>Start blank</b> at the top and enter your own sword, or keep the example and
-change its numbers.</p>
-<p>A blank project starts with <b>Measure the sword first</b> where the drawing goes. Type the blade length and caliper
+anything. When you're ready, choose <b>New scabbard</b> at the top. It asks a few questions, one at a time, and sets the
+project up from your answers. See <a href="#g-setup">Starting a new scabbard</a>.</p>
+<p>You can also start blank and fill everything in yourself. A blank project starts with <b>Measure the sword first</b> where the drawing goes. Type the blade length and caliper
 readings on the left, read the widths from a photo, or use a sword from your library. As soon as there is a blade
 length and a station at the cross and the point, every drawing, size and file appears.</p>
 <p>The pictures in this guide are drawn from the example sword by the app itself. Beside each setting the guide
@@ -9996,7 +10277,7 @@ ${fields([
   ['1 Measure', '<b>Photo</b> and <b>Side view</b>. Settings: Sword and Fit.'],
   ['2 Build', '<b>Cross-section</b>, <b>Core parts</b>, <b>Fittings</b> and <b>Suspension</b>. Settings: Fit, Core, Leather (on Cross-section), Fittings and Suspension.'],
   ['3 Leather and design', '<b>Leather pattern</b>, <b>Design</b>, <b>3D preview</b> and <b>Hide layout</b>. Settings: Leather, Risers and Design.'],
-  ['4 Workshop', '<b>Numbers</b>, which shows every group, and <b>Workshop</b>, with the Sword and Leather groups beside the client proof, sword library, stamp log and calibration log.'],
+  ['4 Workshop', '<b>Numbers</b>, which shows every group, and <b>Workshop</b>, with the Sword and Leather groups beside the client proof, sword library, build styles, stamp log and calibration log.'],
 ])}
 <h4>Moving round a drawing</h4>
 ${fields([
@@ -10009,11 +10290,34 @@ ${fields([
   ['Project', 'The job\'s name. It is used for file names and on the job sheet. Click it to type a new one.'],
   ['Undo and Redo', 'Step back and forward through your changes. Ctrl+Z and Ctrl+Shift+Z (Cmd on a Mac) do the same.'],
   ['Guide', 'Opens this guide at the part for the tab you are on.'],
-  ['Start blank', 'A new project with nothing made up: the blade length and the stations start empty, with the first row at the cross. Until there is a blade length and two stations, the drawing shows <b>Measure the sword first</b> instead of sizes, and the key numbers and files wait.'],
+  ['New scabbard', 'The guided setup: a few questions that set up a whole project. See <a href="#g-setup">Starting a new scabbard</a>.'],
+  ['Start blank instead', 'On the first question of <b>New scabbard</b>. A new project with nothing made up: the blade length and the stations start empty, with the first row at the cross. Until there is a blade length and two stations, the drawing shows <b>Measure the sword first</b> instead of sizes, and the key numbers and files wait.'],
   ['Load example', 'The example longsword with art, fittings and a suspension, to explore.'],
   ['Open project…', 'Opens a project file you saved earlier.'],
   ['Save project', 'Downloads the project as a <i>.scabbard.json</i> file, pictures included.'],
 ])}`,
+    },
+    {
+      id: 'setup', title: 'Starting a new scabbard',
+      html: `
+<p><b>New scabbard</b> at the top asks one question at a time, with pictures drawn from the sword you are building for.
+Every question already has a working answer, so you can press <b>Next</b> straight through. The list on the left shows
+your answers so far: click any of them to go back. Nothing in the open project changes until you press
+<b>Create scabbard</b>, and if you close it part way it opens where you left it, until you reload the page.</p>
+${fields([
+  ['Sword', 'The sword open now, one from your library, or a new one. For a new sword, type the blade length and the app lists where to measure it, closer together near the point. Skip any row you like. If you leave the thickness at the point empty, it takes the one above it, which only leaves more room. <b>Measure from a photo</b> starts a blank project on the Photo tab, and offers to carry on here once the blade is measured.'],
+  ['Build style', 'Only shown once you have saved one. It answers the questions that follow the way you usually build, fitted to this sword, and you can still change any of them. See <a href="#g-shop">Workshop</a>.'],
+  ['Core', 'Laser-cut, carved or 3D-printed, each drawn end-on round your blade.'],
+  ['Outside shape', 'The outside of the core, seen from the end.'],
+  ['Leather', 'Its thickness, name, back seam and colour. Measure the thickness of your own hide. If your calibration log has results for this leather, the wet stretch comes from them.'],
+  ['Fittings', 'A set to start from: metal or leather, at the mouth, the tip or both. They start at 55 mm for a throat, 18 mm for a band and 110 mm for a chape, and get shorter on blades under 860 mm.'],
+  ['Suspension', 'How it hangs from the belt. The straps are placed clear of the fittings. Blades under 500 mm start with one strap.'],
+  ['Design', 'A design starter to work from, each shown on this sword in your leather colour, or nothing yet.'],
+  ['Ready', 'The finished front, the main sizes, and anything <b>Checks</b> would warn about. Name the project and the customer here. Tick <b>Save this as a build style for other swords</b> to use the same build again.'],
+])}
+<p>The answers only set the project up. Every setting is still on the left of its own tab, with clearances, trim and the
+rest at their starting values or your style's. Cut a test strip before the hide: the wet stretch is only a starting
+value until you have logged your own.</p>`,
     },
     {
       id: 'workflow', title: 'Working through a scabbard',
@@ -10614,6 +10918,17 @@ ${fields([
   ['Use', 'Loads that sword\'s measurements into the open project. Everything else in the project stays.'],
   ['Remove', 'Deletes it from the library.'],
 ])}
+<h4>Build styles</h4>
+<p>How you like to build, saved to use on any sword. A style carries the fit, core, leather, skiving, fittings, risers
+and suspension, and the look of the border, lattice, background and colours. It leaves out the sword, the art, the
+engraving and the job. Your laser, printer and stitching always come from <b>Your workshop</b>.</p>
+${fields([
+  ['Name for this build style and Save this build', 'Saves the open project\'s build. A style of the same name is only replaced if you say so.'],
+  ['Use here', 'Builds the open project that way. The sword, the art on the leather and the job details stay. <b>Undo</b> brings the rest back.'],
+  ['Remove', 'Deletes the style. Projects made from it don\'t change.'],
+])}
+<p>Sizes stay as you saved them. On a longer or shorter scabbard, bands, risers, dividers and straps move in proportion
+to its length, then clear of the throat and chape.</p>
 <h4>Stamp log</h4>
 <p>Your own stamps and the size of the mark each one leaves, for every job. Press the stamp into damp scrap, let it dry
 and measure the mark, not the stamp.</p>
@@ -10634,8 +10949,8 @@ ${fields([
   ['Notes and Add to the log', 'Saves the result. The log suggests a wet stretch for this leather and thickness; <b>Use</b> applies it.'],
 ])}
 <h4>Workshop file</h4>
-<p>The sword library, stamps, calibration log and your workshop settings are kept in this browser, apart from your projects. <b>Save workshop
-file</b> backs them up or moves them to another computer; <b>Open workshop file</b> adds any new swords, stamps and results,
+<p>The sword library, build styles, stamps, calibration log and your workshop settings are kept in this browser, apart from your projects. <b>Save workshop
+file</b> backs them up or moves them to another computer; <b>Open workshop file</b> adds any new swords, styles, stamps and results,
 keeps what is already here, and sets your workshop settings from the file.</p>
 <p><b>Job sheet PDF</b> in the bar prints the sizes, materials, fittings, stamps, the proof it was approved on, a step checklist and a calibration record to fill in.</p>`,
     },
@@ -10705,8 +11020,8 @@ only kept in a saved file.</p>
 ${fields([
   ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included. Keep one per job.'],
   ['Open project…', 'Opens a saved project file. It replaces the open project, so save that first. Pictures and fonts have to be inside the file: a link to one on the internet is dropped.'],
-  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back Start blank, Load example and Open project, but never a saved proof or its approval. The history lasts until you close or reload the page.'],
-  ['Workshop file', 'The sword library, stamp log, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
+  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes back New scabbard, Start blank, Load example and Open project, but never a saved proof or its approval. The history lasts until you close or reload the page.'],
+  ['Workshop file', 'The sword library, build styles, stamp log, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
 ])}`,
     },
     {
@@ -13808,7 +14123,7 @@ ${fields([
         : pl.items.map((it) => `${it.name} ${f1(it.strapLen)} mm`).join(', ') + (pl.items.length === 2 ? `; ${f1(pl.spacing)} mm apart on the belt.` : '.');
       tb.append(h('span', { class: 'note' }, msg), h('span', { class: 'spacer' }), fitBtn());
     } else if (ui.view === 'shop') {
-      tb.append(h('span', { class: 'note' }, 'Job details, the client proof, the sword library, your stamps and the calibration log.'), h('span', { class: 'spacer' }),
+      tb.append(h('span', { class: 'note' }, 'Job details, the client proof, the sword library, your build styles, stamps and the calibration log.'), h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'small', onclick: jobSheetPDF }, 'Job sheet PDF'));
     } else {
       tb.append(h('span', { class: 'note' }, 'Every number the patterns are drawn from, in millimetres.'), h('span', { class: 'spacer' }));
@@ -13978,27 +14293,25 @@ ${fields([
     items.forEach(([k, v, big]) => dl.append(h('dt', {}, k), h('dd', { class: big ? 'big' : '' }, v)));
   }
 
+  /* Every problem with a project, worst first. The guided setup runs it on a project that isn't open yet. */
+  function problems(m, p) {
+    const open = p === project, extra = [];
+    if (p.belt.on) SL.beltPlan(m, p.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
+    if (m.measured) [SM.printWarnings(m), SR.warnings(m), SE.warnings(m), SV.warnings(m), open ? SH.warnings(hideLayouts()) : [], SK.warnings(m, p)].forEach((l) => extra.push(...l));
+    const sg = SL.suggestion(SL.read('log'), p.leather.t, p.leather.name);
+    if (sg.n && Math.abs(sg.stretch - p.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(p.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
+    const design = m.measured ? SA.warnings(m, p.design) : [];
+    const order = { error: 0, warn: 1, info: 2 };
+    return { design, list: !m.measured ? m.warnings.filter((w) => w.level === 'error') : m.warnings.concat(design, extra).sort((a, b) => order[a.level] - order[b.level]) };
+  }
   function checks() {
     const ul = $('#checks');
     ul.innerHTML = '';
-    const order = { error: 0, warn: 1, info: 2 };
-    const extra = [];
-    if (project.belt.on) SL.beltPlan(model, project.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
-    if (model.measured) SM.printWarnings(model).forEach((w) => extra.push(w));
-    if (model.measured) SR.warnings(model).forEach((w) => extra.push(w));
-    if (model.measured) SE.warnings(model).forEach((w) => extra.push(w));
-    if (model.measured) SV.warnings(model).forEach((w) => extra.push(w));
-    if (model.measured) SH.warnings(hideLayouts()).forEach((w) => extra.push(w));
-    if (model.measured) SK.warnings(model, project).forEach((w) => extra.push(w));
-    const sg = SL.suggestion(SL.read('log'), project.leather.t, project.leather.name);
-    if (sg.n && Math.abs(sg.stretch - project.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(project.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
+    const { design, list } = problems(model, project);
     // The design checks before cutting also ring each spot on the Design tab.
-    const design = model.measured ? SA.warnings(model, project.design) : [];
     const marks = design.filter((w) => w.spot).map((w) => w.spot);
     const markKey = JSON.stringify(marks.map((k) => [k.x, k.y, k.face]));
     if (markKey !== ui.cutMarksKey) { ui.cutMarksKey = markKey; ui.cutMarks = marks; if (ui.view === 'design') draw(); }
-    const list = !model.measured ? model.warnings.filter((w) => w.level === 'error')
-      : model.warnings.concat(design, extra).sort((a, b) => order[a.level] - order[b.level]);
     if (!list.length) ul.append(h('li', { class: 'ok' }, 'No problems found with these numbers.'));
     list.forEach((w) => {
       const name = fixName(w.fix);
@@ -14768,6 +15081,23 @@ ${fields([
           h('td', { class: 'acts' }, sbtn('Use', () => useSword(e)), sbtn('Remove', async () => { if (await ask(`Remove "${e.name}" from the library?`, 'Remove')) { SL.removeSword(e.id); refresh(); } }))))))
         : h('p', { class: 'empty' }, all.length ? 'No sword matches that search.' : 'No swords saved yet. Save this one to start the library.')));
 
+    // Build styles
+    const mineB = SB.styles(), styleName = h('input', { type: 'text', placeholder: 'e.g. Knightly, metal ends', 'aria-label': 'Name for this build style' });
+    const saveBuild = async () => { const nm = styleName.value.trim(); if (!nm) { toast('Give the build style a name first'); styleName.focus(); return; } if (await keepStyle(project, nm)) refresh(); };
+    const useBuild = async (e) => {
+      const engraved = project.fittings.items.some((it) => (it.art || []).length);
+      if (!(await ask(`Build this project as "${e.name}"? It replaces the fit, core, leather, fittings, risers, suspension, border, lattice, background and colours.${engraved ? ' The engraving on the present fittings goes with them.' : ''} The sword, the art on the leather and the job details stay. Undo brings the rest back.`, 'Use this style'))) return;
+      SB.applyStyle(project, e);
+      ui.esel = null; ui.fitNext = true;
+      buildInputs(); update(); toast(`This project is now built as ${e.name}`); refresh();
+    };
+    box.append(h('section', { id: 'styleBox' }, h('h3', {}, 'Build styles'),
+      h('p', {}, 'How you like to build, saved to use on any sword: fit, core, leather, skiving, fittings, risers, suspension, and the look of the border, lattice, background and colours. It leaves out the sword, the art and the engraving. New scabbard at the top offers your styles as a starting point.'),
+      model.measured ? h('div', { class: 'row' }, styleName, sbtn('Save this build', saveBuild, true)) : h('p', { class: 'empty' }, 'Measure the blade first, then save its build here.'),
+      mineB.length ? h('table', { class: 'styles' }, h('thead', {}, h('tr', {}, ['Style', 'Build', 'Saved', ''].map((t) => h('th', {}, t)))),
+        h('tbody', {}, mineB.map((e) => h('tr', {}, h('td', {}, h('b', {}, e.name)), h('td', {}, SB.describeStyle(e)), h('td', {}, e.saved),
+          h('td', { class: 'acts' }, model.measured ? sbtn('Use here', () => useBuild(e)) : null, sbtn('Remove', async () => { if (await ask(`Remove "${e.name}" from your build styles?`, 'Remove')) { SB.removeStyle(e.id); refresh(); } })))))) : h('p', { class: 'empty' }, 'No build styles yet. Set a project up the way you like, name it and save it.')));
+
     // Stamps
     const mineS = SK.stamps(), findable = mineS.length > 5 || shopUI.sq || shopUI.skind, found = SK.findStamps(shopUI.sq, shopUI.skind), used = SK.jobStamps(project);
     const sSearch = h('input', { type: 'search', placeholder: 'Search your stamps', value: shopUI.sq, 'aria-label': 'Search your stamps', oninput: (e) => { shopUI.sq = e.target.value; const at = e.target.selectionStart; e.target.blur(); renderShop(); const again = $('#stampBox input[type=search]'); again.focus(); again.setSelectionRange(at, at); } });
@@ -14830,10 +15160,306 @@ ${fields([
 
     // Backup
     box.append(h('section', {}, h('h3', {}, 'Workshop file'),
-      h('p', {}, 'The sword library, stamp log and calibration log are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
+      h('p', {}, 'The sword library, build styles, stamp log and calibration log are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
       h('div', { class: 'row' }, sbtn('Save workshop file', () => { SX.download(`workshop-${SL.today()}.json`, SL.exportWorkshop(), 'application/json'); toast('Workshop file saved'); }),
-        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'}, ${r.stamps} stamp${r.stamps === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
+        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'}, ${r.styles} build style${r.styles === 1 ? '' : 's'}, ${r.stamps} stamp${r.stamps === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
     box.scrollTop = top;
+  }
+
+  /* ---------- guided setup: a new scabbard, one question at a time ----------
+   * The answers live in ui.setup and SB.build turns them into a project. Nothing in the open project
+   * changes until Create scabbard, so closing the dialog part way is safe, and it opens where it was left. */
+  const SETUP = [
+    { id: 'sword', name: 'Sword', q: 'Which sword is it for?' },
+    { id: 'style', name: 'Build style', q: 'Build it the way you usually do?' },
+    { id: 'core', name: 'Core', q: 'How will you make the core?' },
+    { id: 'shape', name: 'Outside shape', q: 'What shape should it be, seen from the end?' },
+    { id: 'leather', name: 'Leather', q: 'What leather, and how does it close?' },
+    { id: 'fittings', name: 'Fittings', q: 'What goes at the mouth and the tip?' },
+    { id: 'belt', name: 'Suspension', q: 'How does it hang from the belt?' },
+    { id: 'design', name: 'Design', q: 'Where should the design start?' },
+    { id: 'review', name: 'Ready', q: 'Check it, then create it' },
+  ];
+  const setupSteps = () => SETUP.filter((s) => s.id !== 'style' || SB.styles().length);
+  const isExample = () => JSON.stringify(project.sword.stations) === JSON.stringify(SG.defaultProject().sword.stations);
+  // The example as it comes, with nothing changed: there is nothing to lose by replacing it. (The fittings editor fills in `edge`.)
+  const untouched = () => { const j = (p) => JSON.stringify(p, (k, v) => (k === 'id' || (k === 'edge' && v === 'straight') ? undefined : v)); return j(project) === j(exampleProject()); };
+  const newSetup = () => ({ at: 'sword', kind: model.measured && !isExample() ? 'this' : 'new', lib: null, typed: { name: '', bladeLength: '', section: 'diamond', rows: [] }, style: null, ans: {}, name: '', customer: '', keep: false, keepName: '' });
+  // The sword chosen, or what is still needed.
+  function setupSword(S) {
+    if (S.kind === 'this') return { problems: [], sword: project.sword, measure: project.measure };
+    if (S.kind === 'lib') { const e = SL.read('library').find((x) => x.id === S.lib); return e ? { problems: [], sword: Object.assign({}, e.sword, { name: e.name }) } : { problems: ['Pick a sword from the library.'] }; }
+    return SB.typedSword(S.typed);
+  }
+  const setupStyle = (S) => (S.style && SB.styles().find((s) => s.id === S.style)) || null;
+  function setupBuild(S, over = {}) {
+    const sw = setupSword(S);
+    if (!sw.sword) return null;
+    return SB.build(Object.assign({ sword: sw.sword, measure: sw.measure, style: setupStyle(S), name: S.name, customer: S.customer }, S.ans, over));
+  }
+  const svgOf = (d, pad = 2) => { const bb = d.bbox(pad); return `<svg viewBox="${bb.x} ${bb.y} ${bb.w} ${bb.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${SX.screenSVG(d)}</svg>`; };
+  const noText = (d) => { d.items = d.items.filter((it) => it.type !== 'text'); return d; };
+  const blend = (a, b, k) => '#' + [1, 3, 5].map((i) => { const q = parseInt(a.slice(i, i + 2), 16); return Math.round(q + (parseInt(b.slice(i, i + 2), 16) - q) * k).toString(16).padStart(2, '0'); }).join('');
+  // The front of a scabbard in its leather colour, with the tooling in a darker (or, on dark leather, a lighter) line.
+  function colourPic(p) {
+    const c = (SA.LEATHER[p.design.color] || SA.LEATHER.tan).color, line = p.design.color === 'tan' ? '#4b2c17' : '#e6cfae';
+    const d = noText(SA.frontDrawing(SG.compute(p), p.design, { fill: c, pieceFill: blend(c, '#000000', 0.38) }));
+    d.items = d.items.filter((it) => it.layer !== 'guide' && it.layer !== 'stitch');
+    d.items.forEach((it) => { if (it.layer === 'bg' || it.layer === 'tex') it.stroke = blend(c, line, 0.3); else if (it.layer !== 'view') it.stroke = line; });
+    return svgOf(d);
+  }
+  // The end-on section without its notes: the core, leather and blade only.
+  function sectionPic(p) {
+    const m = SG.compute(p), d = noText(SD.section(m, m.coreLen * 0.3));
+    d.items = d.items.filter((it) => it.type === 'poly' && it.layer === 'view');
+    return svgOf(d);
+  }
+  function hangPic(p) {
+    const d = p.belt.on ? noText(SL.beltDrawing(SG.compute(p), p.belt, { patterns: false }).d) : noText(SA.frontDrawing(SG.compute(p), p.design));
+    d.items = d.items.filter((it) => it.layer === 'view');
+    return svgOf(d);
+  }
+  const seamPic = (kind) => {
+    const pts = []; for (let i = 0; i <= 90; i++) { const a = Math.PI / 2 + 0.05 + ((2 * Math.PI - 0.1) * i) / 90, e = (v, r) => r * Math.sign(v) * Math.abs(v) ** 0.77; pts.push([e(Math.cos(a), 54), e(Math.sin(a), 21)]); }
+    const line = (kind === 'flange' ? [[-2.5, 38]].concat(pts, [[2.5, 38]]) : pts).map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' ');
+    const st = kind === 'flange' ? '<path d="M-6 31H6"/>' : '<path d="M-10 25l4-7M-4 25l4-7M2 25l4-7M8 25l4-7"/>';
+    return `<svg viewBox="-64 -28 128 72" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse rx="50" ry="17.5" fill="#d9bf94"/><polyline points="${line}" fill="none" stroke="#9c5a3c" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke="#2f7d3a" stroke-width="1.6">${st}</g></svg>`;
+  };
+
+  function openSetup(at) {
+    const S = ui.setup = ui.setup || newSetup();
+    if (S.kind === 'this' && !model.measured) S.kind = 'new';
+    if (model.measured && ui.setupPhoto) S.kind = 'this';
+    ui.setupPhoto = false;
+    if (at) S.at = at;
+    if (!setupSteps().some((s) => s.id === S.at)) S.at = 'core';
+    const nav = h('ol', { class: 'setup-nav' }), body = h('div', { class: 'setup-page' }), pics = new Map();
+    let dlg = null, alive = true, turn = 0, swordProblem = false;
+    const back = h('button', { type: 'button', onclick: () => step(-1) }, 'Back');
+    const next = h('button', { type: 'button', class: 'primary', onclick: () => (S.at === 'review' ? create() : step(1)) }, 'Next');
+    const blank = h('button', { type: 'button', class: 'setup-skip', onclick: () => { dlg.close(null); startBlank(); } }, 'Start blank instead');
+
+    /* Choices as cards with pictures. The pictures are drawn after the page shows, one at a time. */
+    function cards(list, now, pick, cls = '') {
+      const box = h('div', { class: `pick-grid setup-grid ${cls}`, role: 'group' });
+      list.forEach((c) => {
+        const pic = c.pic ? h('span', { class: 'pic loading' }) : null;
+        const b = h('button', { type: 'button', class: 'pick-card', 'data-k': c.k, 'aria-pressed': c.k === now ? 'true' : 'false', onclick: () => {
+          box.querySelectorAll('.pick-card').forEach((q) => q.setAttribute('aria-pressed', q === b ? 'true' : 'false'));
+          pick(c.k); showNav();
+        } }, c.swatch ? h('span', { class: 'setup-swatch', style: `background:${c.swatch}` }) : null, pic, h('strong', { class: 'pick-name' }, c.label), c.blurb ? h('span', { class: 'pick-blurb' }, c.blurb) : null);
+        if (pic) later(pic, c.pic, c.key);
+        box.append(b);
+      });
+      return box;
+    }
+    let queue = [];
+    function later(el, make, key) { queue.push({ el, make, key: key && `${JSON.stringify([S.kind, S.lib, S.typed, S.style, S.ans])}|${key}` }); }
+    function drawPics() {
+      const mine = turn, run = () => {
+        if (!alive || mine !== turn || !queue.length) return;
+        const { el, make, key } = queue.shift();
+        try { if (!key || !pics.has(key)) { const s = make(); if (key) pics.set(key, s); el.innerHTML = s; } else el.innerHTML = pics.get(key); } catch (e) { el.textContent = 'No preview'; }
+        el.classList.remove('loading');
+        setTimeout(run, 0);
+      };
+      setTimeout(run, 20);
+    }
+    const set = (k) => (v) => { S.ans[k] = v; };
+    const field = (label, input, unit, hint) => h('label', { class: 'mini' }, label, unit ? h('span', { class: 'inwrap' }, input, h('span', { class: 'unit' }, unit)) : input, hint ? h('span', { class: 'hint' }, hint) : null);
+    const like = (over) => setupBuild(S, over).project;
+    const bare = (over) => like(Object.assign({ design: 'none' }, over));
+
+    const PAGES = {
+      sword() {
+        const lib = SL.read('library'), extra = h('div', {}), T = S.typed;
+        const kinds = [model.measured ? { k: 'this', label: project.sword.name || 'The sword in this project', blurb: `Open now: ${f1(+project.sword.bladeLength)} mm blade${isExample() ? ', example numbers' : ''}` } : null,
+          lib.length ? { k: 'lib', label: 'From the sword library', blurb: `${lib.length} sword${lib.length === 1 ? '' : 's'} saved` } : null,
+          { k: 'new', label: 'A new sword', blurb: 'Type your caliper readings' },
+          { k: 'photo', label: 'Measure from a photo', blurb: 'Read the widths from a photo first, then carry on here' }].filter(Boolean);
+        const show = () => {
+          extra.innerHTML = '';
+          if (S.kind === 'lib') {
+            if (!lib.some((e) => e.id === S.lib)) S.lib = lib.length ? lib[0].id : null;
+            extra.append(cards(lib.map((e) => ({ k: e.id, label: e.name, blurb: `${f1(e.bladeLength)} mm blade, ${f1(e.crossW)} × ${f1(e.crossT)} mm at the cross` })), S.lib, (k) => { S.lib = k; }, 'text'));
+          } else if (S.kind === 'new') extra.append(typed());
+        };
+        const typed = () => {
+          const rows = h('tbody'), said = h('p', { class: 'status warn', role: 'alert' });
+          const cell = (r, key, label) => h('td', {}, r.tip && key === 'z' ? h('span', { class: 'at-point' }, `${f1(+r.z)} (point)`) : h('input', { type: 'number', inputmode: 'decimal', step: key === 'z' ? 1 : 0.1, value: r[key], 'aria-label': `${label} at ${r.tip ? 'the point' : `${r.z} mm`}`, oninput: (e) => { r[key] = e.target.value; showNav(); said.textContent = ''; } }));
+          const fill = () => { rows.innerHTML = ''; T.rows.forEach((r) => rows.append(h('tr', {}, cell(r, 'z', 'Distance from the cross'), cell(r, 'w', 'Width'), cell(r, 't', 'Thickness')))); table.hidden = !T.rows.length; };
+          const table = h('div', { class: 'setup-read' },
+            h('p', {}, 'Measure the width and thickness with calipers at each distance from the underside of the cross. Skip any row you like, or change its distance.'),
+            h('table', {}, h('thead', {}, h('tr', {}, ['From cross, mm', 'Width, mm', 'Thickness, mm'].map((t) => h('th', {}, t)))), rows),
+            h('button', { type: 'button', class: 'small', onclick: () => { const tip = T.rows.findIndex((r) => r.tip); T.rows.splice(tip < 0 ? T.rows.length : tip, 0, { z: '', w: '', t: '' }); fill(); const q = rows.querySelectorAll('tr')[tip]; if (q) q.querySelector('input').focus(); } }, 'Add a row'));
+          fill();
+          if (swordProblem) said.textContent = SB.typedSword(T).problems[0] || '';
+          return h('div', { class: 'setup-typed' },
+            h('div', { class: 'setup-two' },
+              field('Name of the sword', h('input', { type: 'text', value: T.name, placeholder: 'Maker and type', oninput: (e) => { T.name = e.target.value; showNav(); } })),
+              field('Blade length', h('input', { type: 'number', inputmode: 'decimal', value: T.bladeLength, oninput: (e) => { T.bladeLength = e.target.value; const was = T.rows.map((r) => r.z).join(); T.rows = +T.bladeLength >= 100 ? SB.planRows(T.bladeLength, T.rows) : T.rows; if (T.rows.map((r) => r.z).join() !== was) fill(); said.textContent = ''; showNav(); } }), 'mm', 'Underside of the cross to the point')),
+            h('h4', {}, 'Blade cross-section'),
+            cards(Object.entries(SG.BLADE_SECTIONS).map(([k, label]) => ({ k, label, pic: () => samplePic(bladePic(k)) })), T.section, (k) => { T.section = k; }, 'small'),
+            said, table);
+        };
+        show();
+        return [cards(kinds, S.kind, (k) => {
+          if (k === 'photo') { dlg.close(null); photoFirst(); return; }
+          S.kind = k; swordProblem = false; queue = []; show(); drawPics();
+        }, 'text'), extra];
+      },
+      style() {
+        const list = SB.styles().map((s) => ({ k: s.id, label: s.name, blurb: SB.describeStyle(s), key: `style ${s.id}`, pic: () => colourPic(SB.build({ sword: setupSword(S).sword, style: s }).project) }));
+        return [h('p', {}, 'A build style is a setup you saved. It fills in the questions that follow, fitted to this sword; you can still change any of them.'),
+          cards([{ k: '', label: 'Choose step by step', blurb: 'Starts from working values' }].concat(list), S.style || '', (k) => { S.style = k || null; S.ans = {}; }, 'wide')];
+      },
+      core() {
+        const say = { laminate: 'Flat layers cut on a laser and glued up. The channel is a straight-sided slot.', carved: 'Two halves carved from solid wood by templates and gauges. The channel follows the blade.', printed: 'Printed in lengths that sleeve together. The channel follows the blade.' };
+        return [cards(Object.entries(SG.METHODS).map(([k, label]) => ({ k, label, blurb: say[k], key: `core ${k}`, pic: () => sectionPic(bare({ method: k })) })), like({}).core.method, set('method')),
+          h('p', { class: 'hint' }, 'Seen end-on, a third of the way down this sword.')];
+      },
+      shape() {
+        const p = like({}), list = Object.entries(SG.SHAPES).filter(([k]) => k !== 'custom' || p.core.shape === 'custom');
+        return [cards(list.map(([k, s]) => ({ k, label: s.label, key: `shape ${k}`, pic: () => sectionPic(bare({ shape: k })) })), p.core.shape, set('shape')),
+          h('p', { class: 'hint' }, 'The core is drawn round this blade, with the leather over it.')];
+      },
+      leather() {
+        const p = like({});
+        return [h('div', { class: 'setup-two' },
+          field('Leather thickness', h('input', { type: 'number', inputmode: 'decimal', step: 0.1, min: 0.5, value: p.leather.t, oninput: (e) => { S.ans.t = e.target.value; showNav(); } }), 'mm', 'Measure your own hide: every size over the leather depends on it.'),
+          field('Leather', h('input', { type: 'text', value: p.leather.name, placeholder: 'e.g. veg-tan shoulder', oninput: (e) => { S.ans.leather = e.target.value; } }), null, 'Your calibration log is matched on this name.')),
+        h('h4', {}, 'Back seam'),
+        cards([{ k: 'butted', label: 'Butted', blurb: 'The edges meet and a stitch closes them', pic: () => seamPic('butted') }, { k: 'flange', label: 'Flange', blurb: 'The edges stand out and are stitched together', pic: () => seamPic('flange') }], p.leather.seam === 'flange' ? 'flange' : 'butted', set('seam')),
+        h('h4', {}, 'Colour'),
+        cards(Object.entries(SA.LEATHER).map(([k, v]) => ({ k, label: v.label, swatch: v.color })), p.design.color, set('color'), 'small')];
+      },
+      fittings() {
+        const st = setupStyle(S), list = Object.entries(SB.FIT_SETS).map(([k, s]) => ({ k, label: s.label, blurb: s.blurb, key: `fit ${k}`, pic: () => colourPic(bare({ fit: k })) }));
+        if (st) list.unshift({ k: 'style', label: `As in ${st.name}`, blurb: SB.describe(like({ fit: undefined })).fittings, key: 'fit style', pic: () => colourPic(bare({ fit: undefined })) });
+        return [cards(list, S.ans.fit || (st ? 'style' : 'bands'), (k) => { S.ans.fit = k === 'style' ? undefined : k; }, 'wide'),
+          h('p', { class: 'hint' }, 'You can add bands, mix metal and leather and shape the ends later on the Fittings tab.')];
+      },
+      belt() {
+        const p = like({}), say = { two: 'Hangs at an angle from two bands, steady on the walk.', one: 'Hangs from a single band near the mouth. Usual for short blades.', wrap: 'The belt itself is laced across the front.' };
+        return [cards(Object.entries(SL.BELT_STYLES).map(([k, label]) => ({ k, label, blurb: say[k], key: `belt ${k}`, pic: () => hangPic(bare({ belt: k })) })).concat({ k: 'none', label: 'No belt suspension', blurb: 'Leave it out, or plan it later.', key: 'belt none', pic: () => hangPic(bare({ belt: 'none' })) }), p.belt.on ? p.belt.style : 'none', set('belt'), 'tall')];
+      },
+      design() {
+        const st = setupStyle(S), list = Object.entries(SA.STARTERS).map(([k, s]) => ({ k, label: s.label, blurb: s.blurb, key: `design ${k}`, pic: () => colourPic(like({ design: k })) }));
+        list.splice(1, 0, { k: 'none', label: 'Nothing yet', blurb: 'Plain leather, no border.', key: 'design none', pic: () => colourPic(like({ design: 'none' })) });
+        if (st) list.unshift({ k: 'style', label: `As in ${st.name}`, blurb: 'Its border, lattice and background, with no art yet.', key: 'design style', pic: () => colourPic(like({ design: 'style' })) });
+        return [h('p', {}, 'Each one is shown fitted to this sword. Pick the closest: every line can be changed on the Design tab.'), cards(list, S.ans.design || (st ? 'style' : 'plain'), set('design'), 'wide')];
+      },
+      review() {
+        const { project: p, notes } = setupBuild(S), m = SG.compute(p), list = problems(m, p).list, s = m.summary;
+        const fix = list.filter((w) => w.level !== 'info'), pic = h('span', { class: 'pic setup-big loading' });
+        later(pic, () => colourPic(p), 'review');
+        const nameIn = h('input', { type: 'text', value: S.name || p.name, oninput: (e) => { S.name = e.target.value; } });
+        const keepName = h('input', { type: 'text', value: S.keepName, placeholder: 'e.g. Knightly, metal ends', 'aria-label': 'Name for this build style', oninput: (e) => { S.keepName = e.target.value; } });
+        const keepBox = h('div', { class: 'setup-keep-name', hidden: !S.keep }, keepName);
+        const keep = h('input', { type: 'checkbox', onchange: (e) => { S.keep = e.target.checked; keepBox.hidden = !S.keep; if (S.keep) keepName.focus(); } });
+        keep.checked = S.keep;
+        return [pic,
+          h('dl', { class: 'setup-sizes' }, [['Scabbard length', `${f1(s.coreLen)} mm`], ['Finished at the mouth', `${f1(s.mouthFinished[0])} × ${f1(s.mouthFinished[1])} mm`], ['Leather piece', `${f1(s.rectNeed[0])} × ${f1(s.rectNeed[1])} mm`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
+          notes.map((t) => h('p', { class: 'hint' }, t)),
+          fix.length ? h('div', { class: 'setup-fix' }, h('strong', {}, `${fix.length} thing${fix.length === 1 ? '' : 's'} to look at. ${fix.length === 1 ? 'It stays' : 'They stay'} in Checks, with a link to the setting:`), h('ul', {}, fix.slice(0, 4).map((w) => h('li', {}, w.text)), fix.length > 4 ? h('li', {}, `and ${fix.length - 4} more`) : null)) : h('p', { class: 'ok-note' }, 'No problems found with these choices.'),
+          h('div', { class: 'setup-two' }, field('Project name', nameIn), field('Customer', h('input', { type: 'text', value: S.customer, oninput: (e) => { S.customer = e.target.value; } }))),
+          h('label', { class: 'tog' }, keep, 'Save this as a build style for other swords'), keepBox,
+          model.measured && !untouched() ? h('p', { class: 'setup-warn' }, h('span', {}, `This takes the place of "${project.name}", the project open now. Save it first if you want to keep it.`), h('button', { type: 'button', class: 'small', onclick: () => $('#btnSave').click() }, 'Save project')) : null];
+      },
+    };
+    const NOW = {
+      sword: () => { const s = setupSword(S).sword; return s ? s.name || 'Unnamed sword' : ''; },
+      style: () => { const s = setupStyle(S); return s ? s.name : 'Step by step'; },
+    };
+    function showNav() {
+      const steps = setupSteps(), at = steps.findIndex((s) => s.id === S.at), ready = !setupSword(S).problems.length;
+      const d = ready ? SB.describe(setupBuild(S).project) : {};
+      const ds = S.ans.design || (S.style ? 'style' : 'plain');
+      const word = { core: d.core, shape: d.shape, leather: d.leather, fittings: d.fittings, belt: d.belt, design: ds === 'style' ? 'As in the style' : ds === 'none' ? 'Nothing yet' : (SA.STARTERS[ds] || {}).label };
+      nav.innerHTML = '';
+      steps.forEach((s, i) => {
+        const val = !ready && s.id !== 'sword' ? '' : NOW[s.id] ? NOW[s.id]() : word[s.id] || '';
+        nav.append(h('li', {}, h('button', { type: 'button', 'aria-current': i === at ? 'step' : null, disabled: !ready && i > 0, onclick: () => goTo(s.id) }, h('span', {}, s.name), val ? h('small', {}, val) : null)));
+      });
+      back.disabled = at === 0;
+      next.textContent = S.at === 'review' ? 'Create scabbard' : 'Next';
+      blank.hidden = at !== 0;
+    }
+    function showPage(focus) {
+      turn++; queue = [];
+      const s = SETUP.find((q) => q.id === S.at), steps = setupSteps(), head = h('h3', { tabindex: -1 }, s.q);
+      body.innerHTML = '';
+      body.append(...[h('p', { class: 'setup-count' }, `Step ${steps.findIndex((q) => q.id === S.at) + 1} of ${steps.length}`), head].concat(PAGES[S.at]().flat(2).filter(Boolean)));
+      showNav(); drawPics();
+      body.scrollTop = 0;
+      if (focus) head.focus();
+    }
+    function goTo(id) { S.at = id; showPage(true); }
+    function step(d) {
+      if (S.at === 'sword' && d > 0 && setupSword(S).problems.length) {
+        swordProblem = true; showPage(false);
+        const warn = body.querySelector('.status.warn'); if (warn) warn.scrollIntoView({ block: 'center' });
+        const miss = [...body.querySelectorAll('.setup-typed input[type=number]')].find((i) => i.value === ''); if (miss) miss.focus();
+        return;
+      }
+      const steps = setupSteps(), i = steps.findIndex((s) => s.id === S.at) + d;
+      if (steps[i]) goTo(steps[i].id);
+    }
+    async function create() {
+      const { project: p } = setupBuild(S);
+      if (S.keep) {
+        const nm = S.keepName.trim();
+        if (!nm) { toast('Give the build style a name, or untick it'); body.querySelector('.setup-keep-name input').focus(); return; }
+        if (!(await keepStyle(p, nm))) return;
+      }
+      dlg.close(null);
+      ui.setup = null; ui.sel = null; ui.esel = null;
+      replaceProject(p, `${p.name} is set up. Read Checks on the right, then cut a test strip before the hide`, 6000);
+      setView('elevation');
+    }
+    dlg = modal('New scabbard', h('div', { class: 'setup' }, nav, body), [blank, h('span', { class: 'grow' }), back, next], { wide: true, onClose: () => { alive = false; } });
+    dlg.dlg.classList.add('setup-dlg');
+    const foot = dlg.dlg.querySelector('.pop-foot');
+    foot.prepend(h('button', { type: 'button', onclick: () => dlg.close(null) }, 'Close'));
+    showPage(false);
+  }
+  // Ask before writing over a style of the same name. False if it was not saved.
+  async function keepStyle(p, name) {
+    let r = SB.saveStyle(p, { name });
+    if (r.clash) {
+      if (!(await ask(`You already have a build style called "${r.entry.name}". Replace it?`))) return false;
+      r = SB.saveStyle(p, { name, replace: true });
+    }
+    toast(r.ok ? `${name} ${r.replaced ? 'updated in' : 'saved to'} your build styles` : 'The browser is full. Save a workshop file, then remove old entries.');
+    return r.ok;
+  }
+  // Measuring from a photo needs an open project, so the guide steps aside and offers to carry on after.
+  function photoFirst() {
+    startBlank(true);
+    ui.setupPhoto = true;
+    setView('photo');
+    toast('Measure the blade here and type its thicknesses on the left. The guided setup carries on after that.', 6000);
+  }
+  function setupReminder() {
+    const old = $('.banner.setup-on'), want = ui.setupPhoto && model.measured;
+    if (!want) { if (old) old.remove(); return; }
+    if (old) return;
+    document.body.prepend(h('div', { class: 'banner setup-on', role: 'status' }, h('span', {}, 'The blade is measured. When the readings are right, carry on with the guided setup.'),
+      h('button', { type: 'button', class: 'small primary', onclick: () => { $('.banner.setup-on').remove(); openSetup('sword'); } }, 'Carry on'),
+      h('button', { type: 'button', class: 'small', onclick: () => { ui.setupPhoto = false; $('.banner.setup-on').remove(); } }, 'Not now')));
+  }
+  function startBlank(quiet) {
+    const p = SL.applyPrefs(SG.defaultProject());
+    p.name = 'New scabbard';
+    p.sword.name = '';
+    // Nothing made up: the blade length and the stations start empty, with the first row at the cross.
+    p.sword.stations = [{ z: 0 }];
+    p.sword.bladeLength = '';
+    p.design.dividers = '';
+    ui.sel = null;
+    if (ui.hideLeft) { ui.hideLeft = false; saveUiPrefs(); syncPanels(); }
+    replaceProject(p, quiet ? '' : 'Blank project. Start with the blade length and stations on the left.');
+    setView('elevation');
   }
 
   /* ---------- main render ---------- */
@@ -14859,6 +15485,7 @@ ${fields([
       h('p', {}, 'Every size comes from the blade. ' + (todo.length ? `Still needed: ${todo.join(', and ')}.` : 'Give the stations a width.')),
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'primary', onclick: typeIt }, 'Type caliper readings'),
+        h('button', { type: 'button', onclick: () => openSetup() }, 'Use the guided setup'),
         h('button', { type: 'button', onclick: () => setView('photo') }, 'Measure widths from a photo'),
         lib ? h('button', { type: 'button', onclick: () => setView('shop') }, `Use a sword from the library (${lib})`) : null),
       h('p', { class: 'small' }, 'Measure every 50 to 100 mm from the underside of the cross, and once at the point with width 0. The drawings, sizes and files appear as soon as there are two stations and a blade length.')));
@@ -14872,6 +15499,7 @@ ${fields([
     toolbar();
     draw();
     firstStep();
+    setupReminder();
     renderMeasPanel();
     renderHidePanel();
     keyNumbers();
@@ -14881,21 +15509,9 @@ ${fields([
 
   /* ---------- top bar ---------- */
   $('#projName').addEventListener('input', (e) => { project.name = e.target.value; persist(); });
-  const replaceProject = (p, msg) => { if (hist.timer) commitChange(); project = p; hist.doc = ++hist.docs; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.'); };
+  const replaceProject = (p, msg, ms) => { if (hist.timer) commitChange(); project = p; hist.doc = ++hist.docs; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.', ms); };
   $('#btnExample').addEventListener('click', () => { ui.sel = null; replaceProject(exampleProject(), 'Example loaded'); });
-  $('#btnNew').addEventListener('click', () => {
-    const p = SL.applyPrefs(SG.defaultProject());
-    p.name = 'New scabbard';
-    p.sword.name = '';
-    // Nothing made up: the blade length and the stations start empty, with the first row at the cross.
-    p.sword.stations = [{ z: 0 }];
-    p.sword.bladeLength = '';
-    p.design.dividers = '';
-    ui.sel = null;
-    if (ui.hideLeft) { ui.hideLeft = false; saveUiPrefs(); syncPanels(); }
-    replaceProject(p, 'Blank project. Start with the blade length and stations on the left.');
-    setView('elevation');
-  });
+  $('#btnNew').addEventListener('click', () => openSetup());
   $('#btnSave').addEventListener('click', () => { SX.download(`${name()}.scabbard.json`, JSON.stringify(project, null, 2), 'application/json'); toast('Project saved'); });
   $('#btnOpen').addEventListener('click', () => $('#fileOpen').click());
   $('#fileOpen').addEventListener('change', async (e) => {
