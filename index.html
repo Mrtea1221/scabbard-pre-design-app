@@ -811,6 +811,123 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
 </dialog>
 
 <script>
+/* Scabbard Pre-Design — the shape of the cross, and the scabbard mouth that meets it.
+ * Pure maths, no DOM. Loaded before geometry.js, which calls mouth() from compute().
+ *
+ * Heights are along the blade. 0 is the line where the cross meets the blade's two edges, and plus is towards the point.
+ * y is the distance across the face from the centre line. Every shape is the same either side of it.
+ *   body(y): the underside of the cross itself, straight or curved. It runs right through the scabbard, front to back.
+ *   line(y): the body with the point (the ecusson) that lies over the blade's face added to it.
+ * The mouth keeps the same gap from the cross all the way along, measured square to it, so the gap down the sides of a
+ * steep point is as wide as the gap at its tip.
+ */
+(function (root) {
+  'use strict';
+  const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  const BODIES = { straight: 'Straight', down: 'Curved, ends towards the point', up: 'Curved, ends towards the pommel', own: 'Measured, point by point' };
+  // u: 0 on the centre line, 1 at the sides of the point. 1 is its full height, 0 the line across the blade's edges.
+  const POINTS = {
+    none: { label: 'None', g: () => 0 },
+    point: { label: 'Pointed, straight sides', g: (u) => 1 - u },
+    flared: { label: 'Pointed, sweeping sides', g: (u) => Math.pow(1 - u, 2) },
+    ogee: { label: 'Ogee', g: (u) => 1 - u - (0.85 / (2 * Math.PI)) * Math.sin(2 * Math.PI * u) },
+    round: { label: 'Rounded', g: (u) => Math.sqrt(Math.max(0, 1 - u * u)) },
+    square: { label: 'Square block', g: () => 1 },
+  };
+  const MOUTHS = { follow: 'Shaped to the cross', straight: 'Straight, below the point' };
+  const LIPS = { point: 'Pointed', arch: 'Rounded', ogee: 'Ogee', cusped: 'Cusped', straight: 'Square' };
+  const FACES = { both: 'Both faces', front: 'Front only' };
+
+  const defaults = () => ({ body: 'straight', depth: 10, across: 230, own: [], smooth: true, point: 'none', h: 25, w: 40, tip: 0, faces: 'both', stand: 3, thick: 14 });
+  const lipDefaults = () => ({ on: false, faces: 'front', h: 25, shape: 'point', w: 100, tip: 0, stitch: true });
+
+  /* Measured points { at, reach } (at: from the centre line, reach: past the line), joined straight or by a smooth curve
+   * that never swings past a reading (monotone cubic). Beyond the last one the cross carries on level. */
+  function through(list, smooth) {
+    const q = (list || []).filter((p) => p && Number.isFinite(+p.at) && Number.isFinite(+p.reach) && p.at !== '' && p.reach !== '' && p.at !== null && p.reach !== null)
+      .map((p) => [Math.abs(+p.at), +p.reach]).sort((a, b) => a[0] - b[0]).filter((p, i, all) => !i || p[0] - all[i - 1][0] > 1e-6);
+    if (!q.length) return () => 0;
+    const n = q.length, d = [], t = [];
+    for (let i = 0; i < n - 1; i++) d.push((q[i + 1][1] - q[i][1]) / (q[i + 1][0] - q[i][0]));
+    for (let i = 0; i < n; i++) t.push(i === 0 ? (q[0][0] < 1e-6 ? 0 : d[0] || 0) : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]));
+    return (y) => {
+      if (y <= q[0][0]) return q[0][1];
+      if (y >= q[n - 1][0]) return q[n - 1][1];
+      let i = 0;
+      while (y > q[i + 1][0]) i++;
+      const h = q[i + 1][0] - q[i][0], k = (y - q[i][0]) / h;
+      if (!smooth) return q[i][1] + d[i] * (y - q[i][0]);
+      const k2 = k * k, k3 = k2 * k;
+      return (2 * k3 - 3 * k2 + 1) * q[i][1] + (k3 - 2 * k2 + k) * h * t[i] + (3 * k2 - 2 * k3) * q[i + 1][1] + (k3 - k2) * h * t[i + 1];
+    };
+  }
+
+  /* The cross's underside. bladeW: the blade's width at the cross. */
+  function shape(cross, bladeW) {
+    const c = Object.assign(defaults(), cross), half = Math.max(1, bladeW / 2);
+    const kind = BODIES[c.body] ? c.body : 'straight', point = POINTS[c.point] ? c.point : 'none';
+    let raw = () => 0;
+    if (kind === 'down' || kind === 'up') {
+      // An arc of a circle: `depth` deep over a width of `across`.
+      const W = Math.max(2, num(c.across, 230)) / 2, D = clamp(num(c.depth, 10), 0, W * 0.98), R = D > 1e-6 ? (W * W + D * D) / (2 * D) : Infinity, s = kind === 'down' ? 1 : -1;
+      if (D > 1e-6) raw = (y) => s * (R - Math.sqrt(Math.max(0, R * R - Math.min(y, W) ** 2)));
+    } else if (kind === 'own') raw = through(c.own, c.smooth !== false);
+    const at0 = raw(half), body = (y) => raw(Math.abs(y)) - at0;
+    const h = num(c.h, 25), w = Math.max(1, num(c.w, 40)) / 2, tip = clamp(num(c.tip, 0) / 2, 0, w - 0.01), g = POINTS[point].g;
+    const has = point !== 'none' && h > 0.01, foot = body(w);
+    // The point rises from the cross's own line at its sides to its full height, h past the line across the edges.
+    const line = !has ? body : (y) => {
+      const a = Math.abs(y), b = body(a);
+      return a >= w ? b : Math.max(b, foot + (h - foot) * g(clamp((a - tip) / (w - tip), 0, 1)));
+    };
+    const curved = (kind === 'down' || kind === 'up') ? num(c.depth, 10) > 0.01 : kind === 'own' && (c.own || []).length > 0;
+    return { kind, point, has, curved, h: has ? h : 0, w: has ? 2 * w : 0, body, line, both: c.faces !== 'front', stand: Math.max(0, num(c.stand, 3)), thick: Math.max(0, num(c.thick, 14)), spec: c };
+  }
+
+  /* A line moved g away from the cross, square to it: how far a disc of radius g, rolled along the cross, reaches down. */
+  const STEP = 0.1;
+  function clearOf(fn, g, reach) {
+    const n = Math.ceil(reach / STEP) + 1, k = Math.floor(g / STEP + 1e-9), src = new Float64Array(n + k + 1), out = new Float64Array(n);
+    for (let i = 0; i < src.length; i++) src[i] = fn(i * STEP);
+    for (let i = 0; i < n; i++) {
+      let best = src[i] + g;
+      for (let j = 1; j <= k; j++) { const v = Math.max(src[Math.abs(i - j)], src[i + j]) + Math.sqrt(Math.max(0, g * g - j * j * STEP * STEP)); if (v > best) best = v; }
+      out[i] = best;
+    }
+    return (y) => { const f = clamp(Math.abs(y) / STEP, 0, n - 1.000001), i = Math.floor(f); return out[i] + (f - i) * (out[i + 1] - out[i]); };
+  }
+
+  /* The scabbard's mouth. half: the core's half width there; coreT: its thickness.
+   * Returns z0 (where x = 0, the highest part of the core's mouth, falls on the blade) and, when it isn't a plain straight
+   * end, the cut across it: face(y, back) for the faces and the leather, body(y) for the parts the point doesn't reach. */
+  function mouth(p, bladeW, half) {
+    const f = p.fit || {}, gap = Math.max(0, num(f.mouthGap)), S = shape((p.sword || {}).cross, bladeW), reach = half + 30;
+    const out = { cross: S, gap, z0: gap, shaped: false, deep: 0, face: () => 0, body: () => 0, mode: 'plain' };
+    if (!S.curved && !S.has) return out;
+    const over = (fn) => { let lo = Infinity, hi = -Infinity; for (let y = 0; y <= half + 1e-9; y += STEP) { const v = fn(y); lo = Math.min(lo, v); hi = Math.max(hi, v); } return [lo, hi]; };
+    const B = clearOf(S.body, gap, reach), L = S.has ? clearOf(S.line, gap, reach) : B;
+    if (f.mouth === 'straight') return Object.assign(out, { z0: over(L)[1], mode: 'straight' });
+    const z0 = over(B)[0], back = S.both ? L : B;
+    out.z0 = z0;
+    out.body = (y) => Math.max(0, B(y) - z0);
+    out.face = (y, rear) => Math.max(0, (rear ? back : L)(y) - z0);
+    out.deep = over(L)[1] - z0;
+    out.deepBody = over(B)[1] - z0;
+    out.shaped = out.deep > 0.05;
+    out.mode = out.shaped ? 'follow' : 'plain';
+    if (!out.shaped) { out.face = out.body = () => 0; out.deep = 0; out.deepBody = 0; }
+    return out;
+  }
+
+  const C = { BODIES, POINTS, MOUTHS, LIPS, FACES, defaults, lipDefaults, shape, mouth, clearOf, through };
+  if (typeof module !== 'undefined' && module.exports) module.exports = C;
+  else root.SC = C;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — geometry engine.
  * All lengths in millimetres.
  * Sword coordinates: z runs down the blade from the underside of the cross (z = 0).
@@ -820,6 +937,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
  */
 (function (root) {
   'use strict';
+  const X = root.SC || (typeof require !== 'undefined' ? require('./cross.js') : null); // the cross and the mouth that meets it
 
   const SHAPES = {
     stadium: { label: 'Flat faces, fully rounded edges', n: null },
@@ -897,6 +1015,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         section: 'diamond',
         guardSpan: 230,
         guardHeight: 14,
+        cross: X.defaults(), // the shape of its underside and of the point over the blade (cross.js)
         stations: [
           { z: 0, w: 52, t: 7.5 },
           { z: 100, w: 48, t: 6.9 },
@@ -911,7 +1030,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
           { z: 860, w: 0, t: 2.2 },
         ],
       },
-      fit: { clearW: 0.75, clearT: 0.5, lining: 0, mouthGap: 2, tipClear: 6 },
+      fit: { clearW: 0.75, clearT: 0.5, lining: 0, mouthGap: 2, tipClear: 6,
+        mouth: 'follow', // X.MOUTHS: how the scabbard's mouth meets a cross that isn't straight
+        lip: X.lipDefaults() }, // leather (or the throat's metal) carried up over the cross: h above the mouth, w % of the face, tip mm of flat top
       core: {
         method: 'laminate',
         shape: 'soft',
@@ -1253,7 +1374,6 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
 
     const st = sortStations(sw.stations);
     const L = num(sw.bladeLength, 0);
-    const z0 = Math.max(0, num(f.mouthGap));
     const lin = Math.max(0, num(f.lining));
     const clearW = num(f.clearW), clearT = num(f.clearT);
     const tipClear = Math.max(0.5, num(f.tipClear, 5));
@@ -1273,6 +1393,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const cavEnd = L + tipClear;
     const hcBlade = (z) => bw(z) / 2 + clearW + lin;
     const hcL = hcBlade(L);
+    // Where the mouth falls on the blade, and the cut across it when the cross isn't straight.
+    const mouth = X.mouth(p, bw(0), hcBlade(0) + rail), z0 = mouth.z0, gap = mouth.gap;
     const hc = (z) => {
       if (z <= L) return hcBlade(z);
       if (z >= cavEnd) return 0;
@@ -1334,11 +1456,51 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       };
     }).filter((f) => f.len > 0.5);
     // Where a fitting's top or bottom end is, at v round the scabbard (0 front centre, 1 edge, 2 back centre).
-    const fitEdge = (f, end, v) => (end === 'top'
-      ? (f.topShaped ? f.x0 + f.depth * (1 - edgeG(f.edge)(v)) : f.x0)
+    const fitEdge = (f, end, v) => (f.mouthFit ? leatherTop(v) : end === 'top'
+      ? (f.mouthTop ? topEdge(v, addOf(f) + f.t, lipOn === f) : f.topShaped ? f.x0 + f.depth * (1 - edgeG(f.edge)(v)) : f.x0)
       : (f.botShaped ? f.x1 - f.depth * (1 - edgeG(f.edge)(v)) : f.x1));
     const fittings = allFittings.filter((f) => !f.leather);
     const pieces = allFittings.filter((f) => f.leather);
+
+    /* The mouth end of whatever is outermost there. A lip is the front (or both faces) carried on up over the cross; it
+     * belongs to the outermost layer at the mouth: a metal throat, else a leather one, else the main leather. */
+    const lp = Object.assign(X.lipDefaults(), f.lip), throats = allFittings.filter((q) => q.type === 'throat' && q.x0 < 0.01);
+    const lip = { on: !!lp.on, both: lp.faces === 'both', h: Math.max(0, num(lp.h, 25)), shape: X.LIPS[lp.shape] ? lp.shape : 'point', w: clamp(num(lp.w, 100), 10, 100) / 100, tip: Math.max(0, num(lp.tip)), stitch: !!lp.stitch };
+    const lipOn = lip.on ? throats.find((q) => !q.leather) || throats[0] || 'main' : null;
+    throats.forEach((q) => { if (mouth.shaped || lipOn === q) { q.mouthTop = true; q.topShaped = true; } });
+    // How far out from the centre line a place v round the section is (0 front centre, 1 the edge), `add` mm out from the core.
+    const places = new Map();
+    const placeY = (v, add) => {
+      const key = add.toFixed(3), half = ho(z0) + add;
+      let tab = places.get(key);
+      if (!tab) { const fr = arcFrac(n, 2 * half, Math.min(2 * half, to(z0) + 2 * add)); tab = Array.from({ length: 401 }, (_, i) => fr(i / 400)); places.set(key, tab); }
+      let lo = 0, hi = 400;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (tab[mid] <= v) lo = mid; else hi = mid; }
+      const d = tab[hi] - tab[lo];
+      return (half * (lo + (d > 0 ? clamp((v - tab[lo]) / d, 0, 1) : 1))) / 400;
+    };
+    const inLip = (v) => { const a = Math.min(2, Math.abs(v)); return lip.on && (a <= 1 || lip.both) && (a > 1 ? 2 - a : a) <= lip.w + 1e-9; };
+    const topEdge = (v, add, withLip) => {
+      if (!mouth.shaped && !withLip) return 0;
+      const a = Math.min(2, Math.abs(v)), rear = a > 1, u = rear ? 2 - a : a, y = placeY(u, add), cut = mouth.face(y, rear);
+      if (!withLip || !inLip(v)) return cut;
+      const flat = Math.min(lip.w - 0.01, (2 * lip.tip) / (per(z0) + 2 * Math.PI * add));
+      return Math.min(cut, mouth.body(y) - lip.h * edgeG(lip.shape)(clamp((u - flat) / (lip.w - flat), 0, 1)));
+    };
+    const leatherTop = (v) => topEdge(v, tl + fin, lipOn === 'main');
+    const topShaped = mouth.shaped || lipOn === 'main';
+    /* A lip has to step out from the scabbard to the front of the cross, across the gap, before it can lie flat on it: the
+     * flat piece is longer by the slope less the gap. owner: 'main' or a fitting. climbAt gives it r mm above the mouth. */
+    const lipStep = (owner) => Math.max(0, (mouth.cross.thick - (owner === 'main' ? to(z0) : to(z0) + 2 * addOf(owner))) / 2);
+    const climbAt = (owner, r) => {
+      if (!(r > 0) || !lipStep(owner)) return 0;
+      const g = Math.max(0.5, gap), more = Math.hypot(g, lipStep(owner)) - g;
+      return more * Math.min(1, r / g);
+    };
+    // How much further up the flat piece a place on the lip falls: 0 below the mouth and off the lip.
+    const climb = (owner, x, v) => (lipOn !== owner || !inLip(v) ? 0 : climbAt(owner, mouth.body(placeY(Math.abs(v) > 1 ? 2 - Math.min(2, Math.abs(v)) : Math.abs(v), owner === 'main' ? tl + fin : addOf(owner) + owner.t)) - x));
+    // The main leather's own top edge as it is cut, with the fold-over where there is no lip.
+    const leatherCut = (v) => leatherTop(v) - (lipOn === 'main' && inLip(v) ? 0 : num(le.topFold));
     const recess = (z) => {
       const x = z - z0;
       let d = 0;
@@ -1532,7 +1694,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       }
       const last = st[st.length - 1];
       if (Math.abs(last.z - L) > 1) warn('warn', `The last station is at ${last.z} mm but the blade is ${L} mm long. Add a station at the point.`, 'stations');
-      if (st[0].z > z0 + 20) warn('warn', `No station near the cross (first one at ${st[0].z} mm). Mouth sizes are being guessed. Measure at the cross.`, 'stations');
+      if (st[0].z > Math.max(0, z0) + 20) warn('warn', `No station near the cross (first one at ${st[0].z} mm). Mouth sizes are being guessed. Measure at the cross.`, 'stations');
       if (st.some((s) => s.w < 0 || s.t < 0)) warn('error', 'A station has a negative width or thickness.', 'stations');
     }
     if (clearW < 0.3) warn('warn', 'Width clearance under 0.3 mm per side will likely bind once the leather is wet-formed.', 'fit.clearW');
@@ -1570,7 +1732,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const faceLeft = laminate ? (toRaw(zm) - S) / 2 - f.t : num(c.shellWall, 2.5) - f.t;
       if (faceLeft < 1) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves ${faceLeft.toFixed(1)} mm of wall over the blade. Use thinner metal, or let the fitting sit proud.`, 'fittings');
       if (rail - f.t < 2) warn('warn', `Sinking the core under the ${f.name.toLowerCase()} leaves edge walls of ${(rail - f.t).toFixed(1)} mm.`, 'fittings');
-      if (f.topShaped || f.botShaped) warn('info', `The ${f.name.toLowerCase()} sits flush and has a shaped end, so the core is sunk only between the shoulders of the shape, ${f.r0.toFixed(0)} to ${f.r1.toFixed(0)} mm from the mouth. Pare the shaped part of the recess by hand, following the metal.`, 'fittings');
+      if (f.depth > 0) warn('info', `The ${f.name.toLowerCase()} sits flush and has a shaped end, so the core is sunk only between the shoulders of the shape, ${f.r0.toFixed(0)} to ${f.r1.toFixed(0)} mm from the mouth. Pare the shaped part of the recess by hand, following the metal.`, 'fittings');
     });
     fittings.forEach((f) => {
       if (f.type !== 'band' || !f.under || !(f.flush || skived(f))) return;
@@ -1580,7 +1742,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // Risers.
     const capX = capStart - z0;
     risers.forEach((r, k) => {
-      if (r.at < r.pr.half + 3 || r.at > capX - r.pr.half - 3) warn('warn', `The riser at ${r.at} mm is off the scabbard or too close to the mouth or tip. Keep it between ${Math.ceil(r.pr.half + 3)} and ${Math.floor(capX - r.pr.half - 3)} mm.`, 'risers');
+      if (r.at < mouth.deep + r.pr.half + 3 || r.at > capX - r.pr.half - 3) warn('warn', `The riser at ${r.at} mm is off the scabbard or too close to the mouth or tip. Keep it between ${Math.ceil(mouth.deep + r.pr.half + 3)} and ${Math.floor(capX - r.pr.half - 3)} mm.`, 'risers');
       const nx = risers[k + 1];
       if (nx && nx.x0 < r.x1) warn('warn', `The risers at ${r.at} and ${nx.at} mm are too close for the leather to be pressed down between them. Space them at least ${Math.ceil(r.pr.half + nx.pr.half)} mm apart.`, 'risers');
       allFittings.forEach((f) => {
@@ -1594,6 +1756,22 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const r = risers.reduce((a, b) => (b.peak > a.peak ? b : a));
       const extra = 2 * Math.PI * r.peak, base = per(clampZ(r.at + z0)) + Math.PI * tl;
       warn('info', `The pattern is not widened over the risers, so the leather has to stretch an extra ${extra.toFixed(1)} mm (${((100 * extra) / base).toFixed(0)}%) round the riser at ${r.at} mm.`, 'risers.widen');
+    }
+    /* The cross and the mouth. */
+    if (measured) {
+      const C = mouth.cross, one = (v) => `${+v.toFixed(1)} mm`, follow = mouth.shaped, name = C.has ? 'the point on the cross' : 'the cross';
+      if (C.kind === 'own' && !C.curved) warn('warn', 'The cross is set to be measured point by point, but it has no readings yet, so it is drawn straight.', 'sword.cross');
+      if (follow && gap < 0.5) warn('warn', `The gap below the cross is ${one(gap)}, and it also goes round ${name}. Leave at least 0.5 mm so the shaped mouth can slide home.`, 'fit.mouthGap');
+      if (follow && mouth.deep > coreLen / 4) warn('error', `The mouth is cut ${one(mouth.deep)} deep to clear ${name}, over a quarter of the scabbard. Recheck the cross sizes.`, 'sword.cross.h');
+      if (follow && C.has && C.w / 2 + gap > ho(z0)) warn('info', `The point is ${one(C.w)} wide where it meets the cross, as wide as the scabbard, so the notch opens out through both edges of the mouth.`, 'sword.cross.w');
+      throats.forEach((q) => { if (follow && q.x1 - mouth.deep < 8) warn('warn', `Only ${one(Math.max(0, q.x1 - mouth.deep))} of the ${q.name.toLowerCase()} is left below the notch for the cross. Make it at least ${Math.ceil(mouth.deep + 12)} mm long.`, 'fittings'); });
+      allFittings.forEach((q) => { if (follow && q.type !== 'throat' && q.x0 < mouth.deep + 2) warn('warn', `The ${q.name.toLowerCase()} runs into the notch for the cross. Move it to ${Math.ceil(mouth.deep + 5)} mm from the mouth or lower.`, 'fittings'); });
+      if (lipOn) {
+        const out = bt(0) / 2 + C.stand, under = to(z0) / 2 + (lipOn === 'main' ? 0 : addOf(lipOn)), over = lipStep(lipOn), what = lipOn === 'main' ? 'The lip' : `The lip on the ${lipOn.name.toLowerCase()}`;
+        if (follow && C.has && out > under + 0.05) warn('warn', `The point stands ${one(out - under)} higher than the ${lipOn === 'main' ? 'core\'s face' : 'inside of the throat'}, so it will push the lip out. Make the ${laminate ? 'face skin' : 'wall over the blade faces'} at least ${one(Math.ceil(10 * ((laminate ? faceT : num(c.shellWall, 2.5)) + out - under)) / 10)} thick, or let the lip bulge there.`, laminate ? 'core.faceT' : 'core.shellWall');
+        if (over > 0.05 && lip.h > gap) warn('info', `${what} has to step out ${one(over)} to pass over the cross. ${lipOn === 'main' || lipOn.leather ? `The pattern is ${one(climbAt(lipOn, lip.h))} longer there for it.` : `The flat sheet is ${one(climbAt(lipOn, lip.h))} longer there for it: ask the jeweller to set the lip forward by that step.`}`, 'fit.lip.h');
+        if (lipOn !== 'main') warn('info', `The lip is part of the ${lipOn.name.toLowerCase()}, because that is the outermost layer at the mouth.`, 'fit.lip.on');
+      }
     }
     if (lin > 0) warn('info', `A ${lin} mm lining is included on every inside face. Glue it in before test-fitting the blade.`, 'fit.lining');
 
@@ -1622,9 +1800,17 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
 
     /* ---------- summary ---------- */
     let maxCut = 0, area = 0;
-    const patLen = num(le.topFold) + coreLen + num(le.tipExtra) + takeupTotal;
+    // How far the pattern reaches above the mouth: the fold-over, or the lip if that goes further.
+    let head = num(le.topFold), deepV = 0, lipTop = 0;
+    if (topShaped) {
+      head = -Infinity; deepV = -Infinity;
+      for (let i = 0; i <= 200; i++) { const v = i / 100, t = leatherCut(v); head = Math.max(head, -t + climb('main', t, v)); deepV = Math.max(deepV, leatherTop(v)); }
+      head = Math.max(0, head);
+    }
+    if (lipOn) lipTop = Math.max(0, -topEdge(0, lipOn === 'main' ? tl + fin : addOf(lipOn) + lipOn.t, true));
+    const patLen = head + coreLen + num(le.tipExtra) + takeupTotal;
     const sx = risers.length ? 0.5 : 2;
-    for (let x = -num(le.topFold); x <= coreLen + num(le.tipExtra); x += sx) {
+    for (let x = -head; x <= coreLen + num(le.tipExtra); x += sx) {
       const w = fitW(clampZ(x + z0)) + 2 * seamSide + 2 * trim;
       maxCut = Math.max(maxCut, w);
       area += w * (u(x + sx) - u(x));
@@ -1632,7 +1818,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // Leather pieces: cut size and area (shaped ends counted as square: a little spare).
     const pieceList = pieces.map((f) => {
       const closes = f.x1 >= coreLen - 0.5;
-      const a = f.x0 - f.fold, b = closes ? coreLen + num(le.tipExtra) : f.x1;
+      let up = f.fold;
+      if (f.mouthTop) { up = 0; for (let i = 0; i <= 200; i++) { const v = i / 100, t = fitEdge(f, 'top', v); up = Math.max(up, lipOn === f && inLip(v) ? climb(f, t, v) - t : f.fold - t); } }
+      const a = f.x0 - up, b = closes ? coreLen + num(le.tipExtra) : f.x1;
       let w = 0, ar = 0;
       for (let x = a; x < b; x += 1) {
         const cw = pieceFit(f, Math.max(x, f.x0)) + 2 * seamSide + 2 * trim;
@@ -1663,13 +1851,17 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       risers: riserList, takeup: takeupTotal,
       relief: relief && relief.fillers.length ? { count: relief.fillers.length, peak: relief.peak, peakAt: relief.peakAt, from: relief.from, to: relief.to, widenBy: relief.widen ? relief.peak * (1 - stretch / 100) : 0, areaDm2: relief.fillers.reduce((t, q) => t + q.area, 0) / 1e4 } : null,
       pieces: pieceList, piecesDm2: piecesArea / 1e4, piecesSqft: piecesArea / 92903.04,
+      mouth: mouth.shaped || lipOn ? { deep: mouth.deep, lip: lipOn ? { h: lipTop, on: lipOn === 'main' ? 'leather' : lipOn.name, step: lipStep(lipOn), climb: climbAt(lipOn, lip.h) } : null } : null,
       totalDm2: (area + piecesArea) / 1e4, totalSqft: (area + piecesArea) / 92903.04,
       clearMouth: mouthRow.clearTside,
       clearTip: (tc(L - 60) - bt(L - 60)) / 2 - lin,
     };
 
     return {
-      p, st, L, z0, n, laminate, printed, rail, lin,
+      p, st, L, z0, gap, mouth, n,
+      lip, lipOn, inLip, placeY, topEdge, leatherTop, leatherCut, climb, topShaped, head,
+      // Stands in for a fitting above the mouth, so panels and sections follow a shaped mouth as they follow shaped metal.
+      mouthEnd: topShaped ? { mouthFit: true, i: -1, type: 'mouth', name: 'Mouth', x0: 0, x1: Math.max(0, deepV), botShaped: true, topShaped: false, depth: 0 } : null, laminate, printed, rail, lin,
       fittings, pieces, allFittings, fittingData, addOf, fitEdge, recess, fitClear, hoRaw, toRaw,
       risers, lift, u, takeupTotal, widen, relief, pieceWrap, pieceFit, outside, pieceOutside,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
@@ -1808,11 +2000,60 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return top.concat(bot);
   }
 
+  /* ---------- a mouth shaped to the cross ----------
+   * Its edge is worked out across the face (cross.js) and drawn as a row of points, close together where it bends. */
+  function thinLine(pts, tol = 0.01) {
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length), todo = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = 1;
+    while (todo.length) {
+      const [a, b] = todo.pop(), [ax, ay] = pts[a], dx = pts[b][0] - ax, dy = pts[b][1] - ay, L = Math.hypot(dx, dy) || 1;
+      let far = tol, at = -1;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L; if (d > far) { far = d; at = i; } }
+      if (at > 0) { keep[at] = 1; todo.push([a, at], [at, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+  // [fn(y), y] for y from y0 to y1.
+  function edgeRowOf(fn, y0, y1, step = 0.2) {
+    const n = Math.max(2, Math.ceil(Math.abs(y1 - y0) / step));
+    return thinLine(Array.from({ length: n + 1 }, (_, i) => { const y = y0 + ((y1 - y0) * i) / n; return [fn(y), y]; }));
+  }
+  // A line moved d mm to its larger-x side, without the parts a tight corner would fold back over it.
+  function insetRow(pts, d) {
+    const fine = pts.flatMap(([ax, ay], i) => { if (!i) return [pts[0]]; const [px, py] = pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(ax - px, ay - py) / 0.25)); return Array.from({ length: n }, (_, k) => [px + ((ax - px) * (k + 1)) / n, py + ((ay - py) * (k + 1)) / n]); });
+    const far = (q) => { let v = Infinity; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], dx = pts[i][0] - ax, dy = pts[i][1] - ay, L = dx * dx + dy * dy, t = L ? G.clamp(((q[0] - ax) * dx + (q[1] - ay) * dy) / L, 0, 1) : 0; v = Math.min(v, Math.hypot(ax + t * dx - q[0], ay + t * dy - q[1])); } return v; };
+    const out = [];
+    fine.forEach((q, i) => {
+      const a = fine[Math.max(0, i - 1)], b = fine[Math.min(fine.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      const r = [q[0] + (d * dy) / L, q[1] - (d * dx) / L];
+      if (far(r) > d - 0.02) out.push(r);
+    });
+    return out;
+  }
+
+  // The leather's top edge at y across the flat pattern: where the mouth or the lip ends, fn leatherTop, or where it is cut.
+  const topEdgeAt = (m, fn) => { const v = (x, y) => Math.min(2, (4 * Math.abs(y)) / m.fitW(m.clampZ(x + m.z0))); return (y) => fn(v(fn(v(0, y)), y)); };
+  /* Holes along the edge of the main leather's own lip, to lace or whip it: whole stitches, the same from both ends. */
+  function lipHoles(m) {
+    const le = m.p.leather, q = (m.fitW(m.clampZ(m.z0)) / 4) * m.lip.w, pitch = Math.max(1, G.num(le.stitchPitch, 4)), out = [];
+    const row = insetRow(edgeRowOf(topEdgeAt(m, m.leatherTop), -q + 0.02, q - 0.02), G.num(le.stitchOffset, 3)), s = [0];
+    for (let i = 1; i < row.length; i++) s.push(s[i - 1] + Math.hypot(row[i][0] - row[i - 1][0], row[i][1] - row[i - 1][1]));
+    const all = s[s.length - 1], n = Math.max(1, Math.round(all / pitch));
+    for (let k = 0, i = 1; k <= n && row.length > 1; k++) {
+      while (i < row.length - 1 && s[i] < (all * k) / n) i++;
+      const t = ((all * k) / n - s[i - 1]) / ((s[i] - s[i - 1]) || 1);
+      out.push([row[i - 1][0] + t * (row[i][0] - row[i - 1][0]), row[i - 1][1] + t * (row[i][1] - row[i - 1][1])]);
+    }
+    return out;
+  }
+
   /* ---------- leather pattern ---------- */
   function leatherPattern(m, o = {}) {
     const p = m.p, le = p.leather;
     const coupon = o.a !== undefined;
-    const a = coupon ? o.a : -G.num(le.topFold);
+    const top = !coupon && m.topShaped; // the mouth follows the cross, or carries a lip over it
+    const a = coupon ? o.a : top ? Math.min(...Array.from({ length: 201 }, (_, i) => m.leatherCut(i / 100))) : -G.num(le.topFold);
     const b = coupon ? o.b : m.coreLen + G.num(le.tipExtra);
     const xs = sampleXs(m, a, b, 2);
     const zOf = (x) => m.clampZ(x + m.z0);
@@ -1820,18 +2061,23 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const exactHalf = (x) => fitHalf(x) + m.seamSide;
     const cutHalf = (x) => exactHalf(x) + m.trim;
     const d = new Drawing();
+    // The place round the scabbard (0 front centre, 1 an edge, 2 the back seam) of a point on the pattern.
+    const vOf = (x, y) => Math.min(2, Math.abs(y) / (fitHalf(x) / 2));
+    // Where the leather is cut, and where the mouth itself is, at y across the pattern.
+    const cutX = top ? topEdgeAt(m, m.leatherCut) : () => a, edgeX = top ? topEdgeAt(m, m.leatherTop) : () => 0;
+    const from = (y0) => (top ? (x) => x > cutX(y0) + 1e-6 : () => true);
+    const run = (half) => { const x0 = cutX(half(0)); return (top ? [x0] : []).concat(xs.filter(from(half(0)))); };
 
-    d.poly(symOutline(xs, cutHalf), { layer: 'cut', closed: true });
-    d.poly(xs.map((x) => [x, -exactHalf(x)]), { layer: 'fit' });
-    d.poly(xs.map((x) => [x, exactHalf(x)]), { layer: 'fit' });
-    if (m.seamSide > 0) {
-      d.poly(xs.map((x) => [x, -fitHalf(x)]), { layer: 'fit', dash: [3, 2] });
-      d.poly(xs.map((x) => [x, fitHalf(x)]), { layer: 'fit', dash: [3, 2] });
-    }
+    if (top) {
+      const h = cutHalf(0), side = xs.filter(from(h));
+      d.poly(edgeRowOf(cutX, -h, h).concat(side.map((x) => [x, cutHalf(x)]), side.slice().reverse().map((x) => [x, -cutHalf(x)])), { layer: 'cut', closed: true });
+    } else d.poly(symOutline(xs, cutHalf), { layer: 'cut', closed: true });
+    const pair = (half, st) => { const r = run(half); d.poly(r.map((x) => [x, -half(x)]), st); d.poly(r.map((x) => [x, half(x)]), Object.assign({}, st)); };
+    pair(exactHalf, { layer: 'fit' });
+    if (m.seamSide > 0) pair(fitHalf, { layer: 'fit', dash: [3, 2] });
     // Front centre and the two scabbard edges (a quarter of the wrap either side).
-    d.line(a, 0, b, 0, { layer: 'mark', dash: [8, 2, 1, 2] });
-    d.poly(xs.map((x) => [x, -fitHalf(x) / 2]), { layer: 'mark', dash: [2, 2] });
-    d.poly(xs.map((x) => [x, fitHalf(x) / 2]), { layer: 'mark', dash: [2, 2] });
+    d.line(cutX(0), 0, b, 0, { layer: 'mark', dash: [8, 2, 1, 2] });
+    pair((x) => fitHalf(x) / 2, { layer: 'mark', dash: [2, 2] });
 
     const cross = (x, label, size = 3) => {
       if (x < a - 1e-6 || x > b + 1e-6) return;
@@ -1840,13 +2086,32 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if (label) d.text(x + 1.5, -h + 5, label, { size });
     };
     if (!coupon) {
-      cross(0, 'MOUTH - fold over core above this line');
+      if (!top) cross(0, 'MOUTH - fold over core above this line');
+      else {
+        // The mouth, wherever there is leather to fold over it. A lip's own edge is where the leather is cut.
+        const h = exactHalf(0);
+        let r = [];
+        const put = () => { if (r.length > 1) d.poly(thinLine(r), { layer: 'mark', dash: [1.5, 1.5] }); r = []; };
+        for (let i = 0; i <= 800; i++) { const y = -h + (2 * h * i) / 800, x = edgeX(y); if (x - cutX(y) > 0.05) r.push([x, y]); else put(); }
+        put();
+        const own = m.lipOn === 'main';
+        d.text(Math.max(2, edgeX(h)) + 1.5, -h + 5, own && m.lip.both ? 'MOUTH - lip above' : `MOUTH - fold over core above this line${own ? ', lip on the front' : ''}`, { size: 3 });
+        // The mouth under a lip, where the leather leaves the core.
+        if (own) {
+          const q = (fitHalf(0) / 2) * m.lip.w, line = edgeRowOf((y) => m.mouth.body(m.placeY(vOf(0, y), G.num(le.t) + G.num(le.finish))), -q, q);
+          d.poly(line, { layer: 'guide', dash: [2, 1.5] });
+          d.text(line[0][0] + 1.5, 3.5, 'lip above this line, over the cross', { size: 2.6 });
+          if (m.lip.stitch) {
+            lipHoles(m).forEach(([x, y]) => d.circle(x, y, Math.max(0.2, G.num(le.holeD, 1.2) / 2), { layer: 'stitch' }));
+          }
+        }
+      }
       cross(m.L - m.z0, 'Point of blade');
       cross(m.coreLen, 'Core end');
     }
     // Distance ticks along the centreline every 50 mm.
     for (let x = Math.ceil(a / 50) * 50; x <= b; x += 50) {
-      if (x < 0 && !coupon) continue;
+      if (!coupon && (x < 0 || (top && x < edgeX(0)))) continue;
       d.line(x, -2, x, 2, { layer: 'mark' });
       if (x % 100 === 0 || coupon) d.text(x + 1, -1.5, `${x}`, { size: 2.6 });
     }
@@ -1855,7 +2120,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const pitch = Math.max(1, G.num(le.stitchPitch, 4));
     const off = G.num(le.stitchOffset, 3);
     const stitchY = (x) => (m.seamSide > 0 ? fitHalf(x) + off : fitHalf(x) - off);
-    const s0 = Math.max(a, G.num(le.stitchStart, 5));
+    const s0 = Math.max(a, (top ? Math.max(0, m.leatherTop(2)) : 0) + G.num(le.stitchStart, 5));
     const s1 = Math.min(b, m.capStart - m.z0 - 2);
     const r = Math.max(0.2, G.num(le.holeD, 1.2) / 2);
     let holes = 0;
@@ -1883,7 +2148,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         for (let i = 0; i <= 160; i++) { const y = -h + (2 * h * i) / 160; pts.push([m.fitEdge(f, end, Math.abs(y) / q), y]); }
         d.poly(pts, { layer: 'mark', dash: [4, 1.5, 1, 1.5] });
       });
-      const tx = f.x0 + 2, h = exactHalf(Math.min(f.x0 + 2, b));
+      const tx = f.x0 + 2 + (f.mouthTop ? m.mouth.deep : 0), h = exactHalf(Math.min(f.x0 + 2, b));
       d.text(tx, -h + 9, f.leather ? `${f.name.toUpperCase()}: leather piece over, no tooling` : `${f.name.toUpperCase()}: metal over, no tooling${f.flush ? ' (core sunk)' : ''}`, { size: 2.6 });
     });
     // Risers: the leather is pressed down either side of the crest.
@@ -1914,7 +2179,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     if (rf) lines.push(`Raised parts are glued to the core first${rf.widenBy ? ` and widen the pattern by up to ${f1(rf.widenBy)} mm, ${Math.round(rf.from)} to ${Math.round(rf.to)} mm from the mouth` : ''}.`);
     lines.forEach((t, i) => d.text(lx, ly + i * 4.5, t, { size: i === 0 && !coupon ? 3.6 : 2.8, bold: i === 0 }));
     // Everything was drawn at scabbard positions; move it to where it falls on the flat leather.
-    if (m.risers && m.risers.length) d.items.forEach((it) => { if (it.type === 'poly') it.pts = it.pts.map(([x, y]) => [m.u(x), y]); else it.x = m.u(it.x); });
+    const over = !coupon && m.lipOn === 'main', U1 = (x, y) => m.u(x) - (over ? m.climb('main', x, vOf(x, y)) : 0);
+    if (over || (m.risers && m.risers.length)) d.items.forEach((it) => { if (it.type === 'poly') it.pts = it.pts.map(([x, y]) => [U1(x, y), y]); else it.x = it.type === 'image' ? m.u(it.x) : U1(it.x, it.y); });
     d.meta = { holes };
     return d;
   }
@@ -1928,15 +2194,16 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   /* A fitting or leather piece seen from the front, with its shaped ends. xs run along it, half(x) is its half width
    * and frac(x, u) the share of the arc round to the edge at u = |y| / half, so the ends match the flat sheet and the
    * leather pattern, which are laid out by place round the scabbard. */
-  function fittingOutline(m, f, xs, half, frac) {
+  function fittingOutline(m, f, xs, half, frac, rear) { // rear: seen from the back, where a mouth can be a different shape
     const x0 = xs[0], x1 = xs[xs.length - 1];
-    const ys = (h) => Array.from({ length: 61 }, (_, i) => -h + (2 * h * i) / 60);
-    const vAt = (x, y) => frac(x, Math.min(1, Math.abs(y) / half(x)));
+    const n = f.mouthTop ? 480 : 60, ys = (h) => Array.from({ length: n + 1 }, (_, i) => -h + (2 * h * i) / n);
+    const vAt = (x, y) => { const v = frac(x, Math.min(1, Math.abs(y) / half(x))); return rear ? 2 - v : v; };
     const topX = (y) => (f.topShaped ? m.fitEdge(f, 'top', vAt(x0, y)) : x0);
     const botX = (y) => (f.botShaped ? m.fitEdge(f, 'bottom', vAt(x1, y)) : x1);
     const hA = half(x0), hB = half(x1);
     const side = xs.filter((x) => x > topX(hA) + 1e-6 && x < botX(hB) - 1e-6);
-    return ys(hA).map((y) => [topX(y), y])
+    const top = ys(hA).map((y) => [topX(y), y]);
+    return (f.mouthTop ? thinLine(top) : top)
       .concat(side.map((x) => [x, half(x)]), ys(hB).reverse().map((y) => [botX(y), y]), side.slice().reverse().map((x) => [x, -half(x)]));
   }
   // The arc share for a front view of a fitting whose outside at x is half(x) wide and thick(x) thick.
@@ -1944,9 +2211,12 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   function piecePattern(m, f, o = {}) {
     const p = m.p, le = p.leather, d = new Drawing();
     const closesTip = f.x1 >= m.coreLen - 0.5;
-    const a = f.x0 - (f.fold || 0), b = closesTip ? m.coreLen + G.num(le.tipExtra) : f.x1;
-    const xs = sampleXs(m, a, b, 1);
     const fitHalf = (x) => m.pieceFit(f, Math.max(x, f.x0)) / 2; // the fold keeps the width at the mouth
+    // A leather throat's top edge, when it follows the cross or carries the lip: the edge itself, and where it is cut.
+    const own = m.lipOn === f, vAt = (y) => Math.min(2, Math.abs(y) / (fitHalf(f.x0) / 2));
+    const mouthX = (y) => m.fitEdge(f, 'top', vAt(y)), mouthCut = (y) => mouthX(y) - (own && m.inLip(vAt(y)) ? 0 : f.fold || 0);
+    const a = f.mouthTop ? Math.min(...Array.from({ length: 201 }, (_, i) => mouthCut((fitHalf(f.x0) * i) / 200))) : f.x0 - (f.fold || 0), b = closesTip ? m.coreLen + G.num(le.tipExtra) : f.x1;
+    const xs = sampleXs(m, a, b, 1);
     const exactHalf = (x) => fitHalf(x) + m.seamSide;
     const cutHalf = (x) => exactHalf(x) + m.trim;
     const g = EDGE_G[f.edge] || EDGE_G.straight;
@@ -1958,10 +2228,10 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const q = fitHalf(x0) / 2;
       return x0 + dir * f.depth * (1 - g(Math.abs(y) / q));
     };
-    const topX = endX(a, 1, topShaped), botX = endX(b, -1, botShaped);
+    const topX = f.mouthTop ? mouthCut : endX(a, 1, topShaped), botX = endX(b, -1, botShaped);
     const ys = (h) => { const out = []; for (let i = 0; i <= 120; i++) out.push(-h + (2 * h * i) / 120); return out; };
     const hA = cutHalf(a), hB = cutHalf(b);
-    const top = ys(hA).map((y) => [topX(y), y]);
+    const top = f.mouthTop ? edgeRowOf(topX, -hA, hA) : ys(hA).map((y) => [topX(y), y]);
     const right = xs.filter((x) => x > topX(hA) && x < botX(hB)).map((x) => [x, cutHalf(x)]);
     const bot = ys(hB).reverse().map((y) => [botX(y), y]);
     const left = xs.filter((x) => x > topX(-hA) && x < botX(-hB)).reverse().map((x) => [x, -cutHalf(x)]);
@@ -1995,10 +2265,17 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       holes += walk(pts);
     };
     // A folded throat is stitched just below the mouth, through both layers, instead of at its edge.
-    if (f.fold) edgeRow(() => f.x0, 1); else edgeRow(topX, 1);
+    if (f.mouthTop) {
+      const ymax = seamY(f.x0) - off, row = insetRow(edgeRowOf(mouthX, -ymax, ymax), off);
+      holes += walk(own && !m.lip.stitch ? row.filter(([, y]) => !m.inLip(vAt(y))) : row);
+    } else if (f.fold) edgeRow(() => f.x0, 1); else edgeRow(topX, 1);
     if (!closesTip) edgeRow(botX, -1);
-    if (f.fold) { const h = exactHalf(f.x0); d.line(f.x0, -h, f.x0, h, { layer: 'mark', dash: [1.5, 1.5] }); d.text(f.x0 + 1.5, -h + 5, 'MOUTH - fold over above this line', { size: 2.6 }); }
-    const sA = (f.fold ? f.x0 : topX(seamY(a))) + off, sB = closesTip ? Math.min(b, m.capStart - m.z0 - 2) : botX(seamY(b)) - off;
+    if (f.mouthTop) {
+      const h = exactHalf(f.x0);
+      if (f.fold) d.poly(edgeRowOf(mouthX, -h, h), { layer: 'mark', dash: [1.5, 1.5] });
+      d.text(Math.max(f.x0, mouthX(h)) + 1.5, -h + 5, `MOUTH${f.fold ? ' - fold over above the line' : ''}${own ? `, lip on the ${m.lip.both ? 'front and back' : 'front'}` : ''}`, { size: 2.6 });
+    } else if (f.fold) { const h = exactHalf(f.x0); d.line(f.x0, -h, f.x0, h, { layer: 'mark', dash: [1.5, 1.5] }); d.text(f.x0 + 1.5, -h + 5, 'MOUTH - fold over above this line', { size: 2.6 }); }
+    const sA = (f.mouthTop ? mouthX(seamY(f.x0)) : f.fold ? f.x0 : topX(seamY(a))) + off, sB = closesTip ? Math.min(b, m.capStart - m.z0 - 2) : botX(seamY(b)) - off;
     [-1, 1].forEach((sg) => { const pts = []; for (let x = sA; x <= sB; x += 0.25) pts.push([x, sg * seamY(x)]); holes += walk(pts); });
 
     if (o.art) o.art.forEach((l) => d.poly(l.pts, { layer: 'art', closed: l.closed }));
@@ -2006,6 +2283,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     d.text(a + (b - a) / 2, -cutHalf(a) - 3, `${f.name}: leather ${f.t} mm, ${f1(f.len)} mm long${f.fold ? ` + ${f1(f.fold)} mm fold` : ''}`, { size: 3.2, bold: true, anchor: 'middle' });
     d.text(a + 2, exactHalf(a) * 0.5 + 4, closesTip ? 'Wraps over the tip like the main piece' : `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth`, { size: ts });
     d.text(a + 2, exactHalf(a) * 0.5 + 8, 'Grain side up. Centre line = front.', { size: ts });
+    if (f.mouthTop) d.items.slice(-2).forEach((it) => { it.x = Math.max(it.x, mouthX(it.y) + 5); });
+    if (own) d.items.forEach((it) => { if (it.type === 'poly') it.pts = it.pts.map(([x, y]) => [x - m.climb(f, x, vAt(y)), y]); else if (it.type === 'circle') it.x -= m.climb(f, it.x, vAt(it.y)); });
     d.meta = { holes };
     return d;
   }
@@ -2058,25 +2337,40 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return pts;
   }
 
-  function outerPoly(m, a, b, k) {
+  // cut: where the mouth is, at y across, on a part that reaches it. Only the first piece of each layer does.
+  const mouthCutOf = (m, a, rear) => (a < 1e-6 && m.mouth.shaped ? (y) => m.mouth.face(y, rear) : null);
+  function outerPoly(m, a, b, k, cut) {
     const xs = sampleXs(m, a, b, 2);
+    if (cut) {
+      const half = (x) => m.ho(x + m.z0) + k, h = half(0), side = xs.filter((x) => x > cut(h) + 1e-6);
+      return edgeRowOf(cut, -h, h).concat(side.map((x) => [x, half(x)]), side.slice().reverse().map((x) => [x, -half(x)]));
+    }
     return symOutline(xs, (x) => m.ho(x + m.z0) + k);
   }
 
-  function railPolys(m, a, b, k) {
+  function railPolys(m, a, b, k, cut) {
     const xs = sampleXs(m, a, b, 2);
     const inner = (x) => Math.max(0, m.hc(x + m.z0) - k);
     const outer = (x) => m.ho(x + m.z0) + k;
+    if (cut) {
+      const i0 = inner(0), o0 = outer(0), row = edgeRowOf(cut, i0, o0);
+      const r = row.concat(xs.filter((x) => x > cut(o0) + 1e-6).map((x) => [x, outer(x)]), xs.filter((x) => x > cut(i0) + 1e-6).reverse().map((x) => [x, inner(x)]));
+      return [r.map(([x, y]) => [x, -y]), r];
+    }
     const right = xs.map((x) => [x, inner(x)]).concat(xs.slice().reverse().map((x) => [x, outer(x)]));
     const left = xs.map((x) => [x, -outer(x)]).concat(xs.slice().reverse().map((x) => [x, -inner(x)]));
     return [left, right];
   }
 
-  function uPoly(m, a, b, k) {
+  function uPoly(m, a, b, k, cut) {
     const xs = sampleXs(m, a, b, 2);
     const cav = sampleXs(m, a, m.cavLen, 2);
     const outer = (x) => m.ho(x + m.z0) + k;
     const inner = (x) => Math.max(0, m.hc(x + m.z0) - k);
+    if (cut) {
+      const i0 = inner(0), o0 = outer(0), row = edgeRowOf(cut, i0, o0), side = xs.filter((x) => x > cut(o0) + 1e-6), cv = cav.filter((x) => x > cut(i0) + 1e-6);
+      return row.map(([x, y]) => [x, -y]).concat(side.map((x) => [x, -outer(x)]), side.slice().reverse().map((x) => [x, outer(x)]), row.slice().reverse(), cv.map((x) => [x, inner(x)]), cv.slice().reverse().map((x) => [x, -inner(x)]));
+    }
     const pts = xs.map((x) => [x, -outer(x)]);
     xs.slice().reverse().forEach((x) => pts.push([x, outer(x)]));
     cav.forEach((x) => pts.push([x, inner(x)]));
@@ -2097,7 +2391,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       } else if (m.ho(z) * 2 > G.num(c.dowelD) + 3) out.push([x, 0]);
     }
     // One more pair close to the mouth helps register the throat.
-    out.push([10, -(m.hc(m.z0 + 10) + m.rail / 2)], [10, m.hc(m.z0 + 10) + m.rail / 2]);
+    const x1 = 10 + (m.mouth.shaped ? m.mouth.face(m.hc(m.z0) + m.rail / 2) : 0);
+    out.push([x1, -(m.hc(m.z0 + x1) + m.rail / 2)], [x1, m.hc(m.z0 + x1) + m.rail / 2]);
     return out;
   }
 
@@ -2118,15 +2413,15 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     });
   }
 
-  function layerPiece(m, layer, a, b, label) {
-    const c = m.p.core;
+  function layerPiece(m, layer, a, b, label, plain) {
+    const c = m.p.core, cut = plain ? null : mouthCutOf(m, a, layer.key === 'FB');
     const k = Math.max(0, G.num(c.kerf)) / 2;
     const dr = Math.max(0.3, G.num(c.dowelD, 2) / 2 - k);
     const dowels = dowelPositions(m).filter(([x]) => x > a + dr + 1 && x < b - dr - 1);
     const railText = Math.min(2.6, m.rail * 0.42);
     // Start the label clear of any alignment hole.
     const labelW = D_textWidth(label + 'R', railText);
-    let lx = a + 4;
+    let lx = a + 4 + (!cut ? 0 : layer.kind === 'face' ? Math.max(m.mouth.face(0, layer.key === 'FB'), m.mouth.face(4, layer.key === 'FB')) : m.mouth.face(m.hc(m.z0) + m.rail / 2));
     for (let guard = 0; guard < 20; guard++) {
       const hit = dowels.find(([x]) => x > lx - dr - 2 && x < lx + labelW + dr + 2);
       if (!hit) break;
@@ -2134,7 +2429,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     }
 
     if (layer.kind === 'spacer' && a < m.cavLen && b <= m.cavLen) {
-      const [left, right] = railPolys(m, a, b, k);
+      const [left, right] = railPolys(m, a, b, k, cut);
       return [[left, -1, 'L'], [right, 1, 'R']].map(([pts, sgn, side]) => {
         const d = new Drawing();
         d.poly(pts, { layer: 'cut', closed: true });
@@ -2145,8 +2440,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       });
     }
     const d = new Drawing();
-    if (layer.kind === 'face' || a >= m.cavLen) d.poly(outerPoly(m, a, b, k), { layer: 'cut', closed: true });
-    else d.poly(uPoly(m, a, b, k), { layer: 'cut', closed: true });
+    if (layer.kind === 'face' || a >= m.cavLen) d.poly(outerPoly(m, a, b, k, cut), { layer: 'cut', closed: true });
+    else d.poly(uPoly(m, a, b, k, cut), { layer: 'cut', closed: true });
     dowels.forEach(([x, y]) => d.circle(x, y, dr, { layer: 'cut' }));
     const solidHere = layer.kind === 'face' || lx >= m.cavLen;
     const ly = solidHere ? 1 : m.hc(lx + m.z0) + m.rail / 2 + railText * 0.35;
@@ -2154,7 +2449,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     riserMarks(m, d, a, b, { across: layer.kind === 'face', label: layer.kind === 'face' });
     if (layer.kind === 'face') m.fittings.filter((f) => f.flush && f.x1 > a && f.x0 < b).forEach((f) => {
       [f.r0, f.r1].forEach((x) => { if (x > a + 0.5 && x < b - 0.5) { const h = m.ho(x + m.z0); d.line(x, -h + 0.5, x, h - 0.5, { layer: 'mark', dash: [2, 1] }); } });
-      const tx = Math.max(a, f.r0) + 2;
+      const tx = Math.max(a + (cut ? m.mouth.deep : 0), f.r0) + 2;
       d.text(tx, -m.hc(tx + m.z0) * 0.5, `sand ${f.t} mm`, { size: 2.4, layer: 'mark' });
     });
     return [d];
@@ -2219,8 +2514,14 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   function carvedTemplate(m) {
     const d = new Drawing();
     const xs = sampleXs(m, 0, m.coreLen, 2);
-    d.poly(symOutline(xs, (x) => m.ho(x + m.z0)), { layer: 'cut', closed: true });
-    const cav = sampleXs(m, 0, m.cavLen, 2);
+    const cut = mouthCutOf(m, 0, false), open = (x) => (!cut ? true : x > cut(m.hc(m.z0)));
+    d.poly(cut ? outerPoly(m, 0, m.coreLen, 0, cut) : symOutline(xs, (x) => m.ho(x + m.z0)), { layer: 'cut', closed: true });
+    if (cut && !m.mouth.cross.both) { // the back shell's mouth, where it isn't cut for the point
+      const h = m.ho(m.z0);
+      d.poly(edgeRowOf((y) => m.mouth.face(y, true), -h, h), { layer: 'mark', dash: [3, 1.5] });
+      d.text(m.mouth.deepBody + 1.5, 3.5, 'back shell: cut to this line', { size: 2.6 });
+    }
+    const cav = sampleXs(m, 0, m.cavLen, 2).filter(open);
     d.poly(cav.map((x) => [x, -m.hc(x + m.z0)]).concat(cav.slice().reverse().map((x) => [x, m.hc(x + m.z0)])), { layer: 'fit', dash: [3, 2] });
     d.line(0, 0, m.coreLen, 0, { layer: 'mark', dash: [8, 2, 1, 2] });
     const hmax = m.ho(m.z0);
@@ -2228,7 +2529,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     xsSt.forEach((x, i) => {
       const z = x + m.z0;
       const h = m.ho(z);
-      d.line(x, -h, x, h, { layer: 'mark', dash: [1.5, 1.5] });
+      if (!cut || x > m.mouth.deep) d.line(x, -h, x, h, { layer: 'mark', dash: [1.5, 1.5] });
       const row = i % 2;
       const ty = hmax + 8 + row * 13;
       d.line(x, h, x, ty - 4, { layer: 'guide' });
@@ -2239,7 +2540,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     d.text(0, -hmax - 10, `${m.p.name}: carved core shell, make two (mirror the second)`, { size: 4, bold: true });
     d.text(0, -hmax - 5, 'Red = outside of shell. Blue dashed = edge of the blade channel. Thickness readings are per shell.', { size: 2.8 });
     m.fittings.forEach((f) => {
-      [f.x0, f.x1].forEach((x) => { const h = m.ho(x + m.z0); d.line(x, -h, x, h, { layer: 'mark', dash: [4, 1.5, 1, 1.5] }); });
+      [f.x0, f.x1].forEach((x) => { if (cut && x < m.mouth.deep) return; const h = m.ho(x + m.z0); d.line(x, -h, x, h, { layer: 'mark', dash: [4, 1.5, 1, 1.5] }); });
       d.text(f.x0 + 1.5, -m.ho(f.x0 + m.z0 + 1) - 1.5, `${f.name}${f.flush ? `: sink ${f.t} mm (already in the outline and thicknesses)` : ''}`, { size: 2.4 });
     });
     riserMarks(m, d, 0, m.coreLen, { across: true, label: true, size: 2.4 });
@@ -2278,7 +2579,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const layers = laminateLayers(m);
       let x = 0, rowH = 0;
       layers.forEach((layer) => {
-        layerPiece(m, layer, a, b, `${layer.key} ${layer.t}mm`).forEach((pc) => {
+        layerPiece(m, layer, a, b, `${layer.key} ${layer.t}mm`, true).forEach((pc) => {
           const bb = pc.bbox(0, false);
           d.append(pc, x - bb.x, y - bb.y);
           x += bb.w + 4;
@@ -2321,6 +2622,12 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     d.poly(symOutline(xs, (x) => m.bw(x + m.z0) / 2), { layer: 'view', closed: true, stroke: COL.steelEdge });
   }
 
+  /* The cross seen from the front, with its point: arms to the full cross width, as deep as it is at the blade. */
+  function crossOutline(m) {
+    const C = m.mouth.cross, sw = m.p.sword, gh = G.num(sw.guardHeight, 12), half = Math.max(10, G.num(sw.guardSpan, 200) / 2);
+    return edgeRowOf((y) => C.line(y) - m.z0, -half, half, 0.25).concat(edgeRowOf((y) => C.body(y) - gh - m.z0, half, -half, 0.5));
+  }
+
   // end: also draw the blade end-on, enlarged, where the section line is.
   function elevation(m, selX, end) {
     const d = new Drawing();
@@ -2328,17 +2635,25 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const gx = -m.z0, gh = G.num(sw.guardHeight, 12), span = G.num(sw.guardSpan, 200);
     // Grip and cross for context.
     d.rect(gx - gh - 110, -15, 110, 30, { layer: 'view', fill: '#d9d4c8', stroke: '#b5ad9c' });
-    d.rect(gx - gh, -span / 2, gh, span, { layer: 'view', fill: COL.steel, stroke: COL.steelEdge });
+    const C = m.mouth.cross, bent = C.curved || C.has;
+    if (!bent) d.rect(gx - gh, -span / 2, gh, span, { layer: 'view', fill: COL.steel, stroke: COL.steelEdge });
     // Leather envelope, core, cavity, blade.
     const xs = sampleXs(m, 0, m.coreLen, 2);
     const lift = m.lift || (() => 0);
-    d.poly(symOutline(xs, (x) => m.ho(x + m.z0) + m.tAt(x, 1) + lift(x)), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
-    d.poly(symOutline(xs, (x) => m.ho(x + m.z0)), { layer: 'view', closed: true, fill: COL.wood, stroke: COL.woodEdge });
+    // Everything at the mouth ends on the same line: straight, or cut to the cross.
+    const cutTo = (list, half) => {
+      if (!m.mouth.shaped) return symOutline(list, half);
+      const h = half(0), side = list.filter((x) => x > m.mouth.face(h) + 1e-6);
+      return edgeRowOf((y) => m.mouth.face(y), -h, h).concat(side.map((x) => [x, half(x)]), side.slice().reverse().map((x) => [x, -half(x)]));
+    };
+    d.poly(cutTo(xs, (x) => m.ho(x + m.z0) + m.tAt(x, 1) + lift(x)), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
+    d.poly(cutTo(xs, (x) => m.ho(x + m.z0)), { layer: 'view', closed: true, fill: COL.wood, stroke: COL.woodEdge });
     const cav = sampleXs(m, 0, m.cavLen, 2);
-    d.poly(symOutline(cav, (x) => m.hc(x + m.z0)), { layer: 'view', closed: true, fill: COL.cavity, stroke: COL.woodEdge, dash: [2, 1.5] });
+    d.poly(cutTo(cav, (x) => m.hc(x + m.z0)), { layer: 'view', closed: true, fill: COL.cavity, stroke: COL.woodEdge, dash: [2, 1.5] });
     const bl = sampleXs(m, -m.z0, m.L - m.z0, 2).filter((x) => x >= -m.z0);
     d.poly(symOutline(bl, (x) => m.bw(x + m.z0) / 2), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
     bladeFaces(d, m, bl);
+    if (bent) d.poly(crossOutline(m), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
     d.line(-m.z0 - gh - 110, 0, m.coreLen + 10, 0, { layer: 'view', stroke: COL.steelEdge, dash: [6, 2, 1, 2], w: 0.6 });
 
     // Dimensions. Text scales with the scabbard so it stays legible at "fit".
@@ -2349,12 +2664,18 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     d.line(m.coreLen, top - ts * 0.5, m.coreLen, top + ts * 0.5, { layer: 'view', stroke: '#333' });
     d.text(m.coreLen / 2, top - ts * 0.45, `Core ${f1(m.coreLen)} mm, mouth to tip`, { layer: 'view', anchor: 'middle', size: ts, fill: '#222' });
     d.text(m.L - m.z0, m.ho(m.L) + tl + ts * 1.6, 'point', { layer: 'view', anchor: 'middle', size: ts * 0.8, fill: '#555' });
-    d.text(2, m.ho(m.z0) + tl + ts * 1.5, `Mouth ${f1(2 * m.ho(m.z0))} x ${f1(m.to(m.z0))} core`, { layer: 'view', size: ts * 0.85, fill: '#222' });
+    d.text(bent ? Math.max(2, C.body(Math.max(10, G.num(m.p.sword.guardSpan, 200) / 2)) - m.z0 + 2) : 2, m.ho(m.z0) + tl + ts * 1.5, `Mouth ${f1(2 * m.ho(m.z0))} x ${f1(m.to(m.z0))} core`, { layer: 'view', size: ts * 0.85, fill: '#222' });
     const fin = G.num(m.p.leather.finish);
     const outside = (f, extra) => {
       const half = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra, thick = (x) => m.to(m.clampZ(x + m.z0)) + 2 * extra;
       return fittingOutline(m, f, sampleXs(m, f.x0, f.x1, 2), half, frontFrac(m, half, thick));
     };
+    // The leather's own lip, over the cross.
+    if (m.lipOn === 'main') {
+      const h = m.ho(m.z0) + tl + fin, fr = G.arcFrac(m.n, 2 * h, Math.min(2 * h, m.to(m.z0) + 2 * (tl + fin))), q = h * 0.999, y1 = Math.min(q, m.placeY(m.lip.w, tl + fin));
+      const under = edgeRowOf((y) => m.mouth.face(y), y1, -y1);
+      d.poly(edgeRowOf((y) => m.leatherTop(fr(Math.min(1, Math.abs(y) / h))), -y1, y1).concat(under), { layer: 'view', closed: true, fill: COL.leather, stroke: COL.leatherEdge });
+    }
     m.fittings.forEach((f) => d.poly(outside(f, m.addOf(f) + f.t), { layer: 'view', closed: true, fill: COL.brass, stroke: '#7a5f2c' }));
     (m.pieces || []).forEach((f) => d.poly(outside(f, tl + fin + f.t), { layer: 'view', closed: true, fill: COL.piece, stroke: COL.leatherEdge }));
     (m.risers || []).forEach((r) => {
@@ -2485,13 +2806,17 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       `Outside with metal: top ${f1(t.outW)} x ${f1(t.outT)} mm${fd.closesTip ? '' : `, bottom ${f1(b.outW)} x ${f1(b.outT)} mm`}`,
       `Flat sheet width on the metal mid-line: top ${f1(t.sheet)} mm${fd.closesTip ? '' : `, bottom ${f1(b.sheet)} mm`}`,
     ];
-    if (f.topShaped || f.botShaped) {
-      const ends = f.topShaped && f.botShaped ? 'Both ends' : f.topShaped ? 'Top end' : 'Bottom end';
+    if (f.mouthTop) {
+      if (m.mouth.shaped) L.push(`Top edge cut to the shape of the cross, ${f1(m.gap)} mm clear of it all the way: ${f1(m.mouth.deep)} mm from its highest to its lowest part${m.mouth.cross.has && !m.mouth.cross.both ? ', with the notch for the point on the front only' : ''}. Sizes at the top edge are where the full section starts.`);
+      if (m.lipOn === f) { const q = m.summary.mouth.lip; L.push(`Lip on the ${m.lip.both ? 'front and back' : 'front'}: ${G.EDGE_SHAPES[m.lip.shape].toLowerCase()}, ${f1(m.lip.h)} mm above the mouth at the centre${q.step > 0.05 ? `, set forward ${f1(q.step)} mm to clear a cross ${f1(m.mouth.cross.thick)} mm thick` : ''}.`); }
+    }
+    if (f.depth > 0) {
+      const tops = f.topShaped && !f.mouthTop, ends = tops && f.botShaped ? 'Both ends' : tops ? 'Top end' : 'Bottom end';
       L.push(`${ends} ${(G.EDGE_SHAPES[f.edge] || '').toLowerCase()}, ${f1(f.depth)} mm deep: the front and back centres reach the full length; at each scabbard edge the end is ${f1(f.depth)} mm shorter. Full width all round from ${f1(f.r0)} to ${f1(f.r1)} mm.`);
     }
     const E = root.SE, art = E && E.has(m, f) ? E.describe(m, f) : [];
     if (art.length) L.push(`Decoration: ${art.join('; ')}.`);
-    if (fd.slot) L.push(`Blade slot through the mouth: ${f2(fd.slot.w)} x ${f2(fd.slot.t)} mm`);
+    if (fd.slot) L.push(`Blade slot through the mouth: ${f2(fd.slot.w)} x ${f2(fd.slot.t)} mm${f.mouthTop && m.mouth.shaped ? '. Any plate across the mouth has to follow the same shape' : ''}`);
     return L;
   }
 
@@ -2579,26 +2904,29 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const P = (x, hx) => [hx, x - f.x0];
     // Shaped ends: v is the place round the scabbard, a quarter of the sheet from the front centre to each edge.
     const endY = (end, x) => (hx) => m.fitEdge(f, end, Math.abs(hx) / (half(x) / 2));
+    const up = m.lipOn === f ? (x, hx) => m.climb(f, x, Math.min(2, Math.abs(hx) / (half(f.x0) / 2))) : () => 0;
     const topY = endY('top', f.x0), botY = endY('bottom', f.x1);
     const across = (h) => Array.from({ length: 161 }, (_, i) => -h + (2 * h * i) / 160);
     const side = ys.filter((x) => x > topY(half(f.x0)) + 1e-6 && x < botY(half(f.x1)) - 1e-6);
-    d.poly(across(half(f.x0)).map((hx) => P(topY(hx), hx))
+    const topRow = f.mouthTop ? edgeRowOf((hx) => topY(hx) - up(topY(hx), hx), -half(f.x0), half(f.x0)).map(([x, hx]) => P(x, hx)) : across(half(f.x0)).map((hx) => P(topY(hx), hx));
+    const high = Math.min(0, ...topRow.map((q) => q[1])), low = f.mouthTop ? m.mouth.deep : 0; // the lip's top and the notch's bottom
+    d.poly(topRow
       .concat(side.map((x) => P(x, half(x))), across(half(f.x1)).reverse().map((hx) => P(botY(hx), hx)), side.slice().reverse().map((x) => P(x, -half(x)))), { layer: 'cut', closed: true });
     const E = root.SE;
-    if (E && E.has(m, f)) E.onFlat(d, m, f, fd.sheetAt, (x, hx) => P(x, hx));
-    d.line(0, -4, 0, f.len + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
+    if (E && E.has(m, f)) E.onFlat(d, m, f, fd.sheetAt, (x, hx) => P(x - up(x, hx), hx));
+    d.line(0, high - 4, 0, f.len + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
     d.poly(ys.map((x) => P(x, -half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
     d.poly(ys.map((x) => P(x, half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
     for (let k = 10; k < f.len; k += 10) d.line(-1.5, k, 1.5, k, { layer: 'mark' });
     const wTop = 2 * half(f.x0);
-    d.text(-wTop / 2, -17, `${f.name}: flat sheet, full size`, { size: 4, bold: true });
-    d.text(-wTop / 2, -11, `Measured on the metal mid-line (${f.t} mm sheet). Seam at the back (both long edges).`, { size: 2.5 });
-    d.text(-wTop / 2, -7, 'Add your own solder or overlap allowance. Centre line = front; dashed lines = scabbard edges.', { size: 2.5 });
+    d.text(-wTop / 2, high - 17, `${f.name}: flat sheet, full size`, { size: 4, bold: true });
+    d.text(-wTop / 2, high - 11, `Measured on the metal mid-line (${f.t} mm sheet). Seam at the back (both long edges).`, { size: 2.5 });
+    d.text(-wTop / 2, high - 7, 'Add your own solder or overlap allowance. Centre line = front; dashed lines = scabbard edges.', { size: 2.5 });
     // Beside the sheet when it is engraved, so the words don't cover the art.
     const worked = E && E.has(m, f);
-    if (worked) d.text(half(f.x0) + 4, 4, 'TOP (mouth side)', { size: 2.6 }); else d.text(2, 4, 'TOP (mouth side)', { size: 2.6 });
+    if (worked) d.text(half(f.x0) + 4, 4, 'TOP (mouth side)', { size: 2.6 }); else d.text(2, low + 4, 'TOP (mouth side)', { size: 2.6 });
     if (fd.closesTip) d.text(worked ? half(f.x1) + 4 : 2, f.len - 3, `Closed end: form over the buck tip, inside radius about ${f1(fd.tipR)} mm`, { size: 2.4 });
-    if (f.topShaped || f.botShaped) d.text(-wTop / 2, -3, `${(G.EDGE_SHAPES[f.edge] || '')} ${f.topShaped && f.botShaped ? 'ends' : 'end'}, ${f1(f.depth)} mm deep: shortest on the scabbard-edge lines.`, { size: 2.5 });
+    if (f.depth > 0) d.text(-wTop / 2, high - 3, `${(G.EDGE_SHAPES[f.edge] || '')} ${f.topShaped && !f.mouthTop && f.botShaped ? 'ends' : 'end'}, ${f1(f.depth)} mm deep: shortest on the scabbard-edge lines.`, { size: 2.5 });
     return d;
   }
 
@@ -2620,9 +2948,12 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       xs.forEach((x) => { if (!last && Math.abs(x - b) < 1e-6) outline.push([x - a, -m.ho(x + m.z0)]); outline.push([x - a, -hOut(x)]); });
       const lower = [];
       xs.slice().reverse().forEach((x) => { lower.push([x - a, hOut(x)]); if (!last && Math.abs(x - b) < 1e-6) lower.push([x - a, m.ho(x + m.z0)]); });
-      const hm = m.ho(a + m.z0);
-      d.poly(outline.concat(lower), { layer: 'cut', closed: true });
-      const cav = sampleXs(m, a, Math.min(top, m.cavLen), 2);
+      const hm = m.ho(a + m.z0), cut = mouthCutOf(m, a, false);
+      if (cut) { // the mouth, cut to the cross
+        const past = ([x, y]) => x > cut(y) + 1e-6;
+        d.poly(edgeRowOf(cut, hm, -hm).concat(outline.filter(past), lower.filter(past)), { layer: 'cut', closed: true });
+      } else d.poly(outline.concat(lower), { layer: 'cut', closed: true });
+      const cav = sampleXs(m, a, Math.min(top, m.cavLen), 2).filter((x) => !cut || x > cut(m.hc(m.z0)));
       if (cav.length > 1) {
         d.poly(cav.map((x) => [x - a, -m.hc(x + m.z0)]), { layer: 'fit', dash: [2, 1.5] });
         d.poly(cav.map((x) => [x - a, m.hc(x + m.z0)]), { layer: 'fit', dash: [2, 1.5] });
@@ -2632,7 +2963,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         if (q) [-1, 1].forEach((s) => { const c = s * q.at, r = rod.hole / 2, e = at + dir * rod.depth; d.poly([[at, c - r], [e, c - r], [e, c + r], [at, c + r]], { layer: 'mark', dash: [1, 1] }); });
       });
       if (j > 0 && jl) { d.line(jl, -mid(a + jl) - 1, jl, mid(a + jl) + 1, { layer: 'mark', dash: [1, 1] }); d.text(1, -hm - 2, `socket ${jl} mm`, { size: 2.6 }); }
-      d.text(4, 1, `Piece ${j + 1} of ${n}${j === 0 ? ' (mouth)' : last ? ' (tip)' : ''}: prints ${f1(top - a)} mm tall, mouth end down`, { size: 3.4, bold: true });
+      d.text(4 + (cut ? m.mouth.deep : 0), 1, `Piece ${j + 1} of ${n}${j === 0 ? ' (mouth)' : last ? ' (tip)' : ''}: prints ${f1(top - a)} mm tall, ${cut && segs.flip ? 'mouth end up' : 'mouth end down'}`, { size: 3.4, bold: true });
       riserMarks(m, d, a, b, { across: true, label: true, dx: a });
       d.items.forEach((it) => { if (!it._placed) { it._placed = true; if (it.type === 'poly') it.pts = it.pts.map(([px, py]) => [px, py + y]); else it.y += y; } });
       y += 2 * hm + 16;
@@ -2654,7 +2985,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return lines;
   }
 
-  const D = { sampleXs, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, frontFrac, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
+  const D = { sampleXs, thinLine, edgeRowOf, crossOutline, lipHoles, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, frontFrac, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -3475,6 +3806,21 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   /* ---------- panels ---------- */
   // Is a point x along, at v round the scabbard, between a fitting's two ends (pad mm in from them)?
   const within = (m, f, x, v, pad = 0) => x >= m.fitEdge(f, 'top', v) + pad && x <= m.fitEdge(f, 'bottom', v) - pad;
+  // Is a point on a face below the mouth, or up on a leather lip?
+  function belowMouth(m, x, y, face) {
+    if (!m.topShaped && !m.lipOn) return x >= 0;
+    if (x >= (m.mouthEnd ? m.mouthEnd.x1 : 0)) return true;
+    const mp = mapper(m), f = mp.F(x, Math.min(1, Math.abs(y) / mp.halfW(x))), v = face === 'back' ? 2 - f : f;
+    return x >= m.leatherTop(v) || (m.pieces || []).some((q) => q.mouthTop && within(m, q, x, v));
+  }
+  /* The leather's outline seen from the front or the back, its mouth cut to the cross and its lip included. */
+  function faceOutline(m, face, X) {
+    const mp = mapper(m), xs = X || Array.from({ length: Math.ceil(m.coreLen) + 1 }, (_, i) => Math.min(i, m.coreLen));
+    if (!m.topShaped) return xs.map((x) => [x, -mp.trueHalf(x)]).concat(xs.slice().reverse().map((x) => [x, mp.trueHalf(x)]));
+    const top = (y) => { const v = mp.F(0, Math.min(1, Math.abs(y) / mp.halfW(0))); return m.leatherTop(face === 'back' ? 2 - v : v); };
+    const h = mp.trueHalf(0), side = xs.filter((x) => x > top(h) + 1e-6);
+    return D.edgeRowOf(top, h, -h).concat(side.map((x) => [x, -mp.trueHalf(x)]), side.slice().reverse().map((x) => [x, mp.trueHalf(x)]));
+  }
   // Zones that can't be tooled on the main piece: fittings, leather pieces and risers.
   const blocked = (m) => (m.allFittings || m.fittings).map((f) => ({ x0: f.x0, x1: f.x1 })).concat((m.risers || []).map((r) => ({ x0: r.x0, x1: r.x1 })));
   function freeSpans(m) {
@@ -3491,7 +3837,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // The fitting or leather piece at each end of a span, if any (a shaped one sets the panel's end there).
     const fits = m.allFittings || m.fittings;
     return spans.map(([a, b]) => Object.assign([a, b], {
-      before: fits.find((f) => Math.abs(f.x1 - a) < 1e-6) || null,
+      before: fits.find((f) => Math.abs(f.x1 - a) < 1e-6) || (a < 1e-6 && m.mouthEnd) || null,
       after: fits.find((f) => Math.abs(f.x0 - b) < 1e-6) || null,
     }));
   }
@@ -4409,7 +4755,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         const target = () => (runPiece ? (pieceArt.get(runPiece.i) || pieceArt.set(runPiece.i, []).get(runPiece.i)) : lines);
         const flush = () => { if (run.length > 1) target().push({ closed: false, pts: run, scab, raised }); run = []; };
         pts.forEach(([x, y]) => {
-          const inside = x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002;
+          const inside = x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002 && belowMouth(m, x, y, face);
           if (!inside) { report.off.add(el.name); split = true; flush(); prevSign = 0; return; }
           const sg = y < 0 ? -1 : 1;
           if (face === 'back' && prevSign && sg !== prevSign) { split = true; flush(); }
@@ -4733,7 +5079,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   ];
   /* A loop from end ea to end eb (x at v), across -w(x)..w(x); v(x, y) gives the place round the scabbard. */
   function spanLoop(S, ea, eb, w, v) {
-    const across = (x, fn) => { const h = w(x); return Array.from({ length: 121 }, (_, i) => -h + (2 * h * i) / 120).map((y) => [fn(v(x, y)), y]); };
+    const across = (x, fn) => { const h = w(x), n = S.before && S.before.mouthFit ? 720 : 120; return Array.from({ length: n + 1 }, (_, i) => -h + (2 * h * i) / n).map((y) => [fn(v(x, y)), y]); };
     const a = across(S[0], ea), b = across(S[1], eb), aT = a[a.length - 1], bT = b[b.length - 1];
     const side = (x0, x1, sg) => { const out = []; for (let x = Math.ceil((x0 + 1e-6) / 2) * 2; x < x1 - 1e-6; x += 2) out.push([x, sg * w(x)]); return out; };
     return a.concat(side(aT[0], bT[0], 1), b.slice().reverse(), side(a[0][0], b[0][0], -1).reverse());
@@ -4920,7 +5266,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         let run = null;
         const flush = () => { if (run && run.pts.length > 1) lines.push(run); run = null; };
         pts.forEach(([x, y]) => {
-          if (!(x >= 0 && x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002)) { flush(); return; }
+          if (!(x <= mp.len && Math.abs(y) <= mp.trueHalf(x) * 1.002 && belowMouth(m, x, y, face))) { flush(); return; }
           const pp = mp.toPattern(x, y, face), q = mp.quarter(x), v = Math.abs(pp[1]) / q;
           if (fitAt(x, v)) { flush(); return; }
           const pc = pieceAt(x, v) || null, sheet = pc ? `piece${pc.i}` : 'main';
@@ -5161,7 +5507,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const fillCol = o.fill || '#ecdfc6';
     const VL = o.print ? 'mark' : 'view';
 
-    d.poly(sym(X, mp.trueHalf), { layer: VL, closed: true, fill: fillCol, stroke: '#5a4a33', w: 1.3 });
+    d.poly(m.topShaped ? faceOutline(m, face, X) : sym(X, mp.trueHalf), { layer: VL, closed: true, fill: fillCol, stroke: '#5a4a33', w: 1.3 });
     d.line(-8, 0, L + 8, 0, { layer: 'guide', dash: [8, 2, 1, 2] });
 
     if (face === 'back') {
@@ -5169,11 +5515,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const le = m.p.leather, off = num(le.stitchOffset, 3);
       const rowPy = (x) => (m.seamSide > 0 ? 2 * mp.quarter(x) + off : 2 * mp.quarter(x) - off);
       const s1 = Math.min(L, c0);
-      const sx = X.filter((x) => x <= s1 && x >= num(le.stitchStart, 5));
+      const s0 = m.topShaped ? Math.max(0, m.leatherTop(2)) : 0, sx = X.filter((x) => x <= s1 && x >= s0 + num(le.stitchStart, 5));
       if (m.seamSide <= 0) {
         [-1, 1].forEach((sg) => d.poly(sx.map((x) => [x, mp.toFront(x, sg * rowPy(x)).y]), { layer: o.print ? 'stitch' : 'view', stroke: '#3c7d3c', dash: [0.8, 1.6], w: 1.2 }));
       }
-      d.line(0, 0, s1, 0, { layer: o.print ? 'stitch' : 'view', stroke: '#3c7d3c', w: 1.2 });
+      d.line(s0, 0, s1, 0, { layer: o.print ? 'stitch' : 'view', stroke: '#3c7d3c', w: 1.2 });
     }
 
     // Fittings: brass, no tooling under them.
@@ -5182,7 +5528,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const outline = (f, extra) => {
       const fx = X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L));
       const hm = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra;
-      return fx.length < 2 ? null : D.fittingOutline(m, f, fx, hm, (x, u) => mp.F(x, u));
+      return fx.length < 2 ? null : D.fittingOutline(m, f, fx, hm, (x, u) => mp.F(x, u), face === 'back');
     };
     m.fittings.forEach((f) => {
       const ol = outline(f, m.addOf(f) + f.t);
@@ -5278,7 +5624,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
 
     const title = face === 'front' ? 'FRONT' : 'BACK (turned over; seam down the middle)';
     d.text(0, -mp.trueHalf(0) - ts * 2.2, title, { size: ts, bold: true, layer: VL, fill: '#3a3a3a' });
-    d.text(-ts * 0.6, ts * 0.35, 'Mouth', { size: ts * 0.75, anchor: 'end', layer: VL, fill: '#6b6b6b' });
+    d.text(-ts * 0.6 - (m.lipOn ? m.summary.mouth.lip.h : 0), ts * 0.35, 'Mouth', { size: ts * 0.75, anchor: 'end', layer: VL, fill: '#6b6b6b' });
     return d;
   }
 
@@ -5662,7 +6008,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   const A = {
     LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, raisedLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, borderFill, lattice, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
-    densify, offsetLine, patternArt, paperSections, paperWrap, warnings, frontDrawing, warpImages, pictureShape, pictureEdge, learnShapes, knowShape: (src, s) => shapeReg.set(src, s), importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
+    densify, offsetLine, patternArt, faceOutline, paperSections, paperWrap, warnings, frontDrawing, warpImages, pictureShape, pictureEdge, learnShapes, knowShape: (src, s) => shapeReg.set(src, s), importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.SA = A;
@@ -6544,7 +6890,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     k.fits.slice().sort((a, b) => a.x0 - b.x0).forEach((f) => {
       const top = f.x0 > 0.01, bot = f.x1 < m.coreLen - 0.5;
       const full = top && bot ? `${mm(Math.max(0, f.x0 - k.taper))} and ${mm(f.x1 + k.taper)}` : mm(top ? Math.max(0, f.x0 - k.taper) : f.x1 + k.taper);
-      const shaped = f.topShaped || f.botShaped;
+      const shaped = (f.topShaped && !f.mouthTop) || f.botShaped;
       add('metal', f.name, `Leave ${mm(k.t)} under the metal, ${r1(f.x0)} to ${mm(f.x1)} from the mouth${bot ? '' : ' and on over the tip'}, full ${mm(tl)} again at ${full}. ${shaped ? 'Follow the shaped end. ' : ''}The metal then ${stands(m, f)}.`, { f, t: k.t });
     });
     if (k.fold && foldLen(m) > 0 && k.edgeT < tl - 0.01) add('fold', 'Fold-over at the mouth', `Thin it from the mouth line down to ${mm(k.edgeT)} over ${mm(Math.min(k.taper, foldLen(m)))}, and leave it ${mm(k.edgeT)} to its edge.`, { t: k.edgeT });
@@ -6563,7 +6909,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
    * Everything is worked out at scabbard positions, then moved by m.u to where it falls on the flat leather. */
   function frame(m) {
     const q = (x) => m.fitW(m.clampZ(x + m.z0)) / 4, exact = (x) => 2 * q(x) + m.seamSide;
-    return { q, exact, cut: (x) => exact(x) + m.trim, a: -foldLen(m), b: m.coreLen + num(m.p.leather.tipExtra) };
+    return { q, exact, cut: (x) => exact(x) + m.trim, a: m.topShaped ? -m.head : -foldLen(m), b: m.coreLen + num(m.p.leather.tipExtra) };
   }
   // One end of a piece of metal or leather across the pattern, `off` mm along from it: points from one long edge to the other.
   function across(m, f, end, off, q, H) {
@@ -6576,6 +6922,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     }
     return out;
   }
+  // The mouth itself, or where the leather above it is cut, across the pattern.
+  const mouthRow = (m, fn, q, H) => (m.topShaped ? D.edgeRowOf((y) => fn(Math.min(2, Math.abs(y) / q(0))), -H(0), H(0)) : null);
   const straight = (x, H) => [[x, -H(x)], [x, H(x)]];
   function between(p, q, H) {
     const side = (a, b, s) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / 2)), out = []; for (let i = 1; i < n; i++) { const x = a + ((b - a) * i) / n; out.push([x, s * H(x)]); } return out; };
@@ -6588,13 +6936,14 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     plan(m).forEach((z) => {
       if (z.kind === 'metal') {
         const f = z.f, top = f.x0 > 0.01, bot = f.x1 < m.coreLen - 0.5;
-        const p = top ? across(m, f, 'top', 0, F.q, H) : straight(F.a, H), q = bot ? across(m, f, 'bottom', 0, F.q, H) : straight(F.b, H), tapers = [];
+        const p = top ? across(m, f, 'top', 0, F.q, H) : mouthRow(m, m.leatherCut, F.q, H) || straight(F.a, H), q = bot ? across(m, f, 'bottom', 0, F.q, H) : straight(F.b, H), tapers = [];
         if (top) { const e = across(m, f, 'top', -k.taper, F.q, H); tapers.push({ edge: p, full: e, loop: between(e, p, H) }); }
         if (bot) { const e = across(m, f, 'bottom', k.taper, F.q, H); tapers.push({ edge: q, full: e, loop: between(q, e, H) }); }
         out.push({ no: z.no, t: z.t, at: [(Math.max(f.x0, 0) + Math.min(f.x1, m.coreLen)) / 2, -F.q((f.x0 + f.x1) / 2)], thin: between(p, q, H), tapers });
       } else if (z.kind === 'fold') {
-        const tp = Math.min(k.taper, foldLen(m)), e = straight(-tp, H), full = straight(0, H);
-        out.push({ no: z.no, t: z.t, room: -tp - F.a, at: [-tp > F.a + 0.01 ? (F.a - tp) / 2 : F.a / 2, F.q(0)], thin: -tp > F.a + 0.01 ? between(straight(F.a, H), e, H) : null, tapers: [{ edge: e, full, loop: between(e, full, H) }] });
+        const tp = Math.min(k.taper, foldLen(m)), fold = foldLen(m), row = (off) => mouthRow(m, (v) => m.leatherTop(v) - Math.min(off, m.leatherTop(v) - m.leatherCut(v)), F.q, H);
+        const e = row(tp) || straight(-tp, H), full = row(0) || straight(0, H), at0 = m.topShaped ? m.leatherTop(1) : 0; // a lip has no fold-over
+        out.push({ no: z.no, t: z.t, room: fold - tp, at: [at0 - (tp < fold - 0.01 ? (fold + tp) / 2 : fold / 2), F.q(0)], thin: tp < fold - 0.01 ? between(row(fold) || straight(-fold, H), e, H) : null, tapers: [{ edge: e, full, loop: between(e, full, H) }] });
       } else if (z.kind === 'seam') {
         const xs = D.sampleXs(m, 0, m.coreLen, 4), run = (s, off) => xs.map((x) => [x, s * (F.exact(x) - off)]);
         out.push({ no: z.no, t: z.t, at: [m.coreLen / 2, F.exact(m.coreLen / 2) - k.edgeW - 9], thin: null, tapers: [-1, 1].map((s) => { const edge = run(s, 0), full = run(s, k.edgeW); return { edge, full, loop: edge.concat(full.slice().reverse()) }; }) });
@@ -6650,8 +6999,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const main = zones(m);
     if (main.length) {
       outline(d, D.leatherPattern(m));
-      d.line(m.u(0), -F.exact(0), m.u(0), F.exact(0), { layer: 'mark', dash: [1.5, 1.5] });
-      d.text(m.u(0) + 1.5, -F.exact(0) + 5 + (k.seam ? k.edgeW : 0), 'MOUTH', { size: 3 });
+      const row = mouthRow(m, m.leatherTop, F.q, F.exact), tx = m.topShaped ? Math.max(0, m.leatherTop(2)) : 0;
+      if (row) d.poly(U(row), { layer: 'mark', dash: [1.5, 1.5] }); else d.line(m.u(0), -F.exact(0), m.u(0), F.exact(0), { layer: 'mark', dash: [1.5, 1.5] });
+      d.text(m.u(tx) + 1.5, -F.exact(0) + 5 + (k.seam ? k.edgeW : 0), 'MOUTH', { size: 3 });
       main.forEach((z) => draw(d, z, U));
     } else y = top;
     // The leather pieces and riser strips that are skived, in a row underneath.
@@ -7526,6 +7876,7 @@ ${groups}
   const G = root.SG || (typeof require !== 'undefined' ? require('./geometry.js') : null);
   const D = root.SD || (typeof require !== 'undefined' ? require('./drawing.js') : null);
   const X = root.SX || (typeof require !== 'undefined' ? require('./export.js') : null);
+  const C = root.SC || (typeof require !== 'undefined' ? require('./cross.js') : null);
   const { num, clamp } = G;
   const fromPhoto = (p) => [p.measure].concat((p.measure || {}).more || []).some((q) => q && q.stations && q.stations.length > 0);
   const f1 = (v) => (Number.isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : '-');
@@ -7869,6 +8220,20 @@ ${groups}
   }
 
   /* Hang diagram (screen only) above and the strap and band patterns, full size, below. */
+  /* The scabbard's mouth end seen from the front, hw half wide: [x, y] from one side to the other. Null for a plain end. */
+  function mouthEdge(m, hw) {
+    if (!m.mouth.shaped && !m.lipOn) return null;
+    const add = Math.max(0, hw - m.ho(m.z0)), fr = G.arcFrac(m.n, 2 * hw, Math.min(2 * hw, m.to(m.z0) + 2 * add));
+    return D.edgeRowOf((y) => m.topEdge(fr(Math.min(1, Math.abs(y) / hw)), add, !!m.lipOn), -hw, hw);
+  }
+  /* The mouth in words, for the job sheet and the proof. Empty for a plain straight mouth. */
+  function mouthWords(m, plain) {
+    const s = m.summary.mouth, out = [], one = (v) => `${+v.toFixed(1)} mm`;
+    if (!s) return '';
+    if (m.mouth.shaped) out.push(`Cut to the shape of the cross, ${one(s.deep)} deep${m.mouth.cross.has && !m.mouth.cross.both ? ', on the front only' : ''}${plain ? '' : `, ${one(m.gap)} clear of it`}`);
+    if (s.lip) out.push(`${out.length ? 'a' : 'A'} ${C.LIPS[m.lip.shape].toLowerCase()} lip ${one(m.lip.h)} high over the cross, ${m.lip.both ? 'front and back' : 'on the front'}${plain ? '' : `, part of the ${s.lip.on === 'leather' ? 'main leather' : s.lip.on.toLowerCase()}`}`);
+    return out.join(', and ');
+  }
   function beltDrawing(m, b, o = {}) {
     const d = new D.Drawing();
     const P = beltPlan(m, b);
@@ -7885,23 +8250,25 @@ ${groups}
       d.rect(minX, -P.bW, maxX - minX, P.bW, { layer: 'view', fill: '#6b4a2e', stroke: '#4a3220' });
       d.text(minX + 6, -P.bW / 2 + 2, 'Belt', { size: ts, layer: 'view', fill: '#f3ead8' });
       // Hilt above the mouth, for context.
-      const gh = num(m.p.sword.guardHeight, 12), span = num(m.p.sword.guardSpan, 200), gap = num(m.p.fit.mouthGap, 2);
-      const c0 = -(gap + gh);
-      d.poly([at(c0, -span / 2), at(c0, span / 2), at(-gap, span / 2), at(-gap, -span / 2)], { closed: true, layer: 'view', fill: '#b9bec4', stroke: '#7d838a' });
+      const gh = num(m.p.sword.guardHeight, 12), span = num(m.p.sword.guardSpan, 200), gap = m.z0;
+      const c0 = -(gap + gh), bent = m.mouth.cross.curved || m.mouth.cross.has;
+      const outline = (top, hw) => { const e = mouthEdge(m, hw); return e ? top.filter(([a]) => a > e[0][0]).map(([a, w]) => at(a, w)).reverse().concat(e.slice().reverse().map(([x, y]) => at(x, y)), top.filter(([a]) => a > e[0][0]).map(([a, w]) => at(a, -w))) : null; };
+      if (bent) d.poly(D.crossOutline(m).map(([x, y]) => at(x, y)), { closed: true, layer: 'view', fill: '#b9bec4', stroke: '#7d838a' });
+      else d.poly([at(c0, -span / 2), at(c0, span / 2), at(-gap, span / 2), at(-gap, -span / 2)], { closed: true, layer: 'view', fill: '#b9bec4', stroke: '#7d838a' });
       d.poly([at(c0 - 200, -15), at(c0 - 200, 15), at(c0, 15), at(c0, -15)], { closed: true, layer: 'view', fill: '#d9d4c8', stroke: '#b5ad9c' });
       // Finished scabbard outline.
-      const L = m.coreLen, top = [], bot = [];
-      for (let a = 0; a <= L; a += 4) { const hw = outerHalf(m, a); top.push(at(a, hw)); bot.push(at(a, -hw)); }
-      d.poly(top.concat(bot.reverse()), { closed: true, layer: 'view', fill: '#b4845a', stroke: '#7a5536' });
+      const L = m.coreLen, top = [], bot = [], side = [];
+      for (let a = 0; a <= L; a += 4) { const hw = outerHalf(m, a); side.push([a, hw]); top.push(at(a, hw)); bot.push(at(a, -hw)); }
+      d.poly(outline(side, outerHalf(m, 0)) || top.concat(bot.reverse()), { closed: true, layer: 'view', fill: '#b4845a', stroke: '#7a5536' });
       m.fittings.forEach((f) => {
-        const s = [], r = [];
-        for (let a = f.x0; a <= Math.min(f.x1, L); a += 2) { const hw = outerHalf(m, a) + f.t; s.push(at(a, hw)); r.push(at(a, -hw)); }
-        if (s.length > 1) d.poly(s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#e0c374', stroke: '#a88a3a' });
+        const s = [], r = [], q = [];
+        for (let a = f.x0; a <= Math.min(f.x1, L); a += 2) { const hw = outerHalf(m, a) + f.t; q.push([a, hw]); s.push(at(a, hw)); r.push(at(a, -hw)); }
+        if (s.length > 1) d.poly((f.mouthTop && outline(q, q[0][1])) || s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#e0c374', stroke: '#a88a3a' });
       });
       (m.pieces || []).forEach((f) => {
-        const s = [], r = [];
-        for (let a = f.x0; a <= Math.min(f.x1, L); a += 2) { const hw = outerHalf(m, a) + f.t; s.push(at(a, hw)); r.push(at(a, -hw)); }
-        if (s.length > 1) d.poly(s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#6e3522', stroke: '#3b1d12' });
+        const s = [], r = [], q = [];
+        for (let a = f.x0; a <= Math.min(f.x1, L); a += 2) { const hw = outerHalf(m, a) + f.t; q.push([a, hw]); s.push(at(a, hw)); r.push(at(a, -hw)); }
+        if (s.length > 1) d.poly((f.mouthTop && outline(q, q[0][1])) || s.concat(r.reverse()), { closed: true, layer: 'view', fill: '#6e3522', stroke: '#3b1d12' });
       });
       // Belt over the front of the scabbard, laces through it.
       if (wrap) {
@@ -8145,15 +8512,20 @@ ${groups}
       const cy = y + hMax * sc + 2, x0 = M + 4;
       const top = [], bot = [];
       for (let a = 0; a <= L; a += 5) { const hw = outerHalf(m, a) * sc; top.push([x0 + a * sc, cy - hw]); bot.push([x0 + a * sc, cy + hw]); }
-      pg.stroke('#000000').lw(0.3).dash(null).path(top.concat(bot.reverse()), true);
+      const edge = mouthEdge(m, outerHalf(m, 0)), past = (q) => q[0] > x0 + edge[0][0] * sc;
+      pg.stroke('#000000').lw(0.3).dash(null).path(edge ? edge.map(([x, v]) => [x0 + x * sc, cy + v * sc]).concat(bot.filter(past), top.filter(past).reverse()) : top.concat(bot.reverse()), true);
       m.fittings.forEach((f) => {
         const hw = (outerHalf(m, f.x0) + f.t) * sc;
-        pg.fill('#e8d9a8').rect(x0 + f.x0 * sc, cy - hw, (Math.min(f.x1, L) - f.x0) * sc, 2 * hw, 'B');
+        const e = f.mouthTop && mouthEdge(m, hw / sc), xe = x0 + Math.min(f.x1, L) * sc;
+        if (e) pg.fill('#e8d9a8').fillLoops([e.map(([x, v]) => [x0 + x * sc, cy + v * sc]).concat([[xe, cy + hw], [xe, cy - hw]])]).path(e.map(([x, v]) => [x0 + x * sc, cy + v * sc]).concat([[xe, cy + hw], [xe, cy - hw]]), true);
+        else pg.fill('#e8d9a8').rect(x0 + f.x0 * sc, cy - hw, (Math.min(f.x1, L) - f.x0) * sc, 2 * hw, 'B');
         pg.fill('#000000').text(x0 + ((f.x0 + Math.min(f.x1, L)) / 2) * sc, cy + hMax * sc + 5, f.name, 2.6, { anchor: 'middle' });
       });
       (m.pieces || []).forEach((f) => {
         const hw = (outerHalf(m, f.x0) + f.t) * sc;
-        pg.fill('#9c6b4e').rect(x0 + f.x0 * sc, cy - hw, (Math.min(f.x1, L) - f.x0) * sc, 2 * hw, 'B');
+        const e = f.mouthTop && mouthEdge(m, hw / sc), xe = x0 + Math.min(f.x1, L) * sc;
+        if (e) pg.fill('#9c6b4e').fillLoops([e.map(([x, v]) => [x0 + x * sc, cy + v * sc]).concat([[xe, cy + hw], [xe, cy - hw]])]).path(e.map(([x, v]) => [x0 + x * sc, cy + v * sc]).concat([[xe, cy + hw], [xe, cy - hw]]), true);
+        else pg.fill('#9c6b4e').rect(x0 + f.x0 * sc, cy - hw, (Math.min(f.x1, L) - f.x0) * sc, 2 * hw, 'B');
         pg.fill('#000000').text(x0 + ((f.x0 + Math.min(f.x1, L)) / 2) * sc, cy + hMax * sc + 5, `${f.name} (leather)`, 2.6, { anchor: 'middle' });
       });
       (m.risers || []).forEach((r) => {
@@ -8179,6 +8551,7 @@ ${groups}
       ['Core', `${methodLabel}, ${f1(m.coreLen)} mm long`],
       ['Core at the mouth', `${f1(s.mouthCore[0])} x ${f1(s.mouthCore[1])} mm`],
       ['Finished at the mouth', `${f1(s.mouthFinished[0])} x ${f1(s.mouthFinished[1])} mm`],
+      ...(s.mouth ? [['Mouth', mouthWords(m)]] : []),
       ['Blade play', `${f2(num(p.fit.clearW))} mm each edge, ${f2(num(p.fit.clearT))} mm each face`],
       ['Leather piece', `${f1(s.rectNeed[0])} x ${f1(s.maxCut)} mm`],
       ['Leather', `${p.leather.name ? `${p.leather.name}, ` : ''}${f1(num(p.leather.t))} mm`],
@@ -8292,7 +8665,7 @@ ${groups}
     return { swords: add('library', o.library), results: add('log', o.log), stamps: add('stamps', o.stamps), styles: add('styles', o.styles), prefs: hadPrefs };
   }
 
-  const L = { JOINS, joinWords, today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
+  const L = { JOINS, joinWords, today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, beltDefaults, beltPlan, beltDrawing, mouthWords, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else root.SL = L;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8318,7 +8691,7 @@ ${groups}
   const hash = (o) => { const s = JSON.stringify(o); let c = 0x811c9dc5; for (let i = 0; i < s.length; i++) c = Math.imul(c ^ s.charCodeAt(i), 0x01000193) >>> 0; return c.toString(36) + s.length.toString(36); };
 
   /* ---------- what the customer sees, part by part ---------- */
-  const PARTS = { size: 'the size', leather: 'the leather colour', design: 'the design', words: 'the lettering', colours: 'the colours', fittings: 'the fittings', risers: 'the raised lines', belt: 'the suspension' };
+  const PARTS = { size: 'the size', leather: 'the leather colour', design: 'the design', words: 'the lettering', colours: 'the colours', fittings: 'the fittings', risers: 'the raised lines', belt: 'the suspension', mouth: 'the mouth' };
   const shownArt = (p) => p.design.art.filter((a) => !a.hidden && !(a.kind === 'image' && a.ref));
   const shownFit = (o) => (o.art || []).filter((a) => a && !a.hidden && a.kind !== 'image');
   function proofKey(m, p) {
@@ -8329,6 +8702,8 @@ ${groups}
     const paints = new Map((ds.paints || []).map((q) => [q.id, q]));
     const fills = (ds.fills || []).filter((f) => paints.has(f.paint) && (f.el === undefined || art.some((a) => a.id === f.el)))
       .map((f) => { const q = paints.get(f.paint); return [without(f, 'paint'), q.color, q.kind]; });
+    // The mouth counts only once it is something other than a plain straight end.
+    const mouth = s.mouth ? { mouth: hash([m.lipOn ? [m.lip, s.mouth.lip.on] : 0, m.mouth.shaped ? [0, 5, 10, 15, 20, 25, 30].flatMap((y) => [m.mouth.face(y, false), m.mouth.face(y, true)]).map((v) => Math.round(v)) : 0]) } : {};
     return {
       size: [m.coreLen, s.mouthFinished[0], s.mouthFinished[1]].map((v) => Math.round(v * 10) / 10),
       leather: hash(ds.color),
@@ -8344,6 +8719,7 @@ ${groups}
       })),
       risers: hash((p.risers || {}).items || []),
       belt: hash(p.belt.on ? Object.assign(without(p.belt, 'lacePitch', 'tie', 'slitGap', 'art', 'border', 'join'), p.belt.style !== 'wrap' && p.belt.join && p.belt.join !== 'front' ? { join: p.belt.join } : {}, shownFit(p.belt).length ? { art: shownFit(p.belt).map((a) => without(a, 'name', 'src')) } : {}, p.belt.border && p.belt.border.on ? { border: p.belt.border } : {}) : 0),
+      ...mouth,
     };
   }
   // The parts that differ. A finished size within 2 mm in length and 1 mm across is the same scabbard to a customer.
@@ -8382,6 +8758,7 @@ ${groups}
     const faceOf = (a) => (a.face === 'back' ? 'back' : 'front');
     out.push(['Sword', p.sword.name || '-']);
     out.push(['Scabbard', `${Math.round(m.coreLen)} mm from mouth to tip, ${mm(s.mouthFinished[0])} wide and ${mm(s.mouthFinished[1])} thick at the mouth`]);
+    if (s.mouth) out.push(['Mouth', L.mouthWords(m, true)]);
     out.push(['Leather', (A.LEATHER[ds.color] || A.LEATHER.tan).label]);
     m.fittings.forEach((f) => out.push([f.name, `Metal, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}${root.SE && root.SE.has(m, f) ? `, with ${root.SE.describe(m, f, true).join('; ')}` : ''}`]));
     (m.pieces || []).forEach((f) => out.push([f.name, `Leather, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
@@ -8791,7 +9168,7 @@ ${groups}
    * thickness takes the reading above it, which only ever leaves more room. */
   function typedSword(e) {
     const problems = [], len = num(e.bladeLength);
-    if (!(len > 0)) return { problems: ['Enter the blade length, from the underside of the cross to the point.'] };
+    if (!(len > 0)) return { problems: ['Enter the blade length, from where the cross meets the blade\'s edges to the point.'] };
     if (len < 100) return { problems: [`A ${f1(len)} mm blade is shorter than a finger. Enter the length in millimetres (1 inch is 25.4 mm).`] };
     const st = [];
     (e.rows || []).slice().sort((a, b) => num(a.z) - num(b.z)).forEach((r) => {
@@ -8858,9 +9235,11 @@ ${groups}
     p.name = String(a.name || '').trim() || (a.sword && a.sword.name ? `${a.sword.name} scabbard` : 'New scabbard');
     p.job.customer = String(a.customer || '').trim();
     if (a.measure) p.measure = Object.assign(p.measure, clone(a.measure));
+    if (a.cross) p.sword.cross = Object.assign(p.sword.cross, clone(a.cross));
     house = house || styleFrom(G.defaultProject());
     const { k } = applyStyle(p, a.style || house);
     if (a.style && k !== 1) notes.push(`${a.style.name} was saved on a ${f1(a.style.coreLen)} mm scabbard. Bands, risers, dividers and straps are placed in proportion on this one.`);
+    if (a.lip) { p.fit.lip.on = a.lip !== 'none'; if (p.fit.lip.on) p.fit.lip.faces = a.lip === 'both' ? 'both' : 'front'; }
     if (G.METHODS[a.method]) p.core.method = a.method;
     if (G.SHAPES[a.shape]) p.core.shape = a.shape;
     if (num(a.t) > 0) p.leather.t = +a.t;
@@ -8874,6 +9253,8 @@ ${groups}
     }
     const len = num(p.sword.bladeLength), m = G.compute(p);
     if (FIT_SETS[a.fit] || !a.style) p.fittings.items = fittingItems(a.fit || 'bands', len, m.coreLen, p.leather.t);
+    // A throat has to reach well past the notch cut for the cross.
+    if (m.mouth.shaped) p.fittings.items.forEach((it) => { if (it.type === 'throat') it.length = Math.max(num(it.length), Math.ceil(m.mouth.deep + 30)); });
     // Two bands on a dagger sit too close together to hold it steady, so a short blade starts with one strap.
     const belt = a.belt || (!a.style && len < SHORT ? 'one' : '');
     if (belt === 'none') p.belt.on = false;
@@ -9664,7 +10045,7 @@ ${groups}
   // holes: round blind holes in the end faces, { bottom, top }, each a list of { x, r, depth } centred on the width axis.
   function sweep(rings, tris = [], offset = [0, 0, 0], holes = {}) {
     const [ox, oy, oz] = offset;
-    const P = (pt, z) => [pt[0] + ox, pt[1] + oy, z + oz];
+    const P = (pt, z) => [pt[0] + ox, pt[1] + oy, (pt.length > 2 ? pt[2] : z) + oz]; // a point may carry its own height
     const center = (z) => [ox, oy, z + oz];
     const add = (a, b, c) => {
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
@@ -9678,21 +10059,26 @@ ${groups}
       const lp = ring[which];
       return lp ? lp.map((pt) => P(pt, ring.z)) : null;
     };
-    const N = rings[0].outer.length;
+    /* Between a loop with extra rays and one without: whichever side's next point comes first round the loop is joined next.
+     * face(a, b, c) takes the corners in the order the outside needs them. */
+    const zip = (A, B, za, zb, face) => {
+      const turn = (l) => { const t = l.map(([x, y]) => { const a = Math.atan2(y, x); return a < -1e-7 ? a + 2 * Math.PI : a; }); return t.concat(t[0] + 2 * Math.PI); };
+      const ta = turn(A), tb = turn(B), a = A.map((q) => P(q, za)), b = B.map((q) => P(q, zb)), n = A.length, m = B.length;
+      for (let i = 0, j = 0; i < n || j < m;) {
+        if (j >= m || (i < n && ta[i + 1] <= tb[j + 1])) { face(a[i], a[(i + 1) % n], b[j % m]); i++; } else { face(a[i % n], b[(j + 1) % m], b[j]); j++; }
+      }
+    };
     for (let k = 0; k < rings.length - 1; k++) {
       const A = rings[k], B = rings[k + 1];
-      const ao = loopPts(A, 'outer'), bo = loopPts(B, 'outer');
-      for (let i = 0; i < N; i++) {
-        const j = (i + 1) % N;
-        add(ao[i], ao[j], bo[j]); add(ao[i], bo[j], bo[i]);
-      }
-      const ai = loopPts(A, 'inner'), bi = loopPts(B, 'inner');
-      if (ai || bi) {
-        const aI = ai || Array(N).fill(center(A.z)), bI = bi || Array(N).fill(center(B.z));
-        for (let i = 0; i < N; i++) {
-          const j = (i + 1) % N;
-          add(aI[i], bI[j], aI[j]); add(aI[i], bI[i], bI[j]);
-        }
+      const wall = (la, lb, face) => {
+        if (la.length !== lb.length) { zip(la, lb, A.z, B.z, face); return; }
+        const a = la.map((pt) => P(pt, A.z)), b = lb.map((pt) => P(pt, B.z));
+        for (let i = 0; i < a.length; i++) { const j = (i + 1) % a.length; face(a[i], a[j], b[j]); face(a[i], b[j], b[i]); }
+      };
+      wall(A.outer, B.outer, add);
+      if (A.inner || B.inner) {
+        const none = (l) => l.map(() => [0, 0]);
+        wall(A.inner || none(B.inner), B.inner || none(A.inner), (p, q, r) => add(p, r, q));
       }
     }
     /* A blind hole in an end face. The strips of the face it crosses are taken out as one patch and filled in round the hole;
@@ -9719,6 +10105,8 @@ ${groups}
     const cap = (ring, up, bores = []) => {
       const o = loopPts(ring, 'outer');
       const N = o.length;
+      // An end that isn't flat comes with its own triangles, anticlockwise seen from the far end.
+      if (ring.face) { ring.face.forEach((t) => { const [a, b, c] = t.map((pt) => P(pt, ring.z)); if (up) add(a, b, c); else add(a, c, b); }); return; }
       const inr = loopPts(ring, 'inner') || Array(N).fill(center(ring.z));
       const done = new Set();
       bores.forEach((b) => bore(ring, up, b, done));
@@ -9801,6 +10189,80 @@ ${groups}
     return m._chanKeys.map((i) => chan[i]);
   }
 
+  /* ---------- a mouth shaped to the cross ----------
+   * The first stretch of the core, where every line along it starts from its own height on the cut. The lines run at set
+   * distances across the face, the same ones on the outside and on the channel, so the end of the wall between them is level
+   * from outside to inside and keeps to the cut exactly, however steep it is. Below the cut the plain sections take over. */
+  // How high a convex outline is at y across.
+  const highAt = (poly, y) => { let v = 0; poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length]; if ((a[0] - y) * (b[0] - y) <= 0 && a[0] !== b[0]) v = Math.max(v, Math.abs(a[1] + ((b[1] - a[1]) * (y - a[0])) / (b[0] - a[0]))); }); return v; };
+  function mouthStretch(m, D) {
+    const grid = [], thin = (root.SD || require('./drawing.js')).thinLine;
+    for (let x = 0, n = Math.max(2, Math.ceil(D)); grid.length <= n; x = (D * grid.length) / n) grid.push(x);
+    const skin = grid.map((x) => outerLoop(m.n, 2 * m.ho(x + m.z0), m.to(x + m.z0))), chan = grid.map((x) => channelAt(m, x));
+    const side = (polys) => {
+      const wide = polys.map((q) => Math.max(...q.map((a) => a[0]))), at = (x) => { const f = Math.min(grid.length - 1.000001, (x / D) * (grid.length - 1)), k = Math.floor(f); return [k, f - k]; };
+      return { wide, w: (x) => { const [k, f] = at(x); return wide[k] + f * (wide[k + 1] - wide[k]); }, h: (x, y, share) => { const [k, f] = at(x), g = (i) => highAt(polys[i], share === null ? y : share * wide[i]); return g(k) + f * (g(k + 1) - g(k)); } };
+    };
+    const O = side(skin), I = side(chan), most = D - 0.5, C = (y, rear) => Math.min(most, m.mouth.face(y, rear)), both = (y) => Math.max(C(y, false), C(y, true));
+    const edge = (S) => { let x = 0; for (let k = 0; k < 12; k++) x = both(S.w(x)); return S.w(x); }; // where the cut meets the side
+    const yI = edge(I), yO = edge(O);
+    // The places across: wherever the cut or an outline bends, and no more than 1.5 mm apart on the cut.
+    const want = [0, yI];
+    [false, true].forEach((rear) => {
+      let last = 0;
+      thin(Array.from({ length: Math.ceil(yO / 0.1) + 1 }, (_, i) => { const y = Math.min(yO, i * 0.1); return [C(y, rear), y]; }), 0.03).forEach(([c, y]) => { for (let q = last + 1.5; q < y - 0.5 && c + C(last, rear) > 0.02; q += 1.5) want.push(q); want.push(y); last = y; });
+    });
+    skin[0].forEach(([y]) => want.push(y)); keyPoints(chan[0]).forEach(([y]) => want.push(y));
+    const Y = Array.from(new Set(want)).filter((y) => y >= 0 && y < yO - 0.02).sort((a, b) => a - b).filter((y, i, all) => y === yI || (Math.abs(y - yI) > 0.03 && (!i || y - all[i - 1] > 0.02))), nI = Y.indexOf(yI) + 1;
+    // A line along the core: y across, on the rear or the front; straight along it, or keeping its share of the width near the edge.
+    const line = (S, y, end, sx, rear, x0) => {
+      const share = y > end - 1.2 ? Math.min(1, y / S.w(x0)) : null;
+      return { x0, at: (x) => { const q = share === null ? y : share * S.w(x), h = S.h(x, y, share); return [sx * q, rear ? h : -h, x]; } };
+    };
+    const tip = (S, sx, x0) => ({ x0, at: (x) => [sx * S.w(x), 0, x] });
+    const cutAt = (y, rear) => (y >= yI ? both(y) : C(y, rear));
+    const loop = (S, ys, end) => {
+      const out = [], put = (key, l) => { l.key = key; out.push(l); }, row = (sx, rear, list) => list.forEach((y) => put(`${sx * y || 0},${rear}`, line(S, y, end, sx, rear, cutAt(y, rear))));
+      const up = ys, down = ys.slice().reverse(), x0 = both(end);
+      put('R', tip(S, 1, x0)); row(1, true, down); row(-1, true, up.slice(1)); put('L', tip(S, -1, x0)); row(-1, false, down); row(1, false, up.slice(1));
+      return out;
+    };
+    const lo = loop(O, Y, yO), li = loop(I, Y.slice(0, nI), yI), K = Math.max(3, Math.ceil(D / 2.5)), rings = [];
+    for (let k = 0; k <= K; k++) { const f = (ls) => ls.map((l) => l.at(l.x0 + ((D - l.x0) * k) / K)); rings.push({ z: 0, outer: f(lo), inner: f(li) }); }
+    // The end of the wall, in strips between those places.
+    const pick = (ls, pts) => { const t = {}; ls.forEach((l, i) => { t[l.key] = pts[i]; }); return (sx, y, rear) => t[y === undefined ? (sx > 0 ? 'R' : 'L') : `${sx * y || 0},${rear}`]; };
+    const o = pick(lo, rings[0].outer), q = pick(li, rings[0].inner), face = [];
+    const poly = (pts) => { // a fan, turned anticlockwise
+      const a = pts.reduce((v, p, i) => { const b = pts[(i + 1) % pts.length]; return v + p[0] * b[1] - b[0] * p[1]; }, 0), l = a < 0 ? [pts[0]].concat(pts.slice(1).reverse()) : pts;
+      for (let i = 1; i < l.length - 1; i++) face.push([l[0], l[i], l[i + 1]]);
+    };
+    [1, -1].forEach((sx) => {
+      for (let i = 0; i < nI - 1; i++) [true, false].forEach((r) => poly([o(sx, Y[i], r), o(sx, Y[i + 1], r), q(sx, Y[i + 1], r), q(sx, Y[i], r)]));
+      const next = nI < Y.length ? [o(sx, Y[nI], true), o(sx, Y[nI], false)] : [o(sx)];
+      poly(next.slice(0, 1).concat([o(sx, yI, true), q(sx, yI, true), q(sx), q(sx, yI, false), o(sx, yI, false)], next.slice(1)));
+      for (let i = nI; i < Y.length - 1; i++) poly([o(sx, Y[i], true), o(sx, Y[i + 1], true), o(sx, Y[i + 1], false), o(sx, Y[i], false)]);
+      if (nI < Y.length) poly([o(sx, Y[Y.length - 1], true), o(sx), o(sx, Y[Y.length - 1], false)]);
+    });
+    rings[0].face = face;
+    return rings;
+  }
+  // Rings for the core from the mouth to x1; xs are the places below the cut that need one.
+  function fromMouth(m, x1, xs) {
+    const plain = (x) => Object.assign({ z: x }, coreLoops(m, x));
+    if (!m.mouth.shaped) return xs.map(plain);
+    const D = Math.min(m.mouth.deep + 6, x1 - 1);
+    return mouthStretch(m, D).concat(xs.filter((x) => x > D + 0.2).map(plain));
+  }
+  // How much of the mouth would stand on the printer. Curved to the cross, it has too little to stand on.
+  function standsOnMouth(m) {
+    if (!m.mouth.shaped) return true;
+    const half = m.ho(m.z0); let flat = 0;
+    for (let i = 0; i < 200; i++) if (m.mouth.face((half * (i + 0.5)) / 200) < 0.05) flat++;
+    return flat >= 60;
+  }
+  // Turned end over end, so what was the top stands on the bed.
+  const turnOver = (tris, h) => tris.map(([nx, ny, nz, ...pts]) => [nx, -ny, -nz].concat(pts.map(([x, y, z]) => [x, -y, h - z])));
+
   function printSegments(m) {
     const c = m.p.core;
     const rods = c.joint === 'rods', flat = rods || c.joint === 'flat', jl = flat ? 0 : Math.max(3, G.num(c.jointLen, 10));
@@ -9808,7 +10270,9 @@ ${groups}
     const total = m.coreLen - 0.3;
     const n = Math.max(1, Math.ceil(total / maxLen));
     const cuts = Array.from({ length: n + 1 }, (_, i) => (total * i) / n);
-    return { cuts, jl, jc: Math.max(0, G.num(c.jointClear, 0.2)), n, rods, flat };
+    // flip: the mouth piece prints with its flat far end down. support: it has to stand on a mouth that isn't flat.
+    const stands = standsOnMouth(m), flip = !stands && flat && n > 1;
+    return { cuts, jl, jc: Math.max(0, G.num(c.jointClear, 0.2)), n, rods, flat, flip, support: !stands && !flip };
   }
 
   /* ---------- metal rods between the pieces ----------
@@ -9856,7 +10320,10 @@ ${groups}
   }
   // Every piece in one, uncut, for cutting up and adding connectors in the slicer.
   function wholeCore(m) {
-    return sweep(zSamples(m, 0, m.coreLen - 0.3).map((x) => Object.assign({ z: x }, coreLoops(m, x))));
+    return bareCore(m, m.coreLen - 0.3);
+  }
+  function bareCore(m, len) {
+    return sweep(fromMouth(m, len, zSamples(m, 0, len)));
   }
 
   /* One printed piece between cuts[j] and cuts[j+1], mouth end at Z = 0.
@@ -9868,12 +10335,14 @@ ${groups}
       const plan = rodPlan(m) || { joints: [] }, a = cuts[j], b = cuts[j + 1];
       // A joint with no room at all is left without holes: a hole through the wall can't be printed.
       const holes = (i) => (plan.joints[i] && plan.joints[i].room > 0.3 ? [1, -1].map((s) => ({ x: s * plan.joints[i].at, r: plan.hole / 2, depth: plan.depth })) : []);
-      return sweep(zSamples(m, a, b).map((x) => Object.assign({ z: x - a }, coreLoops(m, x))), [], offset, { bottom: holes(j - 1), top: holes(j) });
+      const xs = zSamples(m, a, b);
+      const tris = sweep(j ? xs.map((x) => Object.assign({ z: x - a }, coreLoops(m, x))) : fromMouth(m, b, xs), [], segs.flip && !j ? [0, 0, 0] : offset, { bottom: holes(j - 1), top: holes(j) });
+      return segs.flip && !j ? shiftTris(turnOver(tris, b), ...offset) : tris;
     }
     const a = cuts[j], b = cuts[j + 1];
     const last = j === cuts.length - 2;
     const top = last ? b : Math.min(m.coreLen - 0.3, b + jl);
-    const rings = [];
+    let rings = [];
     const ring = (x, mode) => {
       const { outer: o, inner: i } = coreLoops(m, x);
       const iFull = i || o.map(() => [0, 0]);
@@ -9895,6 +10364,10 @@ ${groups}
         ring(x, 'spigot');
       } else ring(x, 'plain');
     });
+    if (!j && m.mouth.shaped) {
+      const low = Math.min(m.mouth.deep + 7, last ? top : b);
+      rings = fromMouth(m, low, []).concat(rings.filter((r) => r.z > low - 1 + 0.2));
+    }
     return sweep(rings, [], offset);
   }
 
@@ -9903,16 +10376,17 @@ ${groups}
    * It is the core as designed, however that is made, so a laminate's draft has the laminate's straight-sided slot. */
   function draftPlan(m) {
     const want = Math.max(20, G.num(m.p.output.draftLen, 200)), bed = bedOf(m), core = m.coreLen - 0.3;
-    const len = Math.max(5, Math.min(want, core, bed.Z));
+    const len = Math.max(5, Math.min(Math.max(want, m.mouth.shaped ? m.mouth.deep + 20 : 0), core, bed.Z));
     let W = 0, T = 0, room = Infinity;
     zSamples(m, 0, len, 5).forEach((x) => { const z = x + m.z0; W = Math.max(W, 2 * m.ho(z)); T = Math.max(T, m.to(z)); });
     // Pushed right up to the cross, each part of the blade sits deeper by the gap left below the cross: the least room left there.
-    for (let z = 0; z <= Math.min(m.L, m.z0 + len); z += 2) room = Math.min(room, m.hc(z + m.z0) - m.bw(z) / 2, (m.tc(z + m.z0) - m.bt(z)) / 2);
-    return { len, want, W, T, room, short: len > want - 0.05 ? '' : len < core - 0.05 ? 'printer' : 'core', fits: fitsBed(W, T, bed), bed, mouthW: 2 * m.hc(m.z0), mouthT: m.tc(m.z0) };
+    for (let z = Math.max(0, m.z0 - m.gap); z <= Math.min(m.L, m.z0 + len); z += 2) room = Math.min(room, m.hc(z + m.gap) - m.bw(z) / 2, (m.tc(z + m.gap) - m.bt(z)) / 2);
+    return { len, want, W, T, room, short: len > want - 0.05 ? '' : len < core - 0.05 ? 'printer' : 'core', fits: fitsBed(W, T, bed), bed, flip: !standsOnMouth(m), mouthW: 2 * m.hc(m.z0), mouthT: m.tc(m.z0) };
   }
-  // Mouth down on the bed, so the face that meets the cross is the flattest one.
+  // Mouth down on the bed, so the face that meets the cross is the flattest one; mouth up when it is curved to the cross.
   function draftFit(m) {
-    return sweep(zSamples(m, 0, draftPlan(m).len).map((x) => Object.assign({ z: x }, coreLoops(m, x))));
+    const { len, flip } = draftPlan(m), tris = bareCore(m, len);
+    return flip ? turnOver(tris, len) : tris;
   }
 
   function printedCore(m) {
@@ -9935,25 +10409,27 @@ ${groups}
   // Outside of the scabbard at x: inside a fitting zone this is the fitting's
   // inside (leather + finish + clearance); elsewhere the finished leather.
   function finishedSize(m, fd, x, inZone) {
-    const z = Math.min(x + m.z0, m.capStart);
+    const z = Math.max(m.z0, Math.min(x + m.z0, m.capStart));
     const W = 2 * m.ho(z), T = m.to(z);
     const le = m.p.leather;
     const a = (v) => (inZone ? fd.add : m.tAt(x, v) + G.num(le.finish)); // thinner beside a fitting the leather is skived under
     return [W + 2 * a(1), T + 2 * a(0)];
   }
 
+  // It carries on above the mouth under a throat's lip.
+  const buckTop = (m, f) => (m.lipOn === f ? -Math.ceil(m.summary.mouth.lip.h + 5) : Math.max(0, f.x0 - 10));
   /* A solid former the jeweller can shape and check the fitting on.
    * It runs 10 mm past each end of the fitting, mouth end at Z = 0. */
   function fittingBuck(m, fd, offset = [0, 0, 0]) {
     const f = fd.f;
-    const a = Math.max(0, f.x0 - 10), b = Math.min(m.capStart - m.z0, f.x1 + 10);
+    const a = buckTop(m, f), b = Math.min(m.capStart - m.z0, f.x1 + 10);
     const rings = [];
     const push = (x, inZone) => { const [W, T] = finishedSize(m, fd, x, inZone); rings.push({ z: x - a, outer: outerLoop(m.n, W, T), inner: null }); };
     zSamples(m, a, b, 1.5).forEach((x) => {
-      const atTop = Math.abs(x - f.x0) < 1e-6, atBottom = Math.abs(x - f.x1) < 1e-6;
+      const atTop = Math.abs(x - f.x0) < 1e-6 && m.lipOn !== f, atBottom = Math.abs(x - f.x1) < 1e-6;
       if (atTop && f.x0 > a + 1e-6) { push(x, false); push(x, true); }
       else if (atBottom && f.x1 < b - 1e-6) { push(x, true); push(x, false); }
-      else push(x, x >= f.x0 - 1e-6 && x <= f.x1 + 1e-6);
+      else push(x, (x >= f.x0 - 1e-6 || m.lipOn === f) && x <= f.x1 + 1e-6);
     });
     return sweep(rings, [], offset);
   }
@@ -9974,7 +10450,7 @@ ${groups}
   const fitsBed = (w, d, bed) => (w <= bed.X && d <= bed.Y) || (w <= bed.Y && d <= bed.X);
 
   function buckSize(m, fd) {
-    const f = fd.f, a = Math.max(0, f.x0 - 10), b = Math.min(m.capStart - m.z0, f.x1 + 10);
+    const f = fd.f, a = buckTop(m, f), b = Math.min(m.capStart - m.z0, f.x1 + 10);
     let W = 0, T = 0;
     zSamples(m, a, b, 1.5).forEach((x) => {
       const inZone = x >= f.x0 - 1e-6 && x <= f.x1 + 1e-6, edge = Math.abs(x - f.x0) < 1e-6 || Math.abs(x - f.x1) < 1e-6;
@@ -10026,6 +10502,9 @@ ${groups}
       zSamples(m, 0, m.coreLen, 5).forEach((x) => { const z = x + m.z0; W = Math.max(W, 2 * m.ho(z)); T = Math.max(T, m.to(z)); });
       if (!fitsBed(W, T, bed)) out.push({ level: 'error', text: `The printed core is ${sz(W, T)} at its widest, too big to stand on your ${bedTxt} printer bed.`, fix: 'core.printX' });
     }
+    const seg = m.printed && printSegments(m);
+    if (seg && seg.support) out.push({ level: 'info', text: `The mouth is curved to the cross, so the mouth piece has little to stand on. ${seg.n > 1 ? 'Turn on supports in your slicer, or choose Metal rods or Flat ends for How the pieces join: it then prints the other way up, on its flat end.' : 'Turn on supports in your slicer.'}`, fix: 'core.joint' });
+    if (seg && m.mouth.shaped && m.mouth.deep > seg.cuts[1] - 10) out.push({ level: 'warn', text: `The first printed piece is ${Math.round(seg.cuts[1])} mm long and the notch for the cross is ${Math.round(m.mouth.deep)} mm deep, which leaves too little below it. Raise the printer build height, or recheck the cross sizes.`, fix: 'core.printZ' });
     const rods = m.printed && rodPlan(m);
     if (rods && !rods.ok) {
       const thin = rods.fits >= 1 ? `use rods of ${rods.fits} mm or less` : 'use thinner rods', left = rods.room > 0.05 ? `only ${rods.room.toFixed(1)} mm of plastic is left beside the hole` : 'the hole would break through';
@@ -10057,7 +10536,7 @@ ${groups}
  */
 (function (root) {
   'use strict';
-  const G = root.SG, A = root.SA, R = root.SR;
+  const G = root.SG, D = root.SD, A = root.SA, R = root.SR;
   const PI = Math.PI;
 
   /* ---------- tiny matrix kit (column-major) ---------- */
@@ -10167,7 +10646,8 @@ ${groups}
   /* ---------- scene from the model ---------- */
   function buildScene(m, texInfo) {
     const rel = R && m.relief && m.relief.fillers.length ? m.relief : null;
-    const mp = A.mapper(m), t = mp.skin, N = rel ? 288 : 96, L = m.coreLen;
+    const open = m.mouth.shaped || !!m.lipOn; // the mouth isn't a plain straight end
+    const mp = A.mapper(m), t = mp.skin, N = rel || open ? 288 : 96, L = m.coreLen;
     const xs = [];
     for (let x = 0; x < L; x += 3) xs.push(x);
     const c0 = m.capStart - m.z0;
@@ -10178,7 +10658,7 @@ ${groups}
     if (rel) rel.items.filter((q) => q.box).forEach((q) => { const st = Math.max(0.6, (q.box.x1 - q.box.x0) / 400); for (let x = q.box.x0; x <= q.box.x1; x += st) xs.push(x); });
     xs.sort((a, b) => a - b);
     const X = xs.filter((x, i) => x >= 0 && x <= L && (i === 0 || x - xs[i - 1] > 1e-3));
-    const zc = (x) => Math.min(x + m.z0, m.coreEnd);
+    const zc = (x) => Math.max(m.z0, Math.min(x + m.z0, m.coreEnd));
     const lift = m.lift || (() => 0);
     const leatherSec = (x) => {
       const fin = t - m.skive.full, W = 2 * (m.ho(zc(x)) + m.tAt(x, 1) + fin + lift(x));
@@ -10188,7 +10668,7 @@ ${groups}
     const last = tipX[tipX.length - 1];
 
     const leather = new Mesh();
-    const H = texInfo.H, TL = texInfo.len;
+    const H = texInfo.H, TL = texInfo.len, TX = texInfo.x0 || 0;
     const uvFn = (x, sx, sy, i, n) => {
       const q = mp.quarter(x), hw = Math.max(0.01, leatherSec(x).W / 2);
       let py;
@@ -10198,20 +10678,21 @@ ${groups}
         const f = mp.F(x, Math.min(1, Math.abs(sx) / hw)), s = sx < 0 ? -1 : 1;
         py = sy <= 0 ? s * f * q : s * (2 * q - f * q);
       }
-      return [x / TL, (py + H) / (2 * H)];
+      return [(x - TX) / TL, (py + H) / (2 * H)];
     };
     sweep(leather, tipX, m.n, N, leatherSec, uvFn);
+    if (m.topShaped) shapeMouth();
     if (rel) raiseMesh(leather, rel, N);
     // Close the point.
     {
-      const tip = leather.v([L, 0, 0], [1, 0, 0], [L / TL, 0.5]);
+      const tip = leather.v([L, 0, 0], [1, 0, 0], [(L - TX) / TL, 0.5]);
       const base = leather.pos.length / 3 - 1 - N - 1; // first vertex of the last swept ring
       for (let i = 0; i < N; i++) leather.idx.push(base + i, tip, base + i + 1);
     }
 
     const mouth = new Mesh();
     const s0 = leatherSec(0);
-    capFan(mouth, 0, m.n, N, s0.W, s0.T, -1);
+    if (open) openMouth(); else capFan(mouth, 0, m.n, N, s0.W, s0.T, -1);
 
     const metal = new Mesh(), piece = new Mesh();
     // An engraved fitting takes its own part of the metal texture: v runs round it as in engrave.js, back seam to back seam.
@@ -10250,6 +10731,46 @@ ${groups}
     (m.pieces || []).forEach((f) => shaped(piece, f, t + f.t));
     return { leather, mouth, metal, piece, len: L };
 
+    // Each ring vertex's place round the section: 0 front centre, 1 at the edges, 2 at the back seam.
+    function placesOf(ref) {
+      const cum = [0];
+      for (let i = 1; i <= N; i++) cum.push(cum[i - 1] + Math.hypot(ref[i][0] - ref[i - 1][0], ref[i][1] - ref[i - 1][1]));
+      return cum.map((c) => (4 * Math.abs(c - cum[N / 2])) / cum[N]);
+    }
+    // A lip steps forward over the cross as it climbs past the mouth. y across, py a section's own thickness axis.
+    function stepOut(owner, x, y, v) {
+      if (m.lipOn !== owner || !m.inLip(v)) return 0;
+      const up = m.mouth.body(Math.abs(y)) - x, s = m.summary.mouth.lip.step;
+      return up > 0 ? (v > 1 ? -1 : 1) * s * Math.min(1, up / Math.max(0.5, m.gap)) : 0;
+    }
+    // The leather's first rows run from its own top edge instead of from a straight line.
+    function shapeMouth() {
+      const s1 = leatherSec(0), v = placesOf(ring(m.n, s1.W, s1.T, N)), e = v.map((q) => m.leatherTop(q)), D = Math.max(0, ...e) + 9, cache = new Map();
+      const sec = (x) => { const key = x.toFixed(2); if (!cache.has(key)) { const q = leatherSec(Math.max(0, x)), pts = ring(m.n, q.W, q.T, N); cache.set(key, [pts, ringNormals(pts)]); } return cache.get(key); };
+      tipX.forEach((x0, r) => {
+        if (x0 >= D) return;
+        for (let i = 0; i <= N; i++) {
+          const x = e[i] + ((D - e[i]) * x0) / D, [pts, nn] = sec(x), k = r * (N + 1) + i, z = stepOut('main', x, pts[i][0], v[i]);
+          leather.pos.splice(3 * k, 3, x, -pts[i][0], -pts[i][1] + z); leather.nor.splice(3 * k, 3, 0, -nn[i][0], -nn[i][1]);
+          const uv = uvFn(x, pts[i][0], pts[i][1], i, N); leather.uv.splice(2 * k, 2, uv[0], uv[1]);
+        }
+      });
+    }
+    // The end of the core: cut straight through from front to back, and the flesh side of a leather lip.
+    function openMouth() {
+      const s1 = leatherSec(0), pts = ring(m.n, s1.W, s1.T, N), v = placesOf(pts), cut = v.map((q, i) => (m.mouth.shaped ? m.mouth.face(Math.abs(pts[i][0]), q > 1) : 0));
+      const under = 1 - (2 * m.p.leather.t) / s1.T; // under a lip the cut end is the core's own, below the leather
+      const row = pts.map((q, i) => mouth.v([cut[i], -q[0], -q[1] * (m.lipOn === 'main' && m.inLip(v[i]) ? under : 1)], [-1, 0, 0])), other = (i) => (i <= N / 2 ? N / 2 - i : N + N / 2 - i);
+      for (let i = 0; i < N; i++) if (v[i] <= 1.0001 && v[i + 1] <= 1.0001) mouth.idx.push(row[i], row[i + 1], row[other(i)], row[i + 1], row[other(i + 1)], row[other(i)]);
+      if (m.lipOn !== 'main') return;
+      const inn = (i, x) => mouth.v([x, -pts[i][0], -pts[i][1] * (1 - (2 * m.p.leather.t) / s1.T) + stepOut('main', x, pts[i][0], v[i])], [0, 0, v[i] > 1 ? 1 : -1]);
+      for (let i = 0; i < N; i++) {
+        if (!m.inLip(v[i]) || !m.inLip(v[i + 1])) continue;
+        const rows = [0, 0.08, 0.2, 1].map((f) => [i, i + 1].map((j) => { const top = m.leatherTop(v[j]), low = m.mouth.body(Math.abs(pts[j][0])) + 1; return inn(j, low + f * (top - low)); }));
+        for (let k = 0; k < 3; k++) mouth.idx.push(rows[k][0], rows[k][1], rows[k + 1][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]);
+      }
+    }
+
     function shaped(piece, f, extra) {
       const tipClose = f.x1 >= m.coreLen - 1;
       const xEnd = tipClose ? last : Math.min(f.x1, L);
@@ -10273,7 +10794,7 @@ ${groups}
         for (let i = 0; i <= N; i++) {
           const x = at(i, k), pt = point(x, i, sec);
           const pr = ring(m.n, sec(x).W, sec(x).T, N), nn = ringNormals(pr)[i];
-          row.push(piece.v([x, -pt[0], -pt[1]], [0, -nn[0], -nn[1]], uv ? uv(x, i <= N / 2 ? -v[i] : v[i]) : null));
+          row.push(piece.v([x, -pt[0], -pt[1] + stepOut(f, x, pt[0], v[i])], [0, -nn[0], -nn[1]], uv ? uv(x, i <= N / 2 ? -v[i] : v[i]) : null));
         }
         if (prev) for (let i = 0; i < N; i++) piece.idx.push(prev[i], row[i], prev[i + 1], prev[i + 1], row[i], row[i + 1]);
         prev = row;
@@ -10283,8 +10804,8 @@ ${groups}
         const outer = [], inner = [];
         for (let i = 0; i <= N; i++) {
           const x = at(i, k), po = point(x, i, sec), pi = point(x, i, leatherSec);
-          outer.push(piece.v([x, -po[0], -po[1]], [dir, 0, 0]));
-          inner.push(piece.v([x, -pi[0], -pi[1]], [dir, 0, 0]));
+          const z = stepOut(f, x, po[0], v[i]); outer.push(piece.v([x, -po[0], -po[1] + z], [dir, 0, 0]));
+          inner.push(piece.v([x, -pi[0], -pi[1] + z], [dir, 0, 0]));
         }
         for (let i = 0; i < N; i++) piece.idx.push(inner[i], outer[i], inner[i + 1], inner[i + 1], outer[i], outer[i + 1]);
       };
@@ -10302,10 +10823,10 @@ ${groups}
   function raiseMesh(mesh, rel, N) {
     const P = mesh.pos, Q = mesh.nor, rows = P.length / 3 / (N + 1), up = new Uint8Array(rows);
     for (let r = 0; r < rows; r++) {
-      const x = P[r * (N + 1) * 3];
-      if (!rel.items.some((q) => q.box && x > q.box.x0 && x < q.box.x1)) continue;
-      up[r] = 1;
       for (let i = 0; i <= N; i++) {
+        const x = P[(r * (N + 1) + i) * 3]; // a shaped mouth gives every point its own
+        if (!rel.items.some((q) => q.box && x > q.box.x0 && x < q.box.x1)) continue;
+        up[r] = 1;
         // Mesh axes: y is up (minus the front view's y), z is out of the front.
         const k = (r * (N + 1) + i) * 3, y = -P[k + 1], face = P[k + 2] >= 0 ? 'front' : 'back', s = rel.core.sOf(x, Math.abs(y));
         const h = rel.lift(x, face, (face === 'front' ? 1 : -1) * (y < 0 ? -s : s));
@@ -10499,9 +11020,9 @@ void main() {
    * then the matted background and the tooled lines darker over them. The leather is drawn white so the
    * texture's own colours show. */
   async function makeTexture(m, design, o = {}) {
-    const mp = A.mapper(m), L = m.coreLen;
+    const mp = A.mapper(m), X0 = m.lipOn === 'main' ? -m.head : 0, L = m.coreLen - X0;
     let H = 0;
-    for (let x = 0; x <= L; x += 5) H = Math.max(H, 2 * mp.quarter(x));
+    for (let x = 0; x <= m.coreLen; x += 5) H = Math.max(H, 2 * mp.quarter(x));
     H += 1;
     const maxTex = o.maxTex || 4096;
     const k = Math.min(6, maxTex / L, maxTex / (2 * H));
@@ -10510,7 +11031,7 @@ void main() {
     const g = c.getContext('2d');
     g.fillStyle = (A.LEATHER[design.color] || A.LEATHER.tan).color;
     g.fillRect(0, 0, c.width, c.height);
-    const P = (x, py) => [x * k, (py + H) * k];
+    const P = (x, py) => [(x - X0) * k, (py + H) * k];
     const img = await A.warpImages(m, design, Math.max(2, k), { includeRef: false });
     if (img) { const [ix, iy] = P(img.x, img.y); g.drawImage(img.canvas, ix, iy, img.w * k, img.h * k); }
     A.paintAreas(m, design).forEach((pa) => {
@@ -10547,16 +11068,21 @@ void main() {
     // Seam and stitch holes along the back.
     const le = m.p.leather, off = G.num(le.stitchOffset, 3), pitch = Math.max(1, G.num(le.stitchPitch, 4));
     g.strokeStyle = 'rgba(30,20,12,0.9)'; g.lineWidth = Math.max(1, 0.5 * k);
-    [-1, 1].forEach((s) => { g.beginPath(); for (let x = 0; x <= L; x += 2) { const [px, py] = P(x, s * 2 * mp.quarter(x)); if (x) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke(); });
+    [-1, 1].forEach((s) => { g.beginPath(); for (let x = 0; x <= m.coreLen; x += 2) { const [px, py] = P(x, s * 2 * mp.quarter(x)); if (x) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke(); });
     if (m.seamSide <= 0) {
       g.fillStyle = 'rgba(25,16,10,0.95)';
       const s1 = m.capStart - m.z0 - 2;
-      for (let x = G.num(le.stitchStart, 5); x <= s1; x += pitch) [-1, 1].forEach((s) => {
+      for (let x = (m.topShaped ? Math.max(0, m.leatherTop(2)) : 0) + G.num(le.stitchStart, 5); x <= s1; x += pitch) [-1, 1].forEach((s) => {
         const [px, py] = P(x, s * (2 * mp.quarter(x) - off));
         g.beginPath(); g.arc(px, py, Math.max(1, 0.55 * k), 0, 2 * PI); g.fill();
       });
     }
-    return { canvas: c, H, len: L, ppm: k, metal: metalTexture(m, design, o) };
+    // The holes along a lip's edge.
+    if (m.lipOn === 'main' && m.lip.stitch) {
+      g.fillStyle = 'rgba(25,16,10,0.95)';
+      D.lipHoles(m).forEach(([x, y]) => { const [px, py] = P(x, y); g.beginPath(); g.arc(px, py, Math.max(1, 0.55 * k), 0, 2 * PI); g.fill(); });
+    }
+    return { canvas: c, H, len: L, x0: X0, ppm: k, metal: metalTexture(m, design, o) };
   }
 
   /* The engraved fittings side by side in one picture, in the metal's own colour; null when none is engraved. */
@@ -10564,7 +11090,7 @@ void main() {
   function metalTexture(m, design, o = {}) {
     const E = root.SE, fits = E ? m.fittings.filter((f) => E.has(m, f)) : [];
     if (!fits.length) return null;
-    const PAD = 2, all = fits.reduce((t, f) => t + f.len + 2 * PAD, PAD), round = Math.max(...fits.map((f) => m.fittingData(f).top.outW * 2 + m.fittingData(f).top.outT * 2));
+    const PAD = 2, rise = (f) => (m.lipOn === f ? Math.ceil(m.lip.h) : 0), all = fits.reduce((t, f) => t + rise(f) + f.len + 2 * PAD, PAD), round = Math.max(...fits.map((f) => m.fittingData(f).top.outW * 2 + m.fittingData(f).top.outT * 2));
     const maxTex = o.maxTex || 4096, k = Math.min(12, maxTex / all, maxTex / round);
     const c = document.createElement('canvas');
     c.width = Math.round(all * k); c.height = Math.round(round * k);
@@ -10573,9 +11099,10 @@ void main() {
     g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = Math.max(1.5, 0.45 * k);
     let x0 = 2 * PAD;
     fits.forEach((f) => {
+      x0 += rise(f);
       const px = (x) => (x0 + x - f.x0) * k, py = (v) => ((v + 2) / 4) * c.height;
       slots.set(f.i, { u0: px(f.x0) / c.width, u1: px(f.x1) / c.width });
-      g.save(); g.beginPath(); g.rect(px(f.x0) - k, 0, (f.len + 2) * k, c.height); g.clip();
+      g.save(); g.beginPath(); g.rect(px(f.x0 - rise(f)) - k, 0, (rise(f) + f.len + 2) * k, c.height); g.clip();
       E.metalArt(m, f).lines.forEach((l) => {
         g.beginPath();
         l.pts.forEach(([x, v], i) => { if (i) g.lineTo(px(x), py(v)); else g.moveTo(px(x), py(v)); });
@@ -10616,7 +11143,7 @@ void main() {
 <p>Scabbard Pre-Design works out every size for a wet-formed leather scabbard from one set of sword measurements:
 the core, the leather pattern, the metal fittings for the jeweller, the design and the belt suspension.
 Change any measurement and every drawing, size and file follows it.</p>
-<p>All lengths are in millimetres. Distances along the blade are measured from the underside of the cross;
+<p>All lengths are in millimetres. Distances along the blade are measured from where the cross meets the blade's edges;
 distances along the scabbard are measured from the mouth.</p>
 <p>The first time you open it you'll see an example longsword, so you can look round every tab before measuring
 anything. When you're ready, choose <b>New scabbard</b> at the top. It asks a few questions, one at a time, and sets the
@@ -10645,7 +11172,7 @@ ${fields([
 ])}
 <h4>The steps and their tabs</h4>
 ${fields([
-  ['1 Measure', '<b>Photo</b> and <b>Side view</b>. Settings: Sword and Fit.'],
+  ['1 Measure', '<b>Photo</b> and <b>Side view</b>. Settings: Sword, Cross and mouth, and Fit.'],
   ['2 Build', '<b>Cross-section</b>, <b>Core parts</b>, <b>Fittings</b> and <b>Suspension</b>. Settings: Fit, Core, Leather (on Cross-section), Fittings and Suspension.'],
   ['3 Leather and design', '<b>Leather pattern</b>, <b>Design</b>, <b>3D preview</b> and <b>Hide layout</b>. Settings: Leather, Risers and Design.'],
   ['4 Workshop', '<b>Numbers</b>, which shows every group, and <b>Workshop</b>, with the Sword and Leather groups beside the client proof, sword library, build styles, stamp log and calibration log.'],
@@ -10696,6 +11223,7 @@ value until you have logged your own.</p>`,
 ${fig('workflow', 'The order of work. Each job you log after forming improves the stretch for the next.')}
 <ol>
   <li><b>Measure the sword.</b> Blade length and a width and thickness every 50 to 100 mm, in the Sword group. A photo can give the widths: see <a href="#g-photo">Measuring from a photo</a>.</li>
+  <li><b>Describe the cross</b> if it is curved or has a point over the blade, and choose a lip if you want one. See <a href="#g-cross">Cross and mouth group</a>.</li>
   <li><b>Set the fit.</b> Clearances and any lining, in the Fit group.</li>
   <li><b>Choose the core.</b> Laser-cut laminate, carved shells or a 3D print, in the Core group. Check the Cross-section tab at a few points. With a 3D printer, <a href="#g-draft">print a draft fit</a> and try it on the sword.</li>
   <li><b>Set the leather.</b> Thickness, wet stretch, seam and stitching, in the Leather group.</li>
@@ -10712,19 +11240,60 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
       id: 'sword', title: 'Sword group', group: 'Sword',
       html: `
 <p>Everything else is worked out from these numbers, so measure carefully with calipers.</p>
-${fig('sword', 'The example sword. Each dot is a station: a width and a thickness measured at a distance from the underside of the cross.')}
+${fig('sword', 'The example sword. Each dot is a station: a width and a thickness measured at a distance from where the cross meets the blade.')}
 ${fields([
   ['Sword', 'A name for the sword, for example its maker and type. It goes on the job sheet and into the sword library.'],
   ['Measure widths from a photo', 'Opens the Photo tab, which reads the blade\'s widths from one photo. Thicknesses still come from calipers.'],
-  ['Blade length', 'From the underside of the cross to the point, in a straight line. This sets the length of the scabbard.'],
+  ['Blade length', 'From where the cross meets the blade\'s two edges to the point, in a straight line. This sets the length of the scabbard. If the cross is curved, or has a point that reaches down over the blade, still measure from its edges: see <a href="#g-cross">Cross and mouth group</a>.'],
   ['Blade cross-section', 'The shape of the blade across its width, chosen from pictures: diamond, lenticular, hexagonal, or flat or fullered. The Side view shades the blade to match and draws it end-on, enlarged, below the scabbard; the Cross-section draws it inside the core; you can change it on either tab. In carved and printed cores the channel follows this shape, with your clearances kept all the way across. A laminated channel is always a straight-sided slot, so its sizes stay the same whichever you choose.'],
-  ['Cross width', 'From one end of the cross to the other. Only used to draw the side view.'],
-  ['Cross depth at the blade', 'How deep the cross is where the blade leaves it, measured along the blade. Only used to draw the side view.'],
-  ['Blade stations', 'One row per measuring point. <b>From cross</b> is the distance from the underside of the cross. <b>Width</b> is edge to edge. <b>Thickness</b> is at the thickest point, usually the ridge or the edges of a fuller. Measure every 50 to 100 mm and once at the point (width 0). Add extra stations near the point and the ricasso, where the shape changes fastest.'],
+  ['Cross width', 'From one end of the cross to the other. Only used to draw it.'],
+  ['Cross depth at the blade', 'How deep the cross is where the blade leaves it, measured along the blade. Only used to draw it.'],
+  ['Blade stations', 'One row per measuring point. <b>From cross</b> is the distance from where the cross meets the blade\'s edges. <b>Width</b> is edge to edge. <b>Thickness</b> is at the thickest point, usually the ridge or the edges of a fuller. Measure every 50 to 100 mm and once at the point (width 0). Add extra stations near the point and the ricasso, where the shape changes fastest.'],
   ['Add station', 'Adds a row. Rows don\'t need to be in order: <b>Sort</b> puts them in order of distance.'],
   ['Paste from spreadsheet', 'Paste rows of distance, width and thickness copied from a spreadsheet or a notes app. This replaces the stations.'],
   ['×', 'Removes that station.'],
 ])}`,
+    },
+    {
+      id: 'cross', title: 'Cross and mouth group', group: 'Cross and mouth',
+      html: `
+<p>Most crosses aren't a plain straight bar. Tell the app the shape of yours, and the core, leather, throat, printed pieces and design all
+end in a mouth cut to meet it. Leave everything as it is for a straight cross.</p>
+${fig('cross', 'Where to measure. The dashed lines are square to the blade. Everything along the blade, its length included, starts where the cross meets the edges.')}
+<h4>Measuring yours</h4>
+<ol>
+  <li>Measure the blade first, from where the cross meets its two edges. Don't start from the tip of a point that lies over the blade.</li>
+  <li>Pick the nearest picture for <b>Underside of the cross</b>, and for <b>Point over the blade</b> if there is one. They work together: a curved cross can have a point too.</li>
+  <li>Type in the sizes, and compare the Side view with the sword.</li>
+  <li>Print a <a href="#g-draft">draft fit</a>, or cut the shape from card, and try it before you cut anything that matters.</li>
+</ol>
+${fig('mouth', 'The front of three scabbards, drawn by the app. The lip on the right hides the notch, which is still there in the core underneath.')}
+${fields([
+  ['Underside of the cross', 'Straight, curved either way, or measured point by point. This part of the shape runs right through the scabbard, front to back.'],
+  ['Depth of the curve', 'Curved crosses. Lay a straight edge across the two ends of the curve and measure from it to the middle.'],
+  ['Width of the curve', 'Curved crosses. The distance between the two ends you laid the straight edge on.'],
+  ['Cross readings', 'Measured crosses. Hold a ruler square across the blade, just below the cross, and measure the gap from it up to the cross at each distance from the middle. How far below you hold it doesn\'t matter, only that it stays put. Take a reading every 10 mm, and closer where the shape turns.'],
+  ['Join the readings with a smooth curve', 'On, the line flows through your readings. Off, it runs straight from one to the next, for a cross with facets or corners.'],
+  ['Point over the blade', 'The piece in the middle of many crosses that reaches down over the flat of the blade: pointed with straight or sweeping sides, ogee, rounded or a square block.'],
+  ['Height of the point', 'From where the cross meets the blade\'s edges, straight down to the tip of the point.'],
+  ['Width of the point', 'Across the top of the point, where it leaves the cross.'],
+  ['Flat at the tip', 'The width of the tip if it is cut off square. 0 for a sharp point.'],
+  ['Faces with the point', 'Both faces, or the front only. The back of the scabbard is then cut without it.'],
+  ['Point stands off the blade', 'How thick the point is, over the middle of the blade. Checks uses it to see whether the point would push a lip out.'],
+  ['Mouth of the scabbard', '<b>Shaped to the cross</b> follows it with your <b>Gap below the cross</b> all the way round. <b>Straight, below the point</b> is a plain straight mouth, set just clear of the lowest part of the cross: simpler to make, but some of the blade shows. Use it for a cross that is different on its two sides.'],
+  ['Lip over the cross', 'The front carries on up over the middle of the cross and covers the joint, so the notch under it doesn\'t have to be a perfect fit. It is part of the main leather, or of the throat if there is one. The blade still slides in under it.'],
+  ['Shape of the lip', 'Pointed, rounded, ogee, cusped or square, chosen from pictures.'],
+  ['Height of the lip', 'How far it reaches above the mouth at its highest. Make it higher than the cross is deep if you want the cross covered in the middle.'],
+  ['Flat top of the lip', 'Cuts the top off square at this width. A pointed lip with a flat top is the shield shape often seen on tooled scabbards.'],
+  ['Width of the lip', 'How much of the face it takes up, edge to edge. Less than 100% leaves a shoulder on each side.'],
+  ['Faces with the lip', 'The front only, or both faces. With both, the two halves meet at the edges and the sword slides in between.'],
+  ['Holes along the lip\'s edge', 'A row of holes to lace or whip the edge, at your stitch spacing and distance from the edge, evened out to fit.'],
+  ['Cross thickness, front to back', 'If the cross is thicker than the scabbard, the lip has to step out over it. The pattern is made longer there by what that takes up.'],
+])}
+<p>If you turn the leather in at a shaped mouth, the fold-over is narrower down the steep sides of a notch than at the top. Snip it every few
+millimetres round the bottom of the notch so it can open out and lie flat, or set <b>Fold-over at the mouth</b> to 0 and finish the edge instead.</p>
+<p>A mouth shaped to the cross fits one way round only if the point is on the front alone. The app draws both sides of the cross the same.
+If yours isn't, such as an S-shaped guard, use the straight mouth.</p>`,
     },
     {
       id: 'photo', title: 'Measuring from a photo', views: ['photo'],
@@ -10752,7 +11321,7 @@ ${fields([
   ['Edge clearance, each side', 'The gap between each blade edge and the core wall. More gives an easier draw; too little and the edge bites the core.'],
   ['Face clearance, each side', 'The gap between each flat of the blade and the core. This mostly decides how firmly the scabbard grips.'],
   ['Lining thickness', 'Felt or fleece glued to each inside face. The channel is made bigger by this much on every side. Use 0 for no lining.'],
-  ['Gap below the cross', 'The space between the underside of the cross and the scabbard mouth when the sword is home. The scabbard starts this far down the blade.'],
+  ['Gap below the cross', 'The space between the cross and the scabbard mouth when the sword is home. On a straight cross the scabbard starts this far down the blade. A mouth shaped to the cross keeps the same gap all the way round, down the sides of a point too.'],
   ['Room past the point', 'Extra length inside the channel beyond the point, so the point never bottoms out.'],
 ])}`,
     },
@@ -11195,13 +11764,13 @@ and shows straight away if a measurement is wrong. You need a 3D printer, but it
 <ol>
   <li>Open <b>Export</b> on the Side view, Cross-section or Core parts tab and find <b>Print draft fit</b>.</li>
   <li>Set <b>Length, from the mouth</b>. 200 mm (20 cm) is the usual length. It is never longer than your printer's build height, or than the core.</li>
-  <li>Save <b>Draft fit STL</b> and print it at 100%, standing on its mouth as it loads, with no supports. PLA is fine.</li>
+  <li>Save <b>Draft fit STL</b> and print it at 100%, standing the way it loads, with no supports. A straight mouth goes on the bed; a shaped one prints mouth up. PLA is fine.</li>
   <li>Trim any lip the printer bed left round the mouth. Then measure the channel with calipers against the size shown beside the button: printers often make a slot 0.1 to 0.2 mm tight.</li>
   <li>Slide it onto the blade slowly. Don't force it.</li>
 </ol>
 ${fields([
   ['Too tight or too loose', 'If the channel measured right, check the stations nearest the mouth first. Then change <b>Edge clearance, each side</b> or <b>Face clearance, each side</b> in the Fit group and print again.'],
-  ['Flush with the cross', 'Pushed right up, the mouth should touch the cross flat all the way round. The finished scabbard stops short of it by your <b>Gap below the cross</b>. If it rocks or shows a gap on one side, the underside of the cross isn\'t square to the blade: file the real mouth to match.'],
+  ['Flush with the cross', 'Pushed right up, the mouth should touch the cross flat all the way round. The finished scabbard stops short of it by your <b>Gap below the cross</b>. If the mouth is shaped to the cross, it should touch at the deepest part of the cut; draw it back by the gap and the space should look even all round. If it rocks or shows a gap on one side, the underside of the cross isn\'t square to the blade: file the real mouth to match.'],
   ['What it leaves out', 'It is the bare core. Leather turned down inside the mouth, a lining, the wrap and the metal throat are not there, and each takes up room.'],
 ])}`,
     },
@@ -11683,7 +12252,7 @@ ${fields([
     const top = st.map((s) => [X(s.z), cy - (s.w / 2) * sy]), bot = st.map((s) => [X(s.z), cy + (s.w / 2) * sy]).reverse();
     b.push(poly(top.concat(bot), { fill: COL.steel, stroke: COL.steelEdge }), line([[x0, cy], [X(L), cy]], { stroke: COL.steelEdge, w: 0.6 }));
     st.forEach((s) => { if (s.w > 0) b.push(circ(X(s.z), cy - (s.w / 2) * sy, 2.2, { fill: LEAD }), circ(X(s.z), cy + (s.w / 2) * sy, 2.2, { fill: LEAD })); });
-    b.push(line([[x0, 22], [x0, 162]], { stroke: LEAD, dash: '3 3' }), text(x0 + 6, 18, '0 = the underside of the cross', { size: 11.5 }));
+    b.push(line([[x0, 22], [x0, 162]], { stroke: LEAD, dash: '3 3' }), text(x0 + 6, 18, '0 = where the cross meets the blade', { size: 11.5 }));
     const s3 = st.find((s) => s.z === 300) || st[Math.floor(st.length / 3)];
     b.push(dim(X(s3.z), cy - (s3.w / 2) * sy, X(s3.z), cy + (s3.w / 2) * sy), text(X(s3.z) + 8, cy - (s3.w / 2) * sy - 8, `Width at ${s3.z} mm: ${s3.w} mm`, { size: 11.5 }));
     const ry = 152;
@@ -11694,7 +12263,58 @@ ${fields([
     const scx = 572, scy = 36, sec = root.SG.bladeSectionPoints('diamond', 76, 20).map(([x, y]) => [scx + x, scy + y]);
     b.push(poly(sec, { fill: COL.steel, stroke: COL.steelEdge }), dim(scx - 38, scy + 17, scx + 38, scy + 17), text(scx, scy + 30, 'Width', { a: 'middle', size: 10.5 }));
     b.push(dim(scx + 46, scy - 10, scx + 46, scy + 10), text(scx + 52, scy + 4, 'Thickness', { size: 10.5 }), text(scx, 12, 'Calipers at each station', { a: 'middle', size: 10.5, fill: MUTED }));
-    return svg(W, H, 'Measuring the blade: widths and thicknesses at stations measured from the underside of the cross', b);
+    return svg(W, H, 'Measuring the blade: widths and thicknesses at stations measured from where the cross meets the blade', b);
+  };
+
+  // Where to measure: a point over the blade, a curved cross, and one read off against a ruler.
+  FIG.cross = () => {
+    const W = 680, H = 262, b = [], C = root.SC, k = 1.15, y0 = 96;
+    const draw = (cx, o, half, tall) => {
+      const c = C.shape(o, 52), X = (y) => cx + y * k, Y = (v) => y0 + v * k, low = [], top = [];
+      for (let y = -half; y <= half; y += 0.5) { low.push([X(y), Y(c.line(y))]); top.push([X(y), Y(c.body(y) - 13)]); }
+      b.push(rect(cx - 9, Y(-13 + c.body(8)) - 26, 18, 28, { fill: '#d9d4c8', stroke: '#b5ad9c' }));
+      b.push(poly([[X(-26), Y(0)], [X(26), Y(0)], [X(23), Y(tall)], [X(-23), Y(tall)]], { fill: '#e4e7e4', stroke: COL.steelEdge }));
+      b.push(poly(low.concat(top.reverse()), { fill: COL.steel, stroke: COL.steelEdge }));
+      return { c, X, Y };
+    };
+    { const { X, Y } = draw(124, { point: 'flared', h: 34, w: 44 }, 76, 100);
+      b.push(line([[X(-86), Y(0)], [X(86), Y(0)]], { stroke: LEAD, dash: '4 3' }));
+      b.push(dim(X(44), Y(0), X(44), Y(34)), line([[X(4), Y(34)], [X(50), Y(34)]], { stroke: INK, dash: '2 2' }), text(X(49), Y(17), 'Height', { v: 'mid', size: 11.5 }));
+      b.push(dim(X(-22), Y(-20), X(22), Y(-20)), text(X(26), Y(-26), 'Width', { size: 11.5 }));
+      b.push(lead(X(-26), Y(0), X(-64), Y(52), 'Measure the\nblade from\nhere', 'b'));
+      b.push(text(124, H - 14, 'A point over the blade', { a: 'middle', bold: true })); }
+    { const { X, Y } = draw(350, { body: 'down', depth: 24, across: 140 }, 70, 88), e = 24 - 24 * (26 * 26) / (70 * 70);
+      b.push(line([[X(-78), Y(e)], [X(78), Y(e)]], { stroke: LEAD, dash: '4 3' }), dim(X(0), Y(e - 24), X(0), Y(e)), text(X(5), Y(e - 9), 'Depth', { v: 'mid', size: 11.5 }));
+      b.push(dim(X(-70), Y(e + 14), X(70), Y(e + 14)), text(X(0), Y(e + 27), 'Width of the curve', { a: 'middle', size: 11.5 }), text(350, H - 14, 'A curved cross', { a: 'middle', bold: true })); }
+    { const own = [{ at: 0, reach: -4 }, { at: 20, reach: -4 }, { at: 36, reach: 5 }, { at: 52, reach: 13 }, { at: 68, reach: 3 }], { c, X, Y } = draw(574, { body: 'own', own }, 72, 88), r0 = c.body(52) - 13;
+      const e = Y(c.body(0)) + 30, R = (v) => e;
+      b.push(rect(X(-74), e, 148 * k, 15, { fill: '#f3e6bd', stroke: '#b99a5a' }));
+      for (let v = 0; v <= 70; v += 10) b.push(line([[X(v), R(v)], [X(v), e + (v % 20 ? 4 : 7)]], { stroke: INK, w: 0.8 }));
+      [0, 20, 36, 52, 68].forEach((v) => b.push(dim(X(v), Y(c.body(v)), X(v), e - 1, { color: LEAD, one: true }), circ(X(v), Y(c.body(v)), 2.2, { fill: LEAD })));
+      b.push(text(574, e + 32, 'A ruler square across the blade', { a: 'middle', size: 11.5 }), text(574, H - 14, 'Any other shape', { a: 'middle', bold: true })); }
+    return svg(W, H, 'Measuring the cross: the blade is measured from where the cross meets its edges; the height and width of a point; the depth and width of a curve; and readings from a ruler', b);
+  };
+
+  // The app's own front views of three mouths.
+  FIG.mouth = () => {
+    const W = 680, H = 226, b = [], A = root.SA, s = 1.35;
+    const cases = [
+      ['Shaped to the cross', (q) => { Object.assign(q.sword.cross, { point: 'flared', h: 32, w: 44 }); }],
+      ['Shaped to a curve', (q) => { Object.assign(q.sword.cross, { body: 'down', depth: 24, across: 120 }); }],
+      ['With a lip over the cross', (q) => { Object.assign(q.sword.cross, { point: 'flared', h: 32, w: 44 }); Object.assign(q.fit.lip, { on: true, h: 32, tip: 26 }); }],
+    ];
+    cases.forEach(([name, fn], i) => {
+      const { m, p } = project((q) => { fn(q); q.sword.guardSpan = 116; q.fittings.items = q.fittings.items.filter((f) => f.type === 'chape'); q.design.border.on = true; q.design.border.ends = 'straight'; });
+      const x0 = i * 228 + 4, tx = x0 + 62, ty = 104;
+      b.push(`<clipPath id="gfig-mouth-${i}"><rect x="${x0}" y="8" width="214" height="192"/></clipPath><g clip-path="url(#gfig-mouth-${i})">`);
+      b.push(rect(x0, ty - 9 * s, 62 - 12 * s, 18 * s, { fill: '#d9d4c8', stroke: '#b5ad9c' }));
+      b.push(poly(root.SD.crossOutline(m).map(([x, y]) => [tx + x * s, ty + y * s]), { fill: COL.steel, stroke: COL.steelEdge }));
+      b.push(poly([[tx, ty - 24 * s], [tx + 60, ty - 23 * s], [tx + 60, ty + 23 * s], [tx, ty + 24 * s]], { fill: COL.steel }));
+      b.push(poly(root.SD.crossOutline(m).map(([x, y]) => [tx + x * s, ty + y * s]), { fill: COL.steel, stroke: COL.steelEdge }));
+      b.push(embed(A.frontDrawing(m, p.design, { face: 'front', fill: '#c99c6c' }), { s, tx, ty }) + '</g>');
+      b.push(text(x0 + 107, H - 6, name, { a: 'middle', bold: true }));
+    });
+    return svg(W, H, 'Three mouths: a notch for a point on the cross, a dome for a curved cross, and a lip that covers the joint', b);
   };
 
   FIG.photo = () => {
@@ -12353,16 +12973,58 @@ ${fields([
   const printed = (p) => p.core.method === 'printed', rodded = (p) => printed(p) && p.core.joint === 'rods';
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const bladePic = (k) => ({ box: [-30, -11, 60, 22], lines: [{ closed: true, pts: SG.bladeSectionPoints(k, 54, 16) }] });
+  /* The cross from the front, blade down, for the choices. */
+  const crossPic = (o) => {
+    const c = SC.shape(Object.assign({ depth: 16, across: 140, h: 24, w: 40, own: [{ at: 0, reach: 0 }, { at: 22, reach: 0 }, { at: 40, reach: 9 }, { at: 56, reach: -3 }, { at: 70, reach: 5 }] }, o), 44);
+    const row = (fn, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const y = a + ((b - a) * i) / n; return [y, fn(y)]; });
+    const side = (y) => [[y, c.line(y)], [y * 0.93, 58]];
+    return { box: [-76, -38, 152, 98], lines: [{ closed: true, pts: row(c.line, -70, 70, 280).concat(row((y) => c.body(y) - 14, 70, -70, 100)) }, { pts: side(-22) }, { pts: side(22) }, { pts: [[-7, -14 + c.body(7)], [-7, -36]] }, { pts: [[7, -14 + c.body(7)], [7, -36]] }] };
+  };
+  // The scabbard's mouth against that cross, and a lip over it.
+  const mouthPic = (k) => {
+    const cross = { point: 'point', h: 24, w: 36 }, base = crossPic(cross), M = SC.mouth({ sword: { cross }, fit: { mouthGap: 3, mouth: k } }, 44, 32);
+    const top = []; for (let y = -32; y <= 32; y += 0.5) top.push([y, M.z0 + M.face(y, false)]);
+    return { box: base.box, lines: [base.lines[0]].concat(base.lines.slice(3), { pts: [[-31, 58]].concat(top, [[31, 58]]) }) };
+  };
+  const lipPic = (k) => {
+    const g = SG.EDGE_G[k], top = []; for (let i = -64; i <= 64; i++) top.push([(32 * i) / 64, 3 - 24 * g(Math.abs(i) / 64)]);
+    const arm = (s) => ({ pts: [[s * 33, 0], [s * 70, 0], [s * 70, -14], [s * 26, -14]] });
+    return { box: [-76, -38, 152, 98], lines: [arm(-1), arm(1), { pts: [[-31, 58], [-32, 3]].concat(top, [[32, 3], [31, 58]]) }] };
+  };
+  const pics = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { label: v.label || v }]));
+  const bent = (p) => p.sword.cross.body === 'down' || p.sword.cross.body === 'up', pointed = (p) => p.sword.cross.point !== 'none', unplain = (p) => p.sword.cross.body !== 'straight' || pointed(p), lipped = (p) => p.fit.lip.on;
   // only: on that tab, show just these fields of the group.
   const GROUPS = [
     { title: 'Sword', views: ['elevation', 'photo', 'section', 'shop'], only: { section: ['sword.section'] }, note: 'measure with calipers', fields: [
       { p: 'sword.name', key: true, label: 'Sword', type: 'text', wide: true },
       { photoLink: true },
-      { p: 'sword.bladeLength', key: true, label: 'Blade length', unit: 'mm', hint: 'Underside of the cross to the point' },
+      { p: 'sword.bladeLength', key: true, label: 'Blade length', unit: 'mm', hint: 'From where the cross meets the blade\'s edges, to the point. Measure from there even if the cross is curved or has a point over the blade.' },
       { p: 'sword.section', key: true, label: 'Blade cross-section', type: 'pick', wide: true, options: Object.fromEntries(Object.entries(SG.BLADE_SECTIONS).map(([k, label]) => [k, { label }])), pic: bladePic, title: 'Choose the blade cross-section', intro: 'The blade seen end-on, drawn thicker than life so the shape is clear. Carved and printed cores shape the channel to it.', hint: 'Shapes the channel in carved and printed cores. A laminated channel is always a straight-sided slot, so there its sizes stay the same.' },
-      { p: 'sword.guardSpan', label: 'Cross width', unit: 'mm', hint: 'Only used for the side view' },
+      { p: 'sword.guardSpan', label: 'Cross width', unit: 'mm', hint: 'From one end to the other. Only used to draw it.' },
       { p: 'sword.guardHeight', label: 'Cross depth at the blade', unit: 'mm' },
       { stations: true },
+    ] },
+    { title: 'Cross and mouth', views: ['elevation', 'leather', 'core'], only: { leather: ['fit.lip.on', 'fit.lip.faces', 'fit.lip.shape', 'fit.lip.h', 'fit.lip.w', 'fit.lip.tip', 'fit.lip.stitch'], core: ['fit.mouth'] }, note: 'the shape where they meet', fields: [
+      { p: 'sword.cross.body', key: true, label: 'Underside of the cross', type: 'pick', wide: true, options: pics(SC.BODIES), pic: (k) => crossPic({ body: k }), title: 'Choose the underside of the cross', intro: 'The cross from the front, with the blade hanging down. Pick the one nearest to your sword, then set its sizes. Measured, point by point fits any cross that is the same on both sides.' },
+      { p: 'sword.cross.depth', key: true, label: 'Depth of the curve', unit: 'mm', step: 0.5, hint: 'From the middle of the curve to a straight edge laid across its two ends', when: bent },
+      { p: 'sword.cross.across', key: true, label: 'Width of the curve', unit: 'mm', hint: 'Between those two ends', when: bent },
+      { crossRows: true, when: (p) => p.sword.cross.body === 'own' },
+      { p: 'sword.cross.smooth', key: true, label: 'Join the readings with a smooth curve', type: 'check', when: (p) => p.sword.cross.body === 'own' },
+      { p: 'sword.cross.point', key: true, label: 'Point over the blade', type: 'pick', wide: true, options: pics(SC.POINTS), pic: (k) => crossPic({ point: k }), title: 'Choose the point over the blade', intro: 'Many crosses have a piece in the middle that reaches down over the flat of the blade. Pick its shape, or None.' },
+      { p: 'sword.cross.h', key: true, label: 'Height of the point', unit: 'mm', step: 0.5, hint: 'From where the cross meets the blade\'s edges, down to the tip of the point', when: pointed },
+      { p: 'sword.cross.w', key: true, label: 'Width of the point', unit: 'mm', step: 0.5, hint: 'At its top, where it leaves the cross', when: pointed },
+      { p: 'sword.cross.tip', key: true, label: 'Flat at the tip', unit: 'mm', step: 0.5, hint: '0 for a sharp point', when: (p) => pointed(p) && p.sword.cross.point !== 'square' },
+      { p: 'sword.cross.faces', key: true, label: 'Faces with the point', type: 'select', options: SC.FACES, when: pointed },
+      { p: 'sword.cross.stand', label: 'Point stands off the blade', unit: 'mm', step: 0.5, hint: 'How thick the point is over the middle of the blade. Checks uses it under a lip.', when: pointed },
+      { p: 'fit.mouth', key: true, label: 'Mouth of the scabbard', type: 'pick', wide: true, options: pics(SC.MOUTHS), pic: mouthPic, title: 'Choose the mouth of the scabbard', intro: 'Shaped to the cross cuts the core, leather and throat to follow it, with your gap all the way round. Straight stops the whole scabbard below the lowest part of the cross, and leaves some blade showing.', when: unplain },
+      { p: 'fit.lip.on', key: true, label: 'Lip over the cross', type: 'check' },
+      { p: 'fit.lip.shape', key: true, label: 'Shape of the lip', type: 'pick', wide: true, options: pics(SC.LIPS), pic: lipPic, title: 'Choose the shape of the lip', intro: 'The front of the scabbard carries on up over the middle of the cross and hides the joint, so the fit under it need not be perfect.', when: lipped },
+      { p: 'fit.lip.h', key: true, label: 'Height of the lip', unit: 'mm', step: 0.5, hint: 'Above the mouth, at its highest', when: lipped },
+      { p: 'fit.lip.tip', key: true, label: 'Flat top of the lip', unit: 'mm', step: 0.5, hint: '0 for none. 20 to 30 turns a point into a shield shape.', when: (p) => lipped(p) && p.fit.lip.shape !== 'straight' },
+      { p: 'fit.lip.w', key: true, label: 'Width of the lip', unit: '%', step: 5, hint: 'Of the face, edge to edge', when: lipped },
+      { p: 'fit.lip.faces', key: true, label: 'Faces with the lip', type: 'select', options: SC.FACES, when: lipped },
+      { p: 'fit.lip.stitch', label: 'Holes along the lip\'s edge', type: 'check', hint: 'To lace or whip it', when: lipped },
+      { p: 'sword.cross.thick', label: 'Cross thickness, front to back', unit: 'mm', step: 0.5, hint: 'A cross thicker than the scabbard pushes the lip forward, and it needs more leather', when: lipped },
     ] },
     { title: 'Fit', views: ['elevation', 'section'], note: 'room around the blade', fields: [
       { p: 'fit.clearW', key: true, label: 'Edge clearance, each side', unit: 'mm', step: 0.05 },
@@ -12504,7 +13166,7 @@ ${fields([
     fieldEls.length = 0;
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
-      const make = (f) => (f.stations ? stationsEditor() : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.beltArt ? beltArtEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
+      const make = (f) => (f.stations ? stationsEditor() : f.crossRows ? crossField(f) : f.fittings ? fittingsEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.beltArt ? beltArtEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
       // The fields a first build needs stay in view; the rest, already filled in, fold under More settings.
       const more = g.fields.filter((f) => f.p && !f.key);
       const moreBox = h('div', { class: 'fields' });
@@ -12666,6 +13328,30 @@ ${fields([
     });
   }
 
+  /* A cross measured point by point: how far out from the middle, and the gap there up to it from a ruler held below.
+   * It is kept as `reach`, towards the point, which is minus the gap. */
+  function crossRows(C, change) {
+    const wrap = h('div', { class: 'field wide' }), numOr = (v) => (v === '' || !Number.isFinite(+v) ? '' : +v);
+    const draw = () => {
+      wrap.innerHTML = '';
+      if (!Array.isArray(C.own)) C.own = [];
+      const cell = (r, k, i) => h('td', {}, h('input', { type: 'number', inputmode: 'decimal', step: 0.5, value: r[k] === undefined || r[k] === '' ? '' : k === 'at' ? r[k] : -r[k] || 0, 'aria-label': `${k === 'at' ? 'From the middle' : 'Ruler to cross'}, reading ${i + 1}`, oninput: (e) => { const v = numOr(e.target.value); r[k] = k === 'at' || v === '' ? v : -v || 0; change(); } }));
+      wrap.append(h('div', { class: 'sub-title' }, 'Cross readings'),
+        h('p', { class: 'sub-hint' }, 'Hold a ruler square across the blade, just below the cross. Every 10 mm or so out from the middle of the blade, measure the gap from the ruler up to the cross. Keep the ruler still. One side is enough.'),
+        C.own.length ? h('table', { class: 'stations cross-rows' }, h('thead', {}, h('tr', {}, h('th', {}, 'From the middle'), h('th', {}, 'Ruler to cross'), h('th'))),
+          h('tbody', {}, C.own.map((r, i) => h('tr', {}, cell(r, 'at', i), cell(r, 'reach', i), h('td', {}, h('button', { type: 'button', class: 'del', title: 'Remove this reading', 'aria-label': `Remove reading ${i + 1}`, onclick: () => { C.own.splice(i, 1); draw(); change(); } }, '×')))))) : null,
+        h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: () => {
+          const last = C.own[C.own.length - 1];
+          C.own.push({ at: last ? (+last.at || 0) + 10 : 0, reach: last ? last.reach : 0 });
+          draw(); change();
+          const q = wrap.querySelectorAll('tbody tr:last-child input'); if (q[1]) { q[1].focus(); q[1].select(); }
+        } }, 'Add reading')));
+    };
+    draw();
+    return wrap;
+  }
+  function crossField(f) { const el = crossRows(project.sword.cross, update); fieldEls.push({ f, el }); return el; }
+
   /* Blade stations: distance from the cross, width, thickness. */
   function stationsEditor() {
     const wrap = h('div', { class: 'field wide' });
@@ -12693,7 +13379,7 @@ ${fields([
           h('button', { type: 'button', class: 'small ghost', onclick: () => { paste.hidden = true; } }, 'Cancel')));
       wrap.append(
         h('div', { class: 'sub-title' }, 'Blade stations'),
-        h('p', { class: 'sub-hint' }, 'Measure every 50 to 100 mm from the underside of the cross, plus one at the point. More stations near the point and the ricasso give a closer fit.'),
+        h('p', { class: 'sub-hint' }, 'Measure every 50 to 100 mm from where the cross meets the blade\'s edges, plus one at the point. More stations near the point and the ricasso give a closer fit.'),
         h('table', { class: 'stations' },
           h('thead', {}, h('tr', {}, h('th', {}, 'From cross'), h('th', {}, 'Width'), h('th', {}, 'Thickness'), h('th'))),
           body),
@@ -14696,6 +15382,8 @@ ${fields([
       ['Core at the mouth', `${f1(s.mouthCore[0])} × ${f1(s.mouthCore[1])} mm`],
       ['Finished at the mouth', `${f1(s.mouthFinished[0])} × ${f1(s.mouthFinished[1])} mm`],
     ];
+    if (model.mouth.shaped) items.push(['Mouth cut for the cross', `${f1(s.mouth.deep)} mm deep`]);
+    if (s.mouth && s.mouth.lip) items.push(['Lip over the cross', `${f1(s.mouth.lip.h)} mm high`]);
     if (s.spacer && s.spacer.combo) items.push(['Spacer stack', `${s.spacer.combo.sheets.join(' + ')} = ${f2(s.spacer.combo.total)} mm`]);
     items.push(
       ['Face play at mouth', `${f2(s.clearMouth)} mm each side`],
@@ -14749,6 +15437,7 @@ ${fields([
     stations: { group: 'Sword', name: 'Blade stations', sel: 'table.stations' },
     fittings: { group: 'Fittings', name: 'Fittings' },
     risers: { group: 'Risers', name: 'Risers' },
+    'sword.cross': { group: 'Cross and mouth', name: 'Cross readings', sel: '.cross-rows' },
     belt: { group: 'Suspension', name: 'Suspension' },
     design: { group: 'Design', name: 'Design' },
     hide: { name: 'Hide layout' },
@@ -14805,6 +15494,7 @@ ${fields([
       `Fit: edge play ${p.fit.clearW} mm, face play ${p.fit.clearT} mm each side, lining ${p.fit.lining} mm.`,
       `Core: ${SG.METHODS[p.core.method].toLowerCase()}, ${SG.SHAPES[p.core.shape].label.toLowerCase()}, ${f1(s.coreLen)} mm long, mouth ${f1(s.mouthCore[0])} x ${f1(s.mouthCore[1])} mm.`,
     ];
+    if (s.mouth) lines.push(`Mouth: ${SL.mouthWords(model)}.`);
     if (s.spacer && s.spacer.combo) lines.push(`Spacer stack: ${s.spacer.combo.sheets.join(' + ')} = ${f2(s.spacer.combo.total)} mm (blade needs ${f2(s.spacer.need)} mm).`);
     lines.push(
       `Leather: ${le.t} mm, wet stretch ${le.stretch}%, trim ${le.trim} mm each edge, ${le.seam === 'flange' ? `flange seam ${le.flange} mm` : 'butted back seam'}.`,
@@ -15144,7 +15834,7 @@ ${fields([
       const marks = () => filePDF(SD.printedLayout(model, sg, rod), 'core-riser-marks', 'Printed core with riser marks');
       const piece = (j) => () => fileSTL(SM.printedSegment(model, j), `printed-core-piece${j + 1}`, `core piece ${j + 1}`);
       sets.push({ id: 'core', title: 'Core, 3D-printed sleeve', tabs: ['core'],
-        note: `${sg.n} pieces that stand mouth-end down on the bed. ${sg.flat ? (!rod ? 'The ends are flat, to glue or join your own way. ' : rod.count ? `The ends are flat, with holes ${rod.hole.toFixed(1)} mm wide and ${rod.depth.toFixed(1)} mm deep. You need ${rod.count} rods, ${rod.D} mm across and ${+rod.len.toFixed(0)} mm long. ` : '') + 'Whole core is one uncut piece, to cut and add connectors yourself in PrusaSlicer.' : `Each slides ${sg.jl} mm into the next.`} Print in PETG or PLA with 4 or more perimeters.` + (model.risers.length ? ' The STL pieces carry no marks: print the riser marks PDF at full size and mark the risers onto each piece from it.' : ''),
+        note: `${sg.n} pieces that stand mouth-end down on the bed. ${sg.flip ? 'The mouth piece is the other way up, on its flat end, because its mouth is shaped to the cross. ' : sg.support ? 'The mouth piece needs supports, because its mouth is curved to the cross. ' : ''}${sg.flat ? (!rod ? 'The ends are flat, to glue or join your own way. ' : rod.count ? `The ends are flat, with holes ${rod.hole.toFixed(1)} mm wide and ${rod.depth.toFixed(1)} mm deep. You need ${rod.count} rods, ${rod.D} mm across and ${+rod.len.toFixed(0)} mm long. ` : '') + 'Whole core is one uncut piece, to cut and add connectors yourself in PrusaSlicer.' : `Each slides ${sg.jl} mm into the next.`} Print in PETG or PLA with 4 or more perimeters.` + (model.risers.length ? ' The STL pieces carry no marks: print the riser marks PDF at full size and mark the risers onto each piece from it.' : ''),
         buttons: [['All pieces STL', () => fileSTL(SM.printedCore(model).all, 'printed-core-all', 'printed core'), true]].concat(sg.flat ? [['Whole core STL', () => fileSTL(SM.wholeCore(model), 'printed-core-whole', 'whole core')]] : [], model.risers.length ? [['Riser marks PDF', marks]] : []),
         list: Array.from({ length: sg.n }, (_, j) => [`Piece ${j + 1}${j === 0 ? ' (mouth)' : j === sg.n - 1 ? ' (tip)' : ''}`, [['STL', piece(j)]]]),
         bundle: Array.from({ length: sg.n }, (_, j) => ['core', piece(j)]).concat(model.risers.length ? [['core', marks]] : []) });
@@ -15158,12 +15848,12 @@ ${fields([
 
     // Draft fit: the first stretch of the core, printed to try on the sword.
     const draftSay = h('p', { 'aria-live': 'polite' }), sayDraft = () => {
-      const d = SM.draftPlan(model), lin = +project.fit.lining || 0, gap = model.z0, at = (v) => `${+v.toFixed(1)} mm`;
+      const d = SM.draftPlan(model), lin = +project.fit.lining || 0, gap = model.gap, shaped = model.mouth.shaped, at = (v) => `${+v.toFixed(1)} mm`;
       draftSay.textContent = [
         d.short === 'printer' ? `Your printer's build height is ${at(d.bed.Z)}, so the draft is ${at(d.len)} long.` : d.short === 'core' ? `The whole core is ${at(d.len)} long, so all of it is printed.` : '',
         d.fits ? '' : `It is ${Math.round(d.W)} × ${Math.round(d.T)} mm across, too big for your ${Math.round(d.bed.X)} × ${Math.round(d.bed.Y)} mm printer bed.`,
         `Its channel should measure ${d.mouthW.toFixed(1)} × ${d.mouthT.toFixed(1)} mm at the mouth${model.laminate ? '' : ', at its widest and thickest'}.`,
-        d.room < 0.05 ? 'The blade is wider or thicker above the mouth, so the draft will stop short of the cross.' : gap > 0 ? `Pushed right up, its mouth should sit flat against the cross. The finished scabbard stops ${at(gap)} below it.` : 'Its mouth should sit flat against the cross.',
+        d.room < 0.05 ? 'The blade is wider or thicker above the mouth, so the draft will stop short of the cross.' : shaped ? `Pushed right up, it should touch at the deepest part of the cut.${gap > 0 ? ` Draw it back ${at(gap)}, where the finished scabbard sits, and the gap to the cross should look even all the way round.` : ''}` : model.mouth.mode === 'straight' ? 'Pushed right up, its mouth should touch the lowest part of the cross.' : gap > 0 ? `Pushed right up, its mouth should sit flat against the cross. The finished scabbard stops ${at(gap)} below it.` : 'Its mouth should sit flat against the cross.',
         lin > 0 ? `It leaves room for your ${at(lin)} lining on each side, so it is loose without one.` : '',
       ].filter(Boolean).join(' ');
     };
@@ -15172,7 +15862,7 @@ ${fields([
     sayDraft();
     const draftSTL = () => fileSTL(SM.draftFit(model), `draft-fit-${Math.round(SM.draftPlan(model).len)}mm`, 'draft fit');
     sets.push({ id: 'draft', title: 'Print draft fit', tabs: ['elevation', 'section', 'core'],
-      note: 'The first part of the core in one 3D-printed piece, to try on the sword before you make the real one. It stands mouth down on the printer, and is the bare core: no leather or metal.',
+      note: 'The first part of the core in one 3D-printed piece, to try on the sword before you make the real one. ' + (SM.draftPlan(model).flip ? 'It stands mouth up on the printer, on its flat cut end' : 'It stands mouth down on the printer') + ', and is the bare core: no leather or metal.',
       opts: h('div', {}, h('div', { class: 'opts' }, draftLen), draftSay),
       buttons: [['Draft fit STL', draftSTL, true]], bundle: [['draft-fit', draftSTL]] });
 
@@ -15331,21 +16021,21 @@ ${fields([
     if (!els.length) return null;
     const mp = SA.mapper(model), W = model.coreLen, k = Math.min(5, 4000 / W);
     let H = 0; for (let x = 0; x <= W; x += 5) H = Math.max(H, mp.trueHalf(x));
+    const edge = SA.faceOutline(model, face), X0 = Math.min(0, ...edge.map((q) => q[0])); // a lip runs up past the mouth
     const c = document.createElement('canvas'), g = c.getContext('2d');
-    c.width = Math.round(W * k); c.height = Math.round(2 * H * k);
+    c.width = Math.round((W - X0) * k); c.height = Math.round(2 * H * k);
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
     g.beginPath();
-    for (let x = 0; x <= W; x += 1) g.lineTo(x * k, (H - mp.trueHalf(x)) * k);
-    for (let x = Math.floor(W); x >= 0; x -= 1) g.lineTo(x * k, (H + mp.trueHalf(x)) * k);
+    edge.forEach(([x, y]) => g.lineTo((x - X0) * k, (H + y) * k));
     g.closePath(); g.clip();
     g.fillStyle = (SA.LEATHER[project.design.color] || SA.LEATHER.tan).color; g.fillRect(0, 0, c.width, c.height);
     for (const el of els) {
       const w = await SA.warpFrontImage(model, el, 5);
       if (!w) continue;
       const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = w.href; });
-      g.drawImage(im, w.x * k, (w.y + H) * k, w.w * k, w.h * k);
+      g.drawImage(im, (w.x - X0) * k, (w.y + H) * k, w.w * k, w.h * k);
     }
-    return Object.assign(jpegOf(c), { x: 0, y: -H, w: W, h: 2 * H });
+    return Object.assign(jpegOf(c), { x: X0, y: -H, w: W - X0, h: 2 * H });
   }
   let proofBusy = false;
   async function proofPDF() {
@@ -15509,7 +16199,7 @@ ${fields([
     const useSword = async (e) => {
       if (!(await ask(`Replace this project's sword measurements with "${e.name}"?`))) return;
       ui.prevStations = { st: project.sword.stations, len: project.sword.bladeLength };
-      project.sword = JSON.parse(JSON.stringify(e.sword));
+      project.sword = Object.assign(JSON.parse(JSON.stringify(e.sword)), { cross: Object.assign(SC.defaults(), JSON.parse(JSON.stringify(e.sword.cross || {}))) });
       ui.fitNext = true;
       buildInputs();
       update();
@@ -15615,6 +16305,7 @@ ${fields([
    * changes until Create scabbard, so closing the dialog part way is safe, and it opens where it was left. */
   const SETUP = [
     { id: 'sword', name: 'Sword', q: 'Which sword is it for?' },
+    { id: 'cross', name: 'Cross', q: 'What does the cross look like?' },
     { id: 'style', name: 'Build style', q: 'Build it the way you usually do?' },
     { id: 'core', name: 'Core', q: 'How will you make the core?' },
     { id: 'shape', name: 'Outside shape', q: 'What shape should it be, seen from the end?' },
@@ -15725,7 +16416,7 @@ ${fields([
           extra.innerHTML = '';
           if (S.kind === 'lib') {
             if (!lib.some((e) => e.id === S.lib)) S.lib = lib.length ? lib[0].id : null;
-            extra.append(cards(lib.map((e) => ({ k: e.id, label: e.name, blurb: `${f1(e.bladeLength)} mm blade, ${f1(e.crossW)} × ${f1(e.crossT)} mm at the cross` })), S.lib, (k) => { S.lib = k; }, 'text'));
+            extra.append(cards(lib.map((e) => ({ k: e.id, label: e.name, blurb: `${f1(e.bladeLength)} mm blade, ${f1(e.crossW)} × ${f1(e.crossT)} mm at the cross` })), S.lib, (k) => { S.lib = k; S.ans.cross = undefined; S.ans.span = undefined; }, 'text'));
           } else if (S.kind === 'new') extra.append(typed());
         };
         const typed = () => {
@@ -15733,7 +16424,7 @@ ${fields([
           const cell = (r, key, label) => h('td', {}, r.tip && key === 'z' ? h('span', { class: 'at-point' }, `${f1(+r.z)} (point)`) : h('input', { type: 'number', inputmode: 'decimal', step: key === 'z' ? 1 : 0.1, value: r[key], 'aria-label': `${label} at ${r.tip ? 'the point' : `${r.z} mm`}`, oninput: (e) => { r[key] = e.target.value; showNav(); said.textContent = ''; } }));
           const fill = () => { rows.innerHTML = ''; T.rows.forEach((r) => rows.append(h('tr', {}, cell(r, 'z', 'Distance from the cross'), cell(r, 'w', 'Width'), cell(r, 't', 'Thickness')))); table.hidden = !T.rows.length; };
           const table = h('div', { class: 'setup-read' },
-            h('p', {}, 'Measure the width and thickness with calipers at each distance from the underside of the cross. Skip any row you like, or change its distance.'),
+            h('p', {}, 'Measure the width and thickness with calipers at each distance from where the cross meets the blade\'s edges. Skip any row you like, or change its distance.'),
             h('table', {}, h('thead', {}, h('tr', {}, ['From cross, mm', 'Width, mm', 'Thickness, mm'].map((t) => h('th', {}, t)))), rows),
             h('button', { type: 'button', class: 'small', onclick: () => { const tip = T.rows.findIndex((r) => r.tip); T.rows.splice(tip < 0 ? T.rows.length : tip, 0, { z: '', w: '', t: '' }); fill(); const q = rows.querySelectorAll('tr')[tip]; if (q) q.querySelector('input').focus(); } }, 'Add a row'));
           fill();
@@ -15741,7 +16432,7 @@ ${fields([
           return h('div', { class: 'setup-typed' },
             h('div', { class: 'setup-two' },
               field('Name of the sword', h('input', { type: 'text', value: T.name, placeholder: 'Maker and type', oninput: (e) => { T.name = e.target.value; showNav(); } })),
-              field('Blade length', h('input', { type: 'number', inputmode: 'decimal', value: T.bladeLength, oninput: (e) => { T.bladeLength = e.target.value; const was = T.rows.map((r) => r.z).join(); T.rows = +T.bladeLength >= 100 ? SB.planRows(T.bladeLength, T.rows) : T.rows; if (T.rows.map((r) => r.z).join() !== was) fill(); said.textContent = ''; showNav(); } }), 'mm', 'Underside of the cross to the point')),
+              field('Blade length', h('input', { type: 'number', inputmode: 'decimal', value: T.bladeLength, oninput: (e) => { T.bladeLength = e.target.value; const was = T.rows.map((r) => r.z).join(); T.rows = +T.bladeLength >= 100 ? SB.planRows(T.bladeLength, T.rows) : T.rows; if (T.rows.map((r) => r.z).join() !== was) fill(); said.textContent = ''; showNav(); } }), 'mm', 'From where the cross meets the blade\'s edges, to the point')),
             h('h4', {}, 'Blade cross-section'),
             cards(Object.entries(SG.BLADE_SECTIONS).map(([k, label]) => ({ k, label, pic: () => samplePic(bladePic(k)) })), T.section, (k) => { T.section = k; }, 'small'),
             said, table);
@@ -15749,13 +16440,38 @@ ${fields([
         show();
         return [cards(kinds, S.kind, (k) => {
           if (k === 'photo') { dlg.close(null); photoFirst(); return; }
+          if (k !== S.kind) { S.ans.cross = undefined; S.ans.span = undefined; }
           S.kind = k; swordProblem = false; queue = []; show(); drawPics();
         }, 'text'), extra];
+      },
+      cross() {
+        const sw = setupSword(S).sword, C = S.ans.cross = S.ans.cross || Object.assign(SC.defaults(), JSON.parse(JSON.stringify(sw.cross || {})));
+        const sizes = h('div', {}), show = h('span', { class: 'pic setup-big setup-cross' }), lipNow = () => { const f = like({}).fit.lip; return !f.on ? 'none' : f.faces; };
+        const draw = () => { try { const p = like({}), d = noText(SD.elevation(SG.compute(p))); d.items = d.items.filter((it) => it.layer === 'view'); const bb = d.bbox(2), half = Math.max(bb.h / 2, 60); show.innerHTML = `<svg viewBox="${-60} ${-half} ${half * 3.4} ${2 * half}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${SX.screenSVG(d)}</svg>`; } catch (e) { show.textContent = 'No preview'; } };
+        const changed = () => { draw(); showNav(); };
+        const box = (label, k, unit, hint) => field(label, h('input', { type: 'number', inputmode: 'decimal', step: 0.5, value: C[k], oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { C[k] = v; changed(); } } }), unit, hint);
+        const fill = () => {
+          sizes.innerHTML = '';
+          if (C.body === 'down' || C.body === 'up') sizes.append(h('div', { class: 'setup-two' }, box('Depth of the curve', 'depth', 'mm', 'From the middle of the curve to a straight edge laid across its two ends'), box('Width of the curve', 'across', 'mm', 'Between those two ends')));
+          if (C.body === 'own') sizes.append(crossRows(C, changed));
+          if (C.point !== 'none') sizes.append(h('div', { class: 'setup-two' }, box('Height of the point', 'h', 'mm', 'From where the cross meets the blade\'s edges, down to the tip of the point'), box('Width of the point', 'w', 'mm', 'At its top, where it leaves the cross')));
+          draw();
+        };
+        fill();
+        const lips = [{ k: 'none', label: 'No lip', blurb: 'The scabbard stops at the cross. Take care over the fit: it shows.', pic: () => samplePic(mouthPic('follow')) }, { k: 'front', label: 'A lip on the front', blurb: 'The front carries on up over the cross and hides the joint.', pic: () => samplePic(lipPic('point')) }, { k: 'both', label: 'A lip front and back', blurb: 'The same on both faces.', pic: () => samplePic(lipPic('point')) }];
+        return [h('p', {}, 'The scabbard\'s mouth is cut to meet it. Pick the nearest shape; the sizes can be changed at any time.'),
+          h('h4', {}, 'Underside of the cross'),
+          cards(Object.entries(SC.BODIES).map(([k, label]) => ({ k, label, pic: () => samplePic(crossPic({ body: k })) })), C.body, (k) => { C.body = k; fill(); }, 'small'),
+          h('h4', {}, 'Point over the blade'),
+          cards(Object.entries(SC.POINTS).map(([k, v]) => ({ k, label: v.label, pic: () => samplePic(crossPic({ point: k })) })), C.point, (k) => { C.point = k; fill(); }, 'small'),
+          sizes, show,
+          h('h4', {}, 'Lip over the cross'),
+          cards(lips, S.ans.lip || lipNow(), (k) => { S.ans.lip = k; draw(); }, 'small')];
       },
       style() {
         const list = SB.styles().map((s) => ({ k: s.id, label: s.name, blurb: SB.describeStyle(s), key: `style ${s.id}`, pic: () => colourPic(SB.build({ sword: setupSword(S).sword, style: s }).project) }));
         return [h('p', {}, 'A build style is a setup you saved. It fills in the questions that follow, fitted to this sword; you can still change any of them.'),
-          cards([{ k: '', label: 'Choose step by step', blurb: 'Starts from working values' }].concat(list), S.style || '', (k) => { S.style = k || null; S.ans = {}; }, 'wide')];
+          cards([{ k: '', label: 'Choose step by step', blurb: 'Starts from working values' }].concat(list), S.style || '', (k) => { S.style = k || null; S.ans = { cross: S.ans.cross, lip: S.ans.lip }; }, 'wide')];
       },
       core() {
         const say = { laminate: 'Flat layers cut on a laser and glued up. The channel is a straight-sided slot.', carved: 'Two halves carved from solid wood by templates and gauges. The channel follows the blade.', printed: 'Printed in lengths that join together. The channel follows the blade.' };
@@ -15814,6 +16530,7 @@ ${fields([
     const NOW = {
       sword: () => { const s = setupSword(S).sword; return s ? s.name || 'Unnamed sword' : ''; },
       style: () => { const s = setupStyle(S); return s ? s.name : 'Step by step'; },
+      cross: () => { const p = setupBuild(S).project, c = p.sword.cross; return `${c.body === 'straight' ? 'Straight' : c.body === 'own' ? 'Measured' : 'Curved'}${c.point !== 'none' ? ' with a point' : ''}${p.fit.lip.on ? ', lip' : ''}`; },
     };
     function showNav() {
       const steps = setupSteps(), at = steps.findIndex((s) => s.id === S.at), ready = !setupSword(S).problems.length;
@@ -15932,7 +16649,7 @@ ${fields([
         h('button', { type: 'button', onclick: () => openSetup() }, 'Use the guided setup'),
         h('button', { type: 'button', onclick: () => setView('photo') }, 'Measure widths from a photo'),
         lib ? h('button', { type: 'button', onclick: () => setView('shop') }, `Use a sword from the library (${lib})`) : null),
-      h('p', { class: 'small' }, 'Measure every 50 to 100 mm from the underside of the cross, and once at the point with width 0. The drawings, sizes and files appear as soon as there are two stations and a blade length.')));
+      h('p', { class: 'small' }, 'Measure every 50 to 100 mm from where the cross meets the blade\'s edges, and once at the point with width 0. The drawings, sizes and files appear as soon as there are two stations and a blade length.')));
   }
 
   function render() {
