@@ -11233,6 +11233,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
   <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber. <b>Go to</b> under each one takes you to the setting.</li>
   <li><b>Send the customer a proof</b> from the Workshop tab, and record their approval before you cut.</li>
   <li><b>Export:</b> <b>Everything for this job</b> on the right saves every file at once, or use <b>Export</b> on each tab for just its files.</li>
+  <li><b>Wrap and form the leather,</b> then let it dry on the core. See <a href="#g-forming">Wrapping and wet forming</a> for pictures of each step.</li>
   <li><b>After forming,</b> measure the back seam and log it on the Workshop tab, so the next job's stretch is better.</li>
 </ol>`,
     },
@@ -11967,11 +11968,65 @@ bar: measure it with a ruler before you cut anything.</p>`,
 ${fig('calibrate', 'Measure the gap left at the back seam once the strip is formed and dry.')}
 <ol>
   <li>Export the <b>Test strip</b> (Export on the Cross-section or Leather pattern tab). Cut the core slice and the leather strip from scrap.</li>
-  <li>Case the leather the way you will for the real job, and wrap it on the test core.</li>
+  <li>Case the leather the way you will for the real job, and wrap it on the test core. See <a href="#g-forming">Wrapping and wet forming</a>.</li>
   <li>If the seam won't close, lower <b>Wet stretch</b>; if it overlaps, raise it. Cut again until it closes.</li>
   <li>Log the result on the Workshop tab, naming the leather. Use that value for that leather from then on.</li>
 </ol>
 <p>Every real job you log makes the suggestion better.</p>`,
+    },
+    {
+      id: 'forming', title: 'Wrapping and wet forming',
+      html: `
+<p>How to get the leather tight on the core with a straight seam. This is a common way for veg-tan leather over a hard core;
+other tannages may not form at all. If you have your own method, keep to it, and use the same one for your test strip and
+the real job, or the <a href="#g-calibrate">wet stretch</a> won't carry over.</p>
+<h4>Before you wet anything</h4>
+${fig('coreready', 'The core, ready for the leather. The blank stands in for the blade.')}
+<ul>
+  <li>Seal wood and ply with shellac or varnish and let it dry, so the damp leather doesn't swell the wood or lift a glue joint.</li>
+  <li>Glue on any risers and raised fillers, and let them set hard.</li>
+  <li>Cut the leather on the red line, make the stitch holes, and mark the centre line on the flesh side. Finish any skiving and any tooling you do flat.</li>
+  <li>Have ready: clean water at room temperature, a sponge, strong waxed cord and a blunt needle, a bone folder, a sharp knife, a thin strip of plastic, and plain cotton tape.</li>
+  <li>Take off rings, and never leave iron or steel resting on damp leather: it makes black marks that don't come out. Use a clean, dry knife. Trim your nails too, as every dent stays.</li>
+</ul>
+<h4>1. Case the leather</h4>
+${fig('casing', 'Judge it by colour and touch. Wrap at the third stage.')}
+<p>Dip the whole piece, or sponge both sides evenly, until the bubbles slow. Leather around 2 mm often needs less than a minute;
+thicker leather takes longer. Let it rest until the surface is nearly back to its own colour. Don't use hot water: it can
+shrink the leather and leave it hard.</p>
+<h4>2. Wrap the core</h4>
+${fig('wrapping', 'Seen end-on, with the front face down on a clean, smooth surface. Work from the front centre line, so the design stays straight.')}
+<p>Line up the centre line at the mouth, the middle and the tip before you bring up the sides, and line up the marks for any
+risers. Pull both sides by the same amount, or the front will creep round.</p>
+<h4>3. Close the back seam</h4>
+${fig('seamcut', 'A butted seam. Cutting both layers together makes two edges that match all the way down.')}
+<p>Slide the plastic strip under the seam and cut in several light passes along a straight edge, so the knife doesn't mark
+the core. Then lace the seam shut for now, with cord through every fifth hole:</p>
+${fig('lacing', 'The back of the scabbard. Tie the middle first.')}
+<p><b>Check the stretch while you are here.</b> Put the two strips you cut off side by side and measure across both. If the stretch
+was right they come to twice the <b>Trim margin, each edge</b>: 8 mm with a 4 mm margin. If they are 2 mm wider, log an overlap of
+-2 on the Workshop tab; if 2 mm narrower, log a gap of 2.</p>
+<p><b>Flange seam:</b> don't lap or cut it. Bring the two edges together standing up, and hold them with wooden or plastic clips over scraps
+of leather. Start in the middle and work out to the ends in the same way.</p>
+<h4>4. Press it to shape</h4>
+${fig('pressing', 'Long, light strokes first, then firmer ones.')}
+<p>Keep the bone folder flat and moving; its tip and edges leave dents. Go over the whole scabbard two or three times as the leather
+firms up. If it dries before you finish, wipe it with a damp sponge. Press down round raised shapes in the same way.</p>
+<h4>5. Turn in the ends</h4>
+${fig('wrapends', 'Red dashes show what to cut away. Hold the ends with cotton tape until they are dry.')}
+<p>Slide the blank out while you turn the mouth in, then put it back. Tick <b>Skive the fold-over</b> in the Skiving group, and Checks says
+how far to pare the channel. For a mouth shaped to the cross, see <a href="#g-cross">Cross and mouth group</a>. Don't turn a lip
+in: shape it over a wrapped block as thick as your cross, and tape it there to dry.</p>
+<h4>6. Let it dry</h4>
+${fig('drying', 'Slow drying keeps the shape. The colours are a guide; go by the feel.')}
+<p>Do any tooling on the scabbard in the first stage, while a fingernail still marks it. Then leave it for at least a day, and
+often two for thick leather or a cold room. Heat makes leather shrink, harden and crack, and softens a printed core.
+Take the blank out once the leather is firm, so the channel can dry too.</p>
+<p>When it is dry, stitch the seam through every hole and take out the lace as you reach it. Then dye and finish, and fit the
+metal. Leave the finished scabbard open in room air for a few days before the sword goes in for good, because damp
+trapped inside will rust it.</p>
+<h4>If something goes wrong</h4>
+${fig('wrapfaults', 'Nearly everything can be put right while the leather is damp, so look it over before you leave it to dry.')}`,
     },
     {
       id: 'saving', title: 'My scabbards, saving and undo',
@@ -12757,6 +12812,230 @@ ${fields([
     b.push(text(sx + 296, sy + 27, 'cut', { size: 11.5 }));
     b.push(text(sx + 135, sy + 82, 'Stretch = 1 \u2212 cut \u00f7 (wrap \u2212 g)', { a: 'middle', size: 13, bold: true }), text(sx + 135, sy + 102, 'The Workshop tab works it out for you', { a: 'middle', size: 11, fill: MUTED }));
     return svg(W, H, 'Calibrating wet stretch from the seam gap on a test strip', b);
+  };
+
+  /* ---------- wrapping and wet forming ---------- */
+  const HIDE = { dry: '#d9b183', ready: '#bd8a59', wet: '#7d4f2e', edge: '#6d4526', blank: '#efe3c8', plastic: '#8fb3c4' }, BAD = '#a33a2a', LACE = '#f4ecd6';
+  // The leather round the core seen end-on, front down on the bench: it follows the core as far as `to`
+  // (a share of the way from the front centre to the seam) and carries on straight from there, tipped up by `up`.
+  const wrapSide = (core, half, t, to, side, lift = 0, up = 0) => {
+    const c = core.filter(([x]) => x >= -1e-9).sort((a, b) => b[1] - a[1] || a[0] - b[0]), low = c[0][1], pts = [[0, low]].concat(c.filter(([x, y]) => x > 0.01 || y < low - 0.01));
+    const out = [[0, low + t / 2]]; let s = 0;
+    const L = pts.slice(1).reduce((q, p, i) => q + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0), stop = to * L;
+    let dir = [1, 0];
+    for (let i = 1; i < pts.length && s < stop; i++) {
+      const dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1], d = Math.hypot(dx, dy); if (d < 1e-6) continue;
+      dir = [dx / d, dy / d]; s += d;
+      const k = t / 2 + lift * max(0, min(1, (s - L * 0.8) / (L * 0.08)));
+      out.push([pts[i][0] - dir[1] * k, pts[i][1] + dir[0] * k]);
+    }
+    let len = 0; for (let i = 1; i < out.length; i++) len += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]);
+    if (up) dir = [dir[0] * cos(up) + dir[1] * sin(up), dir[1] * cos(up) - dir[0] * sin(up)].map((v, i) => (i ? -Math.abs(v) : v));
+    const e = out[out.length - 1]; out.push([e[0] + dir[0] * max(0, half - len), e[1] + dir[1] * max(0, half - len)]);
+    return out.map(([x, y]) => [side * x, y]);
+  };
+  const endOn = (z) => { const { m } = example(), T = m.to(z), core = root.SG.shapePoints(m.n, 2 * m.ho(z), T); return { m, T, core, half: m.fitW(z) / 2, trim: m.trim, t: m.p.leather.t }; };
+  const coreEnd = (E, at, s) => {
+    const { m } = E, bw = 48, bt = 7;
+    return poly(E.core.map(at), { fill: COL.wood, stroke: COL.woodEdge }) + rect(at([-bw / 2 - 1, 0])[0], at([0, -bt / 2 - 0.5])[1], (bw + 2) * s, (bt + 1) * s, { fill: COL.cavity, stroke: COL.woodEdge }) + rect(at([-bw / 2, 0])[0], at([0, -bt / 2])[1], bw * s, bt * s, { fill: HIDE.blank, stroke: HIDE.plastic, w: 2 });
+  };
+  const arrow = (x1, y1, x2, y2, o = {}) => dim(x1, y1, x2, y2, Object.assign({ color: LEAD, one: true }, o));
+  const stepNo = (x, y, n) => circ(x, y, 10, { fill: INK }) + text(x, y, String(n), { a: 'middle', v: 'mid', size: 12, bold: true, fill: '#fff' });
+  // A bone folder: a flat blade with a rounded end, its working end at (x, y).
+  const folder = (x, y, ang) => `<g transform="translate(${r(x)} ${r(y)}) rotate(${r(ang)})">${path('M0 0C4 -7 12 -9 22 -9L82 -7L82 7L22 9C12 9 4 7 0 0Z', { fill: '#f7f1df', stroke: '#a89c7c' })}</g>`;
+  // The scabbard's outline lying along x, for pictures of the whole length.
+  const lying = (m, s, tx, ty, a = 0, b = m.coreLen) => { const up = [], dn = []; for (let x = a; x <= b + 1e-6; x += (b - a) / 60) { const y = (m.ho(m.clampZ(x + m.z0)) + m.p.leather.t) * s; up.push([tx + x * s, ty - y]); dn.push([tx + x * s, ty + y]); } return up.concat(dn.reverse()); };
+
+  FIG.casing = () => {
+    const W = 680, H = 196, b = [];
+    [['Too dry', HIDE.dry, 'Pale and stiff. It creases\nand springs back open.'], ['Too wet', HIDE.wet, 'Dark and shiny. Water beads when\nyou press it. Leave it to rest.'], ['Ready', HIDE.ready, 'Nearly back to its own colour, but\ncool against your cheek. Wrap it now.']].forEach(([name, c, s], i) => {
+      const x = 10 + i * 226, ok = i === 2;
+      b.push(rect(x, 10, 208, 92, { fill: c, stroke: ok ? INK : HIDE.edge, w: ok ? 2.4 : 1, rx: 4 }));
+      if (i === 0) b.push(path(`M${x + 60} 11C${x + 72} 40 ${x + 58} 70 ${x + 74} 101`, { stroke: '#a37a4e', w: 1.6 }), path(`M${x + 128} 11C${x + 120} 44 ${x + 138} 66 ${x + 126} 101`, { stroke: '#a37a4e', w: 1.6 }));
+      if (i === 1) { b.push(path(`M${x + 18} 30C${x + 60} 18 ${x + 110} 22 ${x + 150} 28`, { stroke: '#d8b592', w: 3, op: 0.7 })); [[46, 62], [92, 78], [120, 54], [160, 72], [70, 88], [178, 44]].forEach(([u, v]) => b.push(circ(x + u, v, 4, { fill: '#c9dde6', stroke: '#6d93a5' }))); }
+      if (ok) [[50, 40, 32], [130, 66, 40], [168, 34, 22]].forEach(([u, v, q]) => b.push(`<ellipse cx="${x + u}" cy="${v}" rx="${q}" ry="${q * 0.5}" fill="${HIDE.dry}" opacity="0.45"/>`));
+      b.push(text(x, 126, name, { bold: true, size: 14 }), text(x, 146, s, { size: 12 }));
+    });
+    b.push(text(W - 8, H - 6, 'Undyed veg-tan. Your own hide sets the exact shades, so try a scrap first.', { a: 'end', size: 10.5, fill: MUTED, italic: true }));
+    return svg(W, H, 'Three pieces of leather: too dry, too wet, and ready to wrap', b);
+  };
+
+  FIG.coreready = () => {
+    const E = endOn(100), W = 680, H = 236, b = [], s = 0.6, tx = 66, ty = 66, { m } = E, X = (x) => tx + x * s;
+    b.push(rect(X(0) - 40, ty - 3.5 * s * 1.4, 60, 7 * s * 1.4, { fill: HIDE.blank, stroke: HIDE.plastic, w: 2 }));
+    b.push(poly(lying(m, s, tx, ty), { fill: COL.wood, stroke: COL.woodEdge }), line([[X(0), ty], [X(m.coreLen), ty]], { stroke: INK, w: 1.6 }));
+    b.push(lead(X(300), ty, X(300), 124, 'Straight pencil line down the front, and one down the back for the seam', 'b'));
+    b.push(lead(X(0) - 30, ty, 30, 124, 'Blank', 'b'), lead(X(600), ty - 12, X(600), 26, 'Sealed all over, dry, and sanded smooth', 't'));
+    const k = 2.1, cx = 170, cy = 190, at = ([x, y]) => [cx + x * k, cy + y * k];
+    b.push(coreEnd(E, at, k), line([at([0, -E.T / 2 - 2]), at([0, -E.T / 2 + 2])], { w: 2 }), line([at([0, E.T / 2 - 2]), at([0, E.T / 2 + 2])], { w: 2 }));
+    b.push(lead(at([18, 0])[0], cy, 330, 190, 'A wooden blank the size of the blade, wrapped in\nplastic film, holds the channel open while you press.\nNever use the sword: damp leather rusts it.', 'r'));
+    b.push(text(cx, 228, 'End-on', { a: 'middle', size: 10.5, fill: MUTED }));
+    return svg(W, H, 'The core made ready: sealed, marked with a line front and back, and a wrapped wooden blank in the channel', b);
+  };
+
+  FIG.wrapping = () => {
+    const E = endOn(100), W = 680, H = 344, b = [], s = 1.95, t = E.t;
+    const names = ['Core face down on the centre line', 'Bring both sides up together', 'Pull them over the back, evenly', 'Lap the edges over the seam line'];
+    const to = [0, 0.5, 0.74, 1];
+    names.forEach((name, i) => {
+      const cx = 170 + (i % 2) * 340, row = Math.floor(i / 2), cy = 140 + row * 158, ny = row ? cy - 82 : 20, at = ([x, y]) => [cx + x * s, cy + y * s];
+      b.push(line([[cx - 160, cy + (E.T / 2 + t) * s + 1], [cx + 160, cy + (E.T / 2 + t) * s + 1]], { stroke: '#b9b4a4', w: 1.5 }));
+      b.push(coreEnd(E, at, s));
+      [1, -1].forEach((side) => {
+        const half = i === 3 ? m0(E) + E.trim : E.half + E.trim;
+        const p = i === 0 ? [[0, E.T / 2 + t / 2], [side * half, E.T / 2 + t / 2]] : wrapSide(E.core, half, t, to[i], side, i === 3 && side > 0 ? t : 0, i === 2 ? -0.6 : 0);
+        const q = i === 3 ? lapped(p, side, E, t) : p;
+        b.push(line(q.map(at), { stroke: HIDE.edge, w: t * s + 1.6 }), line(q.map(at), { stroke: HIDE.ready, w: t * s }));
+        const e = at(q[q.length - 1]);
+        if (i === 0) b.push(path(`M${r(e[0] - side * 8)} ${r(e[1] - 12)}Q${r(e[0] - side * 6)} ${r(e[1] - 42)} ${r(e[0] - side * 34)} ${r(e[1] - 56)}`, { stroke: LEAD, w: 1.4 }), head(e[0] - side * 34, e[1] - 56, side > 0 ? PI + 0.4 : -0.4, LEAD));
+        if (i === 1) b.push(arrow(e[0] + side * 34, e[1] + 10, e[0] + side * 8, e[1] + 10));
+        if (i === 2) b.push(arrow(cx + side * 62, e[1] - 4, cx + side * 20, e[1] - 4));
+      });
+      b.push(stepNo(cx - 150, ny, i + 1), text(cx - 134, ny, name, { v: 'mid', bold: true, size: 12.5 }));
+      if (i === 0) b.push(lead(at([0, E.T / 2])[0], at([0, E.T / 2])[1], cx, cy + 40, 'Front line on the leather\'s centre line', 'b', { size: 11 }));
+      if (i === 3) b.push(lead(at([0, -E.T / 2 - t * 1.6])[0], at([0, -E.T / 2 - t * 1.6])[1], cx + 40, cy - 46, 'Seam line', 'r', { size: 11 }));
+    });
+    return svg(W, H, 'Wrapping the leather in four steps, seen end-on with the front face down on the bench', b);
+  };
+  // Half the way round at the middle of the leather, once it has stretched to size.
+  const m0 = (E) => E.half / (1 - E.m.p.leather.stretch / 100);
+  // The last of the wrap, lying along the back past the seam line: the near side on top.
+  function lapped(p, side, E, t) {
+    const y = -E.T / 2 - t / 2 - (side > 0 ? t : 0), cut = p.filter(([x, v]) => side * x > 14 || v > 0);
+    return cut.concat([[side * 8, y], [-side * E.trim, y]]);
+  }
+
+  FIG.seamcut = () => {
+    const E = endOn(100), W = 680, H = 236, b = [], s = 6.2, t = E.t, trim = E.trim;
+    const base = 128;
+    [['Lapped', 'Both layers lie over the\nseam line, pulled snug'], ['Cut through both', 'One cut along the seam line,\nthen lift out both strips'], ['Edge to edge', 'Lace it shut through\nevery fifth hole']].forEach(([name, s2], i) => {
+      const cx = 113 + i * 227, x0 = cx - 98, w = 196, T = t * s, lx = trim * s;
+      b.push(rect(x0, base, w, 34, { fill: COL.wood }), line([[x0, base], [x0 + w, base]], { stroke: COL.woodEdge }), line([[cx, base], [cx, base + 12]], { w: 2 }));
+      const L = { fill: HIDE.ready, stroke: HIDE.edge }, off = '#e2cfb4';
+      if (i < 2) {
+        b.push(poly([[x0, base - T], [cx + lx, base - T], [cx + lx, base], [x0, base]], L));
+        b.push(poly([[x0 + w, base - T], [cx + lx + 16, base - T], [cx + lx, base - 2 * T], [cx - lx, base - 2 * T], [cx - lx, base - T], [cx + lx, base - T], [cx + lx + 14, base], [x0 + w, base]], L));
+        if (i === 1) {
+          b.push(rect(cx, base - T, lx, T, { fill: off, stroke: HIDE.edge, dash: '3 2' }), rect(cx - lx, base - 2 * T, lx, T, { fill: off, stroke: HIDE.edge, dash: '3 2' }));
+          b.push(rect(cx - 34, base - 1, 68, 3, { fill: HIDE.plastic }), poly([[cx, base - 1], [cx - 5, base - 20], [cx - 5, 40], [cx + 5, 40], [cx + 5, base - 20]], { fill: COL.steel, stroke: COL.steelEdge }));
+          b.push(lead(cx - 28, base + 1, x0 + 34, base + 50, 'Thin plastic strip', 'b', { size: 11 }));
+        } else b.push(lead(cx, base + 8, cx, base + 50, 'Seam line on the core', 'b', { size: 11 }));
+      } else {
+        b.push(rect(x0, base - T, w / 2 - 0.6, T, L), rect(cx + 0.6, base - T, w / 2 - 0.6, T, L));
+        const o = E.m.p.leather.stitchOffset * s;
+        [-1, 1].forEach((g) => b.push(line([[cx + g * o, base - T], [cx + g * o, base]], { stroke: HIDE.edge, dash: '3 2' })));
+        b.push(path(`M${cx - o} ${base - T}Q${cx} ${base - T - 16} ${cx + o} ${base - T}`, { stroke: HIDE.edge, w: 5 }), path(`M${cx - o} ${base - T}Q${cx} ${base - T - 16} ${cx + o} ${base - T}`, { stroke: LACE, w: 3 }));
+        b.push(arrow(x0 + 12, base - T - 14, cx - 32, base - T - 14), arrow(x0 + w - 12, base - T - 14, cx + 32, base - T - 14));
+      }
+      b.push(stepNo(x0 + 10, 14, i + 1), text(x0 + 26, 14, name, { v: 'mid', bold: true, size: 12.5 }), text(x0, 214, s2, { size: 12 }));
+    });
+    return svg(W, H, 'Closing a butted seam: lap the edges, cut through both layers at once, then lace them edge to edge', b);
+  };
+
+  FIG.lacing = () => {
+    const { m } = example(), W = 680, H = 172, b = [], s = 0.72, tx = 20, ty = 78, X = (x) => tx + x * s, L = m.coreLen;
+    b.push(poly(lying(m, s, tx, ty), { fill: HIDE.ready, stroke: HIDE.edge }), line([[X(0), ty], [X(L), ty]], { stroke: HIDE.edge, w: 1.4 }));
+    for (let x = 12; x < L - 8; x += 20) b.push(line([[X(x), ty - 4], [X(x + 9), ty + 4]], { stroke: LACE, w: 2 }), line([[X(x), ty + 4], [X(x + 9), ty - 4]], { stroke: LACE, w: 2 }));
+    [[0.5, 1], [0.27, 2], [0.73, 3], [0.05, 4], [0.95, 5]].forEach(([f, n]) => { const x = X(L * f), y = ty - (m.ho(m.clampZ(L * f)) + 2) * s - 16; b.push(line([[x, y + 10], [x, ty - 5]], { stroke: LEAD }), stepNo(x, y, n)); });
+    b.push(arrow(X(L * 0.46), 128, X(L * 0.08), 128), arrow(X(L * 0.54), 128, X(L * 0.92), 128), text(X(L * 0.5), 128, 'then lace', { a: 'middle', v: 'mid', size: 11.5 }));
+    b.push(text(X(0), 160, 'Mouth', { size: 11.5, fill: MUTED }), text(X(L), 160, 'Tip', { a: 'end', size: 11.5, fill: MUTED }), text(W / 2, 160, 'Tie at 1 to 5 in this order, so slack works out to the ends', { a: 'middle', size: 12 }));
+    return svg(W, H, 'The back of the scabbard: tie the middle first, then the quarters, then the ends, and lace outwards from the middle', b);
+  };
+
+  FIG.pressing = () => {
+    const { m } = example(), W = 680, H = 318, b = [], s = 0.72, tx = 20, ty = 58, X = (x) => tx + x * s, L = m.coreLen;
+    b.push(poly(lying(m, s, tx, ty), { fill: HIDE.ready, stroke: HIDE.edge }), line([[X(0), ty], [X(L), ty]], { stroke: HIDE.edge, dash: '8 3 2 3' }));
+    for (let i = 0; i < 9; i++) { const f = 0.06 + i * 0.105, x = X(L * f), y = m.ho(m.clampZ(L * f)) * s, lean = (f - 0.5) * 34; [-1, 1].forEach((g) => b.push(arrow(x, ty + g * 3, x + lean, ty + g * (y - 1), { color: '#4b2e17' }))); }
+    b.push(text(W / 2, 108, 'Front: stroke from the centre line out to the edges, and from the middle towards the ends', { a: 'middle', size: 12 }));
+    // The edge of the scabbard end-on, before and after pressing.
+    const cell = (x0, name, note) => b.push(text(x0, 146, name, { bold: true, size: 12.5 }), text(x0, 276, note, { size: 12 }));
+    const E = endOn(100), k = 5.2;
+    [0, 1].forEach((i) => {
+      const x0 = 14 + i * 206, id = `gfig-press-${i}`, cx = x0 + 168 - 30.75 * k, cy = 208, at = ([x, y]) => [cx + x * k, cy + y * k];
+      b.push(`<clipPath id="${id}"><rect x="${x0}" y="154" width="186" height="106"/></clipPath><g clip-path="url(#${id})">`);
+      const ring = root.SG.shapePoints(i ? E.m.n : 2.05, 2 * E.m.ho(100) + E.t + (i ? 0 : 0.6), E.T + E.t + (i ? 0 : 4.6));
+      if (!i) b.push(poly(ring.map(at), { fill: '#fffdf6' }));
+      b.push(poly(E.core.map(at), { fill: COL.wood, stroke: COL.woodEdge }));
+      b.push(poly(ring.map(at), { stroke: HIDE.edge, w: E.t * k + 1.6 }), poly(ring.map(at), { stroke: HIDE.ready, w: E.t * k }), '</g>');
+    });
+    cell(14, 'Air underneath', 'Sounds hollow when tapped.\nPress it out while damp.');
+    cell(220, 'Pressed home', 'Tight round the edge, with the\nshape of the core showing.');
+    // Either side of a riser, by the maths that sizes the pattern.
+    const pr = root.SG.riserProfile('cord', 4, 0, 2), q = 8.4, rx = 552, base = 244, at2 = (u) => { const f = u / pr.ds + pr.n, i = max(0, min(pr.N - 2, Math.floor(f))), g = f - i; return pr.lift[i] + (pr.lift[i + 1] - pr.lift[i]) * g; };
+    b.push(rect(rx - 116, base, 232, 16, { fill: COL.wood, stroke: COL.woodEdge }), circ(rx, base - 2 * q, 2 * q, { fill: '#c9b48a', stroke: '#7a6640' }));
+    const xs = []; for (let u = -13.8; u <= 13.81; u += 0.2) xs.push(u);
+    b.push(poly(xs.map((u) => [rx + u * q, base - (at2(u) + 2) * q]).concat(xs.slice().reverse().map((u) => [rx + u * q, base - at2(u) * q])), { fill: HIDE.ready, stroke: HIDE.edge }));
+    b.push(folder(rx + 5.6 * q, base - 2 * q - 1, -62), folder(rx - 5.6 * q, base - 2 * q - 1, -118));
+    b.push(text(436, 146, 'Beside a riser', { bold: true, size: 12.5 }), text(436, 276, 'Work down both sides in turn,\na little deeper each pass.', { size: 12 }));
+    return svg(W, H, 'Pressing the damp leather down: strokes from the centre out, no air at the edges, and tight beside each riser', b);
+  };
+
+  FIG.wrapends = () => {
+    const { m } = example(), W = 680, H = 262, b = [], s = 2.0, fold = m.p.leather.topFold, ext = m.p.leather.tipExtra;
+    // The mouth, from the front.
+    const cx = 116, ty = 100, hw = (x) => (m.ho(m.clampZ(x + m.z0)) + 2) * s;
+    b.push(poly([[cx - hw(0), ty], [cx - hw(0), ty - fold * s], [cx + hw(0), ty - fold * s], [cx + hw(0), ty], [cx + hw(40), ty + 40 * s], [cx - hw(40), ty + 40 * s]], { fill: HIDE.ready, stroke: HIDE.edge }));
+    b.push(line([[cx - hw(0), ty], [cx + hw(0), ty]], { dash: '5 3' }));
+    [-1, 1].forEach((g) => b.push(poly([[cx + g * (hw(0) + 1), ty - 3], [cx + g * (hw(0) - 15), ty - fold * s - 1], [cx + g * (hw(0) + 1), ty - fold * s - 1]], { fill: '#fbfaf5', stroke: BAD, dash: '4 2' })));
+    b.push(arrow(cx - 22, ty - fold * s - 14, cx - 22, ty - 8), arrow(cx + 22, ty - fold * s - 14, cx + 22, ty - 8));
+    b.push(text(8, 26, 'Mouth', { bold: true, size: 13 }), text(8, 206, 'Cut a V at each edge, stopping just\nshort of the mouth, so the two flaps\nfold in without bunching.', { size: 12 }));
+    // The same, cut along its length.
+    const sx = 330, sy = 60, k = 5;
+    b.push(rect(sx - 30, sy, 5 * k * 0.8, 116, { fill: COL.wood, stroke: COL.woodEdge }), rect(sx + 40, sy, 20, 116, { fill: COL.wood, stroke: COL.woodEdge }), rect(sx - 10, sy, 50, 116, { fill: COL.cavity }));
+    [-1, 1].forEach((g) => b.push(rect(g < 0 ? sx - 11 : sx + 33, sy + 60, 8, 56, { fill: COL.wood }), line([[sx + 15 + g * 26, sy + 60], [sx + 15 + g * 18, sy + 60], [sx + 15 + g * 18, sy + 116]], { stroke: COL.woodEdge })));
+    [-1, 1].forEach((g) => {
+      const o = sx + 15 + g * 50, i = sx + 15 + g * 22;
+      b.push(path(`M${o} ${sy + 116}L${o} ${sy - 2}Q${o} ${sy - 7} ${o - g * 6} ${sy - 7}L${i + g * 4} ${sy - 7}Q${i} ${sy - 7} ${i} ${sy}L${i} ${sy + 58}`, { stroke: HIDE.edge, w: 9.6 }), path(`M${o} ${sy + 116}L${o} ${sy - 2}Q${o} ${sy - 7} ${o - g * 6} ${sy - 7}L${i + g * 4} ${sy - 7}Q${i} ${sy - 7} ${i} ${sy}L${i} ${sy + 58}`, { stroke: HIDE.ready, w: 8 }));
+    });
+    b.push(text(256, 26, 'Mouth, cut open', { bold: true, size: 13 }), text(256, 206, 'Thin the flaps first, then pare the\nchannel back by what is left, or the\nfold will grip the blade.', { size: 12 }));
+    // The tip.
+    const L = m.coreLen, gx = 566, gy = 48, z = 3, X = (x) => gy + (x - (L - 30)) * z;
+    const w = (x) => (m.ho(m.clampZ(min(x, L) + m.z0)) + 2) * z;
+    const side = []; for (let x = L - 30; x <= L; x += 2) side.push([w(x), X(x)]);
+    const end = X(L), eb = X(L + ext), we = w(L);
+    b.push(poly(side.map(([u, y]) => [gx + u, y]).concat([[gx + we, eb], [gx - we, eb]], side.slice().reverse().map(([u, y]) => [gx - u, y])), { fill: HIDE.ready, stroke: HIDE.edge }));
+    b.push(line([[gx - we, end], [gx + we, end]], { dash: '5 3' }));
+    [-0.95, 0, 0.95].forEach((f) => b.push(poly([[gx + f * we, end + 2], [gx + f * we - 7, eb + 1], [gx + f * we + 7, eb + 1]], { fill: '#fbfaf5', stroke: BAD, dash: '4 2' })));
+    b.push(arrow(gx - we * 0.5, eb + 16, gx - we * 0.5, end + 6), arrow(gx + we * 0.5, eb + 16, gx + we * 0.5, end + 6));
+    b.push(text(484, 26, 'Tip', { bold: true, size: 13 }), text(484, 206, 'Snip out narrow Vs, press the tabs\nover the end and trim them to meet.\nA chape hides the join.', { size: 12 }));
+    return svg(W, H, 'Turning the leather in at the mouth and closing it over the tip', b);
+  };
+
+  FIG.drying = () => {
+    const { m } = example(), W = 680, H = 268, b = [], s = 0.5, tx = 118, ty = 60, X = (x) => tx + x * s, L = m.coreLen;
+    b.push(rect(X(0) - 26, ty - 3, 40, 6, { fill: HIDE.blank, stroke: HIDE.plastic, w: 1.6 }));
+    b.push(poly(lying(m, s, tx, ty), { fill: HIDE.ready, stroke: HIDE.edge }));
+    [0.18, 0.78].forEach((f) => { const x = X(L * f), y = ty + (m.ho(m.clampZ(L * f)) + 2) * s; b.push(poly([[x - 5, y], [x + 5, y], [x + 16, 112], [x - 16, 112]], { fill: '#d9d4c8', stroke: '#8f8875' })); });
+    b.push(line([[30, 112], [W - 30, 112]], { stroke: '#8f8875', w: 1.5 }));
+    [0.34, 0.48, 0.62].forEach((f) => { const x = X(L * f); b.push(path(`M${r(x)} 104C${r(x - 8)} 98 ${r(x + 8)} 92 ${r(x)} 85`, { stroke: '#6d93a5', w: 1.5 }), head(x, 84, -PI / 2, '#6d93a5'), path(`M${r(x)} 18C${r(x - 8)} 24 ${r(x + 8)} 30 ${r(x)} 37`, { stroke: '#6d93a5', w: 1.5 }), head(x, 38, PI / 2, '#6d93a5')); });
+    b.push(text(W / 2, 132, 'Rest it on two narrow supports in room air, and turn it over now and then', { a: 'middle', size: 12.5 }));
+    [['Damp', HIDE.ready, 'Cool, takes a fingernail\nmark. Tool it now.'], ['Drying', '#cc9d6c', 'Firm, but still cool at\nthe seam. Leave it.'], ['Dry', HIDE.dry, 'One even colour, no longer\ncool. Stitch the seam now.']].forEach(([n, c, q], i) => {
+      const x = 14 + i * 168; b.push(rect(x, 160, 150, 26, { fill: c, stroke: HIDE.edge, rx: 3 }), text(x, 206, n, { bold: true, size: 13 }), text(x, 224, q, { size: 11.5 }));
+      if (i < 2) b.push(arrow(x + 152, 173, x + 166, 173));
+    });
+    b.push(line([[522, 156], [522, 250]], { stroke: '#cfcab9' }), text(536, 170, 'Never', { bold: true, size: 13, fill: BAD }), text(536, 190, 'a heat gun or hairdryer\na radiator or an oven\ndirect sun\nsteel clips on damp leather', { size: 11.5 }));
+    return svg(W, H, 'Drying on two supports in room air, and how the leather looks and feels as it dries', b);
+  };
+
+  FIG.wrapfaults = () => {
+    const { m } = example(), W = 680, H = 318, b = [], s = 0.75, a = 250, z = 640;
+    const cells = [
+      ['The seam won\'t close', 'Damp it again and pull harder, from the middle\nout. If it still gaps, the wet stretch is set too high.'],
+      ['The seam wanders', 'Unlace it and turn the leather back while it is damp.\nStart again from the front line, tying the middle first.'],
+      ['Wrinkles across', 'Slack has been trapped. Unlace to the nearest end,\nstroke it out that way, and lace up again.'],
+      ['Loose along an edge', 'Damp that stretch, press it in with the folder, and\nbind it with cotton tape until it dries.'],
+    ];
+    cells.forEach(([name, fix], i) => {
+      const x0 = 12 + (i % 2) * 338, y0 = 16 + Math.floor(i / 2) * 160, ty = y0 + 50, tx = x0 - a * s + 8, X = (x) => tx + x * s, h0 = (x) => (m.ho(m.clampZ(x)) + 2) * s;
+      const body = lying(m, s, tx, ty, a, z); b.push(text(x0, y0 + 2, name, { bold: true, size: 13 }));
+      if (i === 3) { const n = body.length / 2; b.push(poly(body.map(([x, y], j) => (j < n ? [x, y - 7 * Math.exp(-(((x - X(445)) / 46) ** 2))] : [x, y])), { fill: HIDE.ready, stroke: HIDE.edge }), path(`M${r(X(385))} ${r(ty - h0(385) + 3)}Q${r(X(445))} ${r(ty - h0(445) + 9)} ${r(X(505))} ${r(ty - h0(505) + 3)}`, { stroke: HIDE.edge, dash: '4 3' }), lead(X(445), ty - h0(445), X(560), y0 + 14, 'Baggy', 'r', { size: 11, color: BAD })); } else b.push(poly(body, { fill: HIDE.ready, stroke: HIDE.edge }));
+      if (i === 0) b.push(path(`M${r(X(a))} ${ty}Q${r(X(445))} ${ty - 9} ${r(X(z))} ${ty}Q${r(X(445))} ${ty + 9} ${r(X(a))} ${ty}Z`, { fill: COL.wood, stroke: BAD }));
+      if (i === 1) b.push(line([[X(a), ty], [X(z), ty]], { stroke: MUTED, dash: '6 4' }), path(`M${r(X(a))} ${ty}C${r(X(370))} ${ty} ${r(X(400))} ${ty - 14} ${r(X(470))} ${ty - 12}S${r(X(580))} ${ty + 13} ${r(X(z))} ${ty + 9}`, { stroke: BAD, w: 1.8 }));
+      if (i === 2) [420, 440, 462].forEach((x, j) => { const h1 = h0(x) - 4 - j; b.push(path(`M${r(X(x))} ${r(ty - h1)}Q${r(X(x) + 9)} ${r(ty - h1 / 3)} ${r(X(x) + 1)} ${ty}T${r(X(x) + 3)} ${r(ty + h1)}`, { stroke: BAD, w: 1.8 })); });
+      if (i === 0) for (let x = a + 8; x < z - 8; x += 22) { const g = 9 * (1 - ((x - 445) / 195) ** 2) * 0.5 + 4; b.push(line([[X(x), ty - g], [X(x + 8), ty + g]], { stroke: LACE, w: 2 })); }
+      b.push(text(x0, y0 + 100, fix, { size: 12 }));
+    });
+    return svg(W, H, 'Four faults and how to put them right: a gap at the seam, a wandering seam, wrinkles, and a loose edge', b);
   };
 
   FIG.stamps = () => {
