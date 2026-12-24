@@ -1625,17 +1625,34 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     let relief = null;
     const wrap = (z) => per(z) + (widen && risers.length ? 2 * Math.PI * lift(z - z0) : 0) + (relief && relief.widen ? relief.extra(z - z0) : 0) + Math.PI * tMean(z - z0);
     const fitW = (z) => wrap(z) * (1 - stretch / 100);
+    /* The flat pattern beside the risers. The leather needs its extra width only over the crest, but an edge that ran out
+     * to it and back within a few millimetres would be twice as long as the seam it closes along. So the exact fit runs
+     * straight past (fitFlat) and the cut line swells to the full width and back over a long, easy curve (cutExtra);
+     * the seam is trimmed in place once the leather is pressed down. */
+    const fitFlat = (z) => fitW(z) - (widen && risers.length ? 2 * Math.PI * lift(z - z0) * (1 - stretch / 100) : 0);
+    const cutExtra = (x) => {
+      let v = 0;
+      if (widen) for (const r of risers) {
+        const w = 2 * Math.PI * r.peak * (1 - stretch / 100), ease = Math.max(20, 2 * w); // four times as long as each edge moves out
+        const q = clamp(1 - (Math.abs(x - r.at) - r.pr.half) / ease, 0, 1);
+        v = Math.max(v, w * q * q * (3 - 2 * q));
+      }
+      return v;
+    };
     // Round the outside of the wrapped leather, before any finish: what a paper wrap has to go round.
     const outside = (z) => per(z) + 2 * Math.PI * (lift(z - z0) + tMean(z - z0));
     const seamSide = le.seam === 'flange' ? Math.max(0, num(le.flange, 6)) : 0;
     const trim = Math.max(0, num(le.trim, 0));
     const clampZ = (z) => clamp(z, z0, capStart);
+    // Half the pattern's width x mm from the mouth: to the exact fit line, and to where it is cut.
+    const exactHalf = (x) => fitFlat(clampZ(x + z0)) / 2 + seamSide;
+    const cutHalf = (x) => exactHalf(x) + cutExtra(x) / 2 + trim;
 
     const coreLen = coreLenRaw;
     const cavLen = cavEnd - z0;
 
     if (G.reliefHook && ((p.design || {}).art || []).some((el) => el.raise)) {
-      relief = G.reliefHook({ p, n, z0, coreLen, coreEnd, capStart, ho, to, per, clampZ, fitW, tAt, tMean, skive: sk, allFittings, fittings, pieces, risers, fitEdge });
+      relief = G.reliefHook({ p, n, z0, coreLen, coreEnd, capStart, ho, to, per, clampZ, fitW, fitFlat, tAt, tMean, skive: sk, allFittings, fittings, pieces, risers, fitEdge });
     }
 
     /* ---------- fittings for the jeweller ---------- */
@@ -1790,7 +1807,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         wrap: wrap(clampZ(z)),
         fit,
         exact: fit + 2 * seamSide,
-        cut: fit + 2 * seamSide + 2 * trim,
+        cut: 2 * cutHalf(z - z0),
       };
     };
     const rows = [rowAt(z0, 'Mouth')];
@@ -1811,7 +1828,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const patLen = head + coreLen + num(le.tipExtra) + takeupTotal;
     const sx = risers.length ? 0.5 : 2;
     for (let x = -head; x <= coreLen + num(le.tipExtra); x += sx) {
-      const w = fitW(clampZ(x + z0)) + 2 * seamSide + 2 * trim;
+      const w = 2 * cutHalf(x);
       maxCut = Math.max(maxCut, w);
       area += w * (u(x + sx) - u(x));
     }
@@ -1866,7 +1883,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       risers, lift, u, takeupTotal, widen, relief, pieceWrap, pieceFit, outside, pieceOutside,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
       S, combo, tMax,
-      bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, tAt, tMean, skive: sk, tight, seamSide, trim, clampZ,
+      bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, fitFlat, exactHalf, cutHalf, tAt, tMean, skive: sk, tight, seamSide, trim, clampZ,
       rows, summary, warnings, measured,
     };
   }
@@ -1986,7 +2003,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // Skived leather is thinner under the metal, and the pattern narrower: sample where that starts and stops.
     ((m.skive || {}).fits || []).forEach((f) => { const t = m.skive.taper; [f.x0 - t, f.x0, f.r0, f.r1, f.x1, f.x1 + t].forEach((k) => { if (k > a && k < b) xs.push(k); }); });
     // Risers need fine sampling: their bump is only a few millimetres long.
-    (m.risers || []).forEach((r) => { for (let x = r.x0 - 0.5; x <= r.x1 + 0.5; x += 0.25) xs.push(x); });
+    (m.risers || []).forEach((r) => { for (let x = r.x0 - 0.5; x <= r.x1 + 0.5; x += 0.25) xs.push(x); xs.push(r.x1); });
     const c0 = Math.max(a, m.capStart - m.z0), c1 = Math.min(b, m.coreLen);
     for (let i = 0; i <= 40; i++) xs.push(c0 + ((c1 - c0) * (1 - Math.cos((Math.PI / 2) * (i / 40)))));
     xs.sort((p, q) => p - q);
@@ -2057,9 +2074,10 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const b = coupon ? o.b : m.coreLen + G.num(le.tipExtra);
     const xs = sampleXs(m, a, b, 2);
     const zOf = (x) => m.clampZ(x + m.z0);
-    const fitHalf = (x) => m.fitW(zOf(x)) / 2;
-    const exactHalf = (x) => fitHalf(x) + m.seamSide;
-    const cutHalf = (x) => exactHalf(x) + m.trim;
+    const fitHalf = (x) => m.fitFlat(zOf(x)) / 2;
+    const { exactHalf, cutHalf } = m;
+    // Over a riser the pattern was widened for, the seam is cut and punched on the scabbard: no fit line or holes there.
+    const later = m.widen ? (m.risers || []).map((q) => [q.x0, q.x1]) : [], inPlace = (x) => later.some(([p0, p1]) => x > p0 + 1e-6 && x < p1 - 1e-6), punch = later.map(() => 0);
     const d = new Drawing();
     // The place round the scabbard (0 front centre, 1 an edge, 2 the back seam) of a point on the pattern.
     const vOf = (x, y) => Math.min(2, Math.abs(y) / (fitHalf(x) / 2));
@@ -2073,8 +2091,14 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       d.poly(edgeRowOf(cutX, -h, h).concat(side.map((x) => [x, cutHalf(x)]), side.slice().reverse().map((x) => [x, -cutHalf(x)])), { layer: 'cut', closed: true });
     } else d.poly(symOutline(xs, cutHalf), { layer: 'cut', closed: true });
     const pair = (half, st) => { const r = run(half); d.poly(r.map((x) => [x, -half(x)]), st); d.poly(r.map((x) => [x, half(x)]), Object.assign({}, st)); };
-    pair(exactHalf, { layer: 'fit' });
-    if (m.seamSide > 0) pair(fitHalf, { layer: 'fit', dash: [3, 2] });
+    const broken = (half, st) => {
+      let r = [];
+      const put = () => { if (r.length > 1) [-1, 1].forEach((g) => d.poly(r.map((x) => [x, g * half(x)]), Object.assign({}, st))); r = []; };
+      run(half).forEach((x) => { if (inPlace(x)) put(); else r.push(x); });
+      put();
+    };
+    broken(exactHalf, { layer: 'fit' });
+    if (m.seamSide > 0) broken(fitHalf, { layer: 'fit', dash: [3, 2] });
     // Front centre and the two scabbard edges (a quarter of the wrap either side).
     d.line(cutX(0), 0, b, 0, { layer: 'mark', dash: [8, 2, 1, 2] });
     pair((x) => fitHalf(x) / 2, { layer: 'mark', dash: [2, 2] });
@@ -2127,7 +2151,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const U = m.u || ((x) => x);
     if (s1 > s0) {
       let acc = 0, px = s0, py = stitchY(s0);
-      const place = (x, y) => { d.circle(x, -y, r, { layer: 'stitch' }); d.circle(x, y, r, { layer: 'stitch' }); holes++; };
+      // Holes over a riser are only counted: they are punched on the scabbard, at the same spacing as the rest.
+      const place = (x, y) => { const q = later.findIndex(([p0, p1]) => x > p0 - 1 && x < p1 + 1); if (q >= 0) { punch[q]++; return; } d.circle(x, -y, r, { layer: 'stitch' }); d.circle(x, y, r, { layer: 'stitch' }); holes++; };
       place(px, py);
       for (let x = s0 + 0.25; x <= s1; x += 0.25) {
         const y = stitchY(x);
@@ -2152,12 +2177,16 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       d.text(tx, -h + 9, f.leather ? `${f.name.toUpperCase()}: leather piece over, no tooling` : `${f.name.toUpperCase()}: metal over, no tooling${f.flush ? ' (core sunk)' : ''}`, { size: 2.6 });
     });
     // Risers: the leather is pressed down either side of the crest.
-    (m.risers || []).forEach((rs) => {
+    (m.risers || []).forEach((rs, k) => {
       if (rs.at < a || rs.at > b) return;
-      const h = exactHalf(rs.at);
-      d.line(rs.at, -h, rs.at, h, { layer: 'mark', dash: [6, 1.5] });
+      const h = exactHalf(rs.at), hc = cutHalf(rs.at);
+      d.line(rs.at, -hc, rs.at, hc, { layer: 'mark', dash: [6, 1.5] });
       [rs.x0, rs.x1].forEach((x) => d.line(x, -h * 0.55, x, h * 0.55, { layer: 'guide', dash: [1, 1.5] }));
-      d.text(rs.at + 1.2, h - 4, `RISER ${rs.kind === 'cord' ? `${rs.size} mm cord` : `${rs.size} x ${rs.width} mm strip`}`, { size: 2.4 });
+      d.text(rs.at + 1.2, h - 7, `RISER ${rs.kind === 'cord' ? `${rs.size} mm cord` : `${rs.size} x ${rs.width} mm strip`}`, { size: 2.4 });
+      if (m.widen) {
+        d.text(rs.at + 1.2, h + 2.5, `trim here once formed${punch[k] ? ',' : ''}`, { size: 2.4 });
+        if (punch[k]) d.text(rs.at + 1.2, h + 5.7, `then punch ${punch[k]} hole${punch[k] > 1 ? 's' : ''} each side`, { size: 2.4 });
+      }
     });
 
     // Design art, already unrolled onto the pattern by the design layer.
@@ -2174,7 +2203,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const lines = coupon
       ? [`TEST STRIP ${f1(a)}-${f1(b)} mm from mouth`, `${p.name}`]
       : [p.name, `Leather ${le.t} mm  |  stretch ${le.stretch}%  |  trim ${le.trim} mm  |  ${le.seam === 'flange' ? 'flange seam' : 'butted back seam'}`, 'Grain side up. Centre line = front of scabbard.'];
-    if (!coupon && m.risers && m.risers.length) lines.push(`Risers add ${f1(m.takeupTotal)} mm to the length${m.widen ? ' and widen the pattern over each one' : ''}. Line up the riser marks as you wrap.`);
+    if (!coupon && m.risers && m.risers.length) lines.push(`Risers add ${f1(m.takeupTotal)} mm to the length. Line up the riser marks${m.widen ? ', press down beside them, then trim the seam there' : ' as you wrap'}.`);
     const rf = !coupon && m.summary && m.summary.relief;
     if (rf) lines.push(`Raised parts are glued to the core first${rf.widenBy ? ` and widen the pattern by up to ${f1(rf.widenBy)} mm, ${Math.round(rf.from)} to ${Math.round(rf.to)} mm from the mouth` : ''}.`);
     lines.forEach((t, i) => d.text(lx, ly + i * 4.5, t, { size: i === 0 && !coupon ? 3.6 : 2.8, bold: i === 0 }));
@@ -3788,7 +3817,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const U = (x, f) => { const [i, k] = at(x); return (1 - k) * lookup(rows[i].F, rows[i].U, f) + k * lookup(rows[i + 1].F, rows[i + 1].U, f); };
     const edgeT = (x) => m.tAt(clamp(x, 0, X1), 1) + G.num(m.p.leather.finish); // at the edges, where skiving under metal thins it
     const halfW = (x) => m.ho(zc(x)) + edgeT(x); // half width the mapping uses (section held at the tip cap)
-    const quarter = (x) => m.fitW(zc(x)) / 4; // front centre to edge, on the flat pattern
+    const quarter = (x) => m.fitFlat(zc(x)) / 4; // front centre to edge, on the flat pattern
     const trueHalf = (x) => m.ho(Math.min(clamp(x, 0, X1) + m.z0, m.coreEnd)) + edgeT(x); // real silhouette
     const toPattern = (x, y, face) => {
       const q = quarter(x), f = F(x, Math.min(1, Math.abs(y) / halfW(x))), s = y < 0 ? -1 : 1;
@@ -4768,7 +4797,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
           if (rs) report.riser.set(`${el.name}|${rs.at}`, [el.name, rs.at]);
           const pc = pieceAt(x, v) || null;
           if (pc !== runPiece) { split = true; flush(); runPiece = pc; }
-          if (pc) pp = [pp[0], pp[1] * (m.pieceFit(pc, x) / m.fitW(m.clampZ(x + m.z0)))];
+          if (pc) pp = [pp[0], pp[1] * (m.pieceFit(pc, x) / m.fitFlat(m.clampZ(x + m.z0)))];
           if (face === 'back') {
             const fitHalf = 2 * mp.quarter(x);
             const stitch = m.seamSide > 0 ? fitHalf : fitHalf - off;
@@ -5270,7 +5299,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
           const pp = mp.toPattern(x, y, face), q = mp.quarter(x), v = Math.abs(pp[1]) / q;
           if (fitAt(x, v)) { flush(); return; }
           const pc = pieceAt(x, v) || null, sheet = pc ? `piece${pc.i}` : 'main';
-          const k = pc ? m.pieceFit(pc, x) / m.fitW(m.clampZ(x + m.z0)) : 1;
+          const k = pc ? m.pieceFit(pc, x) / m.fitFlat(m.clampZ(x + m.z0)) : 1;
           const pt = [pp[0], pp[1] * k];
           const de = Math.abs(Math.abs(pp[1]) - q) * k;
           if (de < EDGE_CLEAR && (!edge || de < edge.d)) edge = { d: de, x, y, face };
@@ -6908,8 +6937,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   /* ---------- the zones on the flat pattern ----------
    * Everything is worked out at scabbard positions, then moved by m.u to where it falls on the flat leather. */
   function frame(m) {
-    const q = (x) => m.fitW(m.clampZ(x + m.z0)) / 4, exact = (x) => 2 * q(x) + m.seamSide;
-    return { q, exact, cut: (x) => exact(x) + m.trim, a: m.topShaped ? -m.head : -foldLen(m), b: m.coreLen + num(m.p.leather.tipExtra) };
+    const q = (x) => m.fitFlat(m.clampZ(x + m.z0)) / 4, exact = m.exactHalf;
+    return { q, exact, cut: m.cutHalf, a: m.topShaped ? -m.head : -foldLen(m), b: m.coreLen + num(m.p.leather.tipExtra) };
   }
   // One end of a piece of metal or leather across the pattern, `off` mm along from it: points from one long edge to the other.
   function across(m, f, end, off, q, H) {
@@ -7032,6 +7061,26 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return d;
   }
 
+  /* ---------- the leather turned in at the mouth ----------
+   * Null when it clears the blade; otherwise how thick it is, the play it has, and how far to pare the channel.
+   * The fold crosses the end of the core first, so only what is longer than the wall goes down inside. */
+  function foldGrip(m) {
+    const k = m.skive, z = m.z0, lin = Math.max(0, num(m.p.fit.lining)), tl = k.full;
+    const main = foldLen(m), throat = m.pieces.find((f) => f.type === 'throat' && f.fold > 0 && f.x0 < 0.01);
+    const at = (v) => { // the leather turned in at one place round the mouth: how thick, and how long
+      const a = main > 0 && m.leatherTop(v) - m.leatherCut(v) > 0.01, b = throat && !(m.lipOn === throat && m.inLip(v));
+      return { a, b, t: (a ? Math.min(k.fold ? k.edgeT : tl, m.tAt(0, v)) : 0) + (b ? throat.t : 0), len: Math.max(a ? main : 0, b ? throat.fold : 0) };
+    };
+    const face = (m.to(z) - m.tc(z)) / 2, edge = m.ho(z) - m.hc(z), pf = m.summary.clearMouth, pe = num(m.p.fit.clearW);
+    const side = (v, wall, play) => { const q = at(v), deep = q.len - wall - lin; return Object.assign(q, { wall, play, deep, over: deep > 0.5 ? q.t - play : 0 }); };
+    const S = [side(0, face, pf), side(2, face, pf), side(1, edge, pe)], bad = S.filter((q) => q.over > 0.05 + 1e-6);
+    if (!bad.length) return null;
+    const [f, r, e] = S.map((q) => bad.includes(q)), top = bad.reduce((p, q) => (q.over > p.over ? q : p));
+    const back = [(f || r) && `${mm((f ? S[0] : S[1]).over)} on ${f && r ? 'each face' : f ? 'the front' : 'the back'}`, e && `${mm(S[2].over)} at each edge`].filter(Boolean).join(' and ');
+    return { t: top.t, play: top.play, back, deep: Math.max(...bad.map((q) => q.deep)), left: Math.min(...bad.map((q) => q.wall - Math.max(0, q.over - lin))),
+      main: bad.some((q) => q.a), both: bad.some((q) => q.a && q.b), thinned: k.fold && !bad.some((q) => q.b) };
+  }
+
   /* ---------- checks ---------- */
   function warnings(m) {
     const k = m.skive, w = [], q = m.p.leather.skive || {}, tl = k.full, off = Math.max(0, num(m.p.leather.stitchOffset, 3));
@@ -7050,7 +7099,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // Anything tooled where the leather is already going down to the metal.
     if (k.fits.length && root.SA) {
       let min = tl, at = 0;
-      root.SA.patternArt(m, m.p.design).lines.forEach((l) => l.pts.forEach(([x, y]) => { const t = m.tAt(x, Math.min(2, Math.abs(y) / (m.fitW(m.clampZ(x + m.z0)) / 4))); if (t < min) { min = t; at = x; } }));
+      root.SA.patternArt(m, m.p.design).lines.forEach((l) => l.pts.forEach(([x, y]) => { const t = m.tAt(x, Math.min(2, Math.abs(y) / (m.fitFlat(m.clampZ(x + m.z0)) / 4))); if (t < min) { min = t; at = x; } }));
       if (min < CARVE) say('info', `the design runs onto a taper ${Math.round(at)} mm from the mouth, where the leather is down to ${mm(min)}. Cut lightly there, shorten the taper, or bring the design further in.`, 'skive.taper');
     }
     const edges = [k.fold && 'fold', k.seam && 'seam', k.ends && 'ends', k.strips && 'strips'].filter(Boolean);
@@ -7064,16 +7113,20 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     if (k.ends) m.pieces.forEach((f) => { if (endsOf(m, f).length && left(f.t, endW(m, f)) < HOLES) say('warn', `the stitching along the end of the ${f.name.toLowerCase()} goes through only ${mm(left(f.t, endW(m, f)))} of its leather. Leave more at the edge, or stitch further in.`, 'skive.edgeT'); });
     if (k.ends && !m.pieces.length) say('info', 'there are no leather pieces to skive the ends of.', 'skive.ends');
     if (k.strips && !(m.summary.risers || []).some((r) => r.bevel)) say('info', 'there are no riser strips thick enough to skive.', 'skive.strips');
-    if (k.fold && foldLen(m) > 0) {
-      const t = Math.min(k.edgeT, m.tAt(0, 0)), play = Math.min(num(m.p.fit.clearW), num(m.p.fit.clearT)), over = t - play;
-      if (over > 0.05) say('info', `the fold-over is ${mm(t)} thick inside a channel with ${mm(play)} of play. Pare the mouth of the channel back ${mm(over)} on each side, as deep as the fold-over goes, or it will grip the blade.`, 'skive.edgeT');
+    const g = foldGrip(m);
+    if (g) {
+      const pare = `Pare the mouth of the channel back ${g.back}, ${mm(g.deep)} deep`, weak = g.left < 0.95, thin = weak ? ` That would ${g.left < 0.1 ? 'cut through the wall of the core' : `leave only ${mm(g.left)} of core over the blade`}, so thin the leather as well.` : '';
+      const head = `Fold-over at the mouth: the leather turned in is ${mm(g.t)} thick${g.both ? ', the throat and the main leather together' : ''}, and the channel has ${mm(g.play)} of play there, so it will grip the blade.`;
+      if (g.thinned) w.push({ level: weak ? 'warn' : 'info', text: `${head} ${pare}.${thin}`, fix: 'leather.skive.edgeT' });
+      else if (g.main) w.push({ level: 'warn', text: `${head} Tick Skive the fold-over to thin it, or pare the channel back to suit: ${g.back}, ${mm(g.deep)} deep.${thin} To finish the edge without turning it in, set ${g.both ? 'both folds' : 'Fold-over at the mouth'} to 0.`, fix: 'leather.skive.fold' });
+      else w.push({ level: 'warn', text: `${head} ${pare}.${thin} To finish the edge without turning it in, set the throat's fold to 0.`, fix: 'fittings' });
     }
     const a = num(m.p.output.couponAt), b = Math.min(m.coreLen, a + Math.max(20, num(m.p.output.couponLen, 60)));
     if (k.fits.some((f) => a < f.x1 + k.taper && b > f.x0 - k.taper)) say('info', 'the test strip is taken where the leather is skived, so skive the strip the same way or start it where the leather is full.', 'skive.under');
     return w;
   }
 
-  const SV = { plan, brief, stands, level, zones, tint, sheet, warnings };
+  const SV = { plan, brief, stands, level, zones, tint, sheet, foldGrip, warnings };
   if (typeof module !== 'undefined' && module.exports) module.exports = SV;
   else root.SV = SV;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8426,7 +8479,7 @@ ${groups}
     if (fills) steps.push('Cut the raised relief fillers, bevel their top edges and glue them to the core through the placing sheet; let them set hard');
     if ([p.hide || {}].concat((p.hide || {}).more || []).some((q) => q && Object.keys(q.place || {}).length)) steps.push('Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
     STEP_SETS.leather.forEach((t) => {
-      if (t.startsWith('Case the leather') && risers) steps.push('Case the leather, wrap the core, line up the riser marks and close the back seam', 'Work the leather down hard either side of each riser with a creaser');
+      if (t.startsWith('Case the leather') && risers) steps.push('Case the leather, wrap the core, line up the riser marks and bring the back seam together', 'Work the leather down hard either side of each riser with a creaser, then trim the back seam in place and close it');
       else if (t.startsWith('Fit the throat')) {
         if (pieces) steps.push('Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges');
         if (metal) steps.push('Fit the metal fittings');
@@ -8579,7 +8632,7 @@ ${groups}
     }
     if ((s.risers || []).length) {
       head('Risers');
-      kv(s.risers.map((r) => [`At ${f1(r.at)} mm`, `${r.kind === 'cord' ? `${f1(r.size)} mm cord, ${f1(r.len)} mm long` : `${f1(r.size)} x ${f1(r.width)} mm leather strip, ${f1(r.len)} mm long`}. Lifts the leather ${f1(r.peak)} mm${r.widenBy ? `; pattern ${f1(r.widenBy)} mm wider at the crest` : ''}.`]), 1);
+      kv(s.risers.map((r) => [`At ${f1(r.at)} mm`, `${r.kind === 'cord' ? `${f1(r.size)} mm cord, ${f1(r.len)} mm long` : `${f1(r.size)} x ${f1(r.width)} mm leather strip, ${f1(r.len)} mm long`}. Lifts the leather ${f1(r.peak)} mm${r.widenBy ? `; pattern ${f1(r.widenBy)} mm wider there, trimmed in place` : ''}.`]), 1);
     }
 
     if (s.relief) {
@@ -9702,7 +9755,7 @@ ${groups}
     const hit = pts.filter((q) => inside(q, at.poly)).map((q) => localPt(pc, at.at, q));
     if (!hit.length) return null;
     const back = (X) => { if (!(m.risers || []).length) return X; let a = -100, c = m.coreLen + 200; for (let i = 0; i < 40; i++) { const k = (a + c) / 2; if (m.u(k) < X) a = k; else c = k; } return (a + c) / 2; };
-    const S = hit.map(([X, y]) => { const x = back(X), q = m.fitW(m.clampZ(x + m.z0)) / 4; return { x, v: Math.abs(y) / q }; });
+    const S = hit.map(([X, y]) => { const x = back(X), q = m.fitFlat(m.clampZ(x + m.z0)) / 4; return { x, v: Math.abs(y) / q }; });
     const x0 = Math.min(...S.map((s) => s.x)), x1 = Math.max(...S.map((s) => s.x));
     const front = S.some((s) => s.v < 1), rear = S.some((s) => s.v >= 1 && s.v <= 2);
     const under = m.fittings.find((f) => S.every((s) => s.v > 2 || (s.x >= m.fitEdge(f, 'top', Math.min(2, s.v)) && s.x <= m.fitEdge(f, 'bottom', Math.min(2, s.v)))));
@@ -11374,7 +11427,7 @@ ${fields([
   ['Stitch line from the seam', 'How far the line of holes sits in from the seam edge.'],
   ['Stitch hole size', 'The diameter of the holes for the laser to cut or for you to punch. New projects start with yours from Your workshop on the Workshop tab.'],
   ['First stitch below the mouth', 'Where the back stitching starts.'],
-  ['Fold-over at the mouth', 'Leather left above the mouth to turn down inside it.'],
+  ['Fold-over at the mouth', 'Leather left above the mouth to turn down inside it. Full-thickness leather is usually too thick for the channel and grips the blade. Checks warns when it is, and says how far to thin it or pare the channel back. Set 0 to finish the edge without turning it in.'],
   ['Extra past the tip', 'Leather left beyond the end of the core, to close over the tip.'],
 ])}
 ${fig('seam', 'The two back seams, end-on. The front of the scabbard is at the top.')}`,
@@ -11389,7 +11442,7 @@ ${fields([
   ['Skive under metal', 'Under the throat and chape only, or under every metal fitting. <b>This changes sizes:</b> thinner leather takes up less room, so the pattern is cut a little narrower there and the fittings are made smaller to match. Choose it before you send the jeweller pack.'],
   ['Leather left under metal', 'How thick the leather is under the metal. The list says how far the metal then stands above the leather beside it. The <b>?</b> gives the thickness that brings your metal level.'],
   ['Taper length', 'How far beside the metal the leather takes to get back to full thickness, measured along the scabbard. The fold-over uses it too.'],
-  ['Skive the fold-over', 'Thins the leather that turns down inside the mouth. Checks says how far to pare the mouth of the channel back so the fold does not grip the blade.'],
+  ['Skive the fold-over', 'Thins the leather that turns down inside the mouth, so it takes up less of the channel. If it is still too thick, Checks says how far to pare the mouth of the channel back so the fold does not grip the blade.'],
   ['Skive the ends of leather pieces', 'Bevels each end that shows on a leather throat, band or chape, so it lies down on the scabbard without a hard step.'],
   ['Skive the back seam edges', 'Bevels both long edges of the main piece. Most makers leave a butted seam at full thickness so the stitches hold; it helps most on a flange seam, which is less bulky for it.'],
   ['Skive the riser strips', 'Bevels both long edges of each leather strip, over a third of its width, so the raised line has softer sides. The pattern allows for the shorter path over it. Cords are left round.'],
@@ -11671,8 +11724,13 @@ front centre, or from the back centre when the bands close at the front. For the
       id: 'risers', title: 'Risers group', group: 'Risers',
       html: `
 <p>Risers are cords or leather strips glued round the core before the leather goes on. The wet leather is pressed
-down either side to make raised lines between the panels. Each riser widens the pattern where it crosses, and takes
-up some length, so everything below it moves down the pattern.</p>
+down either side to make raised lines between the panels. Each riser takes up some length, so everything below it moves
+down the pattern. It also needs a wider piece of leather where it crosses, so the red cut line swells out round it in a
+long, easy curve.</p>
+<p><b>Trim that part on the scabbard.</b> The blue fit line and the stitch holes stop at each side of the riser. Line up the
+riser marks, bring the seam together, press the leather down beside the riser, then trim the seam and punch the missing
+holes there. The pattern says how many: the holes before and after leave room for a whole number of stitches, measured
+over the riser with a strip of paper or a flexible rule.</p>
 ${fig('risers', 'A 4 mm cord under 2 mm leather, worked out by the same maths that sizes the pattern.')}
 ${fields([
   ['Add riser', 'Adds a riser 120 mm below the last one.'],
@@ -11680,7 +11738,7 @@ ${fields([
   ['Centre, from the mouth', 'Where the middle of the riser sits.'],
   ['Cord diameter or strip thickness', 'How far it raises the leather.'],
   ['Strip width', 'Strips only. Its width along the scabbard.'],
-  ['Widen the pattern over each riser', 'Adds the extra leather the riser needs to get round the scabbard. Untick it if you prefer to stretch the leather over.'],
+  ['Widen the pattern over each riser', 'Swells the cut line round each riser, so there is enough leather to go over it. You trim the spare in place once it is pressed down. Untick it if you prefer to stretch the leather over: the cut line, fit line and holes then run straight past.'],
 ])}
 <p>Riser positions are marked on the core parts so the cord goes on in the right place. Checks warns when risers are too
 close to press the leather down between them, when one is under a fitting, or off the scabbard.</p>`,
@@ -11783,7 +11841,7 @@ ${fig('pattern', 'The example\'s leather pattern. The long edges meet at the bac
 <p>The ticks in the bar show or hide each kind of line:</p>
 ${fields([
   ['Cut line (red)', 'Cut through.'],
-  ['Exact fit line (blue)', 'The leather\'s exact size before trimming. Score or mark it.'],
+  ['Exact fit line (blue)', 'The leather\'s exact size before trimming. Score or mark it. It stops at each side of a riser, where you trim in place.'],
   ['Stitch holes (green)', 'Holes to cut or punch.'],
   ['Marks and labels (black)', 'Centre line, scabbard edges, fittings, risers and labels.'],
   ['Design (magenta)', 'The unrolled art, to engrave lightly or trace.'],
@@ -11793,7 +11851,7 @@ ${fields([
 <p>When any skiving is on, the pattern shades it on screen, and <b>Skiving</b> in the bar shows the full-size sheet for the flesh side.</p>
 <p>When part of the design is tooled on the scabbard, <b>Leather</b> and <b>Paper wrap</b> in the bar switch between the two
 patterns. On the leather pattern those parts show as pale dashed lines, on screen only.</p>
-<p>The pattern bulges where it crosses a riser, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
+<p>The cut line swells out round a riser, where the seam is trimmed and punched on the scabbard, and pointed or rounded ends on leather pieces are drawn to shape.</p>`,
     },
     {
       id: 'hidetab', title: 'Hide layout tab', views: ['hide'],
@@ -11997,7 +12055,8 @@ shrink the leather and leave it hard.</p>
 <h4>2. Wrap the core</h4>
 ${fig('wrapping', 'Seen end-on, with the front face down on a clean, smooth surface. Work from the front centre line, so the design stays straight.')}
 <p>Line up the centre line at the mouth, the middle and the tip before you bring up the sides, and line up the marks for any
-risers. Pull both sides by the same amount, or the front will creep round.</p>
+risers. Pull both sides by the same amount, or the front will creep round. With risers, press the leather down beside each one
+before you cut the seam there.</p>
 <h4>3. Close the back seam</h4>
 ${fig('seamcut', 'A butted seam. Cutting both layers together makes two edges that match all the way down.')}
 <p>Slide the plastic strip under the seam and cut in several light passes along a straight edge, so the knife doesn't mark
@@ -12014,8 +12073,8 @@ ${fig('pressing', 'Long, light strokes first, then firmer ones.')}
 firms up. If it dries before you finish, wipe it with a damp sponge. Press down round raised shapes in the same way.</p>
 <h4>5. Turn in the ends</h4>
 ${fig('wrapends', 'Red dashes show what to cut away. Hold the ends with cotton tape until they are dry.')}
-<p>Slide the blank out while you turn the mouth in, then put it back. Tick <b>Skive the fold-over</b> in the Skiving group, and Checks says
-how far to pare the channel. For a mouth shaped to the cross, see <a href="#g-cross">Cross and mouth group</a>. Don't turn a lip
+<p>Slide the blank out while you turn the mouth in, then put it back. Tick <b>Skive the fold-over</b> in the Skiving group to plan the
+thinning. <b>Checks</b> warns if the fold would still grip the blade, and says how far to pare the channel. For a mouth shaped to the cross, see <a href="#g-cross">Cross and mouth group</a>. Don't turn a lip
 in: shape it over a wrapped block as thick as your cross, and tape it there to dry.</p>
 <h4>6. Let it dry</h4>
 ${fig('drying', 'Slow drying keeps the shape. The colours are a guide; go by the feel.')}
@@ -12095,7 +12154,7 @@ ${fields([
   ['Pattern layout', 'The front centre of the scabbard is the pattern\'s centre line. The scabbard edges sit a quarter of the wrap either side, and the back seam is at the pattern\'s edges.'],
   ['Metal fitting inside', 'Core + 2 × (leather + finish, if the leather runs under it) + 2 × clearance. The flat sheet is the inside perimeter + π × metal thickness.'],
   ['Leather piece', 'Its wrap goes over the finished scabbard: core perimeter + 2π × (leather + finish) + π × its own thickness, then the same stretch, seam and trim as the main piece.'],
-  ['Riser', 'The leather is raised by the cord diameter or strip thickness. The wrap grows by 2π × that over the riser, and the path over it takes up a little length.'],
+  ['Riser', 'The leather is raised by the cord diameter or strip thickness. The wrap grows by 2π × that over the riser, and the path over it takes up a little length. The cut line eases out to the full extra width and back over at least 20 mm each side, so the two edges still close along the seam.'],
 ])}`,
     },
     {
@@ -13373,7 +13432,7 @@ ${fields([
     ] },
     { title: 'Risers', views: ['leather'], note: 'raised lines under the leather', fields: [
       { risers: true },
-      { p: 'risers.widen', label: 'Widen the pattern over each riser', type: 'check', hint: 'Adds the extra leather the riser needs round the scabbard. Untick if you stretch it over.', when: (p) => p.risers.items.length > 0 },
+      { p: 'risers.widen', label: 'Widen the pattern over each riser', type: 'check', hint: 'Swells the cut line round each riser, to trim in place once the leather is pressed down. Untick if you stretch it over.', when: (p) => p.risers.items.length > 0 },
     ] },
     { title: 'Leather', views: ['leather', 'section', 'hide', 'shop'], note: 'wet-formed wrap', fields: [
       { p: 'leather.name', key: true, label: 'Leather', type: 'text', wide: true, hint: 'Hide and tannage, e.g. veg-tan shoulder. The calibration log matches on this.' },
