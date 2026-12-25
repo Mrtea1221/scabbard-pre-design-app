@@ -1630,7 +1630,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         full: false, round: 0, front: 250, holes: 5, holePitch: 25, tail: 150, fold: 50,
         // The other ways to hang it (hang.js): bands on rings, the belt woven through a band, the wooden slide, the frog.
         points: '2', wideW: 50, ring: 25, sew: 18, overlay: true, overlayW: 16, thongs: 4, tails: '2', slits: '4',
-        slideW: 24, foot: 30, bridge: 7, cord: 1.5, frogH: 110, loopW: 60 },
+        slideW: 24, foot: 30, bridge: 7, cord: 1.5, frogH: 110, loopW: 60,
+        // Knotted straps: what the strap runs to ('buckle' or 'belt'), the knot to the buckle bar, and the spare for pulling it tight.
+        knotEnd: 'buckle', neck: 45, spare: 80 },
       output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, draftLen: 200, gauges: '0, 200, 400, 600', withDesign: true, fitWall: 1.6, fitGap: 0, fitArt: true },
     };
   }
@@ -7385,7 +7387,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   const borderOf = (b) => Object.assign({ on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' }, b.border);
   const borderOnPiece = (b, kind) => { const B = borderOf(b); return B.on && (B.where === 'all' || (B.where === 'belt') === (kind === 'belt')); };
   // What there is to tool on each style: hang.js says for its own.
-  const beltKinds = (b) => (root.SY && root.SY.KINDS[b.style]) || (b.style === 'wrap' ? ['belt'] : ['belt', 'straps', 'bands']);
+  const beltKinds = (b) => (root.SY && root.SY.kinds(b)) || (b.style === 'wrap' ? ['belt'] : ['belt', 'straps', 'bands']);
+  const beltOn = (b) => Object.assign({}, BELT_ON, root.SY && root.SY.NAMES[b.style]);
   const beltHas = (b, kind) => borderOnPiece(b, kind) || beltShown(b).some((el) => (el.on || 'belt') === kind);
   /* Tooling on one flat piece. R: { x0, x1, w, mid, open }: tooled from x0 to x1 along it, w mm wide, art measured from
    * mid; open when it runs on past both ends, as the belt does. Lines are [x, y], y from the piece's own top edge. */
@@ -7464,7 +7467,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   function describeBelt(b, plain) {
     const B = borderOf(b), out = [], kinds = beltKinds(b), strap = kinds.length > 1;
     if (B.on && (strap || B.where !== 'straps')) out.push(`${B.second ? 'double' : 'single'} border line on the ${!strap ? 'belt' : kinds.includes('straps') ? BORDER_ON[B.where].toLowerCase().replace(' only', '') : { all: 'belt and band', belt: 'belt', straps: 'band' }[B.where]}${B.second && B.fill !== 'none' && O.FILLS[B.fill] ? `, with ${O.FILLS[B.fill].label.toLowerCase()} between` : ''}${plain ? '' : ` (${mm(num(B.inset, 4))} in)`}`);
-    beltShown(b).filter((el) => kinds.includes(el.on || 'belt')).forEach((el) => out.push(`${el.kind === 'text' ? `"${String(el.text || '').replace(/\s*\n\s*/g, ' / ')}"` : el.name} on the ${BELT_ON[el.on || 'belt'].toLowerCase()}${el.run ? ', repeated along' : ''}`));
+    beltShown(b).filter((el) => kinds.includes(el.on || 'belt')).forEach((el) => out.push(`${el.kind === 'text' ? `"${String(el.text || '').replace(/\s*\n\s*/g, ' / ')}"` : el.name} on the ${beltOn(b)[el.on || 'belt'].toLowerCase()}${el.run ? ', repeated along' : ''}`));
     return out;
   }
   // limit: the closest two cuts may be, so the art can be bevelled beside its border lines.
@@ -7535,8 +7538,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
           beltShown(b).filter((el) => (el.on || 'belt') === kind).forEach((el) => {
             const fix = { belt: el.id }, once = (k, level, t) => { if (!seen.has(k + el.id)) { seen.add(k + el.id); push(level, t, fix); } };
             const mine = T.lines.filter((l) => l.el === el);
-            if (T.out.has(el.id)) once('o', 'warn', `Suspension: "${el.name}" comes closer than ${mm(BELT_EDGE)} to the edge of the ${BELT_ON[kind].toLowerCase()}. Make it smaller or move it in.`);
-            else if (edge && mine.some((l) => l.pts.some(([, y]) => y < edge + limit - 0.02 || y > R.w - edge - limit + 0.02))) once('b', 'warn', `Suspension: "${el.name}" is under ${mm(limit)} from the border line on the ${BELT_ON[kind].toLowerCase()}, too close to bevel between them. Make it smaller.`);
+            if (T.out.has(el.id)) once('o', 'warn', `Suspension: "${el.name}" comes closer than ${mm(BELT_EDGE)} to the edge of the ${beltOn(b)[kind].toLowerCase()}. Make it smaller or move it in.`);
+            else if (edge && mine.some((l) => l.pts.some(([, y]) => y < edge + limit - 0.02 || y > R.w - edge - limit + 0.02))) once('b', 'warn', `Suspension: "${el.name}" is under ${mm(limit)} from the border line on the ${beltOn(b)[kind].toLowerCase()}, too close to bevel between them. Make it smaller.`);
             // The straps loop round the belt, so they hide whatever is behind them. A repeat carries on past; one piece of art is spoiled.
             if (kind === 'belt' && strap && !el.run && P.items.some((it) => mine.some((l) => l.pts.some(([x]) => Math.abs(x + R.xa - it.beltX) < (P.cover || P.strapW) / 2)))) once('h', 'info', P.cover ? `Suspension: the ${P.items[0].name.toLowerCase()} covers part of "${el.name}" on the belt. Move it along the belt.` : `Suspension: a strap covers part of "${el.name}" on the belt. Move it along, or make it small enough to sit between the straps.`);
             if (kind === 'bands' && q.join === 'front' && !el.run) once('f', 'info', `Suspension: "${el.name}" is on the back of the bands, because they close at the front. To show it on the front, change where the bands close.`);
@@ -7546,7 +7549,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
               else if (near) once('s', 'warn', `Suspension: "${el.name}" runs over a lace slit. Move it along the belt, or make it smaller.`);
             }
           });
-          if (borderOnPiece(b, kind) && R.w - 2 * edge < 2 && !seen.has('w' + kind)) { seen.add('w' + kind); push('warn', `Suspension: the border lines nearly fill the ${BELT_ON[kind].toLowerCase()}, which ${kind === 'belt' ? 'is' : 'are'} ${mm(R.w)} wide. Bring them closer to the edges, or use one line.`, 'belt.border.inset'); }
+          if (borderOnPiece(b, kind) && R.w - 2 * edge < 2 && !seen.has('w' + kind)) { seen.add('w' + kind); push('warn', `Suspension: the border lines nearly fill the ${beltOn(b)[kind].toLowerCase()}, which ${kind === 'belt' ? 'is' : 'are'} ${mm(R.w)} wide. Bring them closer to the edges, or use one line.`, 'belt.border.inset'); }
         });
       });
       const nd = O.stripNeed(B.fill, limit);
@@ -7556,7 +7559,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   }
 
   const E = { WORK, BELT_ON, BORDER_ON, RIM, rimOf, rimWidth, has, shown, surface, metalArt, viewLines, hasBack, onSpec, onFlat, onFront, template, describe, fitTo, tileCount,
-    borderOf, beltHas, beltPiece, beltRegion, onBelt, onHang, beltKinds, describeBelt, fitBelt, warnings };
+    borderOf, beltHas, beltOn, beltPiece, beltRegion, onBelt, onHang, beltKinds, describeBelt, fitBelt, warnings };
   if (typeof module !== 'undefined' && module.exports) module.exports = E;
   root.SE = E;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8606,6 +8609,7 @@ ${groups}
 <script>
 /* Scabbard Pre-Design — more ways to hang the scabbard, and the whole belt.
  * shop.js has the plain straps and the belt laced across; this file has the rest, each as a plan with its own full-size parts:
+ *   knot     long straps, each wrapped three times and tied off, on a buckle beside the knot or straight up to the belt
  *   buckled  wide bands that draw in to a ring, each on a strap that buckles over the belt
  *   laced    a belt in two parts, thonged to the two edges of a wide band
  *   woven    a belt in two parts, its front end split into tails woven through slits in a wide band
@@ -8627,6 +8631,7 @@ ${groups}
   const RAD = Math.PI / 180;
 
   const STYLES = {
+    knot: 'Knotted straps',
     buckled: 'Wide bands on buckled straps',
     laced: 'Two-part belt laced to a wide band',
     woven: 'Two-part belt woven through a wide band',
@@ -8634,6 +8639,7 @@ ${groups}
     frog: 'One-piece frog',
   };
   const BLURBS = {
+    knot: 'One long strap for each knot, wrapped three times and tied to itself. The longsword way.',
     buckled: 'Each band draws in to a ring. Unbuckle the straps and the scabbard comes off the belt.',
     laced: 'The belt stops at each edge of the band and is thonged on. The scabbard is part of the belt.',
     woven: 'The front of the belt splits into tails that weave through slits in the band.',
@@ -8642,11 +8648,16 @@ ${groups}
   };
   const has = (k) => Object.prototype.hasOwnProperty.call(STYLES, k);
   // What each style is made of that can be tooled.
-  const KINDS = { buckled: ['belt', 'straps', 'bands'], laced: ['belt', 'bands'], woven: ['belt', 'bands'], slide: ['belt'], frog: ['belt', 'bands'] };
+  const KINDS = { knot: ['belt', 'straps', 'bands'], buckled: ['belt', 'straps', 'bands'], laced: ['belt', 'bands'], woven: ['belt', 'bands'], slide: ['belt'], frog: ['belt', 'bands'] };
+  // A knotted strap that runs up to the belt itself has no other strap. NAMES: what the kinds are called where the usual words don't fit.
+  const kinds = (b) => (b.style === 'knot' && b.knotEnd === 'belt' ? ['belt', 'bands'] : KINDS[b.style]);
+  const NAMES = { knot: { straps: 'Hanging straps', bands: 'Knot straps' } };
+  // Hung from two places.
+  const paired = (b) => ['buckled', 'knot'].includes(b.style) && String(b.points) !== '1';
   const DEFAULTS = G.defaultProject().belt;
   // The settings only these styles use that the customer can see (records.js), and every setting of theirs.
-  const SEEN = { buckled: ['points', 'wideW', 'overlay', 'overlayW'], laced: ['thongs'], woven: ['tails', 'slits'], slide: ['slideW'], frog: ['frogH', 'loopW'] };
-  const OWN = ['full', 'round', 'front', 'holes', 'holePitch', 'tail', 'fold', 'points', 'wideW', 'ring', 'sew', 'overlay', 'overlayW', 'thongs', 'tails', 'slits', 'slideW', 'foot', 'bridge', 'cord', 'frogH', 'loopW'];
+  const SEEN = { knot: ['points', 'knotEnd'], buckled: ['points', 'wideW', 'overlay', 'overlayW'], laced: ['thongs'], woven: ['tails', 'slits'], slide: ['slideW'], frog: ['frogH', 'loopW'] };
+  const OWN = ['full', 'round', 'front', 'holes', 'holePitch', 'tail', 'fold', 'points', 'wideW', 'ring', 'sew', 'overlay', 'overlayW', 'thongs', 'tails', 'slits', 'slideW', 'foot', 'bridge', 'cord', 'frogH', 'loopW', 'knotEnd', 'neck', 'spare'];
 
   const ROUND = 1000;   // the belt is drawn for this until the wearer is measured
   const MEET = 15;      // a buckled band's two sides come together this far off the scabbard's edge
@@ -8834,6 +8845,104 @@ ${groups}
       brief: `Straps ${items.map((q) => `${f1(q.strapLen)} mm`).join(' and ')}, bands ${items.map((q) => `${f1(q.bandLen)} mm`).join(' and ')}${two ? `; ${f1(xs[1] - xs[0])} mm apart on the belt` : ''}.` };
   }
 
+  /* ---------- knotted straps ----------
+   * One long strap for each knot, from its belt end: across the front (the middle turn), round the back, over its own neck, round the
+   * back, across the front on the tip side, behind the neck, across the front on the mouth side, round the back, then down beside
+   * the edge (over that turn, under the middle one, over the tip-side one), and tucked under and over at the back.
+   * The neck leaves from the upper edge. Lengths are along the middle of the strap, each half turn at its mid-thickness. */
+  const TURN_GAP = 2;    // left between two turns
+  const COLLAR = 0.75;   // how far the knot stands off the edge, in strap widths
+  function knotPath(m, a, w, t) {
+    const p = w + TURN_GAP, H = (x) => (roundAt(m, x) + Math.PI * t) / 2, hop = Math.PI * t, climb = Math.hypot(2 * t, t) - 2 * t;
+    return [
+      ['front', '1 front, middle: mouth side up', H(a)],
+      ['back', '2 back', Math.hypot(H(a - w / 4), w / 2)],
+      ['neck', '3 over the neck', w + hop],
+      ['back', '4 back', Math.hypot(H(a + (w / 2 + p) / 2), p - w / 2)],
+      ['front', '5 front, tip side: mouth side down', H(a + p)],
+      ['neck', '6 behind the neck', 2 * p + hop],
+      ['front', '7 front, mouth side: mouth side up', H(a - p)],
+      ['back', '8 back', H(a - p)],
+      ['neck', '9 down the edge', 2 * p + hop + 4 * climb],
+      ['back', '10 tuck, back', Math.hypot(H(a) / 2, 2.5 * p) + 4 * climb],
+    ].map(([on, words, len]) => ({ on, words, len }));
+  }
+  function planKnot(m, b, o) {
+    const th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), drop = Math.max(0, num(b.drop, 60)), bW = beltW(b), bT = beltT(b), t = strapT(b), w = Math.max(8, num(b.strapW, 20)), stitch = num(m.p.leather.stitchPitch, 4);
+    const at = (a, s) => [a * sn + s * cs, drop + a * cs - s * sn], toBelt = b.knotEnd === 'belt', two = String(b.points) !== '1', att = Math.max(10, num(b.attach, 25));
+    const span = 3 * w + 2 * TURN_GAP, out = COLLAR * w, neck = Math.max(25, num(b.neck, 45)), spare = Math.max(0, num(b.spare, 80)), fold = clamp(neck - 5, 20, 35), loop = 2 * bW + bT + 2 * t;
+    const HOLES = 3, PITCH = 15, TAIL = 25, warnings = [], parts = [];
+    const spots = (two ? [['Upper', num(b.upper, 80)], ['Lower', num(b.lower, 300)]] : [['', num(b.upper, 80)]]).map(([n, a]) => [n, clamp(a, 5, m.coreLen - 20)]);
+    // Fold and stitch lines where a strap goes over the belt, from the belt's bottom edge at x.
+    const overBelt = (pt, x) => [[0, 'belt bottom edge'], [bW, 'fold over the belt'], [bW + bT + 2 * t, 'fold'], [loop, 'belt bottom edge']].forEach(([v, s], i) => { mark(pt, x + v, 0, x + v, w, [3, 2]); note(pt, x + v + 1, w + (i === 2 ? 7.5 : 4), s); });
+    const items = spots.map(([side, a], i) => {
+      const name = side ? `${side} knot` : 'Knot', half = halfAt(m, a), path = knotPath(m, a, w, t), tied = path.reduce((s, q) => s + q.len, 0), K = at(a, half + t + out), hang = K[1];
+      // Drawn as the front turns lie: x = 0 at the upper edge where the middle turn starts, the belt end to the right.
+      const pt = part(`knot${i}`, `${name} strap`, 'bands', t), bar = out + neck, end = toBelt ? out + hang + loop + att : bar + fold, L = tied + spare;
+      outline(pt, [[-L + 0.35 * w, 0], [end, 0], [end, w], [-L + 0.35 * w, w], [-L, w / 2]]);
+      if (toBelt) {
+        overBelt(pt, out + hang);
+        stitches(pt, out + hang - att + 3, out + hang - 3, [3, w - 3], stitch); stitches(pt, end - att + 3, end - 3, [3, w - 3], stitch);
+      } else {
+        slit(pt, bar, w / 2, Math.min(16, fold * 0.5), Math.min(5, w * 0.25), [1, 0]);
+        mark(pt, bar, 0, bar, w, [3, 2]); note(pt, bar + 1, w + 4, 'fold round the buckle bar');
+        const far = Math.max(4, fold * 0.55); stitches(pt, end - far, end - 3, [3, w - 3], stitch); stitches(pt, bar - fold + 3, bar - fold + far, [3, w - 3], stitch);
+      }
+      let x = 0;
+      const tick = (v) => { mark(pt, v, 0, v, 2); mark(pt, v, w - 2, v, w); };
+      tick(0);
+      path.forEach((q) => {
+        const x1 = x - q.len; tick(x1);
+        if (q.on === 'front') { pt.d.rect(x1, 0, q.len, w, { layer: 'view', fill: 'rgba(201,165,92,0.28)', stroke: 'none' }); pt.d.line(x1 + 1, w + 1.5, x - 1, w + 1.5, { layer: 'guide' }); }
+        note(pt, (x + x1) / 2, w + (q.on === 'neck' ? 8 : 4.5), q.words, 'middle'); q.x0 = x1; q.x1 = x; x = x1;
+      });
+      note(pt, x - spare / 2, w + 4.5, 'spare, trim last', 'middle');
+      pt.region = { x0: -tied, x1: 0, w, mid: -path[0].len / 2, open: true };
+      pt.say = `${pt.name}: ${f1(pt.w)} x ${f1(w)} mm, tied round the scabbard at ${f1(a)} mm from the mouth. Outside face, ${toBelt ? 'belt' : 'buckle'} end on the right. Try the length with string first`;
+      tooling(pt, b, 'bands', pt.region, o);
+      parts.push(pt);
+      let hs = null;
+      const reach = hang - neck;
+      if (!toBelt) {
+        hs = part(`strap${i}`, side ? `${side} hanging strap` : 'Hanging strap', 'straps', t);
+        const mid = att + loop + reach, len = mid + ((HOLES - 1) / 2) * PITCH + TAIL;
+        outline(hs, [[0, 0]].concat(tipOf(len, w), [[0, w]]));
+        overBelt(hs, att);
+        stitches(hs, 3, att - 3, [3, w - 3], stitch); stitches(hs, att + loop + 3, 2 * att + loop - 3, [3, w - 3], stitch);
+        for (let k = 0; k < HOLES; k++) hole(hs, mid + (k - (HOLES - 1) / 2) * PITCH, w / 2, Math.min(2.5, w / 8));
+        note(hs, mid, w + 4, 'middle hole', 'middle');
+        hs.len = len; hs.mid = mid;
+        hs.region = { x0: att + loop, x1: mid - PITCH - 10, w, mid: (att + loop + mid - PITCH - 10) / 2, open: true };
+        hs.say = `${hs.name}: ${f1(len)} x ${f1(w)} mm. Loops over the belt and hangs ${f1(reach)} mm to the buckle at its middle hole`;
+        tooling(hs, b, 'straps', hs.region, o);
+        parts.push(hs);
+      }
+      const room = toBelt ? hang - att - 10 : reach - att - ((HOLES - 1) / 2) * PITCH - 10;
+      if (room < 0) warnings.push(`There is only ${Math.max(0, Math.round(toBelt ? hang : reach))} mm between the belt and the ${side ? `${side.toLowerCase()} ` : ''}${toBelt ? 'knot' : 'buckle'}, too little to stitch the strap's loop. Set Mouth below the belt to ${Math.ceil(drop - room)} mm or more.`);
+      const a0 = a - span / 2, a1 = a + span / 2;
+      overOthers(m, a0, a1, name.toLowerCase(), warnings);
+      return { name, a, w: span, a0, a1, half, K, hang, reach, neck, out, path, tied, knotLen: pt.w, strapLen: hs ? hs.len : 0, beltX: K[0], join: 'upper' };
+    });
+    // Something has to hold each knot in place: a riser or a fitting just beside it.
+    const solid = (m.risers || []).concat(m.ridges ? m.ridges.items.map((q) => ({ x0: q.x0 - (q.foot || 0), x1: q.x1 + (q.foot || 0) })) : [], m.allFittings || m.fittings), NEAR = 15, bare = [];
+    items.forEach((q) => {
+      if (!solid.some((r) => r.x1 <= q.a0 + 0.5 && r.x1 > q.a0 - NEAR)) bare.push(Math.round(q.a0 - 7));
+      if (!solid.some((r) => r.x0 >= q.a1 - 0.5 && r.x0 < q.a1 + NEAR)) bare.push(Math.round(q.a1 + 7));
+    });
+    const put = bare.filter((v) => v > 5 && v < m.coreLen - 5);
+    if (put.length) warnings.push(`Nothing stops the knot${two ? 's' : ''} sliding along the scabbard. Add ${put.length > 1 ? 'risers' : 'a riser'} at ${put.join(', ').replace(/, (\d+)$/, ' and $1')} mm from the mouth.`);
+    if (t > 3.5) warnings.push(`Leather ${f1(t)} mm thick is hard to pull into a knot. Use 2 to 3.5 mm.`);
+    if (t < 2) warnings.push(`Leather ${f1(t)} mm thick is weak for a strap that carries the sword. Use 2 to 3.5 mm.`);
+    if (two && items[1].a - items[0].a < 120) warnings.push('The two knots are under 120 mm apart, so the scabbard will swing. Spread them further.');
+    flatRide(b, warnings);
+    const xs = items.map((q) => q.beltX), belt = beltOr(m, b, xs, o, { at: items.map((q) => [q.beltX - xs[0], w / 2, `${q.name.toLowerCase().replace('knot', 'strap')} here`]) });
+    if (belt) parts.push(belt);
+    const mms = (k) => items.map((q) => `${f1(q[k])} mm`).join(' and ');
+    return { th, at, drop, items, parts, warnings, toBelt, spacing: two ? xs[1] - xs[0] : 0, p: w + TURN_GAP, regions: Object.assign({ bands: parts[0].region, belt: belt ? belt.region : stretch(b, xs) }, toBelt ? {} : { straps: parts[1].region }),
+      metal: toBelt ? [] : [`${items.length} buckle${two ? 's' : ''} for a ${f1(w)} mm strap`],
+      brief: `Knot strap${two ? 's' : ''} ${mms('knotLen')}${toBelt ? '' : `, hanging strap${two ? 's' : ''} ${mms('strapLen')}`}${two ? `; ${f1(xs[1] - xs[0])} mm apart on the belt` : ''}.` };
+  }
+
   /* ---------- the belt in two parts ----------
    * The belt runs level across the scabbard, its middle line crossing the scabbard's own at A. It meets the lower (front) edge at a1,
    * nearer the mouth, and the upper (back) edge at a2: that difference is what makes the scabbard lean. */
@@ -8998,12 +9107,12 @@ ${groups}
 
   /* The plan for one of these styles. o.sel: the art selected. */
   function plan(m, b0, o = {}) {
-    const b = Object.assign({}, DEFAULTS, b0), P = (b.style === 'buckled' ? planBuckled : b.style === 'slide' ? planSlide : b.style === 'frog' ? planFrog : twoPart)(m, b, o);
+    const b = Object.assign({}, DEFAULTS, b0), P = (b.style === 'knot' ? planKnot : b.style === 'buckled' ? planBuckled : b.style === 'slide' ? planSlide : b.style === 'frog' ? planFrog : twoPart)(m, b, o);
     const whole = P.parts.find((q) => q.key === 'belt' && !q.sample);
     if (whole) P.warnings.push(...beltNotes(b, whole));
-    return Object.assign(P, { style: b.style, more: true, b, kinds: KINDS[b.style], bW: beltW(b), bT: beltT(b), sT: strapT(b), strapW: Math.max(8, num(b.strapW, 20)), bandW: P.items[0].w, region: (kind) => P.regions[kind] || P.regions.belt });
+    return Object.assign(P, { style: b.style, more: true, b, kinds: kinds(b), bW: beltW(b), bT: beltT(b), sT: strapT(b), strapW: Math.max(8, num(b.strapW, 20)), bandW: P.items[0].w, region: (kind) => P.regions[kind] || P.regions.belt });
   }
-  /* How much of the scabbard one band, slide or frog covers either side of its place, for keeping clear of the fittings (setup.js). */
+  /* How much of the scabbard one band, knot, slide or frog covers either side of its place, for keeping clear of the fittings (setup.js). */
   function reach(m, b) { const P = plan(m, b), q = P.items[0], a = clamp(num(b.upper, 80), 5, m.coreLen - 20); return Math.max(a - (q.a - q.w / 2), q.a + q.w / 2 - a); }
 
   /* ---------- the hang, screen only ---------- */
@@ -9027,6 +9136,27 @@ ${groups}
         box(it.beltX - sw, it.beltX + sw, -bW - 2, it.bar + 3, { fill: 'rgba(122,78,48,0.95)', stroke: DARK });
         buckle(it.beltX, Math.max(12, it.bar * 0.45), P.strapW);
         text(Math.max(...P.items.map((q) => q.beltX)) + sw + 8, it.bar * 0.45 + 10 + i * 4, `${it.name.replace(/ ?band/i, '') || 'Strap'}: ring ${f1(it.bar)} mm below the belt`);
+      });
+      if (P.items.length > 1) { d.line(P.items[0].beltX, -bW - 10, P.items[1].beltX, -bW - 10, V({ stroke: '#2a2a2a' })); text((P.items[0].beltX + P.items[1].beltX) / 2, -bW - 13, `${f1(P.spacing)} mm apart on the belt`, { anchor: 'middle' }); }
+      words(-45, 10);
+    } };
+    if (P.style === 'knot') return { under: belt, over() {
+      const w = P.strapW, PALER = '#6d472a';
+      P.items.forEach((it, i) => {
+        const h = it.half + P.sT, [kx, ky] = it.K, q = (l) => l.map(([a, s]) => at(it.a + a, h + s)), shape = (l, fill) => d.poly(q(l), V({ closed: true, fill, stroke: DARK })), side = w / 2 + P.p - w / 2;
+        // The neck and what it hangs from, straight up to the belt; then the three turns; then the knot over their ends.
+        const top = P.toBelt ? -bW - 2 : ky - it.neck, ends = q([[w / 2, it.out], [-w / 2, it.out]]);
+        d.poly([[kx - w / 2, top], [kx + w / 2, top], [kx + w / 2, Math.min(ky - 0.4 * w, ends[0][1])]].concat(ends, [[kx - w / 2, Math.min(ky - 0.4 * w, ends[1][1])]]), V({ closed: true, fill: P.toBelt ? 'rgba(90,58,34,0.95)' : LEATHER, stroke: DARK }));
+        [1, -1, 0].forEach((k) => sleeve(it.a + k * P.p - w / 2, it.a + k * P.p + w / 2, P.sT, LEATHER));
+        [1, -1].forEach((g) => shape([[g * (P.p + w / 2 + 1.5), 0.5], [g * (w / 2), it.out], [g * (w / 2 - 1), -0.62 * w], [g * (side + 0.05 * w), -0.4 * w]], PALER));
+        shape([[-w / 2, -0.8 * w], [w / 2, -0.8 * w], [w / 2, it.out], [-w / 2, it.out]], LEATHER);
+        shape([[-w / 2 - 1.5, 0.1 * w], [w / 2 + 1.5, 0.1 * w], [w / 2 + 0.5, it.out], [-w / 2 - 0.5, it.out]], PALER);
+        if (!P.toBelt) {
+          const y = ky - it.neck, e = y + 40;
+          d.poly([[kx - w / 2, -bW - 2], [kx + w / 2, -bW - 2], [kx + w / 2, e - 0.35 * w], [kx, e], [kx - w / 2, e - 0.35 * w]], V({ closed: true, fill: 'rgba(122,78,48,0.95)', stroke: DARK }));
+          buckle(kx, y, w);
+        }
+        text(Math.max(...P.items.map((r) => r.beltX)) + w / 2 + 10, Math.min(it.hang - 6, 16) + i * 10, `${it.name}: ${P.toBelt ? `hangs ${f1(it.hang)} mm` : `buckle ${f1(it.reach)} mm`} below the belt`);
       });
       if (P.items.length > 1) { d.line(P.items[0].beltX, -bW - 10, P.items[1].beltX, -bW - 10, V({ stroke: '#2a2a2a' })); text((P.items[0].beltX + P.items[1].beltX) / 2, -bW - 13, `${f1(P.spacing)} mm apart on the belt`, { anchor: 'middle' }); }
       words(-45, 10);
@@ -9091,7 +9221,18 @@ ${groups}
     });
   }
 
+  // The knot, a pass to a line. The Guide's picture (figures.js) shows the same steps.
+  const TYING = [
+    'Face the front, mouth up, belt end to the right. Lay the strap across the front: this is the middle turn.',
+    'Take the tail round the back, bring it over the neck to the front, and down.',
+    'Round the back again, then across the front on the tip side of the middle turn.',
+    'Behind the neck, then back across the front on the mouth side.',
+    'Round the back once more, then down beside the edge: over the mouth-side turn, under the middle one, over the tip-side one.',
+    'Turn the scabbard over. Tuck the tail under the first turn, over the middle one and under the last.',
+    'Work the slack out from the belt end, pull tight, and trim the tail only when the hang is right.',
+  ];
   const STEPS = {
+    knot: ['Tie each knot in string first; cut the knot straps to that length plus the spare, bevel and burnish the edges', 'Damp each strap and tie it round the scabbard by the tying steps, pull it tight and let it dry before trimming the tail', 'Stitch on the buckles or belt loops, hang the scabbard from the belt and set the lean'],
     buckled: ['Cut the bands, contrast strips and straps; bevel and burnish the edges', 'Wrap each band round the scabbard, put its front end through the ring and rivet all the layers beside the scabbard', 'Stitch the buckles to the straps; buckle the scabbard to the belt and set the lean'],
     laced: ['Cut the wide band and both parts of the belt; punch the thong holes', 'Close the band round the scabbard at the back', 'Thong the belt to both edges of the band; stitch on the buckle and try it on the wearer'],
     woven: ['Cut the wide band and both parts of the belt; cut the slits and split the tails', 'Close the band round the scabbard at the back, leaving it slack enough to weave', 'Weave the tails through the band, pull up and rivet them to the long part; stitch on the buckle'],
@@ -9100,10 +9241,10 @@ ${groups}
   };
   const describe = (b0) => {
     const b = Object.assign({}, DEFAULTS, b0), mm = (v) => `${f1(v).replace('.0', '')} mm`;
-    return `${STYLES[b.style]}${{ buckled: `, ${String(b.points) === '1' ? 'one band' : 'two bands'} ${mm(num(b.wideW, 50))} wide${b.overlay ? ' with a contrast strip' : ''}`, laced: '', woven: `, ${b.tails} tail${String(b.tails) === '1' ? '' : 's'}`, slide: `, ${mm(num(b.slideW, 24))} wide`, frog: `, ${b.closure === 'laced' ? 'laced' : 'stitched'} at the front` }[b.style] || ''}`;
+    return `${STYLES[b.style]}${{ knot: `, ${String(b.points) === '1' ? 'one knot' : 'two knots'}, ${b.knotEnd === 'belt' ? 'straight up to the belt' : 'with a buckle beside each'}`, buckled: `, ${String(b.points) === '1' ? 'one band' : 'two bands'} ${mm(num(b.wideW, 50))} wide${b.overlay ? ' with a contrast strip' : ''}`, laced: '', woven: `, ${b.tails} tail${String(b.tails) === '1' ? '' : 's'}`, slide: `, ${mm(num(b.slideW, 24))} wide`, frog: `, ${b.closure === 'laced' ? 'laced' : 'stitched'} at the front` }[b.style] || ''}`;
   };
 
-  const Y = { STYLES, BLURBS, KINDS, DEFAULTS, SEEN, OWN, STEPS, has, plan, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
+  const Y = { STYLES, BLURBS, KINDS, NAMES, TYING, kinds, paired, knotPath, DEFAULTS, SEEN, OWN, STEPS, has, plan, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = Y;
   else root.SY = Y;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -9239,6 +9380,8 @@ ${groups}
     'belt.front': { why: 'Puts the buckle at the front of the body with the scabbard on the hip. Try it on the wearer with a tape.' },
     'belt.holePitch': { why: 'About an inch, the usual spacing for a belt.' },
     'belt.wideW': { why: 'Wide enough to spread the pull and to tool, narrow enough to lie flat on a taper.' },
+    'belt.neck': { why: 'Room to fold and stitch the buckle on, with the end of the hanging strap clear of the knot.' },
+    'belt.spare': { why: 'Something to grip while you pull the knot tight. Trim it off last.' },
     'belt.sew': { why: 'Room for a row of rivets between the scabbard and the ring.' },
     'belt.foot': { why: 'Leaves about 14 mm for the cord and a shoulder to stop it slipping off.' },
     'belt.bridge': { why: 'Under 5 mm across the grain can snap. Add what you mean to carve away.' },
@@ -10682,7 +10825,7 @@ ${groups}
       return want;
     };
     b.upper = place(Math.round(num(b.upper)), []);
-    if (b.style === 'two' || (b.style === 'buckled' && String(b.points) !== '1')) b.lower = place(Math.round(num(b.lower)), [[-Infinity, b.upper + 2 * half + 20]]);
+    if (b.style === 'two' || (H && H.paired(b))) b.lower = place(Math.round(num(b.lower)), [[-Infinity, b.upper + 2 * half + 20]]);
   }
 
   /* ---------- the answers as a project ----------
@@ -13822,7 +13965,7 @@ ${fields([
   ['Outside shape', 'The outside of the core, seen from the end.'],
   ['Leather', 'Its thickness, name, back seam and colour. Measure the thickness of your own hide. If your calibration log has results for this leather, the wet stretch comes from them.'],
   ['Fittings', 'A set to start from: metal or leather, at the mouth, the tip or both. They start at 55 mm for a throat, 18 mm for a band and 110 mm for a chape, and get shorter on blades under 860 mm.'],
-  ['Suspension', 'How it hangs from the belt, from eight styles or none. Each is placed clear of the fittings. Blades under 500 mm start with one strap.'],
+  ['Suspension', 'How it hangs from the belt, from nine styles or none. Each is placed clear of the fittings. Blades under 500 mm start with one strap.'],
   ['Design', 'A design starter to work from, each shown on this sword in your leather colour, or nothing yet.'],
   ['Ready', 'The finished front, the main sizes, and anything <b>Checks</b> would warn about. Name the project and the customer here. Tick <b>Save this as a build style for other swords</b> to use the same build again.'],
 ])}
@@ -14254,16 +14397,30 @@ ${fig('hangs', 'The ways to hang it, drawn on the example sword.')}
 <ul>
   <li><b>Two straps to two bands, One strap at the throat:</b> plain straps that hang from the belt to narrow bands. The quickest to make.</li>
   <li><b>Belt laced across the scabbard:</b> the belt runs over the front and laces through slits in it, round the back of the scabbard.</li>
+  <li><b>Knotted straps:</b> how longswords were often hung in the 1400s. One long strap for each place wraps the scabbard three times and is tied to itself. It runs to a buckle beside the knot, or straight up to the belt. The scabbard's own leather isn't cut.</li>
   <li><b>Wide bands on buckled straps:</b> each band draws in to a ring beside the scabbard, with a contrast strip round its middle if you like. A buckled strap runs from the ring over the belt, so the lean can be adjusted and the scabbard comes off without undoing the belt.</li>
   <li><b>Two-part belt laced to a wide band:</b> the belt stops at each edge of a wide band and is thonged to it. The scabbard is part of the belt.</li>
   <li><b>Two-part belt woven through a wide band:</b> the same band, but the front of the belt is split into tails that weave through slits in it and rivet to the back of the belt.</li>
   <li><b>Wooden slide with the belt behind it:</b> a carved bridge bound to the front with cord. The belt, or a strap over the shoulder, runs under it.</li>
   <li><b>One-piece frog:</b> a sleeve that closes at the front, with a tongue that loops over the belt.</li>
 </ul>
+<h4>Tying a knotted strap</h4>
+${fig('knot', 'The knot, from the first turn to the last. The pattern numbers each pass of the strap.')}
+<ul>
+  <li>Tie it in string first. The app works the length out from the scabbard's size and the route the strap takes, but how tightly you pull and how much your leather gives will change it. The spare is there for that.</li>
+  <li>Use veg-tan 2 to 3.5 mm thick and tie it damp. Trim nothing until the scabbard hangs right.</li>
+  <li>The shaded parts of the pattern show on the front once it is tied, so tool those. The tip-side turn runs the other way, so its mouth side is at the bottom of the pattern.</li>
+  <li>A riser close beside each knot stops it sliding. Checks gives the places, and a fitting just beside a knot does the same job.</li>
+  <li>For someone who wears the scabbard on their right hip, tie it as a mirror image.</li>
+</ul>
 ${fields([
   ['Plan a belt suspension', 'Tick to plan one. The other fields appear once it is ticked.'],
   ['Style', 'Opens a page of pictures. A new style is placed clear of the throat and bands if there is room. Your other sizes stay as they are.'],
   ['Upper band, from the mouth', 'Straps: the centre of the top band.'],
+  ['Upper knot, from the mouth', 'Knotted straps: the middle of the top knot\'s three turns.'],
+  ['Lower knot, from the mouth', 'Knotted straps: the middle of the lower one. Further down holds a long scabbard steadier.'],
+  ['Number of knots', 'Knotted straps: one near the mouth, or two.'],
+  ['Knotted strap runs to', 'A buckle: it sits beside the knot, with a separate hanging strap you can let out or take in. The belt: the strap runs on up and loops over it, in one piece.'],
   ['Slide, from the mouth', 'Slide: its middle, which is where the belt crosses.'],
   ['Frog, from the mouth', 'Frog: the middle of its sleeve.'],
   ['Belt crosses at, from the mouth', 'Laced and woven: where the middle of the belt crosses the scabbard.'],
@@ -14278,13 +14435,15 @@ ${fields([
   ['Contrast strip width', 'Wide bands: no wider than the strap, so it fits where the band narrows.'],
   ['Slide width', 'Slide: how wide the wood is across the scabbard.'],
   ['Lean from vertical', 'How far the scabbard leans back from upright when worn. About 20 to 40 degrees on foot.'],
-  ['Mouth below the belt', 'Straps and frog: how far the mouth hangs below the bottom of the belt.'],
+  ['Mouth below the belt', 'Straps, knots and frog: how far the mouth hangs below the bottom of the belt.'],
   ['Belt width and thickness', 'The belt it will hang from.'],
   ['Laces through the belt', 'Belt laced across: how many laces.'],
   ['Lace width', 'Belt laced across: the width of each lace, which sets the slit length.'],
   ['Slits out from the scabbard', 'Belt laced across: belt left between each slit and the scabbard edge.'],
   ['Lace left for the knot', 'Belt laced across: extra length on each lace to tie it.'],
   ['Strap width and thickness', 'The strap leather. Bands and frogs are cut from the same thickness.'],
+  ['Knot to the buckle', 'Knotted straps: from the outside of the knot to the buckle bar.'],
+  ['Spare to pull the knot tight', 'Knotted straps: extra at the tail end of each strap, trimmed off last.'],
   ['Ring, inside', 'Wide bands: the inside size of the ring. It has to be wider than the strap.'],
   ['Riveted length beside the scabbard', 'Wide bands: how much of the band is riveted together between the scabbard and the ring.'],
   ['Thong holes at each edge', 'Two-part belt laced on: how many holes at each side. Each belt hole has a pair in the band.'],
@@ -14294,7 +14453,7 @@ ${fields([
   ['Band width', 'Plain straps: the width of each band round the scabbard.'],
   ['Band closes with', 'Lacing, or a stitched overlap of 15 mm. A two-part belt\'s band closes at the back and a frog at the front.'],
   ['Band closes at', 'Plain straps: where the two ends of each band meet: the front, the back, or either side. The upper edge is the one on top as the scabbard leans. The band pattern marks the other three places, so you can line the band up and see where the strap will sit. Stitch the strap on clear of the lacing.'],
-  ['Stitched length at each strap end', 'Plain straps and frog: how much is folded and stitched.'],
+  ['Stitched length at each strap end', 'Plain and knotted straps, and frog: how much is folded and stitched.'],
   ['Pattern for the whole belt', 'Adds the belt itself, from the buckle to the tip. A two-part belt always has one.'],
   ['Round the wearer', 'Whole belt: measure round them where the belt will sit, over the clothes it will be worn with. The belt fits at its middle hole. Until you enter it the belt is drawn for 1000 mm, and Checks says so. A build style never keeps it.'],
   ['Buckle to the scabbard', 'Whole belt: from the buckle bar to the scabbard, or to the first strap.'],
@@ -15569,12 +15728,47 @@ ${fields([
     const W = 700, b = [], { SG: G, SL: L, SY: Y, SB: B, SX: X } = root, keys = Object.keys(L.BELT_STYLES), H = 14 + Math.ceil(keys.length / 4) * 206;
     keys.forEach((k, i) => {
       const p = G.defaultProject(); p.belt.style = k; if (Y.has(k)) B.clearStraps(p);
-      const d = L.beltDrawing(G.compute(p), p.belt, { patterns: false }).d, x = 10 + (i % 4) * 172, y = 10 + Math.floor(i / 4) * 206, low = ['two', 'one', 'buckled', 'frog'].includes(k);
+      const d = L.beltDrawing(G.compute(p), p.belt, { patterns: false }).d, x = 10 + (i % 4) * 172, y = 10 + Math.floor(i / 4) * 206, low = ['two', 'one', 'knot', 'buckled', 'frog'].includes(k);
       d.items = d.items.filter((q) => q.layer === 'view' && q.type !== 'text');
       b.push(`<svg x="${x}" y="${y}" width="160" height="150" viewBox="${low ? '-130 -60 350 328' : '-165 -150 350 328'}">${X.screenSVG(d)}</svg>`);
       b.push(text(x + 80, y + 168, L.BELT_STYLES[k].replace(/^(.{12,22}?) /, '$1\n'), { a: 'middle', size: 12, bold: true }));
     });
     return svg(W, H, 'The ways to hang the scabbard: ' + Object.values(L.BELT_STYLES).join('; '), b);
+  };
+  // Tying the knotted strap, a pass to a panel, the same steps as TYING in hang.js. The strap being moved is the bright one.
+  FIG.knot = () => {
+    const W = 700, H = 452, b = [], NEW = '#e8b54d', OLD = '#b98352', EDGE = '#5b3a1f', half = 30, w = 15, p = 17, C = 82, PW = 174;
+    const old = { fill: OLD, stroke: EDGE }, now = { fill: NEW, stroke: EDGE }, hid = { stroke: '#f3e6c4', dash: '4 3' };
+    const panel = (i, words, back, draw) => {
+      const cx = (i % 4) * PW + 84, y0 = Math.floor(i / 4) * 226 + 8, X = (v) => cx + v, Y = (v) => y0 + v;
+      b.push(poly([[X(-half), Y(18)], [X(half), Y(18)], [X(half - 3), Y(160)], [X(-half + 3), Y(160)]], { fill: COL.leather, stroke: COL.leatherEdge }));
+      if (back) b.push(line([[X(0), Y(20)], [X(0), Y(158)]], { stroke: '#e6d6b4', dash: '3 3' }));
+      const K = {
+        turn: (k, o, x0 = -half - 3, x1 = half + 3) => b.push(rect(X(x0), Y(C + k * p - w / 2), x1 - x0, w, o)),
+        shape: (l, o) => b.push(poly(l.map(([x, y]) => [X(x), Y(C + y)]), o)),
+        dash: (l) => b.push(line(l.map(([x, y]) => [X(x), Y(C + y)]), hid)),
+        go: (x0, y0b, x1, y1) => b.push(arrow(X(x0), Y(C + y0b), X(x1), Y(C + y1), { color: INK })),
+        say: (x, y, s, a = 'middle') => b.push(text(X(x), Y(C + y), s, { a, size: 11, fill: MUTED })),
+        wrap: (o = old) => b.push(rect(X(half + 2), Y(C - w / 2 - 2), 13, w + 4, o)),
+        neck: () => b.push(rect(X(half - 2), Y(C - w / 2), 50, w, old)),
+      };
+      draw(K);
+      b.push(stepNo(X(-72), Y(14), i + 1), text(X(-half - 40), Y(177), words, { v: 'top', size: 11.5 }));
+    };
+    const loop = (K, o) => K.shape([[half, p + w / 2], [half + 12, p + 1], [half + 12, -p - 1], [half, -p - w / 2], [half, -p + w / 2], [half + 5, -4], [half + 5, 4], [half, p - w / 2]], o);
+    panel(0, 'Lay the strap across the\nfront: the middle turn.', false, (K) => { K.turn(0, now, -78, 80); K.go(-46, 20, -74, 20); K.say(-56, -14, 'tail'); K.say(57, -14, 'belt end'); });
+    panel(1, 'Round the back, over the\nneck to the front, and down.', false, (K) => { K.neck(); K.turn(0, old); K.dash([[-half, 0], [half, -4]]); K.shape([[half + 2, -w / 2 - 4], [half + 17, -w / 2 - 2], [half + 17, 62], [half + 2, 62]], now); K.go(half + 26, 26, half + 26, 58); });
+    panel(2, 'Round the back again, then\nacross the front, tip side.', false, (K) => { K.neck(); K.turn(0, old); K.wrap(); K.turn(1, now, -half - 3, 80); K.dash([[half, 9], [-half, p + 9]]); K.go(44, p + 17, 76, p + 17); });
+    panel(3, 'Behind the neck, then back\nacross on the mouth side.', false, (K) => { loop(K, now); K.neck(); K.turn(1, old); K.turn(0, old); K.wrap(); K.turn(-1, now, -78, half + 3); K.go(-46, -p - 15, -74, -p - 15); });
+    panel(4, 'Round the back, then down:\nover the first, under the\nmiddle, over the last.', false, (K) => { loop(K, old); K.neck(); K.turn(1, old); K.turn(-1, old); K.dash([[-half, -p - 11], [half - 14, -p - 13]]); K.shape([[half + 2, -p - 20], [half - 10, -p - 17], [half - 26, 66], [half - 11, 68]], now); K.turn(0, old); K.wrap(); K.go(half + 2, 40, half - 3, 66); });
+    panel(5, 'Turn it over. Tuck the tail\nunder the first, over the\nmiddle, under the last.', true, (K) => { b.push(''); K.shape([[-half - 48, -w / 2], [-half + 2, -w / 2], [-half + 2, w / 2], [-half - 48, w / 2]], old); K.turn(0, old); K.shape([[-half - 6, p + 14], [-half + 6, p + 24], [8, 6], [22, -52], [8, -56], [-6, -2]], now); K.turn(1, old); K.turn(-1, old); K.shape([[-half - 14, -w / 2 - 3], [-half - 1, -p - 8], [-half - 1, p + 10], [-half - 14, w / 2 + 3]], old); K.go(30, -34, 35, -56); K.say(46, 60, 'back'); });
+    panel(6, 'Pull it tight and let it dry.\nTrim the tail last.', false, (K) => {
+      K.neck(); [1, -1].forEach((k) => K.turn(k, old));
+      [1, -1].forEach((g) => K.shape([[half + 4, g * (p + w / 2 + 2)], [half + 13, g * (w / 2)], [half - 10, g * (w / 2 - 1)], [half - 6, g * (p - 1)]], { fill: '#cf9c66', stroke: EDGE }));
+      K.turn(0, old, -half - 3, half + 5); K.wrap({ fill: '#cf9c66', stroke: EDGE });
+    });
+    b.push(text(548, 268, 'Mouth of the scabbard at\nthe top, belt end on the right.\nBright: the part you move.\nDashed: hidden behind.', { size: 11.5, fill: MUTED, v: 'top' }));
+    return svg(W, H, 'Tying a knotted strap in seven steps: ' + root.SY.TYING.join(' '), b);
   };
   FIG.risers = () => {
     const W = 680, H = 214, b = [], t = 2, size = 4, pr = root.SG.riserProfile('cord', size, 0, t);
@@ -16113,7 +16307,7 @@ ${fields([
   const straps = (p) => p.belt.on && ['two', 'one'].includes(p.belt.style);
   const hung = (...ks) => (p) => p.belt.on && ks.includes(p.belt.style); // on one of these styles
   const metalOn = (p) => (p.fittings.items || []).some((f) => f.material !== 'leather');
-  const twoPart = hung('laced', 'woven'), ringed = hung('buckled'), pairOf = (p) => p.belt.style === 'two' || (p.belt.style === 'buckled' && String(p.belt.points) !== '1');
+  const twoPart = hung('laced', 'woven'), ringed = hung('buckled'), pairOf = (p) => p.belt.style === 'two' || SY.paired(p.belt);
   const wholeBelt = (p) => p.belt.on && (p.belt.full || twoPart(p));
   const printed = (p) => p.core.method === 'printed', rodded = (p) => printed(p) && p.core.joint === 'rods';
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
@@ -16219,11 +16413,15 @@ ${fields([
       { p: 'belt.on', key: true, label: 'Plan a belt suspension', type: 'check' },
       { p: 'belt.style', key: true, label: 'Style', type: 'pick', wide: true, options: Object.fromEntries(Object.entries(SL.BELT_STYLES).map(([k, label]) => [k, { label, blurb: SL.BELT_BLURBS[k] }])), pic: stylePic, title: 'Choose how it hangs', intro: 'Each is drawn on the example sword. All the sizes can be changed afterwards.', pick: placeBelt, when: (p) => p.belt.on },
       { p: 'belt.upper', key: true, label: 'Upper band, from the mouth', unit: 'mm', hint: 'Centre of the band', when: hung('two', 'one', 'buckled') },
+      { p: 'belt.upper', key: true, label: 'Upper knot, from the mouth', unit: 'mm', hint: 'Middle of its three turns', when: hung('knot') },
       { p: 'belt.upper', key: true, label: 'Slide, from the mouth', unit: 'mm', hint: 'Middle of the slide', when: hung('slide') },
       { p: 'belt.upper', key: true, label: 'Frog, from the mouth', unit: 'mm', hint: 'Middle of the sleeve', when: hung('frog') },
       { p: 'belt.upper', key: true, label: 'Belt crosses at, from the mouth', unit: 'mm', hint: 'Where the middle of the belt crosses the scabbard', when: hung('wrap', 'laced', 'woven') },
       { p: 'belt.points', key: true, label: 'Number of bands', type: 'select', options: { 1: 'One', 2: 'Two' }, when: ringed },
-      { p: 'belt.lower', key: true, label: 'Lower band, from the mouth', unit: 'mm', when: (p) => p.belt.on && pairOf(p) },
+      { p: 'belt.points', key: true, label: 'Number of knots', type: 'select', options: { 1: 'One', 2: 'Two' }, when: hung('knot') },
+      { p: 'belt.lower', key: true, label: 'Lower knot, from the mouth', unit: 'mm', when: (p) => hung('knot')(p) && pairOf(p) },
+      { p: 'belt.knotEnd', key: true, label: 'Knotted strap runs to', type: 'select', options: { buckle: 'A buckle', belt: 'The belt' }, when: hung('knot') },
+      { p: 'belt.lower', key: true, label: 'Lower band, from the mouth', unit: 'mm', when: (p) => p.belt.on && p.belt.style !== 'knot' && pairOf(p) },
       { p: 'belt.tails', key: true, label: 'Tails', type: 'select', options: { 1: 'One, the full width', 2: 'Two', 3: 'Three', 4: 'Four' }, when: hung('woven') },
       { p: 'belt.slits', key: true, label: 'Slits across the band', type: 'select', options: { 2: '2', 4: '4', 6: '6' }, when: hung('woven') },
       { p: 'belt.frogH', key: true, label: 'Frog length down the scabbard', unit: 'mm', when: hung('frog') },
@@ -16233,15 +16431,17 @@ ${fields([
       { p: 'belt.overlayW', key: true, label: 'Contrast strip width', unit: 'mm', when: (p) => ringed(p) && p.belt.overlay },
       { p: 'belt.slideW', key: true, label: 'Slide width', unit: 'mm', when: hung('slide') },
       { p: 'belt.angle', label: 'Lean from vertical', unit: 'deg', hint: 'About 20 to 40 on foot', when: (p) => p.belt.on },
-      { p: 'belt.drop', label: 'Mouth below the belt', unit: 'mm', when: hung('two', 'one', 'buckled', 'frog') },
+      { p: 'belt.drop', label: 'Mouth below the belt', unit: 'mm', when: hung('two', 'one', 'knot', 'buckled', 'frog') },
       { p: 'belt.beltW', label: 'Belt width', unit: 'mm', when: (p) => p.belt.on },
       { p: 'belt.beltT', label: 'Belt thickness', unit: 'mm', step: 0.5, when: (p) => p.belt.on },
       { p: 'belt.laces', label: 'Laces through the belt', step: 1, when: wrapped },
       { p: 'belt.laceW', label: 'Lace width', unit: 'mm', step: 0.5, when: wrapped },
       { p: 'belt.slitGap', label: 'Slits out from the scabbard', unit: 'mm', step: 0.5, hint: 'Belt left between each slit and the scabbard edge', when: wrapped },
       { p: 'belt.tie', label: 'Lace left for the knot', unit: 'mm', when: wrapped },
-      { p: 'belt.strapW', label: 'Strap width', unit: 'mm', when: hung('two', 'one', 'buckled') },
-      { p: 'belt.strapT', label: 'Strap thickness', unit: 'mm', step: 0.5, hint: 'Bands and frogs too', when: hung('two', 'one', 'buckled', 'laced', 'woven', 'frog') },
+      { p: 'belt.strapW', label: 'Strap width', unit: 'mm', when: hung('two', 'one', 'knot', 'buckled') },
+      { p: 'belt.strapT', label: 'Strap thickness', unit: 'mm', step: 0.5, hint: 'Bands and frogs too', when: hung('two', 'one', 'knot', 'buckled', 'laced', 'woven', 'frog') },
+      { p: 'belt.neck', label: 'Knot to the buckle', unit: 'mm', when: (p) => hung('knot')(p) && p.belt.knotEnd !== 'belt' },
+      { p: 'belt.spare', label: 'Spare to pull the knot tight', unit: 'mm', step: 5, hint: 'Trimmed off once the hang is right', when: hung('knot') },
       { p: 'belt.ring', label: 'Ring, inside', unit: 'mm', when: ringed },
       { p: 'belt.sew', label: 'Riveted length beside the scabbard', unit: 'mm', when: ringed },
       { p: 'belt.thongs', label: 'Thong holes at each edge', step: 1, when: hung('laced') },
@@ -16251,7 +16451,7 @@ ${fields([
       { p: 'belt.bandW', label: 'Band width', unit: 'mm', when: straps },
       { p: 'belt.closure', label: 'Band closes with', type: 'select', options: { laced: 'Lacing', stitched: 'A stitched overlap' }, when: hung('two', 'one', 'laced', 'woven', 'frog') },
       { p: 'belt.join', key: true, label: 'Band closes at', type: 'select', options: SL.JOINS, when: straps },
-      { p: 'belt.attach', label: 'Stitched length at each strap end', unit: 'mm', when: hung('two', 'one', 'frog') },
+      { p: 'belt.attach', label: 'Stitched length at each strap end', unit: 'mm', when: hung('two', 'one', 'knot', 'frog') },
       { p: 'belt.full', key: true, label: 'Pattern for the whole belt', type: 'check', when: (p) => p.belt.on && !twoPart(p) },
       { p: 'belt.round', key: true, label: 'Round the wearer', unit: 'mm', step: 5, min: 0, hint: 'Where the belt will sit, over their clothes. 0 = not measured yet', when: wholeBelt },
       { p: 'belt.front', label: 'Buckle to the scabbard', unit: 'mm', step: 5, when: wholeBelt },
@@ -18084,7 +18284,7 @@ ${fields([
       box.innerHTML = '';
       ((owner() || {}).art || []).forEach((el) => {
         const sel = el.id === ui.esel;
-        const place = metal ? (el.run ? 'all round' : el.face === 'back' ? 'back' : 'front') : SE.BELT_ON[SE.beltKinds(project.belt).length < 2 ? 'belt' : el.on || 'belt'].toLowerCase() + (SE.beltKinds(project.belt).length > 1 && !SE.beltKinds(project.belt).includes(el.on || 'belt') ? ', not on this style' : '');
+        const place = metal ? (el.run ? 'all round' : el.face === 'back' ? 'back' : 'front') : SE.beltOn(project.belt)[SE.beltKinds(project.belt).length < 2 ? 'belt' : el.on || 'belt'].toLowerCase() + (SE.beltKinds(project.belt).length > 1 && !SE.beltKinds(project.belt).includes(el.on || 'belt') ? ', not on this style' : '');
         box.append(h('div', { class: 'art-row' + (sel ? ' sel' : '') },
           h('button', { type: 'button', class: 'art-head', 'aria-expanded': sel ? 'true' : 'false', onclick: () => selectWork(sel ? null : el.id) },
             h('span', { class: 'nm' }, el.name), h('span', { class: 'face' }, `${place}${metal && el.work === 'pierce' ? ', cut through' : ''}`)),
@@ -18117,7 +18317,7 @@ ${fields([
         // A repeat lying along the front would run lengthwise; turn it so it still crosses the metal.
         if (el.tile) { el.y = 0; el.rot = el.run ? 0 : 90; }
         update(); redraw();
-      }) : kinds.length < 2 ? null : pick('Goes on', Object.fromEntries(Object.entries(SE.BELT_ON).filter(([k]) => kinds.includes(k) || k === el.on)), el.on || 'belt', (v) => { el.on = v; refit(); }),
+      }) : kinds.length < 2 ? null : pick('Goes on', Object.fromEntries(Object.entries(SE.beltOn(project.belt)).filter(([k]) => kinds.includes(k) || k === el.on)), el.on || 'belt', (v) => { el.on = v; refit(); }),
       metal ? pick('Worked', SE.WORK, el.work === 'pierce' ? 'pierce' : 'engrave', (v) => set('work', v)) : null,
       el.kind === 'text' ? textProps(el, num, redraw) : null,
       h('div', { class: 'fit-grid' },
@@ -18809,7 +19009,7 @@ ${fields([
       ? 'Magenta = tooling lines (the ART layer on the pattern)  ·  Brass = metal fittings  ·  Dark brown = leather pieces  ·  Pale bands = risers' + (hasFillers() ? '  ·  Pale shapes = fillers under the leather' : '') + '  ·  Grey dashed = front centre'
       : ui.view === 'belt'
       ? (SY.has(project.belt.style)
-        ? 'Top: how it hangs (screen only)  ·  Below: each piece to cut, full size. Red cut  ·  Black fold lines and marks' + (project.belt.style === 'slide' && !project.belt.full ? '' : '  ·  Green stitch holes')
+        ? 'Top: how it hangs (screen only)  ·  Below: each piece to cut, full size. Red cut  ·  Black fold lines and marks' + (project.belt.style === 'slide' && !project.belt.full ? '' : '  ·  Green stitch holes') + (project.belt.style === 'knot' ? '  ·  Shaded: shows on the front once tied' : '')
         : project.belt.style === 'wrap'
         ? 'Top: how it hangs (screen only)  ·  Below: the belt where it crosses, full size. Red slits to cut  ·  Grey belt and scabbard edges'
         : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes') + (SE.describeBelt(project.belt).length ? '  ·  Magenta tooling' : '')
@@ -19450,10 +19650,10 @@ ${fields([
     }
     if (project.belt.on) {
       const bp = () => SL.beltDrawing(model, project.belt, { diagram: false }).d;
-      const bPDF = () => filePDF(bp(), 'suspension', 'Suspension straps'), bSVG = () => fileSVG(bp(), 'suspension', 'Suspension straps'), bDXF = () => fileDXF(bp(), 'suspension');
+      const bPDF = () => filePDF(bp(), 'suspension', 'Suspension straps', project.belt.style === 'knot' ? ['How to tie each knot:'].concat(SY.TYING.map((s, i) => `${i + 1}. ${s}`)) : []), bSVG = () => fileSVG(bp(), 'suspension', 'Suspension straps'), bDXF = () => fileDXF(bp(), 'suspension');
       const slide = project.belt.style === 'slide' ? () => fileSTL(SY.slideMesh(SY.plan(model, project.belt)), 'slide', 'scabbard slide') : null;
       sets.push({ id: 'belt', title: 'Suspension straps', tabs: ['belt'],
-        note: (project.belt.style === 'slide' ? 'The slide from the side, from above and from the end, at full size. The STL is the same slide to 3D-print, as a trial or to carve over.' : SY.has(project.belt.style) ? 'Every piece at full size, with its holes, slits and fold lines. Cut it from card first and try it on the scabbard.' : 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.') + (SE.describeBelt(project.belt).length ? ' The tooling is on the ART layer (magenta).' : ''),
+        note: (project.belt.style === 'slide' ? 'The slide from the side, from above and from the end, at full size. The STL is the same slide to 3D-print, as a trial or to carve over.' : project.belt.style === 'knot' ? 'Every strap at full size, with each pass of the knot marked. The PDF has the tying steps on its first page. Tie it in string first to check the length.' : SY.has(project.belt.style) ? 'Every piece at full size, with its holes, slits and fold lines. Cut it from card first and try it on the scabbard.' : 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.') + (SE.describeBelt(project.belt).length ? ' The tooling is on the ART layer (magenta).' : ''),
         buttons: [['PDF to print', bPDF, true], ['SVG', bSVG], ['DXF', bDXF]].concat(slide ? [['Slide STL', slide]] : []), bundle: [['suspension', bPDF], ['suspension', bSVG], ['suspension', bDXF]].concat(slide ? [['suspension', slide]] : []) });
     }
     sets.push({ id: 'numbers', title: 'Numbers', tabs: ['numbers', 'elevation'], note: 'Every size at every station, as a spreadsheet file.',
@@ -19896,7 +20096,7 @@ ${fields([
   }
   // Close up on where it hangs, so the styles can be told apart.
   function hangPic(p) {
-    const box = ['two', 'one', 'buckled', 'frog'].includes(p.belt.style) ? [-130, -60, 330, 330] : [-165, -150, 330, 330];
+    const box = ['two', 'one', 'knot', 'buckled', 'frog'].includes(p.belt.style) ? [-130, -60, 330, 330] : [-165, -150, 330, 330];
     const d = p.belt.on ? noText(SL.beltDrawing(SG.compute(p), p.belt, { patterns: false }).d) : noText(SA.frontDrawing(SG.compute(p), p.design));
     d.items = d.items.filter((it) => it.layer === 'view');
     return !p.belt.on ? svgOf(d) : svgOf(d).replace(/viewBox="[^"]*"/, `viewBox="${box.join(' ')}"`);
