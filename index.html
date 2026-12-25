@@ -8887,7 +8887,7 @@ ${groups}
    * Two plates with the leather between them, riveted through, in one piece with an eye on the nose. x runs from the inner edge,
    * over the leather, to the eye; y across the belt. q: the loop whose ring it hangs on. */
   const PLATES = {
-    plain: { label: 'Plain' }, line: { label: 'Engraved line' }, foil: { label: 'Pierced quatrefoils' }, crest: { label: 'Crested edge' }, trinity: { label: 'Pierced trinity knot' },
+    plain: { label: 'Plain' }, line: { label: 'Engraved line' }, foil: { label: 'Pierced quatrefoils' }, crest: { label: 'Crested edge' }, trinity: { label: 'Pierced trinity knot' }, whirl: { label: 'Pierced whirl' }, steps: { label: 'Pierced stepped cross' }, hexes: { label: 'Pierced six-sided cells' },
   };
   const RIVET = 1.6; // radius of a rivet hole
   function plate(b, w, q, style = b.plate) {
@@ -8902,13 +8902,25 @@ ${groups}
     const cx = (cols[0] + cols[1]) / 2, spots = across === 3 ? [-(half - 6) / 2, (half - 6) / 2] : [0], room = Math.min((cols[1] - cols[0]) / 2 - RIVET - 2, across === 3 ? (half - 6) / 2 - 1.2 : half - 3), pierced = [];
     if ((kind === 'foil' || kind === 'crest') && room > 2.5) spots.forEach((y) => { const p = 0.55 * room, c = 0.45 * room; pierced.push(Array.from({ length: 96 }, (_, i) => { const a = (2 * PI * i) / 96, k = ((a + PI / 4) % (PI / 2)) - PI / 4, r = p * Math.cos(k) + Math.sqrt(Math.max(0, c * c - (p * Math.sin(k)) ** 2)); return [cx + r * Math.cos(a), y + r * Math.sin(a)]; })); });
     // A trinity knot is three circles, each through the middles of the other two: what is cut out is the metal between its strands.
-    // One, as big as fits between the rivets: two side by side leave gaps too small to read, or to saw.
-    const big = Math.min((cols[1] - cols[0]) / 2 - RIVET - 2, half - 5.5); if (kind === 'trinity' && big > 3.4) [0].forEach((y) => {
+    // One, as big as fits between the rivets: two side by side leave gaps too small to read, or to saw. On a narrower belt it is left out.
+    const big = Math.min((cols[1] - cols[0]) / 2 - RIVET - 2, half - 5.5); if (kind === 'trinity' && big > 3.7) [0].forEach((y) => {
       const rho = big / 1.1547, e = Math.max(1.3, 0.2 * big) / 2, C = [0, 1, 2].map((k) => { const a = PI + (k * 2 * PI) / 3; return [cx + (rho / Math.sqrt(3)) * Math.cos(a), y + (rho / Math.sqrt(3)) * Math.sin(a)]; });
       const hole = (from, inn, out) => { const p = Array.from({ length: 72 }, (_, i) => { const a = (2 * PI * i) / 72, ux = Math.cos(a), uy = Math.sin(a), hit = (c, r, near) => { const X = from[0] - c[0], Y = from[1] - c[1], b = X * ux + Y * uy, q = b * b - (X * X + Y * Y - r * r); return q < 0 ? 1e6 : near ? (-b - Math.sqrt(q) > 0 ? -b - Math.sqrt(q) : 1e6) : -b + Math.sqrt(q); }; const r = Math.min(...inn.map((c) => hit(c, rho - e, false)), ...out.map((c) => hit(c, rho + e, true))); return [from[0] + r * ux, from[1] + r * uy]; }); pierced.push(p); };
       hole([cx, y], C, []); C.forEach((c, k) => { const o = C.filter((_, i) => i !== k), d = [cx - c[0], y - c[1]], l = Math.hypot(...d), at = (0.42 + 1.1547) / 2 * rho; hole([cx + (d[0] / l) * at, y + (d[1] / l) * at], o, [c]); });
     });
-    const lines = []; if (kind === 'line' || kind === 'foil' || kind === 'trinity') { const top = nose(2.2).filter(([, y]) => y > 1.2); lines.push([[2.2, -(half - 2.2)], [2.2, half - 2.2]].concat(top, top.slice().reverse().map(([x, y]) => [x, -y]))); }
+    // To go with the Viking, Anglo-Saxon and Dwarven sets: three curling drops, a cross with stepped arms, and six-sided cells.
+    if (kind === 'whirl' && big > 4.4) [0, 1, 2].forEach((k) => {
+      const a0 = PI + (k * 2 * PI) / 3, at = (u) => { const a = a0 + 1.15 * u, r = big * (0.54 + 0.36 * u); return [cx + r * Math.cos(a), r * Math.sin(a), big * (0.28 - 0.235 * Math.pow(u, 0.75))]; }, sides = [[], []], N = 24;
+      for (let i = 0; i <= N; i++) { const [x, y, r] = at(i / N), [x1, y1] = at(i / N + 0.01), l = Math.hypot(x1 - x, y1 - y), ux = (x1 - x) / l, uy = (y1 - y) / l; sides[0].push([x - uy * r, y + ux * r]); sides[1].push([x + uy * r, y - ux * r]); }
+      const [hx, hy, hr] = at(0), s = sides[1][0], from = Math.atan2(s[1] - hy, s[0] - hx), cap = Array.from({ length: 15 }, (_, i) => { const a = from - (PI * (i + 1)) / 16; return [hx + hr * Math.cos(a), hy + hr * Math.sin(a)]; }); pierced.push(sides[0].concat(sides[1].slice().reverse(), cap));
+    });
+    if (kind === 'steps' && big > 3.4) { const u = big / 3.105, q = [[3, 0.8], [1.9, 0.8], [1.9, 1.9], [0.8, 1.9], [0.8, 3]]; pierced.push([0, 1, 2, 3].flatMap((k) => q.map(([x, y]) => { const c = [1, 0, -1, 0][k], s = [0, 1, 0, -1][k]; return [cx + u * (x * c - y * s), u * (x * s + y * c)]; }))); }
+    if (kind === 'hexes' && big > 3.4) {
+      const e = Math.max(1.3, 0.13 * big), k3 = Math.sqrt(3), out = 0.98 * big * (k3 / 2), ring = out - (0.36 * big * (k3 / 2) + e) > 1.1, r = ring ? 0.36 * big : 0.8 * big, dir = (k) => (k * PI) / 3;
+      pierced.push(Array.from({ length: 6 }, (_, k) => [cx + r * Math.cos(dir(k) + PI / 6), r * Math.sin(dir(k) + PI / 6)]));
+      if (ring) for (let k = 0; k < 6; k++) { const c = Math.cos(dir(k)), s = Math.sin(dir(k)), d0 = r * (k3 / 2) + e, h = (d) => d / k3 - e / k3; pierced.push([[d0, -h(d0)], [out, -h(out)], [out, h(out)], [d0, h(d0)]].map(([x, y]) => [cx + x * c - y * s, x * s + y * c])); }
+    }
+    const lines = []; if (['whirl', 'steps', 'hexes'].includes(kind) || kind === 'line' || kind === 'foil' || kind === 'trinity') { const top = nose(2.2).filter(([, y]) => y > 1.2); lines.push([[2.2, -(half - 2.2)], [2.2, half - 2.2]].concat(top, top.slice().reverse().map(([x, y]) => [x, -y]))); }
     // From the end of the leather to the middle of the ring's wire, pulled tight.
     return { kind, w, L, t, kl, sh, xk, rh: q.rh, out: q.out, base: q.base, proud: q.proud, eye: q.eye, hook: xk + q.rh - q.wire / 2, reach: xk + q.rh - q.wire / 2 - L, end: xk + q.out, front: body(inner), back: body([[0, -half], [0, half]]), rivets, pierced, lines, lap: teeth ? 4.8 : 0, belt: num(b.beltT, 4) };
   }
@@ -13708,6 +13720,296 @@ ${groups}
 
 </script>
 <script>
+/* Openwork patterns by style, for openwork.js: the Viking, Anglo-Saxon and Dwarven parts. Each is drawn into a box in mm with the
+ * tools openwork.js hands over (k: stroke, lace, plate, dome and so on), so one drawing serves a throat, a band and a chape.
+ * FILL draws inside a box that is otherwise open: B = { x0, x1, y0, y1, up, kk, ends }. up is 1 when the mouth is at y0, -1 when it is
+ * at y1; kk is how much smaller it ends up on a chape; ends is E when the pattern runs on round the edge. EDGE draws a throat's
+ * lower edge or a chape's upper one, RIM a band's edges, FOOT the relief on a chape's solid tip. A new part must keep the metal in one
+ * piece at every size: tie it to its box, and check it with a closed mesh. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const G = node ? require('./geometry.js') : root.SG;
+  const { clamp } = G, PI = Math.PI;
+
+  // A smooth line through points; each may carry a width as its third number.
+  function through(P, step = 12) {
+    const out = [], at = (i) => P[clamp(i, 0, P.length - 1)], ends = (i) => { const a = at(i), b = at(i + 1); return i < 0 ? [2 * b[0] - P[1][0], 2 * b[1] - P[1][1], b[2]] : i >= P.length ? [2 * P[P.length - 1][0] - P[P.length - 2][0], 2 * P[P.length - 1][1] - P[P.length - 2][1], a[2]] : a; };
+    for (let i = 0; i < P.length - 1; i++) {
+      const q = [ends(i - 1), P[i], P[i + 1], ends(i + 2)], d = (a, b) => Math.max(1e-6, Math.sqrt(Math.hypot(a[0] - b[0], a[1] - b[1]))), t0 = 0, t1 = t0 + d(q[0], q[1]), t2 = t1 + d(q[1], q[2]), t3 = t2 + d(q[2], q[3]);
+      for (let j = 0; j < step; j++) { const t = t1 + ((t2 - t1) * j) / step, c = [0, 1].map((n) => { const mix = (a, b, ta, tb) => (a * (tb - t) + b * (t - ta)) / (tb - ta), a1 = mix(q[0][n], q[1][n], t0, t1), a2 = mix(q[1][n], q[2][n], t1, t2), a3 = mix(q[2][n], q[3][n], t2, t3), b1 = mix(a1, a2, t0, t2), b2 = mix(a2, a3, t1, t3); return mix(b1, b2, t1, t2); }); const s = j / step, e = s * s * (3 - 2 * s); c.push(P[i][2] + (P[i + 1][2] - P[i][2]) * e); out.push(c); }
+    }
+    out.push(P[P.length - 1].slice()); return out;
+  }
+  // A curl: from `from` turning by `turns` round a centre, drawing in as it goes. a0 the angle it starts at, r its first radius.
+  const curl = (cx, cy, r, a0, turns, r1 = 0.25, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, a = a0 + 2 * PI * turns * t, q = r * (1 - (1 - r1) * t); return [cx + q * Math.cos(a), cy + q * Math.sin(a)]; });
+
+  /* Lines cut to a box: the stretches of each that lie inside it. */
+  function clip(pts, x0, y0, x1, y1) {
+    const out = []; let run = null;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dy = b[1] - a[1]; let t0 = 0, t1 = 1, ok = true;
+      [[-dx, a[0] - x0], [dx, x1 - a[0]], [-dy, a[1] - y0], [dy, y1 - a[1]]].forEach(([p, q]) => { if (Math.abs(p) < 1e-12) { if (q < 0) ok = false; } else { const r = q / p; if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r); } });
+      if (!ok || t1 - t0 < 1e-9) { run = null; continue; }
+      const p = [a[0] + t0 * dx, a[1] + t0 * dy], q = [a[0] + t1 * dx, a[1] + t1 * dy]; if (!run || t0 > 1e-9) out.push((run = [p])); run.push(q); if (t1 < 1 - 1e-9) run = null;
+    }
+    return out.filter((l) => l.length > 1);
+  }
+
+  /* Strands that cross freely, made to go over and under in turn. Each is { pts, wide (mm, or one for each point), h, skin }. They must
+   * be given as they lie on both sides of x = axis. A strand and its mirror image take opposite sides at each crossing, as openwork.js
+   * shows the left of the front as the right turned over; with `ends` the same holds at x = ends. Returns the bars to draw. */
+  function weave(list, axis, ends) {
+    const S = list.map((q) => { const len = [0]; q.pts.forEach((p, i) => { if (i) len.push(len[i - 1] + Math.hypot(p[0] - q.pts[i - 1][0], p[1] - q.pts[i - 1][1])); }); return Object.assign({ cross: [] }, q, { len, w: q.pts.map((_, i) => (Array.isArray(q.wide) ? q.wide[i] : q.wide)) }); });
+    const cells = new Map(), size = 2.5; S.forEach((s, n) => { for (let i = 1; i < s.pts.length; i++) { const a = s.pts[i - 1], b = s.pts[i]; for (let x = Math.floor(Math.min(a[0], b[0]) / size); x <= Math.floor(Math.max(a[0], b[0]) / size); x++) for (let y = Math.floor(Math.min(a[1], b[1]) / size); y <= Math.floor(Math.max(a[1], b[1]) / size); y++) { const k = x * 8192 + y; if (!cells.has(k)) cells.set(k, []); cells.get(k).push([n, i]); } } });
+    const spots = [], seen = new Set();
+    const fold = (x, a) => { let n = 0; for (let g = 0; g < 4; g++) { if (x < axis - 1e-6) { x = 2 * axis - x; a = PI - a; n++; } else if (ends && x > ends + 1e-6) { x = 2 * ends - x; a = PI - a; n++; } else break; } return [x, ((a % PI) + PI) % PI, n]; };
+    const same = (a, b) => { const d = Math.abs(a - b) % PI; return Math.min(d, PI - d); };
+    cells.forEach((l) => { for (let p = 0; p < l.length; p++) for (let q = p + 1; q < l.length; q++) {
+      const [n, i] = l[p], [m, j] = l[q]; if (n === m && Math.abs(i - j) < 3) continue; const key = n < m || (n === m && i < j) ? `${n},${i},${m},${j}` : `${m},${j},${n},${i}`; if (seen.has(key)) continue; seen.add(key);
+      const a = S[n].pts[i - 1], b = S[n].pts[i], c = S[m].pts[j - 1], d = S[m].pts[j], ux = b[0] - a[0], uy = b[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], D = ux * vy - uy * vx; if (Math.abs(D) < 1e-9) continue;
+      const t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / D, u = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / D; if (t < 0 || t >= 1 || u < 0 || u >= 1) continue;
+      const r1 = S[n].len[i - 1] + t * Math.hypot(ux, uy), r2 = S[m].len[j - 1] + u * Math.hypot(vx, vy), end = (s, r, o) => !s.loop && Math.min(r, s.len[s.len.length - 1] - r) < 0.55 * o; if (end(S[n], r1, S[m].w[j]) || end(S[m], r2, S[n].w[i])) continue; // it ends there: a joint, not a crossing
+      const x = a[0] + t * ux, y = a[1] + t * uy, [fx, fa, fn] = fold(x, Math.atan2(uy, ux)), [, ga, gn] = fold(x, Math.atan2(vy, vx)); let k = spots.findIndex((z) => Math.hypot(z.x - fx, z.y - y) < 0.04); if (k < 0) { k = spots.length; spots.push({ x: fx, y, a: fa, links: [], v: 0 }); }
+      const z = spots[k], role = (f) => (same(f, z.a) < 0.02 ? 1 : -1), one = role(fa), two = role(ga); S[n].cross.push({ at: r1, k, c: one * (fn % 2 ? -1 : 1), o: S[m].w[j] }); S[m].cross.push({ at: r2, k, c: (two === one ? -one : two) * (gn % 2 ? -1 : 1), o: S[n].w[i] });
+    } });
+    S.forEach((s) => { s.cross.sort((a, b) => a.at - b.at); const l = s.cross; for (let i = s.loop ? 0 : 1; i < l.length; i++) { const a = l[(i || l.length) - 1], b = l[i]; if (a.k !== b.k) { const g = -a.c * b.c; spots[a.k].links.push([b.k, g]); spots[b.k].links.push([a.k, g]); } } });
+    let clash = 0; spots.forEach((z, i) => { if (z.v) return; z.v = 1; const st = [i]; while (st.length) { const c = spots[st.shift()]; c.links.forEach(([j, g]) => { if (!spots[j].v) { spots[j].v = c.v * g; st.push(j); } else if (spots[j].v !== c.v * g) clash++; }); } });
+    const bars = []; S.forEach((s) => {
+      const l = s.cross.map((c, i, all) => { const near = Math.min(i ? c.at - all[i - 1].at : 1e9, i < all.length - 1 ? all[i + 1].at - c.at : 1e9); return [c.at, spots[c.k].v * c.c, near / 2, c.o / 2]; });
+      const last = s.pts.length - 1; for (let i0 = 0; i0 < last; i0 += 8) { const i = Math.max(0, i0 - 1), e = Math.min(last, i0 + 9), pts = s.pts.slice(i, e + 1), from = s.len[i], to = s.len[e]; bars.push({ pts, w: s.w.slice(i, e + 1), h: s.h, skin: s.skin || 'round', from, joins: [i > 0, e < last], weave: l.filter((c) => c[0] > from - 4 && c[0] < to + 4).map((c) => [c[0] - from, c[1], c[2], c[3]]) }); }
+    });
+    return { bars, clash, spots: spots.length };
+  }
+
+  /* ---------- helpers for a box ---------- */
+  const frame = (B) => { const c = (B.x0 + B.x1) / 2, W = (B.x1 - B.x0) / 2, H = B.y1 - B.y0, up = B.up || 1; return { c, W, H, P: (x, v, w) => [c + x, up > 0 ? B.y0 + v : B.y1 - v].concat(w === undefined ? [] : [w]), kk: B.kk || 1 }; };
+  const twice = (F, l) => l.concat(l.map((q) => Object.assign({}, q, { pts: q.pts.map(([x, y]) => [2 * F.c - x, y]) })));
+  const drawn = (pts, h, skin) => ({ pts: pts.map((p) => [p[0], p[1]]), wide: pts.map((p) => p[2]), h, skin });
+
+  const loop = (pts, wide, h, skin) => ({ pts, wide, h, skin, loop: true });
+  const oval = (cx, cy, a, b, n = 56) => Array.from({ length: n + 1 }, (_, i) => [cx + a * Math.cos((2 * PI * (i + 0.5)) / n), cy + b * Math.sin((2 * PI * (i + 0.5)) / n)]);
+  // How many of something about `size` long fit in `room`, at least `least`.
+  const count = (room, size, least = 1) => Math.max(least, Math.round(room / size));
+
+  /* ---------- Viking ---------- */
+  // A beast's head on the end of its neck: at (x, v), looking along (dx, dv), l long. g: which side the jaw is on.
+  const head = (k, P, x, v, dx, dv, l, g = 1) => {
+    const n = Math.hypot(dx, dv), ux = dx / n, uv = dv / n, at = (a, b, w) => P(x + (a * ux - g * b * uv) * l, v + (a * uv + g * b * ux) * l, w), m = k.w(1);
+    k.taper(through([at(-0.4, 0, 0.36 * l), at(0, -0.02, 0.5 * l), at(0.4, 0, 0.36 * l), at(0.85, 0.02, Math.max(m, 0.2 * l)), at(1.08, 0.14, Math.max(m, 0.13 * l))], 8), 1.4, 'round');
+    k.taper(through([at(0.15, 0.16, 0.2 * l), at(0.5, 0.32, Math.max(m, 0.16 * l)), at(0.82, 0.42, m)], 8), 1.05, 'round');
+    k.dot(...at(0.08, -0.05), Math.max(0.45, 0.13 * l), 2);
+  };
+  // Two great beasts whose bodies cross from side to side, caught in thin snakes.
+  function beast(k, B) {
+    const F = frame(B), { W, H, P } = F, t = k.w(1), fat = clamp(0.2 * W, 1.5 * t, 4.8), thin = Math.max(t, 0.066 * W);
+    const top = Math.min(0.46 * H, 0.92 * W), n = Math.max(2, Math.round((H - top) / ((H - top > 1.9 * W ? 0.9 : 0.52) * W))), p = (H - top) / (n + 0.1), A = 0.68 * W, Z = 1.03 * W, sg = (i) => (i % 2 ? -1 : 1), small = 0.115 * W - 0.5 * t < 1.4 / F.kk;
+    const girth = (i) => fat + (Math.max(t, 0.45 * fat) - fat) * clamp(i / n, 0, 1);
+    const body = [P(0.25 * W, 0.6 * top, 0.62 * fat), P(0.24 * W, 0.36 * top, 0.72 * fat), P(0.46 * W, 0.15 * top, 0.84 * fat), P(0.72 * W, 0.3 * top, 0.95 * fat), P(0.66 * W, 0.62 * top, fat), P(0.36 * W, 0.86 * top, fat)];
+    for (let i = 0; i < n; i++) { body.push(P(0, top + (i + 0.18) * p, girth(i))); if (i < n - 1) body.push(P(-sg(i) * 0.86 * A, top + (i + 0.46) * p, girth(i + 0.3)), P(-sg(i) * A, top + (i + 0.68) * p, girth(i + 0.5)), P(-sg(i) * 0.86 * A, top + (i + 0.9) * p, girth(i + 0.7))); }
+    const e = -sg(n - 1), y = top + (n - 0.82) * p; const tail = 0.2 * p - 1.2 * t > 0.95 / F.kk; // room for it to curl; if not, it runs into the frame
+    if (tail) body.push(P(e * 0.26 * W, y + 0.31 * p, 0.85 * girth(n)), P(e * 0.44 * W, y + 0.37 * p, 0.7 * girth(n)), P(e * 0.56 * W, y + 0.27 * p, 1.15 * t), P(e * 0.53 * W, y + 0.13 * p, t), P(e * 0.42 * W, y + 0.14 * p, t)); else body.push(P(e * 0.3 * W, y + 0.12 * p, 0.8 * girth(n)), P(e * 0.7 * W, y + 0.2 * p, 1.2 * t), P(e * 1.03 * W, y + 0.2 * p, t));
+    const snake = [P(0.3 * W, 0.93 * top, thin), P(0.55 * W, top, thin), P(0.86 * W, top + 0.02 * p, thin)]; for (let i = 0; i < n; i++) { snake.push(P(sg(i) * Z, top + (i + 0.24) * p, thin)); if (i < n - 1) snake.push(P(0, top + (i + 0.7) * p, thin)); }
+    snake.push(P(sg(n - 1) * 0.5 * W, top + (n - 0.25) * p, thin), P(0, H + 0.1, thin));
+    k.lace(twice(F, [drawn(through(body, 14), 1.4, 'round'), drawn(through(snake, 14), 1, 'round')]), F.c, B.ends);
+    [1, -1].forEach((g) => {
+      const Q = (x, v, w) => P(g * x, v, w); head(k, Q, 0.25 * W, 0.6 * top, 0.05, 1, Math.min(0.36 * top, 2.1 * fat), -1);
+      // An ear lying back along the neck, a crest that ties the nape to the corner, and a foot from each turn of the body.
+      if (!small) k.taper(through([Q(0.28 * W, 0.5 * top, 0.5 * fat), Q(0.36 * W, 0.4 * top, 0.45 * fat), Q(0.45 * W, 0.37 * top, 0.38 * fat), Q(0.515 * W, 0.42 * top, 1.1 * t), Q(0.51 * W, 0.5 * top, t), Q(0.455 * W, 0.53 * top, t)], 8), 1.05, 'round');
+      k.taper(through([Q(0.7 * W, 0.3 * top, 0.6 * fat), Q(0.84 * W, 0.16 * top, 1.3 * t), Q(1.02 * W, 0.2 * top, t)], 8), 0.95, 'round'); k.taper(through([Q(0.42 * W, 0.17 * top, 0.55 * fat), Q(0.6 * W, 0.04 * top, 1.2 * t), Q(0.84 * W, -0.02 * top, t)], 8), 0.95, 'round');
+      k.taper(through([Q(0.26 * W, 0.3 * top, 0.5 * fat), Q(0.12 * W, 0.14 * top, 1.2 * t), Q(0, -0.02 * top, 1.2 * t)], 8), 0.95, 'round');
+      for (let i = 0; i < n - 1; i++) { const v = top + (i + 0.68) * p, d = (a, q, w) => Q(a * W, v + q * p, w); k.taper(through([d(0.68, 0, 0.7 * girth(i + 0.5)), d(0.84, 0.05, 1.3 * t), d(1.02, 0.02, t)], 8), 0.95, 'round'); }
+      if (tail) k.taper(through([Q(0.54 * W, y + 0.3 * p, 1.2 * t), Q(0.78 * W, y + 0.42 * p, t), Q(1.02 * W, y + 0.6 * p, t)], 8), 0.9, 'round');
+    });
+  }
+  // Ringerike work: two stems that part and meet, knotted where they cross, with sprays of long tendrils and a pair of curls in every eye.
+  function tendril(k, B) {
+    const F = frame(B), { W, H, P } = F, t = k.w(1), n = count(H, 1.3 * W), p = H / n, A = 0.72 * W, fat = clamp(0.13 * W, 1.25 * t, 3.2), stem = [];
+    const x = (v) => { const q = Math.sin((PI * v) / p); return A * Math.sign(q) * Math.pow(Math.abs(q), 0.8); }, m = 22 * n; for (let i = 0; i <= m; i++) { const v = -0.05 + ((H + 0.1) * i) / m; stem.push(P(x(v), v, fat * (0.8 + 0.35 * Math.abs(Math.sin((PI * v) / p))))); }
+    k.lace(twice(F, [drawn(stem, 1.35, 'round')]), F.c, B.ends);
+    for (let i = 0; i < n; i++) {
+      const v0 = i * p; [1, -1].forEach((g) => {
+        const Q = (a, q, w) => P(g * a * W, v0 + q * p, w), a = (q) => (A / W) * Math.pow(Math.abs(Math.sin(PI * q)), 0.8), spray = (from, tips) => tips.forEach(([tx, tq, bend], j) => k.taper(through([Q(a(from + 0.03 * j), from + 0.03 * j, 0.8 * fat), Q((a(from) + tx) / 2 + 0.02, (from + tq) / 2 + bend, 1.25 * t), Q(tx, tq, t)], 10), 1.05 - 0.05 * j, 'round'));
+        // Sprays fill the corners above and below each eye, their tips on the frame.
+        spray(0.24, [[1.02, 0.3, -0.05], [1.02, 0.14, -0.05], [0.8, -0.01, -0.03]]); spray(0.7, [[1.02, 0.64, 0.05], [1.02, 0.8, 0.05], [0.8, 1.01, 0.03]]);
+        // A pair of curls in the eye, back to back.
+        let clear = 1e9; for (let q = 0.02; q < 1; q += 0.02) clear = Math.min(clear, Math.hypot(a(q) * W - 0.29 * W, (q - 0.44) * p)); const r = Math.min(0.235 * W, 0.2 * p, clear - 0.62 * fat - 0.75 * t - 0.95 / F.kk), full = r > (0.75 * t + 0.95 / F.kk) / 0.64; if (!full && (r - 0.6 * t) * F.kk <= 1.5) { if (g > 0) { k.taper(through([P(0, v0 + 0.95 * p, 1.5 * t), P(0, v0 + 0.42 * p, 1.2 * t)], 4), 1, 'round'); k.dot(...P(0, v0 + 0.4 * p), 1.1 * t, 1.4); } } else { const c = curl(0.29 * W, 0.44 * p, r, PI * 0.95, full ? 1.05 : 0.66, full ? 0.3 : 0.75, 34).map(([cx, cv], j, l) => P(g * cx, v0 + cv, t * (1.45 - (0.5 * j) / l.length))); k.taper(through([P(0, v0 + 0.95 * p, 1.4 * t), P(g * 0.03 * W, v0 + 0.72 * p, 1.5 * t)], 4).concat(c), 1.1, 'round'); if (full) k.dot(...P(g * 0.29 * W, v0 + 0.44 * p), 0.36 * r, 1.3); else k.dot(...c[c.length - 1], 0.9 * t, 1.3); }
+      });
+      if (i) { k.stroke(k.arc(...P(0, v0), 1.05 * fat, 40), 1.15 * t, 1.5); k.dot(...P(0, v0), 0.62 * fat, 1.75); }
+    }
+    [0, H].forEach((v) => k.dot(...P(0, v + (v ? -0.6 : 0.6) * fat), 0.7 * fat, 1.5));
+  }
+  /* The Borre ring-chain: two cords that cross, with a ring over every crossing. long: along the pattern; across: half its width. put
+   * places (along, across). When it runs round the fitting, `ends` closes it at the edge. */
+  function chain(k, put, long, across, axis, ends, skin = 'round', size = 1) {
+    const t = k.w(1.05), n = count(long, 1.9 * across * size), p = long / n, A = across - 0.35 * t, r = Math.min(0.62 * across, 0.36 * p), list = [], from = ends ? -1 : 0, to = ends ? n + 1 : n, m = 20;
+    [1, -1].forEach((g) => { const l = []; for (let i = from * m; i <= to * m; i++) { const a = i / m; l.push(put(a * p, g * A * Math.cos(PI * a))); } list.push({ pts: l, wide: 1.3 * t, h: 1.2, skin }); });
+    for (let i = from; i < to; i++) { const c = (i + 0.5) * p; if (r > 1.15 * t + 0.4) list.push(loop(oval(0, 0, r, r).map(([a, b]) => put(c + a, b)), t, 1.05, skin)); }
+    return k.lace(list, axis, ends);
+  }
+  const chainV = (k, B) => { const F = frame(B); chain(k, (a, c) => F.P(c, a), F.H, F.W + 0.25, F.c); }, chainH = (k, B) => chain(k, (a, c) => [a, (B.y0 + B.y1) / 2 + c], B.ends, (B.y1 - B.y0) / 2 + 0.2, 0, B.ends, 'round', 0.85);
+
+  /* ---------- Anglo-Saxon ---------- */
+  // Garnet cells: thin upright walls with a stepped notch in each, so every cell locks into the next. The leather shows red behind them.
+  const wall = (k, a, b, side, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, at = (s, o) => [a[0] + ux * s * l - uy * o * side, a[1] + uy * s * l + ux * o * side]; k.line(d > 0.4 ? [at(0, 0), at(0.3, 0), at(0.3, d), at(0.7, d), at(0.7, 0), at(1, 0)] : [a, b], k.w(1), 0.85, 'flat'); };
+  function cells(k, B, size) {
+    const { x0, x1, y0, y1 } = B, t = k.w(1), kk = B.kk || 1, least = (2.6 * t + 1.7) / kk, want = Math.max(size || k.U(5.6), least), mid = Math.abs(x0 + x1) < 1e-6, ny = Math.max(1, Math.floor((y1 - y0) / want + 0.35)); let nx = Math.max(1, Math.floor((x1 - x0) / want + 0.35)); if ((mid || B.ends) && !B.ends && nx % 2 === 0) nx = Math.max(1, nx - 1);
+    const n = B.ends ? Math.max(2, Math.round(B.ends / want)) : nx, a = B.ends ? B.ends / n : (x1 - x0) / nx, b = (y1 - y0) / ny, X = (i) => (B.ends ? (i - 0.5) * a : x0 + i * a), m = B.ends ? n + 1 : nx, d = (l) => Math.min(0.24 * l, l - t - 0.8);
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= m; i++) { const A = [X(i), y0 + j * b], s = (i + j) % 2 ? 1 : -1; if (i < m && j > 0 && j < ny) wall(k, A, [X(i + 1), A[1]], s, d(b)); if (j < ny && (B.ends || (i > 0 && i < m)) && Math.abs(A[0]) > 0.01) wall(k, A, [A[0], y0 + (j + 1) * b], s, d(a)); }
+  }
+  // A great disc brooch: rings of cells round a boss, four small bosses between. c its middle, R its radius.
+  function disc(k, c, R, kk) {
+    const t = k.w(1), at = (r, a) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)], ring = (r, w, h) => k.line(k.arc(...c, r, 100), w, h, 'flat'), r1 = 0.62 * R, r2 = 0.27 * R; k.stroke(k.arc(...c, R, 140), k.w(R > 9 ? 2 : 1.4), 1.35);
+    ring(r2, k.w(1.2), 1.1); k.stud(...c, r2, 1.7, 8, PI / 8); if ((r1 - r2) * kk < 1.6 * t + 0.6) { for (let j = 0; j < 8; j++) k.line([at(r2, (j * PI) / 4 + PI / 8), at(R, (j * PI) / 4 + PI / 8)], t, 0.85, 'flat'); return; }
+    ring(r1, k.w(1.25), 1.1); let m = 24; while (m > 8 && ((2 * PI * r1) / m) * kk < 1.7 * t + 1.1) m -= 8; const g = PI / m;
+    if ((R - r1 - 1.6 * t) * kk > 1) for (let j = 0; j < m; j++) { const a = -PI / 2 + (2 * j + 1) * g, s = (j % 2 ? 0.42 : -0.42) * g, h = (r1 + R) / 2; k.line([at(r1, a), at(h, a), at(h, a + s), at(R, a + s)], t, 0.85, 'flat'); }
+    else for (let j = 0; j < 8; j++) k.line([at(r1, (j * PI) / 4 + PI / 8), at(R, (j * PI) / 4 + PI / 8)], t, 0.85, 'flat');
+    const star = []; for (let j = 0; j <= 16; j++) star.push(at(j % 2 ? r2 : r1, -PI / 2 + (j * PI) / 8)); if ((r1 - r2) * kk > 2.6 * t + 1.2) k.line(star, t, 0.85, 'flat'); else for (let j = 0; j < 4; j++) k.line([at(r2, PI / 4 + (j * PI) / 2), at(r1, PI / 4 + (j * PI) / 2)], t, 0.85, 'flat');
+    if (0.12 * R > 1.1) for (let j = 0; j < 4; j++) { const q = at(r1, PI / 4 + (j * PI) / 2); k.plate(k.circ(...q, 0.12 * R), [], 0.3); k.stroke(k.arc(...q, 0.12 * R, 40), t, 1.3); k.dot(...q, 0.075 * R, 1.6); }
+  }
+  function brooch(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), n = count(H, 2 * W), p = H / n, R = Math.min(W, p / 2) + 0.2;
+    for (let i = 0; i < n; i++) {
+      const c = P(0, (i + 0.5) * p); disc(k, c, R, kk);
+      // From the disc out to the corners.
+      [1, -1].forEach((sx) => [1, -1].forEach((sy) => { const q = [c[0] + sx * W, c[1] + (sy * p) / 2], l = Math.hypot(W, p / 2), o = [c[0] + (sx * W * R) / l, c[1] + (((sy * p) / 2) * R) / l]; k.line([o, [q[0] + sx * 0.1, q[1] + sy * 0.1]], t, 0.85, 'flat'); }));
+      if (i) k.line([P(-W - 0.2, i * p), P(W + 0.2, i * p)], k.w(1.2), 0.9, 'flat');
+    }
+  }
+  // Ribbon beasts: beaded bands that loop through long rings, each ending in jaws that bite.
+  function jaws(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), rw = clamp(0.15 * W, 1.35 * t, 3.4), n = Math.max(1, Math.round((H - 0.7 * W) / (0.95 * W))), e = Math.min(0.42 * W, 0.25 * H), p = (H - 2 * e) / n, A = W - 0.4 * rw, l = [], N = 16 * n;
+    // From jaws at the top, across and back, to jaws at the foot.
+    l.push(P(0.42 * W, 0.62 * e, rw), P(0.7 * W, 0.42 * e, rw)); for (let i = 0; i <= N; i++) { const a = i / 16; l.push(P(A * Math.cos(PI * a), e + a * p, rw)); } const s = n % 2 ? -1 : 1; l.push(P(s * 0.7 * W, H - 0.42 * e, rw), P(s * 0.42 * W, H - 0.62 * e, rw));
+    const list = twice(F, [drawn(through(l, 4), 1.25, 'ribbon')]); for (let i = 0; i < n; i++) { const b = 0.4 * p, a = 0.56 * W; if ((b - rw) * kk > 0.8) list.push(loop(oval(F.c, P(0, e + (i + 0.5) * p)[1], a, b), Math.max(t, 0.75 * rw), 1.1, 'ribbon')); }
+    k.lace(list, F.c, B.ends);
+    [1, -1].forEach((g) => [0, 1].forEach((low) => {
+      const Q = (x, v, w) => P(g * x, low ? H - v : v, w), z = 0.62 * e, r = 0.62 * rw; // a square brow round the eye, and two long jaws
+      k.line(k.arc(...Q(0.4 * W, z), r, 32), 0.9 * t, 1.55, 'flat'); k.plate(k.circ(...Q(0.4 * W, z), r), [], 0.5); k.dot(...Q(0.4 * W, z), 0.5 * r, 2);
+      k.taper(through([Q(0.38 * W, z - 0.6 * r, 1.2 * t), Q(0.18 * W, 0.24 * e, 1.25 * t), Q(0, -0.05 * e, t)], 10), 1.25, 'round'); k.taper(through([Q(0.36 * W, z + 0.5 * r, 1.2 * t), Q(0.2 * W, 0.92 * e, 1.2 * t), Q(0, 0.98 * e, t)], 10), 1.25, 'round');
+      k.taper([Q(0.72 * W, 0.44 * e, rw), Q(0.8 * W, -0.05 * e, 1.1 * t)], 0.9, 'round');
+    }));
+  }
+
+  /* ---------- Dwarven ---------- */
+  // Square links: tall ones, joined by broad ones that pass through both.
+  const block = (P, x0, v0, x1, v1, wide, h) => loop([[x0, v0], [x1, v0], [x1, v1], [x0, v1], [x0, v0]].flatMap(([x, v], i, l) => { if (!i) return [P((x0 + x1) / 2, v0), P(x1, v0)]; if (i === 1) return [P(x1, (v0 + v1) / 2), P(x1, v1)]; if (i === 2) return [P((x0 + x1) / 2, v1), P(x0, v1)]; if (i === 3) return [P(x0, (v0 + v1) / 2), P(x0, v0)]; return [P((x0 + x1) / 2, v0)]; }), wide, h, 'flat');
+  function keys(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1.05), ring = B.ends || 0, wide = ring ? count(ring, Math.max(k.U(11), 5 * t)) : 0, side = ring ? 0 : Math.max(1, Math.round((2 * W * kk) / 14)), w1 = ring ? ring / wide / 2 : W / side, n = count(H, Math.max(ring ? k.U(13) : 0, 1.9 * Math.max(w1, 3.2 * t))), p = H / n, g = Math.min(0.13 * p, 0.6 * w1), arm = Math.min(0.17 * p, p / 2 - g - 0.6 * t), a = 0.46 * w1, b = w1 + 0.1, list = [];
+    const X = ring ? Array.from({ length: wide + 3 }, (_, i) => (i - 1) * 2 * w1) : Array.from({ length: side }, (_, i) => -W + (2 * i + 1) * w1);
+    X.forEach((x, c) => { for (let i = 0; i < n; i++) { const v = (i + 0.5) * p; list.push(block(ring ? (q, z) => [q, P(0, z)[1]] : P, x - a, v - p / 2 + g, x + a, v + p / 2 - g, 1.15 * t, 1.25)); const at = (q, z) => (ring ? [q, P(0, z)[1]] : P(q, z)), s = Math.min(0.62 * (a - 0.6 * t), (p / 2 - g - arm - 0.65 * t - 0.9 / kk) / Math.SQRT2); if (s > 0.6 && a > 1.4 * t) { k.line([at(x - a, v), at(x + a, v)], t, 0.7, 'flat'); k.stud(...at(x, v), s, 1.5, 4, PI / 4); } }
+      const at = (q, z) => (ring ? [q, P(0, z)[1]] : P(q, z)); if (arm > 0.4 * t) for (let i = 0; i <= n; i++) [-1, 1].forEach((d) => { const v = i * p + d * (g + arm); if (v > 0.2 && v < H - 0.2) list.push({ pts: [at(x - b, v), at(x, v), at(x + b, v)], wide: 1.15 * t, h: 1.1, skin: 'flat' }); });
+      if (c || ring) k.line([at(x - w1, -0.1), at(x - w1, H + 0.1)], k.w(1.3), 1, 'flat'); });
+    k.lace(list, ring ? 0 : F.c, B.ends);
+  }
+  // The gate: two great chevrons locked together over a pair of pillars, a square set on its corner between them.
+  function gate(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, n = count(H, 2.15 * W), p = H / n, t = k.w(1.1), big = clamp(0.13 * W, 1.3 * t, 3), list = [], Z = W + 0.2;
+    for (let i = 0; i < n; i++) {
+      const v = (q) => (i + q) * p, M = (l) => { const o = []; l.forEach((q, j) => { if (j) o.push([(q[0] + l[j - 1][0]) / 2, (q[1] + l[j - 1][1]) / 2]); o.push(q); }); return o; };
+      list.push({ pts: M([P(-Z, v(0.66)), P(0, v(0.05)), P(Z, v(0.66))]), wide: big, h: 1.35, skin: 'flat' }, { pts: M([P(-Z, v(0.34)), P(0, v(0.95)), P(Z, v(0.34))]), wide: big, h: 1.35, skin: 'flat' });
+      const s = 0.36 * W, q = 0.28; if ((s - big) * kk > 1.4) list.push(loop(M([P(-s, v(0.5)), P(0, v(0.5 - q)), P(s, v(0.5)), P(0, v(0.5 + q)), P(-s, v(0.5))]), t, 1.15, 'flat'));
+      [-1, 1].forEach((g) => { const x = g * 0.54 * W; list.push({ pts: [P(x, v(0) - 0.1), P(x, v(0.25)), P(x, v(0.5)), P(x, v(0.75)), P(x, v(1) + 0.1)], wide: t, h: 1.15, skin: 'flat' }); });
+      k.line([P(-0.74 * W, v(0.5)), P(0.74 * W, v(0.5))], t, 0.75, 'flat');
+      k.stud(...P(0, v(0.5)), 0.17 * W, 2, 4, PI / 4); [0.05, 0.95].forEach((q0) => { k.line([P(0, v(q0)), P(0, v(q0 < 0.5 ? 0 : 1))], 1.5 * t, 1, 'flat'); k.stud(...P(0, v(q0)), 0.8 * big, 1.9, 4, PI / 4); });
+      [-1, 1].forEach((g) => [0.13, 0.87].forEach((q0) => { const a = Math.min(0.13 * W, (0.13 * p - 0.8 * t - 0.9 / kk) / Math.SQRT2, (0.2 * W - 0.6 * t - 0.6 / kk) / Math.SQRT2); if (a < 0.75 * t) return; const c = [g * 0.8 * W, v(q0)]; k.line([P(g * 0.54 * W, c[1]), P(g * Z, c[1])], t, 0.8, 'flat'); k.stud(...P(...c), a, 1.5, 4, PI / 4); }));
+      if (i) k.line([P(-Z, v(0)), P(Z, v(0))], k.w(1.5), 1.1, 'flat');
+    }
+    k.lace(list, F.c, B.ends);
+  }
+  // Six-sided cells, like the columns of a stone hall; a smaller six-sided ring held in each, with a cut stud in its middle.
+  function hexes(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1.1), ring = B.ends || 0, want = Math.max(k.U(8.6), (2.4 * t + 2.4) / kk);
+    const n = ring ? 2 * count(ring, want, 1) : 2 * Math.max(1, Math.round(W / want)) - 1, d = ring ? (2 * ring) / n : (2 * W) / n, m = Math.max(1, Math.round(H / (0.866 * d))), e = H / m, r = d / Math.sqrt(3), sy = e / (0.866 * d), x0 = ring ? -d : -W, x1 = ring ? ring + d : W;
+    const six = (x, v, q) => Array.from({ length: 7 }, (_, i) => { const a = PI / 6 + (i * PI) / 3; return [x + q * Math.cos(a), v + q * sy * Math.sin(a)]; }), draw = (l, w, h) => clip(l, x0, -0.05, x1, H + 0.05).forEach((s) => k.line(s.map(([q, v]) => P(q, v)), w, h, 'flat'));
+    for (let j = -1; j <= m; j++) { const v = (j + 0.5) * e, odd = ((j % 2) + 2) % 2 ? 0.5 : 0; for (let i = -n - 2; i <= n + 2; i++) { const x = (i + odd) * d; if (x < x0 - 0.51 * d || x > x1 + 0.51 * d) continue; const all = six(x, v, r); draw(all, t, 1.15);
+      const q = 0.52 * r, room = (r - q) * 0.866 * kk > 1.9 * t; if (j < 0 || j >= m || x < x0 + 0.4 * d || x > x1 - 0.4 * d) continue;
+      if (room) { draw(six(x, v, q), 0.85 * t, 0.9); for (let z = 0; z < 6; z += 2) { const a = PI / 6 + (z * PI) / 3 + (odd ? PI / 3 : 0); draw([[x + q * Math.cos(a), v + q * sy * Math.sin(a)], [x + r * Math.cos(a), v + r * sy * Math.sin(a)]], 0.85 * t, 0.85); } }
+    } }
+  }
+  // Two zigzags crossed, a cut stud in every diamond.
+  function chevrons(k, B) {
+    const t = k.w(1), h = B.y1 - B.y0, yc = (B.y0 + B.y1) / 2, n = count(B.ends, Math.max(0.95 * h, 3.4 * t + 1.6), 2), p = B.ends / n, z = (g) => Array.from({ length: 2 * n + 5 }, (_, i) => [(i / 2 - 1) * p, yc + g * [1, 0, -1, 0][(i + 2) % 4 === 0 ? 0 : (i + 2) % 4] * (h / 2)]);
+    k.lace([1, -1].map((g) => ({ pts: z(g), wide: 1.05 * t, h: 1.15, skin: 'flat' })), 0, B.ends);
+    for (let i = 0; i <= n; i++) { const s = Math.min(0.2 * p, 0.2 * h); if (s > 0.55) { k.line([[i * p, B.y0], [i * p, B.y1]], 0.95 * t, 0.7, 'flat'); k.stud(i * p, yc, s, 1.4, 4, PI / 4); } }
+  }
+
+  /* ---------- edges: q = { sill, drop, L, E, mid, bays, own } ---------- */
+  const EDGE = {
+    // A pair of S-stems meeting in a point, curls within, and a row of curled hooks.
+    curls: (k, { sill, drop, mid, bays, L }) => {
+      const t = k.w(1), X = (x) => x * mid, Y = (y) => sill + y * (drop - k.U(1.6)), fat = clamp(k.U(2.4), 1.3 * t, 3.2), stem = through([[X(1), Y(0), fat], [X(0.86), Y(0.3), fat], [X(0.5), Y(0.46), 0.95 * fat], [X(0.22), Y(0.66), 0.85 * fat], [0, Y(0.98), 1.1 * t]], 14);
+      const inner = through([[X(0.62), Y(0), 1.3 * t], [X(0.55), Y(0.16), 1.3 * t], [X(0.24), Y(0.34), 1.2 * t], [X(-0.02), Y(0.5), 1.2 * t], [X(-0.2), Y(0.62), 1.1 * t]], 12);
+      const F = { c: 0 }; k.lace(twice(F, [drawn(stem, 1.4, 'round'), drawn(inner, 1.1, 'round')]), 0);
+      let r = Math.min(0.15 * mid, 0.13 * drop); while (r > 1.6 * t && inner.some(([x, y]) => x > 0 && Math.hypot(x - 1.27 * r, y - Y(0.13)) < r + 1.35 * t + 0.95)) r -= 0.1; if (r > 1.6 * t) [1, -1].forEach((g) => { k.taper(through([[X(g * 0.02), Y(0), 1.4 * t], [X(g * 0.05), Y(0.08), 1.4 * t]], 3).concat(curl(X(g * 0.02) + g * 1.25 * r, Y(0.13), r, g > 0 ? PI : 0, g * -1.05, 0.3, 30).map(([a, b], j) => [a, b, 1.3 * t - 0.01 * j * t])), 1.1, 'round'); k.dot(X(g * 0.02) + g * 1.25 * r, Y(0.13), 0.36 * r, 1.3); });
+      // Hooks along the outside of the stems.
+      [0.3, 0.52, 0.74].forEach((q, j) => { const i = Math.round(q * (stem.length - 1)), a = stem[i], b = stem[i + 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, s = nx + 0.0001 > 0 ? 1 : -1, z = k.U(3.4 - 0.5 * j), out = (u, v, w) => [a[0] + (s * nx * u + ((b[0] - a[0]) / l) * v) * z, a[1] + (s * ny * u + ((b[1] - a[1]) / l) * v) * z, w]; k.taper(through([out(0, -0.55, 1.7 * t), out(0.42, -0.42, 1.55 * t), out(0.78, -0.12, 1.4 * t), out(0.9, 0.26, 1.25 * t), out(0.72, 0.56, 1.1 * t), out(0.42, 0.54, t)], 8), 1.1, 'round'); k.dot(...out(0.42, 0.5), 0.85 * t, 1.35); });
+      k.dot(0, L - k.U(1.5) - 0.1, k.U(1.5), 1.8);
+      bays.forEach(([a, b]) => { const c = (a + b) / 2, z = (b - a) / 2, deep = Math.min(0.42 * drop, 1.7 * z); [1, -1].forEach((g) => { const P = (x, y, w) => [c + g * x * z, sill + y * deep, w]; k.taper(through([P(1, 0, 1.7 * t), P(0.92, 0.34, 1.6 * t), P(0.45, 0.66, 1.4 * t), P(0, 0.88, 1.2 * t)], 10), 1.2, 'round'); if (z > 3.4 * t) k.taper([P(0, 0, 1.5 * t), P(0, 0.45, 1.2 * t), P(0, 0.9, 1.1 * t)], 0.95, 'round'); }); k.dot(c, sill + 0.95 * deep, Math.max(1.05 * t, k.U(1.25)), 1.6); });
+    },
+    // A stepped point with cells in it, and small stepped drops.
+    steps: (k, { sill, drop, mid, bays, L }) => {
+      const t = k.w(1), stair = (c, half, deep, n, w) => {
+        const X = (i) => (half * (n - i)) / n, Y = (i) => sill + (deep * i) / n, out = []; for (let i = 0; i < n; i++) out.push([X(i), Y(i ? i : -0.1)], [X(i), Y(i + 1)]); out.push([0, Y(n)]);
+        [1, -1].forEach((g) => { k.line(out.map(([x, y]) => [c + g * x, y]), w, 1.3, 'flat'); for (let i = 0; i < n; i++) k.stud(c + g * X(i), Y(i + 1), 0.72 * w, 1.75, 4, 0); });
+        const fine = Math.min(half / n, deep / n) - t > 0.9; if (fine) for (let i = 1; i < n; i++) { [1, -1].forEach((g) => { k.line([[c + g * X(i), sill], [c + g * X(i), Y(i)]], t, 0.85, 'flat'); }); k.line([[c - X(i), Y(i)], [c + X(i), Y(i)]], t, 0.85, 'flat'); } return fine;
+      };
+      const n = Math.max(2, Math.min(5, Math.floor(Math.min(mid, drop) / Math.max(k.U(4.4), 1.9 * t + 1.1)))), end = k.U(2.6); stair(0, mid, drop - end, n, k.w(1.6)); k.stud(0, L - end, end / Math.SQRT2, 1.9, 4, PI / 4);
+      if (mid / n > 3 * t) for (let i = 1; i < n; i++) k.stud(0, sill + ((drop - end) * i) / n, Math.min(k.U(1.7), 0.3 * (mid / n)), 1.6, 4, PI / 4);
+      bays.forEach(([a, b]) => { const c = (a + b) / 2, z = (b - a) / 2 - 0.55 * t, deep = Math.min(0.42 * drop, 1.5 * z); stair(c, z, deep, z > 3.6 * t ? 2 : 1, 1.35 * t); });
+    },
+    // Chevrons one inside another, like a mountain upside down, cut studs at their points.
+    peaks: (k, { sill, drop, mid, bays, L }) => {
+      const t = k.w(1), vee = (c, half, deep, w) => { let s = 1, j = 0; const step = Math.max(2.1 * t + 0.6, 0.3 * half) / half; while (s > 0.16 && j < 4) { const x = half * s, y = deep * (1 - (1 - s) * 1.0); k.line([[c - x, sill - 0.1], [c - 0.62 * x, sill + 0.3 * y], [c, sill + y], [c + 0.62 * x, sill + 0.3 * y], [c + x, sill - 0.1]], j ? t : w, 1.35 - 0.2 * j, 'flat'); s -= step * (j ? 1 : 1.15); j++; } return j; };
+      const end = k.U(2.7), deep = drop - end; const j = vee(0, mid, deep, k.w(1.9)); k.line([[0, sill], [0, sill + deep]], 1.15 * t, 0.95, 'flat'); k.stud(0, L - end, end / Math.SQRT2, 2, 4, PI / 4); if (j > 1) k.stud(0, sill + 0.3 * deep, Math.max(0.8 * t, Math.min(0.13 * mid + 0.5 * t, 0.1 * deep + 0.5 * t, (0.4 * mid * 0.7 - 1.4 * t - 0.8) / Math.SQRT2)), 1.9, 4, PI / 4);
+      bays.forEach(([a, b]) => { const c = (a + b) / 2, z = (b - a) / 2, d = Math.min(0.46 * drop, 1.7 * z); vee(c, z, d, 1.4 * t); k.stud(c, sill + d, Math.max(1.2 * t, k.U(1.35)), 1.8, 4, PI / 4); });
+    },
+  };
+
+  /* ---------- a band's edges: y(v) is v mm in from the end, line(v, wide, h, skin) runs right round ---------- */
+  const RIM = {
+    waves: { wide: 3.6, draw: (k, { y, line, d, E }) => { const n = 2 * count(E, k.U(5.2)), p = E / n, r = k.U(1.05), c = k.U(1.75); k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.6))), E + 1, Math.max(y(0), y(k.U(3.6)))), [], 0.05); for (let i = -1; i <= n; i++) { const g = i % 2 ? -1 : 1, x = i * p; k.taper(through([[x - 0.1 * p, y(c + g * r), 0.9], [x + 0.35 * p, y(c + 0.95 * g * r), 1.2], [x + 0.7 * p, y(c - 0.6 * g * r), 1.1], [x + 1.1 * p, y(c - g * r), 0.9]], 8), 1, 'round'); k.dot(x + 0.02 * p, y(c - 0.35 * g * r), Math.min(0.55, 0.2 * p), 0.9); } line(k.U(0.25), 0.5, 0.75); line(k.U(3.4), k.U(0.6), 0.75); } },
+    billets: { wide: 3.1, draw: (k, { y, line, E }) => { const n = count(E, k.U(2.7), 3), p = E / n; k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.1))), E + 1, Math.max(y(0), y(k.U(3.1)))), [], 0.1); for (let i = 0; i <= n; i++) { k.line([[i * p, y(k.U(0.65))], [i * p, y(k.U(2.35))]], Math.min(k.U(1.35), 0.62 * p), 1.15, 'flat'); if (i < n) [0.8, 2.2].forEach((v) => k.dot((i + 0.5) * p, y(k.U(v)), Math.min(k.U(0.42), 0.16 * p), 0.7)); } line(k.U(0.2), 0.5, 0.8); line(k.U(2.9), k.U(0.6), 0.8); } },
+    facets: { wide: 3.3, draw: (k, { y, line, E }) => { const n = count(E, k.U(2.9), 3), p = E / n; k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.3))), E + 1, Math.max(y(0), y(k.U(3.3)))), [], 0.05); for (let i = 0; i <= n; i++) k.stud(i * p, y(k.U(1.6)), Math.min(k.U(1.05), 0.36 * p), 1.3, 4, PI / 4); line(k.U(0.25), 0.6, 0.85, 'flat'); line(k.U(3), k.U(0.7), 0.85, 'flat'); } },
+  };
+
+  /* ---------- the relief on a chape's solid tip: t 0 where it starts to 1 at the very end, a 0 at the front centre to 1 at the edge, q how far round a quarter is there, mm; len how long it is, mm ---------- */
+  const FOOT = {
+    scales: (t, a, { round, len }) => { // each row laps over the one below it
+      const rows = Math.max(3, Math.round(len / 2.6)), n = Math.max(2, Math.round(round / 3)); let z = 0; for (let j = rows; j >= 0; j--) { const p = (t * rows - j + 0.35) / 1.55; if (p < 0 || p > 1) continue; const g = a * n + (j % 2 ? 0.5 : 0), off = Math.abs(g - Math.round(g)) * 2, end = Math.sqrt(Math.max(0, 1 - Math.pow(p, 3))); if (off < end) z = Math.max(z, 0.25 + 0.6 * p - 0.16 * Math.max(0, 1 - off / 0.14)); } return z * Math.min(1, (1 - t) * 6) * Math.min(1, 10 * t);
+    },
+    stepped: (t, a, { round, len }) => { // low walls in steps, like the cells above
+      const rows = Math.max(2, Math.round(len / 3.6)), n = Math.max(2, Math.round(round / 3.6)), v = t * rows, j = Math.floor(v), q = v - j, g = a * n + (j % 2 ? 0.5 : 0), f = Math.abs(g - Math.round(g)), at = q < 0.5 ? 0.5 : 0.28, d = Math.min(Math.abs(f - at) * (round / n), Math.min(q, 1 - q) * (len / rows), f < 0.5 && f > 0.28 ? Math.abs(q - 0.5) * (len / rows) : 9); return 0.7 * clamp(1.5 - d / 0.4, 0, 1) * Math.min(1, (1 - t) * 6);
+    },
+    cut: (t, a, { round, len }) => { // diamonds with flat sides
+      const rows = Math.max(2, Math.round(len / 4)), n = Math.max(1, Math.round(round / 4.2)), u = a * n, v = t * rows, p = Math.abs(((u + v) % 1) - 0.5) * 2, q = Math.abs(((((u - v) % 1) + 1) % 1) - 0.5) * 2; return 0.95 * Math.min(1, 1.25 * (1 - Math.max(p, q))) * Math.min(1, (1 - t) * 6) * Math.min(1, 8 * t);
+    },
+  };
+  // A running vine: one stem in waves, a curl in every hollow.
+  function vine(k, B) {
+    const t = k.w(1), h = B.y1 - B.y0, yc = (B.y0 + B.y1) / 2, n = count(B.ends, 1.05 * h, 2), p = B.ends / n, A = h / 2 - 0.2, stem = []; let r = Math.min(0.24 * h, 0.27 * p);
+    for (let i = -20; i <= 20 * n + 20; i++) { const a = i / 20; stem.push([a * p, yc + A * Math.cos(PI * a)]); } k.stroke(stem, 1.5 * t, 1.25);
+    const clear = (q) => { for (let a = -1; a <= 1; a += 0.05) if (Math.hypot(a * p, A - q - 0.55 * t + A * Math.cos(PI * a)) < q + 1.3 * t + 0.9) return false; return true; }; while (r > 0.7 * t && !clear(r)) r -= 0.05; const berries = clear(r);
+    for (let i = -1; berries && i <= n + 1; i++) { const g = ((i % 2) + 2) % 2 ? 1 : -1, x = i * p, y = yc + g * (A - r - 0.55 * t); // the hollow opens to the side the stem is away from
+      if (r > 1.5 * t + 0.4) { k.stroke(k.arc(x, y, r, 40), t, 1); k.dot(x, y, r - 1.1 * t > 0.45 ? r - 1.1 * t : 0.5 * r, 1.3); if (r - 1.1 * t > 0.45) k.line([[x - r, y], [x + r, y]], t, 0.7); } else k.dot(x, y, r, 1.3);
+      k.line([[x, y + (r > 1.5 * t + 0.4 ? g * r : 0)], [x, yc + g * (h / 2 + 0.1)]], 1.2 * t, 0.9); const d = 0.5 * p; [1, -1].forEach((s) => { if (r > 1.5 * t + 0.4) k.line([[x + s * r * 0.92, y - g * 0.38 * r], [x + s * d, yc - g * 0.02 * h]], t, 0.8); }); }
+  }
+  const FILL = { beast, tendril, brooch, jaws, gate, hexes, keys };
+  // What runs round a band, or a throat's collar: `row` is about how tall one row of it is.
+  const ROW = {
+    chain: { row: 14, draw: (k, B) => chainH(k, B) }, vine: { row: 14, draw: vine },
+    brooch: { row: 17, draw: (k, B) => { const h = B.y1 - B.y0, n = count(B.ends, Math.max(1.04 * h, 6 * k.w(1)), 1), p = B.ends / n, R = Math.min(h, p) / 2, y = (B.y0 + B.y1) / 2, t = k.w(1); for (let i = 0; i <= n; i++) { disc(k, [i * p, y], R - (R > 9 ? 0 : 0.1), 1); if (i < n) { const x = (i + 0.5) * p; k.line([[i * p + R, y], [(i + 1) * p - R, y]], t, 0.8, 'flat'); [-1, 1].forEach((s) => { k.line([[x, y], [x, y + s * (h / 2 + 0.1)]], t, 0.8, 'flat'); }); } } } },
+    ribbons: { row: 15, draw: (k, B) => chain(k, (a, c) => [a, (B.y0 + B.y1) / 2 + c], B.ends, (B.y1 - B.y0) / 2 + 0.2, 0, B.ends, 'ribbon', 0.72) },
+    cells: { row: 0, draw: (k, B) => cells(k, B) }, chevrons: { row: 14, draw: chevrons }, hexes: { row: 0, draw: hexes }, keys: { row: 0, draw: keys },
+  };
+  // What fills the tall narrow panels at the sides of a throat.
+  const SIDE = { chain: chainV, cells, keys };
+  const API = { through, curl, clip, weave, FILL, ROW, SIDE, EDGE, RIM, FOOT };
+  if (node) module.exports = API; else root.SWP = API;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
 /* Openwork fittings: metal cut through to the leather, with raised mouldings and shaped ends, drawn from parts that refit
  * themselves to the fitting. Each kind of fitting (throat, band, chape) has its own parts: see KINDS. A design is drawn on one quarter of the fitting unrolled: s mm from the front centre to the
  * scabbard's edge, y mm down from the mouth end. The other three quarters mirror it, so it always meets at the edges and the back.
@@ -13724,13 +14026,14 @@ ${groups}
   const G = node ? require('./geometry.js') : root.SG;
   const { num, clamp } = G;
   const Q = node ? require('./stencil.js') : root.SQ;
+  const V = node ? require('./patterns.js') : root.SWP;
 
   const DEF = { on: true, collar: 'trefoils', centre: 'wheel', sides: 'lancets', edge: 'ogee', n: 12, bar: 1, rise: 1.2, drop: 0.33 };
   const PARTS = {
-    collar: { trefoils: { label: 'Zigzag and trefoils' }, roundels: { label: 'Row of quatrefoils' }, arcade: { label: 'Small arches' }, pellets: { label: 'Beads, not pierced' }, plait: { label: 'Woven plait' }, spirals: { label: 'Linked spirals, not pierced' } },
-    centre: { wheel: { label: 'Wheel window' }, window: { label: 'Tall window' }, star: { label: 'Barbed quatrefoil' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed cross, woven' }, knot: { label: 'Knotwork panel' } },
-    sides: { lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, plain: { label: 'Stippled, with studs' }, braid: { label: 'Woven braids' } },
-    edge: { ogee: { label: 'Deep point with leaves' }, fringe: { label: 'Row of pendants' }, crest: { label: 'Leaf cresting' }, straight: { label: 'Straight' }, trinity: { label: 'Deep point with a trinity knot' } },
+    collar: { trefoils: { label: 'Zigzag and trefoils' }, roundels: { label: 'Row of quatrefoils' }, arcade: { label: 'Small arches' }, pellets: { label: 'Beads, not pierced' }, plait: { label: 'Woven plait' }, spirals: { label: 'Linked spirals, not pierced' }, chain: { label: 'Ring chain' }, vine: { label: 'Vine with berries' }, cells: { label: 'Stepped cells' }, chevrons: { label: 'Crossed chevrons' } },
+    centre: { wheel: { label: 'Wheel window' }, window: { label: 'Tall window' }, star: { label: 'Barbed quatrefoil' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed cross, woven' }, knot: { label: 'Knotwork panel' }, beast: { label: 'Urnes beasts' }, tendril: { label: 'Ringerike tendrils' }, brooch: { label: 'Disc brooch' }, jaws: { label: 'Ribbon beasts' }, gate: { label: 'Great gate' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' } },
+    sides: { lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, plain: { label: 'Stippled, with studs' }, braid: { label: 'Woven braids' }, chain: { label: 'Ring chains' }, cells: { label: 'Stepped cells' }, keys: { label: 'Square links' } },
+    edge: { ogee: { label: 'Deep point with leaves' }, fringe: { label: 'Row of pendants' }, crest: { label: 'Leaf cresting' }, straight: { label: 'Straight' }, trinity: { label: 'Deep point with a trinity knot' }, curls: { label: 'Deep point with curls' }, steps: { label: 'Stepped point' }, peaks: { label: 'Chevrons' } },
   };
   const BAR = { on: true, bar: 1, rise: 1.2 };
   // shape: what the pictures are drawn on. least: too short below this, mm; good: every part has room; start: set when it is first ticked.
@@ -13738,16 +14041,16 @@ ${groups}
     throat: { parts: PARTS, def: DEF, names: { collar: 'Collar', centre: 'Centre', sides: 'Sides', edge: 'Lower edge' }, spokes: [6, 20], wheel: ['centre', 'wheel'], on: 'an 80 mm throat', least: 30, ask: 40, good: 70, full: 80, start: 80 },
     band: {
       parts: {
-        frieze: { wheels: { label: 'Row of wheels' }, roundels: { label: 'Quatrefoils in rings' }, trefoils: { label: 'Zigzag and trefoils' }, arcade: { label: 'Row of windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, plait: { label: 'Knotwork' }, trinity: { label: 'Trinity knots in rings' } },
-        rims: { rope: { label: 'Rope' }, beads: { label: 'Beads' }, crest: { label: 'Leaf cresting' }, roll: { label: 'Plain roll' }, twist: { label: 'Two-strand twist' } },
+        frieze: { wheels: { label: 'Row of wheels' }, roundels: { label: 'Quatrefoils in rings' }, trefoils: { label: 'Zigzag and trefoils' }, arcade: { label: 'Row of windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, plait: { label: 'Knotwork' }, trinity: { label: 'Trinity knots in rings' }, chain: { label: 'Ring chain' }, vine: { label: 'Vine with berries' }, brooch: { label: 'Disc brooches' }, ribbons: { label: 'Ribbon chain' }, cells: { label: 'Stepped cells' }, chevrons: { label: 'Crossed chevrons' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' } },
+        rims: { rope: { label: 'Rope' }, beads: { label: 'Beads' }, crest: { label: 'Leaf cresting' }, roll: { label: 'Plain roll' }, twist: { label: 'Two-strand twist' }, waves: { label: 'Curling waves' }, billets: { label: 'Bars and beads' }, facets: { label: 'Cut studs' } },
       },
       def: Object.assign({ frieze: 'wheels', rims: 'rope', n: 8 }, BAR), names: { frieze: 'Pattern', rims: 'Both edges' }, spokes: [5, 12], wheel: ['frieze', 'wheels'], on: 'a 20 mm band', least: 11, ask: 14, good: 16, full: 18, start: 18,
     },
     chape: {
       parts: {
         edge: PARTS.edge,
-        body: { wheels: { label: 'Stacked wheels' }, lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed crosses, woven' }, knot: { label: 'Knotwork panels' } },
-        foot: { leaves: { label: 'Overlapping leaves' }, ribs: { label: 'Fluted' }, plain: { label: 'Smooth' }, woven: { label: 'Woven, in relief' } },
+        body: { wheels: { label: 'Stacked wheels' }, lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed crosses, woven' }, knot: { label: 'Knotwork panels' }, beast: { label: 'Urnes beasts' }, tendril: { label: 'Ringerike tendrils' }, brooch: { label: 'Disc brooches' }, jaws: { label: 'Ribbon beasts' }, gate: { label: 'Great gates' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' } },
+        foot: { leaves: { label: 'Overlapping leaves' }, ribs: { label: 'Fluted' }, plain: { label: 'Smooth' }, woven: { label: 'Woven, in relief' }, scales: { label: 'Scales' }, stepped: { label: 'Stepped cells, in relief' }, cut: { label: 'Cut diamonds' } },
       },
       def: Object.assign({ edge: 'ogee', body: 'wheels', foot: 'leaves', n: 12, drop: 0.25 }, BAR), names: { edge: 'Upper edge', body: 'Body', foot: 'Solid tip' }, spokes: [6, 20], wheel: ['body', 'wheels'], on: 'a 110 mm chape', least: 40, ask: 60, good: 80, full: 100, start: 110,
     },
@@ -13778,6 +14081,12 @@ ${groups}
   const wideOf = (o) => !!(o.own && !o.own.mirror);
 
   /* ---------- drawing a design ---------- */
+  // Across a bar, from its middle (v = 0) to its side (1), r half its width, run how far along it: round like a body; a ribbon with raised sides, beaded where there is room; flat with cut corners.
+  const skinned = (skin, v, r, run) => {
+    if (skin === 'ribbon') { const side = v < 0.8 ? 1 : 1 - 0.8 * ((v - 0.8) / 0.2) ** 2; if (r < 0.7) return side; const dip = v < 0.5 ? 0.34 * (1 - (v / 0.5) ** 6) : 0; if (r < 1.05) return side - dip; const step = 1.15 * r, g = run / step - Math.round(run / step), b = Math.hypot(g * step, v * r) / (0.42 * r); return side - dip + (b < 1 ? 0.4 * Math.sqrt(1 - b * b) : 0); }
+    if (skin === 'flat') { const side = v < 0.62 ? 1 : 1 - 0.8 * ((v - 0.62) / 0.38); return r > 0.85 ? side - 0.3 * Math.max(0, 1 - (v * r) / 0.24) : side; }
+    return Math.sqrt(Math.max(0, 1 - 0.9 * v * v));
+  };
   // T: only for a chape, { k(y) the scale at y, drop } (see onTaper).
   function draw(E, L, set, base, T) {
     const o = settings({ open: set }), kind = kindOf({ open: o }), bars = [], plates = [], domes = [], RISE = o.rise / 1.2, bar = o.bar;
@@ -13907,6 +14216,14 @@ ${groups}
       }
       const inside = box(-mid, hc - U(1), mid, sill); plate(inside, [shape((s, y) => { let d = 1e9; for (const f of holes) if (s > f.b[0] - 1 && s < f.b[2] + 1 && y > f.b[1] - 1 && y < f.b[3] + 1) d = Math.min(d, f(s, y)); return Math.max(d, hc + 0.1 - y, round ? y - sill - 0.1 : Math.abs(s) - mid + 0.5 * w(1.9)); }, -mid, hc, mid, sill)], 0.06, CUT); own.push(inside);
     };
+    // The tools patterns.js draws with. lace: strands that cross, each over and under in turn; taper: a line that changes width as it goes.
+    const bent = (pts, wide, h, more) => { stroke(pts, Math.max(...wide), h, Object.assign({ radii: wide.map((v) => v / 2) }, more)); };
+    const tools = {
+      o, kind, E, L, u, U, w, bar, stroke, arc, bez, circ, box, shape, any, foil, lobes, dagger, plate, dome, leaf, roundel, knot, ribbon, own, CUT, UP, T,
+      line: (pts, wide, h, skin) => stroke(pts, wide, h, { skin }), dot: (x, y, r, h) => dome(x, y, r, h), stud: (cx, cy, r, h, n = 4, turn = 0) => domes.push({ facet: n, turn, cx, cy, r, h: h * RISE }),
+      taper: (pts, h, skin) => bent(pts.map((p) => [p[0], p[1]]), pts.map((p) => p[2]), h, { skin }),
+      lace: (list, axis, ends) => { const q = V.weave(list, axis, ends); q.bars.forEach((b) => { if (Math.max(...b.pts.map((p) => p[0])) < -2 - Math.max(...b.w)) return; bent(b.pts, b.w, b.h, { weave: b.weave, skin: b.skin, from: b.from, joins: b.joins, laced: true }); }); woven = true; return q; },
+    };
     let laid = null; const put = (x, y0, y1, frame) => { const q = Q.lay(own1, 2 * x, y1 - y0, frame, bar); laid = Object.assign({}, q, { at: (s, y) => q.at((own1.mirror ? -Math.abs(s) : s) + x, y - y0), y1 }); };
     /* a window's work, between two uprights */
     const sideWork = {
@@ -13934,6 +14251,7 @@ ${groups}
         const tri = (r * W) / 2 / (W / 2 + 0.01); for (let i = 0; i <= n; i++) [x0, x1].forEach((x) => { const y = y0 + i * p, e = 0.2 * Math.min(W, p) * 1.0 - 0.3 * w(1), sg = x === x0 ? 1 : -1; if (e > 0.45 && y > hc + 1 && y < sill - 1) holes.push(circ(x + sg * (w(1.9) / 2 + e + 0.45 * w(1)), y, Math.min(e, tri * 0.42))); });
         const inside = box(x0, hc - U(1), x1, sill); plate(inside, holes, 0.12, CUT); return [inside];
       },
+      ...Object.fromEntries(Object.entries(V.SIDE).map(([key, fill]) => [key, (x0, x1, hc, sill) => { const a = x0 + w(1.65) / 2 - 0.1, b = x1 - w(1.65) / 2 + 0.1, y0 = hc - U(0.15), y1 = sill - w(1.8) / 2 + 0.1; fill(tools, { x0: a, x1: b, y0, y1, up: 1 }); return [box(a, y0, b, y1)]; }])),
       braid: (x0, x1, hc, sill) => {
         const t = w(1.65) / 2 - 0.1, b = w(1.8) / 2 - 0.1; panel(x0 + t, x1 - t, hc - U(0.15), sill - b, (x1 - x0 - 2 * t) / 4.6, CUTS.braid); return [box(x0, hc - U(1), x1, sill)];
       },
@@ -13946,7 +14264,8 @@ ${groups}
     const edging = () => {
     const bud = (x, y, k = 1) => { dome(x, y, U(1.35) * k, 1.35); dome(x, y + U(1.75) * k, U(0.82) * k, 0.9); };
     const pendant = (a, b, deep, cut) => { const c = (a + b) / 2; arch(a, b, sill, deep, -1).forEach((q) => stroke(q, w(1.5), 1.05)); const r = Math.min((b - a) * 0.27, deep * 0.32); plate(inArch(a, b, sill, deep, 0, -1), cut ? [lobes(c, sill + deep * 0.42, 3, r + w(1) * 0.6, -UP)] : [], 0.12, CUT); bud(c, sill + deep + U(0.5)); };
-    if (o.edge === 'ogee' || o.edge === 'trinity') {
+    if (V.EDGE[o.edge]) { V.EDGE[o.edge](tools, { sill, drop, L, E, mid, bays }); if (o.centre !== 'wheel') stroke([[-3, sill], [mid, sill]], w(1.5), 1); }
+    else if (o.edge === 'ogee' || o.edge === 'trinity') {
       const tri = o.edge === 'trinity';
       const kx = mid / 19.7, ky = (drop - U(1)) / 25.7, P = (x, y) => [x * kx, sill + y * ky], og = bez([P(19.7, 0), P(18.2, 11.5), P(3.4, 8.5), P(0, 23)], 80); stroke(og, w(1.9), 1.35);
       const inside = shape((s, y) => { if (y < sill - 4) return sill - 4 - y; let x = y <= sill ? mid : -1; if (y > sill) for (let i = 1; i < og.length; i++) if (og[i - 1][1] <= y && og[i][1] >= y) { x = og[i - 1][0] + ((og[i][0] - og[i - 1][0]) * (y - og[i - 1][1])) / Math.max(1e-6, og[i][1] - og[i - 1][1]); break; } return x < 0 ? 1 : (s - x) * 0.7; }, -mid, sill - 4, mid, L);
@@ -13977,10 +14296,11 @@ ${groups}
 
     /* a band: the same edge at both ends, and a pattern between them */
     const band = () => {
-      const cq = Math.min(U(2.5), 0.46 * (E / Math.max(3, Math.round(E / U(5.2))))), wide = { rope: U(2.6), beads: U(3.2), crest: 1.78 * cq + U(0.8), roll: U(2.7), twist: U(3.7) }[o.rims], y0 = wide, y1 = L - wide, H = y1 - y0, holes = [];
+      const cq = Math.min(U(2.5), 0.46 * (E / Math.max(3, Math.round(E / U(5.2))))), wide = { rope: U(2.6), beads: U(3.2), crest: 1.78 * cq + U(0.8), roll: U(2.7), twist: U(3.7) }[o.rims] || U(V.RIM[o.rims].wide), y0 = wide, y1 = L - wide, H = y1 - y0, holes = [];
       [[0, 1], [L, -1]].forEach(([e, d]) => {
         const Y = (v) => e + d * v, line = (v, thick, h, more) => stroke([[-3, Y(v)], [E + 3, Y(v)]], thick, h, more);
-        if (o.rims === 'rope') line(U(1.3), U(2.6), 1.25, { rope: U(2.3), at: 0 });
+        if (V.RIM[o.rims]) V.RIM[o.rims].draw(tools, { E, d, y: Y, line: (v, thick, h, skin) => line(v, thick, h, { skin }) });
+        else if (o.rims === 'rope') line(U(1.3), U(2.6), 1.25, { rope: U(2.3), at: 0 });
         else if (o.rims === 'beads') { const n = Math.max(3, Math.round(E / U(2.3))), p = E / n; for (let i = 0; i <= n; i++) dome(i * p, Y(U(1.55)), Math.min(U(0.95), 0.46 * p), 1.15); line(U(0.3), 0.6, 0.6); line(U(2.85), U(0.7), 0.7); }
         else if (o.rims === 'twist') { // two strands round each other, on solid metal
           const H1 = U(3), n = 2 * Math.max(3, Math.round(E / U(2.1) / 2)), a = E / n, b = H1 / 2.75, t = Math.max(0.9, 0.62 * H1 / 2.75 * 1.25), c = U(1.75); plate(box(-E - 1, Math.min(Y(0), Y(U(3.6))), E + 1, Math.max(Y(0), Y(U(3.6)))), [], 0.05);
@@ -13998,7 +14318,10 @@ ${groups}
         const one = laid.at; laid.at = (s, y) => one((((s + E) % W) + W) % W - W / 2, y); laid.times = n; holes.push(box(-E - 1, y0 - 0.1, E + 1, y1 + 0.1));
       }
       else if (H < 3) { /* no room between the edges */ }
-      else if (o.frieze === 'wheels' || o.frieze === 'roundels') {
+      else if (V.ROW[o.frieze]) {
+        const R = V.ROW[o.frieze], m = R.row ? rows(R.row) : 1, hh = H / m; for (let j = 0; j < m; j++) { if (j) stroke([[-3, y0 + j * hh], [E + 3, y0 + j * hh]], w(1.2), 0.9); R.draw(tools, { x0: -E, x1: E, y0: y0 - 0.1 + j * hh, y1: y0 + 0.1 + (j + 1) * hh, ends: E }); }
+        holes.push(box(-E - 1, y0 - 0.1, E + 1, y1 + 0.1));
+      } else if (o.frieze === 'wheels' || o.frieze === 'roundels') {
         const m = rows(15), hh = H / m, n = Math.max(1, Math.round(E / Math.max(1.03 * hh, 5 * bar + 1))), p = E / n, r = Math.min(hh, p) / 2, t = w(1.2), hyp = Math.hypot(p / 2, hh / 2);
         for (let j = 0; j < m; j++) for (let i = 0; i <= n; i++) { const c = i * p, y = y0 + (j + 0.5) * hh; stroke(arc(c, y, r, 72), t, 0.95); if (o.frieze === 'wheels') spokes(c, y, r, holes); else { const q = r - t / 2 + w(1) * 0.35; holes.push(lobes(c, y, 4, q, Math.PI / 4)); } }
         // Between the rings, as big as fits.
@@ -14050,6 +14373,8 @@ ${groups}
           const inner = j > 0 && j < m, y = hc + j * p, kk = T.k(y); let r = 0; for (let k = 0.5; k < 0.4 * R; k += 0.05) { if (Math.hypot(E - rail / 2 - k - e, p / 2 - (inner ? 0 : k + e)) < R + t + k + 0.2) break; r = k; }
           if (kk * (r - w(1)) - (1 - kk) * bar > 0.3) { const x = E - rail / 2 - r - e, c = inner ? y : j ? y - r - e - 0.2 : y + r + e; roundel(x, c, r, inner ? 4 : 3, inner ? Math.PI / 4 : j ? -UP : UP); own.push(circ(x, c, r - 0.2)); }
         }
+      } else if (V.FILL[o.body]) {
+        const x = E - rail / 2 + 0.1, y0 = hc - 0.1, y1 = sill - w(1.8) / 2 + 0.1; V.FILL[o.body](tools, { x0: -x, x1: x, y0, y1, up: -1, kk: T.k(hc + 0.1 * Hb) }); own.push(box(-x, y0, x, y1));
       } else if (o.body === 'cross') {
         const most = E - rail / 2, m = Math.max(1, Math.round(Hb / (2 * most + w(1)))), p = Hb / m, R = Math.min(most, p / 2); for (let j = 0; j < m; j++) ringCross(hc + (j + 0.5) * p, R, T.k(hc + (j + 0.5) * p));
         for (let j = 0; j <= m; j++) { const y = hc + j * p, inner = j > 0 && j < m; let r = 0; for (let k = 0.5; k < 0.4 * R; k += 0.05) { const e = w(1.05) / 2; if (Math.hypot(E - rail / 2 - k - e, p / 2 - (inner ? 0 : k + e)) < R + w(2.2) / 2 + k + 0.2) break; r = k; } if (T.k(y) * (r - w(1)) - (1 - T.k(y)) * bar > 0.3) { const x = E - rail / 2 - r - w(1.05) / 2, c = inner ? y : j ? y - r - w(1.05) / 2 - 0.2 : y + r + w(1.05) / 2; roundel(x, c, r, inner ? 4 : 3, inner ? Math.PI / 4 : j ? -UP : UP); own.push(circ(x, c, r - 0.2)); } }
@@ -14077,7 +14402,8 @@ ${groups}
     /* collar: a roll, a frieze, a rope */
     {
       const y0 = U(2.9), y1 = U(9.6), yc = (y0 + y1) / 2, H = y1 - y0, half = Math.max(2, Math.round(E / Math.max(U(4), 2.6 * bar + 0.9))), q = E / half, holes = [];
-      if (o.collar === 'trefoils') for (let i = 0; i <= half; i++) {
+      if (V.ROW[o.collar]) { V.ROW[o.collar].draw(tools, { x0: -E, x1: E, y0: y0 - 0.05, y1: y1 + 0.05, ends: E }); holes.push(box(-E - 1, y0 - 0.05, E + 1, y1 + 0.05)); }
+      else if (o.collar === 'trefoils') for (let i = 0; i <= half; i++) {
         const c = i * q, down = i % 2 === 0, p = 2 * q, side = Math.hypot(H, q), r = (p * H) / (p + 2 * side) - 0.45 * w(0.9); // the circle that fits between the bars
         holes.push(lobes(c, down ? y0 + (p * H) / (p + 2 * side) : y1 - (p * H) / (p + 2 * side), 3, r + w(1) * 0.55, down ? -UP : UP));
         stroke([[c - q, down ? y0 : y1], [c, down ? y1 : y0]], w(0.9), 0.75); if (i === half) stroke([[c, down ? y1 : y0], [c + q, down ? y0 : y1]], w(0.9), 0.75);
@@ -14110,6 +14436,8 @@ ${groups}
       ringCross(cy, R);
     } else if (o.centre === 'knot') {
       panel(-(mid - w(1.9) / 2 + 0.1), mid - w(1.9) / 2 + 0.1, hc - U(0.15), sill - w(1.8) / 2 + 0.1, U(3.2), CUTS.panel);
+    } else if (V.FILL[o.centre]) {
+      const x = mid - w(1.9) / 2 + 0.1, y0 = hc - U(0.15), y1 = sill - w(1.8) / 2 + 0.1; V.FILL[o.centre](tools, { x0: -x, x1: x, y0, y1, up: 1 }); own.push(box(-x, y0, x, y1));
     } else if (o.centre === 'star') {
       // A quatrefoil with the corners of a square showing between its lobes.
       const lob = 0.5 * R, off = R - lob, sq = 0.8 * R, rad = (a) => { let r = sq / (Math.abs(Math.cos(a)) + Math.abs(Math.sin(a))) * 1.0; r = Math.max(r, (sq * 0.86) / Math.max(Math.abs(Math.cos(a - Math.PI / 4)), Math.abs(Math.sin(a - Math.PI / 4))) / 1.02 * 0.92); for (let i = 0; i < 4; i++) { const q = a - (i * Math.PI) / 2, d = off * Math.cos(q), e = lob * lob - (off * Math.sin(q)) ** 2; if (e > 0) r = Math.max(r, d + Math.sqrt(e)); } return r; };
@@ -14180,6 +14508,13 @@ ${groups}
         let D = 1e6, run = 0; const p = b.pts;
         for (let i = 1; i < p.length; i++) { const a = p[i - 1], c = p[i], dx = c[0] - a[0], dy = c[1] - a[1], l = dx * dx + dy * dy, t = l ? clamp(((s - a[0]) * dx + (y - a[1]) * dy) / l, 0, 1) : 0, X = s - a[0] - t * dx, Y = y - a[1] - t * dy, d = X * X + Y * Y; if (d < D) { D = d; run = b.len[i - 1] + t * (b.len[i] - b.len[i - 1]); } }
         D = Math.sqrt(D); if (D > k) continue;
+        let br = b.r; if (b.radii) { let i = 1; while (i < p.length - 1 && b.len[i] < run) i++; br = b.radii[i - 1] + (b.radii[i] - b.radii[i - 1]) * clamp((run - b.len[i - 1]) / Math.max(1e-9, b.len[i] - b.len[i - 1]), 0, 1); if (D > br + 0.7) continue; }
+        if (b.joins && ((run <= 1e-9 && b.joins[0]) || (run >= b.len[p.length - 1] - 1e-9 && b.joins[1]))) continue; // the next piece of the strand has this place
+        if (b.skin) {
+          const v = Math.min(1, D / br), q = skinned(b.skin, v, br, run + (b.from || 0)); let e = 0, on = false;
+          if (b.laced) for (const [at, sg, half, other] of b.weave) { const d = Math.abs(run - at), flat = other + 0.15, reach = Math.max(flat + 0.35, Math.min(flat + 1.9, half)), t = clamp((reach - d) / (reach - flat), 0, 1); if (t > 0 && (!on || Math.abs(e) < t)) { on = true; e = sg * t * t * (3 - 2 * t); } }
+          const lev = (x) => (x > 0 ? 0.76 + 0.24 * x : 0.76 + 0.46 * x), k1 = b.laced ? 1 : 0.8; up(D - br, base + b.h * q * (b.laced ? lev(e) : k1), base + b.h * q * (b.laced ? lev(-e) : k1)); continue;
+        }
         if (b.weave) {
           let line = D; if (run <= 1e-9 || run >= b.len[p.length - 1] - 1e-9) { const [A, C] = run <= 1e-9 ? [p[0], p[1]] : [p[p.length - 1], p[p.length - 2]]; line = Math.abs((s - A[0]) * (C[1] - A[1]) - (y - A[1]) * (C[0] - A[0])) / Math.max(1e-9, Math.hypot(C[0] - A[0], C[1] - A[1])); }
           const v = Math.min(1, D / b.r), side = v < 0.74 ? 1 : 1 - 0.75 * ((v - 0.74) / 0.26) ** 2, q = b.r > 0.62 ? side - 0.3 * Math.exp(-((line / b.r / 0.24) ** 2)) : Math.sqrt(1 - 0.85 * v * v); let e = 0;
@@ -14199,6 +14534,8 @@ ${groups}
         } else if (c.leaf) { // a curled bud of three lobes, with a vein
           const r = c.r, U1 = dx * c.ax + dy * c.ay, V = -dx * c.ay + dy * c.ax, l = Math.min(Math.hypot((U1 - 0.25 * r) / 1.05, V / 0.72) - 0.62 * r, Math.hypot(U1 + 0.28 * r, Math.abs(V) - 0.5 * r) - 0.42 * r);
           if (l < 0.6) up(l, base + (l < 0 ? RISE * (1.25 * Math.sqrt(Math.min(1, -l / (0.45 * r))) - 0.28 * Math.max(0, 1 - Math.abs(V) / 0.22)) : 0));
+        } else if (c.facet) { // a cut stud: flat sides rising to a point
+          let q = 0; for (let i = 0; i < c.facet; i++) { const a = c.turn + (2 * Math.PI * i) / c.facet; q = Math.max(q, dx * Math.cos(a) + dy * Math.sin(a)); } up(q - c.r, base + (q < c.r ? c.h * Math.min(1, 1.25 * (1 - q / c.r)) : 0));
         } else up(d - c.r, base + (d < c.r ? c.h * Math.sqrt(1 - (d / c.r) ** 2) : 0));
       }
       if (laid) { const d = laid.at(s0, y); if (d < 0.6) { const t = clamp(-d / 0.9, 0, 1); up(d, base + (d < 0 ? 0.75 * RISE * Math.sqrt(1 - (1 - t) ** 2) : 0)); } } // rounded at its edges, level where it is broad
@@ -14223,6 +14560,7 @@ ${groups}
     // The solid tip, in relief: t runs from its upper end to the very tip, a from the front centre to the edge.
     const round = T.q(T.foot), ribs = Math.max(2, Math.round(round / 2.7)), leaves = Math.max(1, Math.round(round / 7)), foot = (s, y) => {
       const t = clamp((y - T.foot) / (T.L - T.foot), 0, 1), a = clamp(Math.abs(s) / T.q(y), 0, 1);
+      if (V.FOOT[o.foot]) return V.FOOT[o.foot](t, a, { round, len: T.L - T.foot });
       if (o.foot === 'ribs') return 0.95 * Math.pow(Math.abs(Math.cos(Math.PI * ribs * a)), 0.6) * Math.min(1, 9 * t) * Math.sqrt(1 - t);
       if (o.foot === 'leaves') { // three rows, each lapping over the next
         let z = 0; for (let j = 2; j >= 0; j--) { const from = 0.27 * j - 0.02, l = 0.46, p = (t - from) / l; if (p < 0 || p > 1) continue; const g = a * leaves * 2 + (j % 2 ? 0.5 : 0), off = Math.abs(g - Math.round(g)) * 2, wide = Math.sqrt(1 - Math.pow(p, 2.2)); if (off < wide) z = Math.max(z, (0.42 + 0.55 * p) * Math.sqrt(1 - (off / wide) ** 4) * (j ? Math.min(1, 5 * p) : 1) - 0.2 * Math.max(0, 1 - off / 0.12)); } return z * Math.min(1, (1 - t) * 5);
@@ -14340,8 +14678,11 @@ ${groups}
     // The plain metal let in below the roll, back and front.
     const kc = Math.round((rollAt(F.E, F.L) * R) / F.L), from = f.x1 - F.L;
     for (let i = 0; !T && i <= C; i++) { const v = Math.abs(i / Nq - (F.wide ? 1 : 0)); vol += (from - (m.fitEdge(f, 'top', v) + m.fitEdge(f, 'top', 2 - v)) / 2) * F.h[kc * N + i] * step * (i === 0 || i === C ? 0.5 : 1); }
+    const beside = (k, y, i) => { let sum = 0, n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (y + a >= 0 && y + a <= R && i + b >= 0 && i + b <= C && phi[k + a * N + b] < 0) { sum += F.h[k + a * N + b]; n++; } return n ? sum / n : 0; };
     for (let y = 0; y <= R; y++) for (let i = 0; i <= C; i++) {
-      const k = y * N + i; if (phi[k] >= 0) continue; vol += F.h[k] * F.cell(y) * (i === 0 || i === C ? 0.5 : 1);
+      const k = y * N + i, part = clamp(0.5 - phi[k] / sx(y), 0, 1); // how much of this cell is metal: whole cells make straight bars weigh too much
+      if (part) vol += part * (phi[k] < 0 ? F.h[k] : beside(k, y, i)) * F.cell(y) * (i === 0 || i === C ? 0.5 : 1);
+      if (phi[k] >= 0) continue;
       if (i < C && phi[k + 1] < 0 && who[k] !== who[k + 1]) less(d[k] + d[k + 1] + sx(y), i, y);
       if (y < R && phi[k + N] < 0 && who[k] !== who[k + N]) less(d[k] + d[k + N] + sy(y), i, y);
       // At the edges, and at the front centre of a quarter, an opening faces its own reflection.
@@ -14447,17 +14788,24 @@ ${groups}
     lantern: { label: 'Lantern', open: { collar: 'roundels', centre: 'net', sides: 'tall', edge: 'ogee' } },
     cross: { style: 'celtic', label: 'Celtic cross', open: { collar: 'plait', centre: 'cross', sides: 'braid', edge: 'trinity' } },
     knot: { style: 'celtic', label: 'Endless knot', open: { collar: 'spirals', centre: 'knot', sides: 'braid', edge: 'trinity' } },
+    urnes: { style: 'viking', label: 'Urnes beasts', open: { collar: 'chain', centre: 'beast', sides: 'chain', edge: 'curls' } },
+    ringerike: { style: 'viking', label: 'Ringerike tendrils', open: { collar: 'vine', centre: 'tendril', sides: 'chain', edge: 'curls' } },
+    brooch: { style: 'saxon', label: 'Disc brooch', open: { collar: 'cells', centre: 'brooch', sides: 'cells', edge: 'steps' } },
+    ribbon: { style: 'saxon', label: 'Ribbon beasts', open: { collar: 'pellets', centre: 'jaws', sides: 'cells', edge: 'steps' } },
+    gate: { style: 'dwarven', label: 'Great gate', open: { collar: 'chevrons', centre: 'gate', sides: 'keys', edge: 'peaks' } },
+    hall: { style: 'dwarven', label: 'Hall of columns', open: { collar: 'chevrons', centre: 'hexes', sides: 'keys', edge: 'peaks' } },
+    links: { style: 'dwarven', label: 'Square links', open: { collar: 'chevrons', centre: 'keys', sides: 'cells', edge: 'peaks' } },
   };
   // What the ready-made designs are sorted under; one without a style is gothic.
-  const STYLES = { gothic: 'Gothic', celtic: 'Celtic' };
+  const STYLES = { gothic: 'Gothic', celtic: 'Celtic', viking: 'Viking', saxon: 'Anglo-Saxon', dwarven: 'Dwarven' };
 
   /* The same design on another kind of fitting, so a throat, a band and a chape make a set. Every part has its partner; a drawing of
    * your own stays where it is, as it was drawn for one place. */
   const PAIR = {
-    band: { centre: { frieze: { wheel: 'wheels', window: 'arcade', star: 'diamonds', net: 'net', cross: 'trinity', knot: 'plait' } }, edge: { rims: { ogee: 'rope', fringe: 'beads', crest: 'crest', straight: 'roll', trinity: 'twist' } } },
-    chape: { centre: { body: { wheel: 'wheels', window: 'lancets', star: 'diamonds', net: 'net', cross: 'cross', knot: 'knot' } }, edge: { edge: { ogee: 'ogee', fringe: 'fringe', crest: 'crest', straight: 'straight', trinity: 'trinity' }, foot: { ogee: 'leaves', fringe: 'ribs', crest: 'leaves', straight: 'plain', trinity: 'woven' } } },
+    band: { centre: { frieze: { wheel: 'wheels', window: 'arcade', star: 'diamonds', net: 'net', cross: 'trinity', knot: 'plait', beast: 'chain', tendril: 'vine', brooch: 'brooch', jaws: 'ribbons', gate: 'chevrons', hexes: 'hexes', keys: 'keys' } }, edge: { rims: { ogee: 'rope', fringe: 'beads', crest: 'crest', straight: 'roll', trinity: 'twist', curls: 'waves', steps: 'billets', peaks: 'facets' } } },
+    chape: { centre: { body: { wheel: 'wheels', window: 'lancets', star: 'diamonds', net: 'net', cross: 'cross', knot: 'knot', beast: 'beast', tendril: 'tendril', brooch: 'brooch', jaws: 'jaws', gate: 'gate', hexes: 'hexes', keys: 'keys' } }, edge: { edge: { ogee: 'ogee', fringe: 'fringe', crest: 'crest', straight: 'straight', trinity: 'trinity', curls: 'curls', steps: 'steps', peaks: 'peaks' }, foot: { ogee: 'leaves', fringe: 'ribs', crest: 'leaves', straight: 'plain', trinity: 'woven', curls: 'scales', steps: 'stepped', peaks: 'cut' } } },
   };
-  const BACK = { frieze: { wheels: 'wheel', roundels: 'wheel', trefoils: 'window', arcade: 'window', diamonds: 'star', net: 'net', trinity: 'cross', plait: 'knot' }, rims: { rope: 'ogee', beads: 'fringe', crest: 'crest', roll: 'straight', twist: 'trinity' }, body: { wheels: 'wheel', lancets: 'window', tall: 'window', diamonds: 'star', net: 'net', cross: 'cross', knot: 'knot' } };
+  const BACK = { frieze: { wheels: 'wheel', roundels: 'wheel', trefoils: 'window', arcade: 'window', diamonds: 'star', net: 'net', trinity: 'cross', plait: 'knot', chain: 'beast', vine: 'tendril', brooch: 'brooch', ribbons: 'jaws', cells: 'brooch', chevrons: 'gate', hexes: 'hexes', keys: 'keys' }, rims: { rope: 'ogee', beads: 'fringe', crest: 'crest', roll: 'straight', twist: 'trinity', waves: 'curls', billets: 'steps', facets: 'peaks' }, body: { wheels: 'wheel', lancets: 'window', tall: 'window', diamonds: 'star', net: 'net', cross: 'cross', knot: 'knot', beast: 'beast', tendril: 'tendril', brooch: 'brooch', jaws: 'jaws', gate: 'gate', hexes: 'hexes', keys: 'keys' } };
   function match(open, to, keep) {
     if (keep) { const o = settings({ open }), out = match(open, to); return o.own ? strip(Object.assign(out, { own: o.own }), to) : out; } // with the drawing too, where it can go
     const o = settings({ open }), from = kindOf({ open: o }), same = { bar: o.bar, rise: o.rise }; if (from === to) return strip(o);
@@ -15727,7 +16075,7 @@ ${fields([
   ['Plan a belt suspension', 'Tick to plan one. The other fields appear once it is ticked.'],
   ['Style', 'Opens a page of pictures. A new style is placed clear of the throat and bands if there is room. Your other sizes stay as they are.'],
   ['Rings on', 'Belt on rings: which fittings carry the belt. Choosing one puts the loops and rings on them, and adds a metal throat or band if you have none.'],
-  ['Metal strap ends', 'Belt on rings: the plates riveted to the ends of the belt, chosen from pictures. Plain, with an engraved line, pierced with quatrefoils, pierced with a crested edge, or pierced with a trinity knot to go with the Celtic designs.'],
+  ['Metal strap ends', 'Belt on rings: the plates riveted to the ends of the belt, chosen from pictures. Plain, with an engraved line, pierced with quatrefoils, pierced with a crested edge, or pierced to go with an openwork design: a trinity knot for Celtic, a whirl of three drops for Viking, a stepped cross for Anglo-Saxon and six-sided cells for Dwarven. On a belt under about 20 mm wide some of these are left out, because the holes would be too small to saw.'],
   ['Strap end over the leather', 'Belt on rings: how much of the belt each plate covers. The third strap\'s own is shorter, to suit its width.'],
   ['Strap end plate thickness', 'Belt on rings: the metal of each plate, front and back.'],
   ['Upper band, from the mouth', 'Straps: the centre of the top band.'],
@@ -16072,7 +16420,16 @@ ${fig('openwork', 'An openwork throat is four parts. Change any one and the othe
 ${fig('openset', 'The same design on a throat, a band and a chape. A chape keeps a solid tip.')}
 <p>The ready-made designs are sorted by style. <b>Gothic</b> has six, from windows and tracery. <b>Celtic</b> has two, from knotwork:</p>
 ${fig('celtic', 'The two Celtic designs on a throat, with the band and chape that go with each.')}
-<p>Every strand of the knotwork is one line going over and under in turn, worked out again for your fitting, so the weave never goes wrong at the
+<p><b>Viking</b> has two. One has a pair of beasts with looping bodies, caught in thin snakes, after the Urnes style. The other has two stems that part and meet, with curls and
+sprays of tendrils, after the Ringerike style. Both have ring chains at the sides:</p>
+${fig('viking', 'The two Viking designs. A chape ends in scales.')}
+<p><b>Anglo-Saxon</b> has two: a disc brooch with stepped cells and domed bosses, and ribbon beasts whose beaded bodies loop through long rings:</p>
+${fig('saxon', 'The two Anglo-Saxon designs. The openings between the walls look like cells of garnet when the leather behind is red.')}
+<p><b>Dwarven</b> has three, all straight lines and cut studs: crossed chevrons like a great gate, six-sided columns, and square links that pass through each other:</p>
+${fig('dwarven', 'The three Dwarven designs.')}
+<p>The Viking and Anglo-Saxon designs give your jeweller the main shapes: the bodies, heads, eyes and curls. Finer work, such as scales along a body, feathering or
+animal ornament inside the ribbons, is for hand engraving after casting.</p>
+<p>Every strand of the knotwork, chains and beasts is one line going over and under in turn, worked out again for your fitting, so the weave never goes wrong at the
 edges or the back. The metal is still one solid piece: strands are joined wherever they cross. Parts from different styles can be mixed.</p>
 <ol>
   <li>On the fitting's card in the sidebar, open <b>Openwork</b> and tick <b>Cut the metal through in patterns</b>. A fitting too short for every part is made longer: a throat to 80 mm, a band to 18 mm, a chape to 110 mm.</li>
@@ -16083,15 +16440,15 @@ edges or the back. The metal is still one solid piece: strands are joined wherev
   <li>Save the STL from <b>Printed fittings</b> under Export and try it on. Use a resin printer: the thinnest bars are about 1 mm.</li>
 </ol>
 ${fields([
-  ['Collar', 'On a throat. The band round the mouth end: a zigzag with trefoils, a row of quatrefoils, small arches, a woven plait, or beads or linked spirals that aren\'t pierced.'],
-  ['Centre', 'On a throat. The middle of the front and the back: a wheel window, a tall window, a barbed quatrefoil, a flowing net, a ringed cross with woven arms, or a panel of knotwork.'],
-  ['Sides', 'On a throat. Between the centre and each edge: windows in one row or two, diamonds, woven braids, or a stippled ground with studs.'],
-  ['Lower edge', 'How the throat ends on the leather: a deep point with leaves or with a trinity knot, a row of pendants, leaf cresting, or straight.'],
-  ['Pattern', 'On a band. What runs round it between the two edges: small wheels, quatrefoils in rings, trefoils in a zigzag, windows, diamonds, a net, knotwork or trinity knots in rings. A taller band, from about 30 mm, has two rows or more of most of them.'],
-  ['Both edges', 'On a band. The moulding round its top and bottom: rope, beads, leaf cresting, a two-strand twist or a plain roll. The points of leaf cresting are the band\'s own ends, so its full length is from point to point.'],
+  ['Collar', 'On a throat. The band round the mouth end: a zigzag with trefoils, a row of quatrefoils, small arches, a woven plait, a ring chain, a vine with berries, stepped cells, crossed chevrons, or beads or linked spirals that aren\'t pierced.'],
+  ['Centre', 'On a throat. The middle of the front and the back: a wheel window, a tall window, a barbed quatrefoil, a flowing net, a ringed cross with woven arms, a panel of knotwork, Urnes beasts, Ringerike tendrils, a disc brooch, ribbon beasts, a great gate, six-sided cells or square links.'],
+  ['Sides', 'On a throat. Between the centre and each edge: windows in one row or two, diamonds, woven braids, ring chains, stepped cells, square links, or a stippled ground with studs.'],
+  ['Lower edge', 'How the throat ends on the leather: a deep point with leaves, with a trinity knot or with curls, a stepped point, chevrons, a row of pendants, leaf cresting, or straight.'],
+  ['Pattern', 'On a band. What runs round it between the two edges: small wheels, quatrefoils in rings, trefoils in a zigzag, windows, diamonds, a net, knotwork, trinity knots in rings, a ring chain, a vine with berries, disc brooches, a ribbon chain, stepped cells, crossed chevrons, six-sided cells or square links. A taller band, from about 30 mm, has two rows or more of most of them.'],
+  ['Both edges', 'On a band. The moulding round its top and bottom: rope, beads, leaf cresting, a two-strand twist, curling waves, bars and beads, cut studs or a plain roll. The points of leaf cresting are the band\'s own ends, so its full length is from point to point.'],
   ['Upper edge', 'On a chape. The same shapes as a throat\'s lower edge, pointing up towards the mouth.'],
   ['Body', 'On a chape. The pattern between the upper edge and the solid tip. It narrows with the scabbard, but its bars never go under your thinnest bar.'],
-  ['Solid tip', 'On a chape. The rounded end isn\'t pierced, as it takes the knocks and closes over the point. It can have overlapping leaves, flutes, a raised weave or a smooth face.'],
+  ['Solid tip', 'On a chape. The rounded end isn\'t pierced, as it takes the knocks and closes over the point. It can have overlapping leaves, flutes, a raised weave, scales, stepped cells, cut diamonds or a smooth face.'],
   ['Spokes', 'Shown with wheels. How many spokes each has: 6 to 20 on a throat or chape, 5 to 12 on a band. A small wheel has fewer if they would leave no opening.'],
   ['Thinnest bar', 'How wide the thinnest bars are drawn, 0.6 to 2.5 mm. 1 mm looks fine and can usually be cast. Ask your jeweller before going under it.'],
   ['Height of the mouldings', 'How far the main mouldings stand up, 0.2 to 3 mm. The leather and the inside don\'t change.'],
@@ -17081,15 +17438,19 @@ ${fields([
     b.push(lead(...at(5, 16), 540, 50, C.names.edge, 'r'), lead(...at(12, 48), 540, 150, `${C.names.body},\nnarrower lower down`, 'r'), lead(...at(8, 108), 540, 330, `${C.names.foot},\nnever pierced`, 'r'));
     return svg(W, H, 'The wheel window design on a throat, a band and a chape, laid flat', b);
   };
-  // The Celtic sets: each throat with its band and chape, at one scale.
-  FIG.celtic = () => {
-    const W = 680, S = root.SW, k = 2.35, b = [], H = Math.round(12 + 118 * k + 40);
-    S.readyFor('throat').filter((q) => q.style === 'celtic').forEach((t, i) => {
-      const x = 10 + i * 340, put = (kind, dx, y, mm) => { const q = S.show(kind, S.readyFor(kind).find((r) => r.label === t.label).open, 280), h = (mm * k * q.H) / q.W; b.push(`<image x="${x + dx}" y="${y}" width="${mm * k}" height="${h}" href="${S.toURL(q)}"/>`); return y + h; };
-      const y = put('throat', 0, 12, 80); put('band', 0, y + 14, 80); put('chape', 80 * k + 14, 12, 48); b.push(text(x + 164, H - 12, t.label, { a: 'middle', bold: true, size: 13 }));
+  // The sets of a style: each throat with its band and chape, at one scale, two across.
+  const setsOf = (style, alt) => () => {
+    const W = 680, S = root.SW, k = 2.35, b = [], row = 118 * k + 40, list = S.readyFor('throat').filter((q) => q.style === style), H = Math.round(12 + row * Math.ceil(list.length / 2));
+    list.forEach((t, i) => {
+      const x = 10 + (i % 2) * 340, y0 = 12 + Math.floor(i / 2) * row, put = (kind, dx, y, mm) => { const q = S.show(kind, S.readyFor(kind).find((r) => r.label === t.label).open, 280), h = (mm * k * q.H) / q.W; b.push(`<image x="${x + dx}" y="${y}" width="${mm * k}" height="${h}" href="${S.toURL(q)}"/>`); return y + h; };
+      const y = put('throat', 0, y0, 80); put('band', 0, y + 14, 80); put('chape', 80 * k + 14, y0, 48); b.push(text(x + 164, Math.round(y0 + row - 24), t.label, { a: 'middle', bold: true, size: 13 }));
     });
-    return svg(W, H, 'Celtic cross and Endless knot, each on a throat, a band and a chape, laid flat', b);
+    return svg(W, H, alt, b);
   };
+  FIG.celtic = setsOf('celtic', 'Celtic cross and Endless knot, each on a throat, a band and a chape, laid flat');
+  FIG.viking = setsOf('viking', 'Urnes beasts and Ringerike tendrils, each on a throat, a band and a chape, laid flat');
+  FIG.saxon = setsOf('saxon', 'Disc brooch and Ribbon beasts, each on a throat, a band and a chape, laid flat');
+  FIG.dwarven = setsOf('dwarven', 'Great gate, Hall of columns and Square links, each on a throat, a band and a chape, laid flat');
   FIG.adamlooks = () => {
     const W = 680, b = [], { SG: G, SCD: C } = root, m = G.compute(G.defaultProject()), f = m.fittings[0], keys = Object.keys(C.LOOKS).filter((k) => k !== 'own');
     keys.forEach((k, i) => { const q = C.sketch(m, f, k), x = 10 + (i % 3) * 224, y = 10 + Math.floor(i / 3) * 206, w = 212, h = (w * q.H) / q.W; b.push(q.svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" `), text(x + w / 2, y + h + 18, C.LOOKS[k].label, { a: 'middle', size: 12.5, bold: true })); });
@@ -17634,7 +17995,7 @@ ${fields([
   }
 
   // Figures slow enough to draw only when the guide scrolls near them, with their width and height.
-  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], ringdesigns: [680, 306], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], ownwork: [680, 300],
+  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], ringdesigns: [680, 306], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], ownwork: [680, 300],
     hangtwo: [700, 528], hangone: [700, 410], hangwrap: [700, 428], hangknot: [700, 539], hanglash: [700, 576], hangbuckled: [700, 601], hanglaced: [700, 526], hangwoven: [700, 526], hangslide: [700, 409], hangfrog: [700, 570] };
   const SI = { figure, IDS: Object.keys(FIG), SLOW };
   if (typeof module !== 'undefined' && module.exports) module.exports = SI;
