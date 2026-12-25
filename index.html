@@ -8887,9 +8887,10 @@ ${groups}
    * Two plates with the leather between them, riveted through, in one piece with an eye on the nose. x runs from the inner edge,
    * over the leather, to the eye; y across the belt. q: the loop whose ring it hangs on. */
   const PLATES = {
-    plain: { label: 'Plain' }, line: { label: 'Engraved line' }, foil: { label: 'Pierced quatrefoils' }, crest: { label: 'Crested edge' }, trinity: { label: 'Pierced trinity knot' }, whirl: { label: 'Pierced whirl' }, steps: { label: 'Pierced stepped cross' }, hexes: { label: 'Pierced six-sided cells' },
+    plain: { label: 'Plain' }, line: { label: 'Engraved line' }, foil: { label: 'Pierced quatrefoils' }, crest: { label: 'Crested edge' }, trinity: { label: 'Pierced trinity knot' }, whirl: { label: 'Pierced whirl' }, steps: { label: 'Pierced stepped cross' }, hexes: { label: 'Pierced six-sided cells' }, lily: { label: 'Pierced lily' }, leaf: { label: 'Pierced leaf' }, heart: { label: 'Pierced heart' },
   };
   const RIVET = 1.6; // radius of a rivet hole
+  const through2 = (P) => { const o = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, c, d] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]]; for (let j = 0; j < 8; j++) { const u = j / 8; o.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u))); } } o.push(P[P.length - 1]); return o; }; // a smooth line through points
   function plate(b, w, q, style = b.plate) {
     const L = Math.max(18, num(b.plateL, 45)), t = clamp(num(b.plateT, 1.2), 0.5, 4), kl = Math.min(q.len, w), sh = clamp(0.45 * (w - kl), 4, 24), xk = L + sh + q.out, n = 14;
     const kind = Object.prototype.hasOwnProperty.call(PLATES, style) ? style : 'line', half = w / 2;
@@ -8920,7 +8921,12 @@ ${groups}
       pierced.push(Array.from({ length: 6 }, (_, k) => [cx + r * Math.cos(dir(k) + PI / 6), r * Math.sin(dir(k) + PI / 6)]));
       if (ring) for (let k = 0; k < 6; k++) { const c = Math.cos(dir(k)), s = Math.sin(dir(k)), d0 = r * (k3 / 2) + e, h = (d) => d / k3 - e / k3; pierced.push([[d0, -h(d0)], [out, -h(out)], [out, h(out)], [d0, h(d0)]].map(([x, y]) => [cx + x * c - y * s, x * s + y * c])); }
     }
-    const lines = []; if (['whirl', 'steps', 'hexes'].includes(kind) || kind === 'line' || kind === 'foil' || kind === 'trinity') { const top = nose(2.2).filter(([, y]) => y > 1.2); lines.push([[2.2, -(half - 2.2)], [2.2, half - 2.2]].concat(top, top.slice().reverse().map(([x, y]) => [x, -y]))); }
+    // And with the Art Nouveau, Elven, and Arts and Crafts sets: three petals of a lily, a long leaf either side of its rib, and a heart.
+    const lens = (x, y, a, l, b0, b1) => { const c = Math.cos(a), s = Math.sin(a), side = (b) => Array.from({ length: 25 }, (_, i) => { const u = i / 24, o = b * Math.pow(Math.sin(PI * Math.pow(u, 0.85)), 1.1); return [x + u * l * c - o * s, y + u * l * s + o * c]; }); return side(b1).concat(side(-b0).reverse().slice(1, -1)); };
+    if (kind === 'lily' && big > 4.4) { pierced.push(lens(cx - 0.42 * big, 0, 0, 1.4 * big, 0.23 * big, 0.23 * big)); [1, -1].forEach((g) => pierced.push(lens(cx - 0.6 * big, g * 0.24 * big, g * 0.9, 0.92 * big, g > 0 ? 0.1 * big : 0.2 * big, g > 0 ? 0.2 * big : 0.1 * big))); }
+    if (kind === 'leaf' && big > 4) { const rib = Math.max(1.3, 0.13 * big) / 2; [1, -1].forEach((g) => pierced.push(Array.from({ length: 49 }, (_, i) => { const u = i / 48; return [cx - 0.95 * big + 1.95 * big * u, g * (rib + 0.42 * big * Math.pow(Math.sin(PI * Math.pow(u, 0.62)), 1.25))]; }))); }
+    if (kind === 'heart' && big > 2.8) { const u = big / 1.02, half = through2([[-0.52, 0], [-0.82, 0.24], [-0.9, 0.52], [-0.68, 0.8], [-0.3, 0.84], [0.2, 0.56], [0.62, 0.24], [1, 0]]).map(([x, y]) => [cx + u * x, u * y]); pierced.push(half.concat(half.slice(1, -1).reverse().map(([x, y]) => [x, -y]))); }
+    const lines = []; if (['whirl', 'steps', 'hexes', 'lily', 'leaf', 'heart'].includes(kind) || kind === 'line' || kind === 'foil' || kind === 'trinity') { const top = nose(2.2).filter(([, y]) => y > 1.2); lines.push([[2.2, -(half - 2.2)], [2.2, half - 2.2]].concat(top, top.slice().reverse().map(([x, y]) => [x, -y]))); }
     // From the end of the leather to the middle of the ring's wire, pulled tight.
     return { kind, w, L, t, kl, sh, xk, rh: q.rh, out: q.out, base: q.base, proud: q.proud, eye: q.eye, hook: xk + q.rh - q.wire / 2, reach: xk + q.rh - q.wire / 2 - L, end: xk + q.out, front: body(inner), back: body([[0, -half], [0, half]]), rivets, pierced, lines, lap: teeth ? 4.8 : 0, belt: num(b.beltT, 4) };
   }
@@ -13720,7 +13726,7 @@ ${groups}
 
 </script>
 <script>
-/* Openwork patterns by style, for openwork.js: the Viking, Anglo-Saxon and Dwarven parts. Each is drawn into a box in mm with the
+/* Openwork patterns by style, for openwork.js: the Viking, Anglo-Saxon, Dwarven, Art Nouveau, Elven, and Arts and Crafts parts. Each is drawn into a box in mm with the
  * tools openwork.js hands over (k: stroke, lace, plate, dome and so on), so one drawing serves a throat, a band and a chape.
  * FILL draws inside a box that is otherwise open: B = { x0, x1, y0, y1, up, kk, ends }. up is 1 when the mouth is at y0, -1 when it is
  * at y1; kk is how much smaller it ends up on a chape; ends is E when the pattern runs on round the edge. EDGE draws a throat's
@@ -13964,6 +13970,36 @@ ${groups}
       const end = k.U(2.7), deep = drop - end; const j = vee(0, mid, deep, k.w(1.9)); k.line([[0, sill], [0, sill + deep]], 1.15 * t, 0.95, 'flat'); k.stud(0, L - end, end / Math.SQRT2, 2, 4, PI / 4); if (j > 1) k.stud(0, sill + 0.3 * deep, Math.max(0.8 * t, Math.min(0.13 * mid + 0.5 * t, 0.1 * deep + 0.5 * t, (0.4 * mid * 0.7 - 1.4 * t - 0.8) / Math.SQRT2)), 1.9, 4, PI / 4);
       bays.forEach(([a, b]) => { const c = (a + b) / 2, z = (b - a) / 2, d = Math.min(0.46 * drop, 1.7 * z); vee(c, z, d, 1.4 * t); k.stud(c, sill + d, Math.max(1.2 * t, k.U(1.35)), 1.8, 4, PI / 4); });
     },
+    // Two whiplash stems that swing in, cross and flick out again, a lily hanging where they meet.
+    whip: (k, { sill, drop, mid, bays, L }) => {
+      const t = k.w(1), X = (x) => x * mid, Y = (y) => sill + y * (drop - k.U(1.2)), fat = clamp(k.U(2.3), 1.3 * t, 3), P = (x, y, w) => [X(x), Y(y), w];
+      const stem = through([P(1, 0, fat), P(0.92, 0.2, fat), P(0.62, 0.4, fat), P(0.24, 0.51, 0.95 * fat), P(-0.08, 0.61, 0.9 * fat), P(-0.23, 0.75, 1.3 * t), P(-0.14, 0.89, 1.15 * t), P(0, 0.98, t)], 14), inner = through([P(0.6, -0.01, 1.2 * t), P(0.44, 0.1, 1.2 * t), P(0, 0.2, 1.15 * t), P(-0.24, 0.32, 1.1 * t), P(-0.34, 0.47, t)], 12);
+      k.lace(twice({ c: 0 }, [drawn(stem, 1.4, 'round'), drawn(inner, 1.1, 'round')]), 0);
+      // The tendril each stem throws off, its tip curled over.
+      [1, -1].forEach((g) => { const Q = (x, y, w) => P(g * x, y, w); k.taper(through([Q(0.7, 0.35, 0.8 * fat), Q(0.6, 0.52, 1.35 * t), Q(0.66, 0.66, 1.2 * t), Q(0.8, 0.66, 1.1 * t), Q(0.83, 0.56, t)], 10), 1.15, 'round'); k.dot(...Q(0.82, 0.55).slice(0, 2), 1.15 * t, 1.5); });
+      if (0.16 * mid > 1.5 * t + 0.9) leafOn(k, [P(0, 0.62), P(0, 0.72), P(0, 0.84), P(0, 0.95)], Math.max(1.3 * t, Math.min(0.17 * mid, 0.4 * mid - 1.6 * t - 1.9)), 1.3);
+      k.dot(0, L - k.U(1.5) - 0.1, k.U(1.5), 1.8);
+      bays.forEach(([a, b]) => { const c = (a + b) / 2, z = (b - a) / 2, deep = Math.min(0.44 * drop, 1.8 * z); [1, -1].forEach((g) => { const Q = (x, y, w) => [c + g * x * z, sill + y * deep, w]; k.taper(through([Q(1, 0, 1.5 * t), Q(0.7, 0.36, 1.5 * t), Q(0.42, 0.62, 1.4 * t), Q(0, 0.92, 1.1 * t)], 10), 1.2, 'round'); }); if (z > 3.2 * t) leafOn(k, [0, 0.3, 0.62, 0.95].map((q) => [c, sill + q * deep]), Math.max(1.25 * t, Math.min(0.42 * z, 1.1 * z - 3 * t)), 1.2, 0.12); k.dot(c, sill + 0.95 * deep, Math.max(1.05 * t, k.U(1.2)), 1.6); });
+    },
+    // A long slender point, its sides sweeping in, with leaves along them and a star inside.
+    slender: (k, { sill, drop, mid, bays, L }) => {
+      const t = k.w(1), X = (x) => x * mid, Y = (y) => sill + y * (drop - 0.3), fat = clamp(k.U(2.1), 1.3 * t, 2.8), P = (x, y, w) => [X(x), Y(y), w];
+      const side = through([P(1, 0, fat), P(0.8, 0.13, fat), P(0.48, 0.3, fat), P(0.24, 0.52, 0.9 * fat), P(0.09, 0.78, 1.15 * t), P(0, 1, t)], 14), cross = through([P(0.5, 0, 1.15 * t), P(0.36, 0.12, 1.15 * t), P(0, 0.27, 1.1 * t), P(-0.17, 0.42, 1.1 * t), P(-0.2, 0.56, t)], 12);
+      k.lace(twice({ c: 0 }, [drawn(side, 1.4, 'round'), drawn(cross, 1.1, 'round')]), 0);
+      if (0.16 * mid > 1.6 * t + 0.6) { k.line([[0, sill], [0, Y(0.27)]], t, 0.8, 'round'); star(k, [0, Y(0.115)], Math.min(0.24 * mid, 0.1 * drop)); leafOn(k, [0.27, 0.38, 0.52, 0.66].map((q) => [0, Y(q)]), Math.max(1.2 * t, Math.min(0.12 * mid, 0.34 * mid - 2.2 * t - 1)), 1.2); }
+      [1, -1].forEach((g) => [[0.82, 0.12, 0.36], [0.51, 0.28, 0.33], [0.27, 0.48, 0.27]].forEach(([x, y, l], j) => { const Q = (a, b) => [g * (X(x) + a * l * mid), Y(y) + b * l * mid]; leafOn(k, [Q(-0.05, -0.04), Q(0.1, 0.36), Q(0.34, 0.7), Q(0.68, 1)], Math.max(1.5 * t, 0.36 * l * mid), 1.25); }));
+      bays.forEach(([a, b]) => { const c = (a + b) / 2, z = (b - a) / 2, deep = Math.min(0.5 * drop, 2.2 * z); [1, -1].forEach((g) => { const Q = (x, y, w) => [c + g * x * z, sill + y * deep, w]; k.taper(through([Q(1, 0, 1.5 * t), Q(0.56, 0.24, 1.45 * t), Q(0.2, 0.6, 1.3 * t), Q(0, 1, t)], 10), 1.25, 'round'); }); if (0.58 * z > 1.9 * t + 0.95 && 0.2 * deep > 2.6 * t) { k.line([[c, sill], [c, sill + 0.2 * deep]], t, 0.9, 'round'); k.dot(c, sill + 0.2 * deep, 0.75 * t, 1.2); } });
+    },
+    // A gentle arch the full width, a heart hung in the middle on its own stem, square studs along the arch.
+    heart: (k, { sill, drop, mid, bays, L }) => {
+      const t = k.w(1), end = k.U(1.7), deep = drop - end, fat = k.w(1.8), arc = Array.from({ length: 61 }, (_, i) => { const a = -1 + (2 * i) / 60; return [a * mid, sill + deep * 0.72 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(a), 2.2)), 0.8)]; });
+      k.line(arc, fat, 1.35, 'round'); const yb = sill + 0.72 * deep, s = Math.min(0.24 * mid, 0.25 * deep), hv = sill + 0.36 * deep, P = (x, v, w) => [x, v, w], at = (x) => sill + deep * 0.72 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x / mid), 2.2)), 0.8);
+      if (s > 2.1 * t) { const d = k.kind === 'chape' ? -1 : 1; heartAt(k, (x, v, w) => [x, hv + d * (v - hv), w], 0, hv, s, 1.2 * t, 1.35); k.line([[0, sill], [0, hv - (d > 0 ? 0.3 : 0.9) * s]], 1.1 * t, 1, 'round'); k.line([[0, hv + (d > 0 ? 0.9 : 0.3) * s], [0, yb]], 1.2 * t, 1.1, 'round'); if (s > 4.2 * t) { k.line([[0, hv - d * 0.35 * s], [0, hv + d * 0.05 * s]], t, 0.85, 'round'); k.stud(0, hv + d * 0.05 * s, 0.2 * s, 1.7, 4, PI / 4); } } else k.line([[0, sill], [0, yb]], 1.3 * t, 1, 'round');
+      const m = Math.max(1, Math.floor((mid - s) / Math.max(k.U(4.6), 2.2 * t + 1.4)) - 1); for (let i = 1; i <= m; i++) { const x = s + ((mid - s) * i) / (m + 1); if (at(x) - sill > 1.2 * t) [1, -1].forEach((g) => { k.line([[g * x, sill], [g * x, at(x)]], t, 0.9, 'flat'); if ((mid - s) / (m + 1) > 3.4 * t + 0.6 && at(x) - sill > 6 * t) k.stud(g * x, sill + 0.5 * (at(x) - sill), 1.15 * t, 1.6, 4, PI / 4); }); }
+      // Below the arch: a stem that ends in a cut drop, a leaf to each side.
+      k.taper([[0, yb, 1.6 * t], [0, L - end - 0.1, 1.2 * t]], 1.2, 'round'); k.stud(0, L - end, end / Math.SQRT2 + 0.2, 1.9, 4, PI / 4); if (deep * 0.28 > 3 * t) [1, -1].forEach((g) => leafOn(k, [[0, yb + 0.24 * deep], [g * 0.09 * mid, yb + 0.17 * deep], [g * 0.18 * mid, yb + 0.09 * deep], [g * 0.27 * mid, at(0.27 * mid)]], Math.max(1.3 * t, 0.07 * mid), 1.15));
+      bays.forEach(([a, b]) => { const c = (a + b) / 2, z = (b - a) / 2, d = Math.min(0.3 * drop, 1.05 * z); k.line(Array.from({ length: 25 }, (_, i) => { const q = -1 + i / 12; return [c + q * z, sill + d * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(q), 2.2)), 0.8)]; }), 1.35 * t, 1.25, 'round'); k.line([[c, sill], [c, sill + d]], t, 0.9, 'flat'); k.stud(c, sill + d + 0.2 * t, Math.max(1.05 * t, k.U(1.15)), 1.7, 4, PI / 4); });
+    },
   };
 
   /* ---------- a band's edges: y(v) is v mm in from the end, line(v, wide, h, skin) runs right round ---------- */
@@ -13971,6 +14007,9 @@ ${groups}
     waves: { wide: 3.6, draw: (k, { y, line, d, E }) => { const n = 2 * count(E, k.U(5.2)), p = E / n, r = k.U(1.05), c = k.U(1.75); k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.6))), E + 1, Math.max(y(0), y(k.U(3.6)))), [], 0.05); for (let i = -1; i <= n; i++) { const g = i % 2 ? -1 : 1, x = i * p; k.taper(through([[x - 0.1 * p, y(c + g * r), 0.9], [x + 0.35 * p, y(c + 0.95 * g * r), 1.2], [x + 0.7 * p, y(c - 0.6 * g * r), 1.1], [x + 1.1 * p, y(c - g * r), 0.9]], 8), 1, 'round'); k.dot(x + 0.02 * p, y(c - 0.35 * g * r), Math.min(0.55, 0.2 * p), 0.9); } line(k.U(0.25), 0.5, 0.75); line(k.U(3.4), k.U(0.6), 0.75); } },
     billets: { wide: 3.1, draw: (k, { y, line, E }) => { const n = count(E, k.U(2.7), 3), p = E / n; k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.1))), E + 1, Math.max(y(0), y(k.U(3.1)))), [], 0.1); for (let i = 0; i <= n; i++) { k.line([[i * p, y(k.U(0.65))], [i * p, y(k.U(2.35))]], Math.min(k.U(1.35), 0.62 * p), 1.15, 'flat'); if (i < n) [0.8, 2.2].forEach((v) => k.dot((i + 0.5) * p, y(k.U(v)), Math.min(k.U(0.42), 0.16 * p), 0.7)); } line(k.U(0.2), 0.5, 0.8); line(k.U(2.9), k.U(0.6), 0.8); } },
     facets: { wide: 3.3, draw: (k, { y, line, E }) => { const n = count(E, k.U(2.9), 3), p = E / n; k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.3))), E + 1, Math.max(y(0), y(k.U(3.3)))), [], 0.05); for (let i = 0; i <= n; i++) k.stud(i * p, y(k.U(1.6)), Math.min(k.U(1.05), 0.36 * p), 1.3, 4, PI / 4); line(k.U(0.25), 0.6, 0.85, 'flat'); line(k.U(3), k.U(0.7), 0.85, 'flat'); } },
+    ripple: { wide: 3.6, draw: (k, { y, line, E }) => { const n = 2 * count(E, k.U(7)), p = E / n, r = k.U(0.75); k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.6))), E + 1, Math.max(y(0), y(k.U(3.6)))), [], 0.05); [[1.25, 1, 0.75], [2.15, 0.55, 0.65]].forEach(([c, a, wd]) => { const l = []; for (let i = -8; i <= 8 * n + 8; i++) l.push([(i * p) / 8, y(k.U(c) - a * r * Math.cos((PI * i) / 8))]); k.line(l, Math.max(0.6, k.U(wd)), 0.95, 'round'); }); for (let i = 1; i <= n; i += 2) k.dot(i * p, y(k.U(0.85)), Math.min(k.U(0.4), 0.2 * p), 0.8); line(k.U(0.25), 0.5, 0.75); line(k.U(3.35), k.U(0.65), 0.85); } },
+    leaves: { wide: 3.5, draw: (k, { y, line, E }) => { const n = count(E, k.U(4.2), 3), p = E / n; k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.5))), E + 1, Math.max(y(0), y(k.U(3.5)))), [], 0.05); for (let i = 0; i <= n; i++) [1, -1].forEach((g) => { if (i === n) return; const P = (a, v, w) => [g * (i + a) * p, y(k.U(v)), w]; k.taper(through([P(0.02, 2.7, 0.6), P(0.4, 2.1, Math.min(k.U(1.2), 0.42 * p)), P(0.75, 1.3, Math.min(k.U(1), 0.36 * p)), P(1.12, 0.7, 0.5)], 7), 1.1, 'leaf'); }); line(k.U(0.25), 0.5, 0.75); line(k.U(3.2), k.U(0.65), 0.9); } },
+    hammered: { wide: 3.4, draw: (k, { y, line, E }) => { const n = count(E, k.U(2.4), 3), p = E / n, m = count(E, k.U(9.5), 1), q = E / m; k.plate(k.box(-E - 1, Math.min(y(0), y(k.U(3.4))), E + 1, Math.max(y(0), y(k.U(3.4)))), [], 0.15); for (let i = 0; i <= n; i++) [0.95, 2.25].forEach((v, j) => k.stud((i + (j ? 0.5 : 0)) * p, y(k.U(v)), Math.min(k.U(1.05), 0.55 * p), 0.42, 6, j * 0.4)); for (let i = 0; i <= m; i++) k.dot(i * q, y(k.U(1.6)), k.U(0.8), 1.25); line(k.U(0.2), 0.5, 0.7); line(k.U(3.15), k.U(0.6), 0.8); } },
   };
 
   /* ---------- the relief on a chape's solid tip: t 0 where it starts to 1 at the very end, a 0 at the front centre to 1 at the edge, q how far round a quarter is there, mm; len how long it is, mm ---------- */
@@ -13984,6 +14023,17 @@ ${groups}
     cut: (t, a, { round, len }) => { // diamonds with flat sides
       const rows = Math.max(2, Math.round(len / 4)), n = Math.max(1, Math.round(round / 4.2)), u = a * n, v = t * rows, p = Math.abs(((u + v) % 1) - 0.5) * 2, q = Math.abs(((((u - v) % 1) + 1) % 1) - 0.5) * 2; return 0.95 * Math.min(1, 1.25 * (1 - Math.max(p, q))) * Math.min(1, (1 - t) * 6) * Math.min(1, 8 * t);
     },
+    feathers: (t, a, { round, len }) => { // lapped feathers, an eye at the end of each
+      const rows = Math.max(2, Math.round(len / 4.2)), n = Math.max(1, Math.round(round / 4.6)); let z = 0; for (let j = rows; j >= 0; j--) { const p = (t * rows - j + 0.35) / 1.5; if (p < 0 || p > 1) continue; const g = a * n + (j % 2 ? 0.5 : 0), off = Math.abs(g - Math.round(g)) * 2, end = Math.pow(Math.max(0, 1 - Math.pow(p, 2.6)), 0.6); if (off >= end) continue; const r = Math.hypot(off, (p - 0.62) * 2.1), eye = r < 0.24 ? 0.4 : r < 0.42 ? -0.22 : 0, barb = 0.1 * Math.cos((p * 1.1 + off * 0.45) * 2 * PI * 4) * (r > 0.46 ? 1 : 0); z = Math.max(z, 0.2 + 0.4 * p + eye + barb - 0.14 * Math.max(0, 1 - off / 0.09) * (p < 0.4 ? 1 : 0)); } return Math.max(0, z) * Math.min(1, (1 - t) * 6) * Math.min(1, 10 * t);
+    },
+    long: (t, a, { round, len }) => { // tall slender leaves in two rows, a ridge down each
+      const n = Math.max(2, Math.round(round / 3.4)), leaf = (from, to, shift) => { const p = (t - from) / (to - from); if (p < 0 || p > 1) return 0; const g = a * n + shift, off = Math.abs(g - Math.round(g)) * 2, half = Math.pow(Math.sin(PI * Math.pow(0.1 + 0.9 * p, 0.7)), 0.8); return off > half ? 0 : 0.25 + 0.75 * (1 - off / Math.max(0.05, half)); }; return Math.max(0.6 * leaf(-0.1, 0.62, 0), leaf(0.2, 1.02, 0.5) * 0.9) * Math.min(1, (1 - t) * 6) * Math.min(1, 10 * t);
+    },
+    hammered: (t, a, { round, len }) => { // shallow hammer marks, no two rows quite alike, each meeting the next in a soft ridge
+      const rows = Math.max(3, Math.round(len / 2.7)), n = Math.max(2, Math.round(round / 3)), off = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7) * 43758.5; return (q - Math.floor(q) - 0.5) * 0.6; }; let d = 9;
+      for (let j = Math.floor(t * rows) - 1; j <= Math.floor(t * rows) + 2; j++) { const s = ((j % 2) + 2) % 2 ? 0.5 : 0, i0 = Math.round(a * n - s); for (let i = i0 - 1; i <= i0 + 1; i++) { let c = i + s, g = 1; if (c < 0) { c = -c; g = -1; } else if (c > n) { c = 2 * n - c; g = -1; } const x = g > 0 ? c : i + s < 0 ? -c : 2 * n - c, still = c === 0 || c === n; d = Math.min(d, Math.hypot(((a * n - x - (still ? 0 : g * off(c, j))) * round) / n, ((t * rows - j - off(c + 50, j)) * len) / rows)); } }
+      return 0.5 * Math.min(1, (d / 1.8) ** 2) * Math.min(1, (1 - t) * 6) * Math.min(1, 8 * t);
+    },
   };
   // A running vine: one stem in waves, a curl in every hollow.
   function vine(k, B) {
@@ -13994,16 +14044,205 @@ ${groups}
       if (r > 1.5 * t + 0.4) { k.stroke(k.arc(x, y, r, 40), t, 1); k.dot(x, y, r - 1.1 * t > 0.45 ? r - 1.1 * t : 0.5 * r, 1.3); if (r - 1.1 * t > 0.45) k.line([[x - r, y], [x + r, y]], t, 0.7); } else k.dot(x, y, r, 1.3);
       k.line([[x, y + (r > 1.5 * t + 0.4 ? g * r : 0)], [x, yc + g * (h / 2 + 0.1)]], 1.2 * t, 0.9); const d = 0.5 * p; [1, -1].forEach((s) => { if (r > 1.5 * t + 0.4) k.line([[x + s * r * 0.92, y - g * 0.38 * r], [x + s * d, yc - g * 0.02 * h]], t, 0.8); }); }
   }
-  const FILL = { beast, tendril, brooch, jaws, gate, hexes, keys };
+
+  /* ---------- Art Nouveau, Elven, Arts and Crafts: shared ---------- */
+  // Tapered line through [across, down, width] points given in a box's own mm.
+  const sweep = (k, P, l, h = 1.05, skin = 'round', step = 10) => k.taper(through(l.map(([x, v, w]) => P(x, v, w)), step), h, skin);
+  // A solid leaf along a line of points: its stalk for the first `stalk` of the way, then widening and drawing in to a point.
+  const leafOn = (k, pts, wide, h = 1.2, stalk = 0) => { const l = through(pts.map((p) => [p[0], p[1], 0]), 10), len = [0], t = k.w(1); l.forEach((p, i) => { if (i) len.push(len[i - 1] + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1])); }); const all = len[len.length - 1]; k.taper(l.map((p, i) => { const s = clamp((len[i] / all - stalk) / (1 - stalk), 0, 1); return [p[0], p[1], Math.max((1 - 0.15 * s) * t, wide * Math.pow(Math.sin(PI * Math.pow(s, 0.8)), 0.9))]; }), h, 'leaf'); };
+  // The same, straight from (x, v) along (dx, dv), l long; bend leans it over.
+  const blade = (k, P, x, v, dx, dv, l, wide, bend = 0, h = 1.2) => { const n = Math.hypot(dx, dv), ux = dx / n, uv = dv / n; leafOn(k, [0, 0.33, 0.67, 1].map((a) => { const o = bend * a * a * l; return P(x + ux * a * l - uv * o, v + uv * a * l + ux * o); }), wide, h); };
+  // An eight-pointed star: four long rays, four short ones between them once there is room.
+  const star = (k, c, r, h = 1.7) => { const t = k.w(1), ray = (a, l, w) => k.taper([[c[0], c[1], w], [c[0] + 0.45 * l * Math.cos(a), c[1] + 0.45 * l * Math.sin(a), Math.max(t, 0.5 * w)], [c[0] + l * Math.cos(a), c[1] + l * Math.sin(a), 0.85 * t]], h, 'leaf'); for (let i = 0; i < 4; i++) { ray((i * PI) / 2, (i % 2 ? 1 : 0.78) * r, Math.max(1.5 * t, 0.5 * r)); if (r > 2.6 * t) ray((i * PI) / 2 + PI / 4, 0.55 * r, Math.max(1.3 * t, 0.4 * r)); } k.stud(...c, Math.max(0.9 * t, 0.28 * r), h + 0.2, 4, 0); };
+
+  // A petal or eye drawn as its outline: from (x, v) to (x1, v1), its two sides standing b0 and b1 off the straight line between them.
+  const petal = (k, P, x, v, x1, v1, b0, b1, wide, h = 1.1, at = 0.5) => { const dx = x1 - x, dv = v1 - v, l = Math.hypot(dx, dv), nx = -dv / l, nv = dx / l; [b0, b1].forEach((b) => sweep(k, P, [[x, v, wide], [x + dx * at * 0.5 + nx * b * 0.78, v + dv * at * 0.5 + nv * b * 0.78, wide], [x + dx * at + nx * b, v + dv * at + nv * b, wide], [x + dx * (0.5 + at / 2) + nx * b * 0.62, v + dv * (0.5 + at / 2) + nv * b * 0.62, wide], [x1, v1, wide]], h)); };
+
+  /* ---------- Art Nouveau ---------- */
+  // Water lilies: an open flower on stems that cross, swing out to the frame and whip back round it, a pair of buds below.
+  function lily(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), n = count(H, 2.1 * W), p = H / n, fat = clamp(0.1 * W, 1.2 * t, 2.6), list = [];
+    for (let i = 0; i < n; i++) {
+      const v = (q) => (i + q) * p; list.push(drawn(through([[0.3 * W, v(1.01), fat], [0.2 * W, v(0.93), fat], [-0.02 * W, v(0.83), fat], [-0.3 * W, v(0.73), 1.05 * fat], [-0.72 * W, v(0.66), 1.1 * fat], [-0.99 * W, v(0.5), fat], [-0.93 * W, v(0.28), 0.9 * fat], [-0.7 * W, v(0.12), 1.2 * t], [-0.42 * W, v(-0.01), t]].map(([x, y, w]) => P(x, y, w)), 14), 1.3, 'round'));
+    }
+    k.lace(twice(F, list), F.c, B.ends);
+    for (let i = 0; i < n; i++) {
+      const v = (q) => (i + q) * p, base = v(0.63), small = 0.2 * W * kk < 1.6 * t;
+      sweep(k, P, [[0, v(0.83), 1.4 * fat], [0, v(0.72), 1.1 * fat], [0, base, 1.5 * fat]], 1.3);
+      petal(k, P, 0, base, 0, v(0.1), 0.2 * W, -0.2 * W, 1.1 * t, 1.25, 0.52); sweep(k, P, [[0, v(0.12), 1.2 * t], [0, v(-0.01), t]], 1);
+      [1, -1].forEach((g) => {
+        const Q = (x, y, w) => P(g * x, y, w);
+        petal(k, Q, 0.03 * W, base, 0.5 * W, v(0.19), -0.1 * W, 0.13 * W, 1.05 * t, 1.1); if (!small) petal(k, Q, 0.05 * W, base, 0.74 * W, v(0.4), 0.0 * W, 0.17 * W, t, 0.95);
+        sweep(k, Q, [[0.5 * W, v(0.2), t], [0.66 * W, v(0.15), t], [0.8 * W, v(0.17), t]], 0.9); if (!small) sweep(k, Q, [[0.73 * W, v(0.4), t], [0.86 * W, v(0.37), t], [0.98 * W, v(0.4), t]], 0.9);
+        // A bud on its own stem, standing in the corner.
+        sweep(k, Q, [[0.27 * W, v(0.96), 1.1 * t], [0.55 * W, v(0.93), 1.1 * t], [0.7 * W, v(0.86), 1.15 * t]], 1); const l = Math.min(0.19 * p, 0.2 * p - 0.55 * fat - 0.5 * t - 0.95 / kk); if (l > 2.4 * t) blade(k, Q, 0.68 * W, v(0.88), 0.16, -1, l, Math.max(1.5 * t, Math.min(0.17 * W, 0.55 * l)), 0.12, 1.35); else k.dot(...Q(0.68 * W, v(0.87)).slice(0, 2), 1.2 * t, 1.5); sweep(k, Q, [[0.69 * W, v(0.87), t], [0.86 * W, v(0.86), t], [1.02 * W, v(0.8), t]], 0.9);
+      });
+      k.dot(...P(0, base), 0.1 * W + 0.4 * t, 1.55);
+      if (i) k.line([P(-W - 0.1, v(0)), P(W + 0.1, v(0))], k.w(1.2), 0.9, 'round');
+    }
+  }
+  // A dragonfly: wings veined like leaded glass, a jointed body, and two reeds that lean to meet it.
+  function dragonfly(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), n = count(H, 2.15 * W), p = H / n, fat = clamp(0.16 * W, 1.5 * t, 4);
+    for (let i = 0; i < n; i++) {
+      const v = (q) => (i + q) * p;
+      const wing = (x0, q0, x1, q1, up, low, veins) => {
+        const at = (s, o) => { const y = v(q0) + (v(q1) - v(q0)) * s, bow = Math.pow(Math.sin(PI * Math.pow(s, 0.8)), 0.75); return [x0 + (x1 - x0) * s, y + bow * (o < 0 ? o * up : o * low)]; };
+        [1, -1].forEach((g) => { const Q = (s, o) => { const [x, y] = at(s, o); return P(g * x, y); }, run = (o, s0 = 0, s1 = 1) => Array.from({ length: 31 }, (_, j) => Q(s0 + ((s1 - s0) * j) / 30, o)); k.line(run(-1), 1.25 * t, 1.25, 'round'); k.line(run(1), 1.1 * t, 1.1, 'round'); if (Math.min(up, low) * kk > 1.6 * t + 0.4) { k.line(run(0.05), t, 0.85, 'round'); for (let j = 1; j <= veins; j++) { const s = 0.14 + (0.74 * j) / (veins + 0.6); k.line([Q(s, -1), Q(s + 0.035, 0.05)], t, 0.75, 'round'); k.line([Q(s - 0.06, 0.05), Q(s, 1)], t, 0.75, 'round'); } } else for (let j = 1; j < veins; j++) { const s = 0.1 + (0.8 * j) / veins; k.line([Q(s, -1), Q(s + 0.03, 1)], t, 0.8, 'round'); } });
+      };
+      const cells = clamp(Math.round((W * kk) / (2.2 * t + 1.6)), 2, 6); wing(0.04 * W, 0.27, 1.03 * W, 0.15, 0.085 * p, 0.075 * p, cells); wing(0.04 * W, 0.34, 1.03 * W, 0.46, 0.075 * p, 0.11 * p, cells);
+      // Reeds leaning out from the foot of it, each long leaf arching over to the frame.
+      [1, -1].forEach((g) => [[0.1, 0.36, 0.7, 0.64], [0.2, 0.52, 0.8, 0.79], [0.3, 0.62, 0.9, 0.92]].forEach(([x0, x1, q1, q2], j) => { if (j && 0.13 * p * kk < 1.9 * t + (j - 1) * t) return; leafOn(k, [P(g * x0 * W, v(1.01)), P(g * (x0 + 0.3 * (x1 - x0)) * W, v((1 + q1) / 2 + 0.01)), P(g * x1 * W, v(q1 + 0.0)), P(g * 0.8 * W, v((q1 + q2) / 2 - 0.045)), P(g * 1.03 * W, v(q2))], Math.max(1.25 * t, 0.085 * W), 1.15 - 0.05 * j); }));
+      sweep(k, P, [[0, v(0.2), fat], [0, v(0.27), 1.25 * fat], [0, v(0.36), 1.15 * fat], [0, v(0.43), 0.72 * fat], [0, v(0.6), 0.62 * fat], [0, v(0.85), 0.6 * fat], [0, v(1.01), 1.1 * t]], 1.45);
+      for (let q = 0.5; q < 0.94; q += (1.5 * fat) / p) k.dot(...P(0, v(q)), 0.42 * fat, 1.75);
+      k.dot(...P(0, v(0.165)), 0.62 * fat, 1.9); [1, -1].forEach((g) => { k.dot(...P(g * 0.52 * fat, v(0.145)), 0.38 * fat, 1.9); sweep(k, (x, y, w) => P(g * x, y, w), [[0.2 * fat, v(0.14), t], [0.12 * W, v(0.07), t], [0.34 * W, v(-0.01), t]], 0.95); });
+      if (i) k.line([P(-W - 0.1, v(0)), P(W + 0.1, v(0))], k.w(1.2), 0.9, 'round');
+    }
+  }
+  // Whiplash line: one stem in waves, a lily bud opening into every hollow.
+  function whip(k, B) {
+    const t = k.w(1), h = B.y1 - B.y0, yc = (B.y0 + B.y1) / 2, n = count(B.ends, 1.15 * h, 2), p = B.ends / n, A = h / 2 - 0.25, stem = []; for (let i = -20; i <= 20 * n + 20; i++) { const a = i / 20; stem.push([a * p, yc + A * Math.cos(PI * a)]); } k.stroke(stem, 1.5 * t, 1.3);
+    for (let i = -1; i <= n + 1; i++) {
+      const g = ((i % 2) + 2) % 2 ? 1 : -1, x = i * p, P = (a, v, w) => [x + a, yc + g * (h / 2 + 0.1 - v), w], big = Math.min(0.62 * h, h - 2.6 * t - 0.95); // v runs from the border into the hollow
+      if (big > 3 * t) { const b = Math.min(0.24 * p, 0.3 * big); petal(k, P, 0, 0, 0, big, b, -b, t, 1.2, 0.55); if (b > 2 * t + 1) k.line([P(0, 0.2 * big), P(0, big)].map((q) => [q[0], q[1]]), t, 0.8, 'round'); k.dot(...P(0, big), 0.85 * t, 1.5); [1, -1].forEach((s) => k.taper(through([P(s * 0.1 * b, 0, 1.1 * t), P(s * (b + 0.1 * p), 0.36 * big, 1.1 * t), P(s * 0.52 * p, h / 2, t)], 10), 0.95, 'round')); } else k.line([P(0, 0), P(0, h)].map((q) => [q[0], q[1]]), t, 0.9, 'round');
+    }
+  }
+  // Peacock feathers side by side: a stud in every eye, the barbs swept up between.
+  function peacock(k, B) {
+    const t = k.w(1), h = B.y1 - B.y0, n = count(B.ends, Math.max(0.82 * h, 4.4 * t + 2.2), 2), p = B.ends / n, r = Math.min(0.32 * p, 0.25 * h, p / 2 - 1.1 * t - 0.5), ey = 0.36 * h;
+    for (let i = -1; i <= n + 1; i++) {
+      const x = i * p, P = (a, v, w) => [x + a, B.y0 + v, w], big = r > 1.5 * t + 0.6;
+      k.line([[x, B.y0 + ey + r], [x, B.y1]], 1.3 * t, 1.1, 'round'); k.line([[x, B.y0], [x, B.y0 + ey - (big ? r : 0)]], t, 0.9, 'round');
+      if (big) { k.line(oval(x, B.y0 + ey, r, 1.12 * r), 1.15 * t, 1.25, 'round'); if (r - 1.3 * t > 1.1) { const q = 0.42 * r; k.dot(x, B.y0 + ey + 0.2 * r, q, 1.7); k.line([[x, B.y0 + ey + 0.2 * r], [x, B.y0 + ey + 1.1 * r]], t, 0.9, 'round'); } else k.line([[x - r, B.y0 + ey], [x + r, B.y0 + ey]], t, 0.8, 'round'); } else k.dot(x, B.y0 + ey, Math.max(1.2 * t, r), 1.6);
+      [1, -1].forEach((s) => { k.taper(through([P(0, 0.97 * h, 1.2 * t), P(s * 0.3 * p, 0.78 * h, 1.15 * t), P(s * 0.5 * p, 0.5 * h, 1.1 * t), P(s * 0.5 * p, -0.1, t)], 10), 1, 'round'); const q = Math.max(0.74 * h, ey + 1.12 * r + 2.3 * t + 1); if (0.22 * p > 1.6 * t + 0.8 && 0.97 * h - q > 2.3 * t + 1) k.taper(through([P(0, q, t), P(s * 0.16 * p, q - 0.06 * h, t), P(s * 0.5 * p, q - 0.15 * h, t)], 8), 0.85, 'round'); });
+    }
+  }
+  // Tall reeds: a stem up the middle with long leaves springing from it to either side.
+  function reeds(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), n = count(H, 2.5 * W), p = H / n; k.line([P(0, -0.1), P(0, H + 0.1)], 1.3 * t, 1.1, 'round');
+    for (let i = 0; i < n; i++) { const v = (q) => (i + q) * p; [1, -1].forEach((g) => { const Q = (x, y, w) => P(g * x, y, w); leafOn(k, [Q(0, v(0.98)), Q(0.36 * W, v(0.76)), Q(0.7 * W, v(0.42)), Q(1.06 * W, v(0.03))], Math.min(1.9 * t, Math.max(1.3 * t, 0.24 * W)), 1.15); if (0.62 * W * kk > 2.6 * t + 1.6) leafOn(k, [Q(0, v(0.6)), Q(0.2 * W, v(0.42)), Q(0.42 * W, v(0.2)), Q(0.62 * W, v(-0.02))], 1.3 * t, 1); }); if (0.3 * W > 1.5 * t) k.dot(...P(0, v(0.98) - 0.4 * t), 1.15 * t, 1.5); }
+  }
+
+  /* ---------- Elven ---------- */
+  // A silver tree: two stems twined into a trunk, long boughs sweeping out to the frame, a star at its head.
+  function tree(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), fat = clamp(0.1 * W, 1.2 * t, 2.4), root = Math.min(0.26 * H, 0.62 * W), head = Math.min(0.3 * H, 0.75 * W), a = Math.max(0.15 * W, (1.5 * fat + 1.1 / kk) / 1.6), m = Math.max(1, Math.round((H - root - head) / Math.max(0.42 * W, 3.4 * a))), p = (H - root - head) / m, stem = [];
+    stem.push([-0.86 * W, H + 0.1, 1.1 * t], [-0.52 * W, H - 0.3 * root, 1.05 * fat], [-0.2 * W, H - 0.72 * root, 1.15 * fat], [0, H - root, 1.15 * fat]);
+    for (let i = 0; i < m; i++) { const s = i % 2 ? -1 : 1, g = 1.1 * fat * (1 - (0.35 * i) / m); stem.push([s * a, H - root - (i + 0.5) * p, g], [0, H - root - (i + 1) * p, 0.96 * g]); }
+    const s = m % 2 ? -1 : 1; stem.push([s * 0.34 * W, 0.62 * head, 1.1 * t], [s * 0.4 * W, 0.34 * head, 1.05 * t], [s * 0.2 * W, 0.1 * head, t], [0, -0.02 * head, t]);
+    k.lace(twice(F, [drawn(through(stem.map(([x, v, w]) => P(x, v, w)), 14), 1.35, 'round')]), F.c, B.ends);
+    [1, -1].forEach((g) => {
+      const Q = (x, v, w) => P(g * x, v, w);
+      for (let i = 0; i <= m; i++) { // a bough from every crossing, forked, with leaves on the fork
+        const v = H - root - i * p, up = Math.min(0.95 * W, i === m ? 0.96 * v : 1e9), D = (a, b, w) => Q(a * W, v - b * up, w), wide = Math.max(1.4 * t, 0.11 * W);
+        sweep(k, D, [[0, 0, 1.1 * fat], [0.14, 0.2, 1.05 * fat], [0.4, 0.42, 1.25 * t], [0.74, 0.62, 1.15 * t], [1.03, 0.9, t]], 1.2); if (0.4 * p * kk < 2.6 * t) continue;
+        sweep(k, D, [[0.36, 0.4, 1.1 * t], [0.6, 0.42, 1.05 * t], [1.03, 0.52, t]], 1.05);
+        const gap = Math.min(p, 0.9 * W); if (0.45 * gap * kk > wide + 1.9) leafOn(k, [D(0.2, 0.27), D(0.42, 0.2), D(0.62, 0.17), D(0.8, 0.22)], wide, 1.15);
+        if (i === m && 0.3 * up * kk > wide + 1.4) leafOn(k, [D(0.44, 0.45), D(0.5, 0.62), D(0.6, 0.76), D(0.66, 0.92)], wide, 1.15);
+      }
+      sweep(k, Q, [[0.36 * W, H - 0.45 * root, 1.1 * t], [0.4 * W, H - 0.2 * root, t], [0.3 * W, H + 0.1, t]], 1); sweep(k, Q, [[0.5 * W, H - 0.32 * root, 1.1 * t], [0.76 * W, H - 0.42 * root, t], [1.03 * W, H - 0.36 * root, t]], 1);
+    });
+const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / kk); k.line([P(0, -0.1), P(0, H - root - m * p)], t, 0.8, 'round'); if (r > 1.6 * t) star(k, c, r); else k.stud(...c, 1.2 * t, 1.6, 4, 0);
+  }
+  // Twining leaves: slender stems that cross and part in long pointed eyes, a leaf hanging in each and one in every corner.
+  function twine(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), n = count(H, 2.3 * W), p = H / n, fat = clamp(0.085 * W, 1.15 * t, 2.2), out = [], inn = [], N = 24 * n, eye = (q) => { const s = Math.sin(PI * q); return Math.sign(s) * Math.pow(Math.abs(s), 1.25); };
+    for (let i = 0; i <= N; i++) { const q = i / 24, v = -0.05 + ((H + 0.1) * i) / N; out.push(P((W - 0.1 * fat) * eye(q), v, fat)); inn.push(P(0.42 * W * eye(q + 0.5), v, t)); }
+    k.lace(twice(F, 0.42 * W * kk > 2.6 * t + 1 ? [drawn(out, 1.35, 'round'), drawn(inn, 1.05, 'round')] : [drawn(out, 1.35, 'round')]), F.c, B.ends);
+    for (let i = 0; i < n; i++) { const v = (q) => (i + q) * p, wide = Math.max(1.5 * t, 0.12 * W); [1, -1].forEach((g) => { const Q = (x, y, w) => P(g * x, y, w);
+      // Leaves in the corners from where the stems cross, and long ones inside, from the inner stem out to the great one.
+      const ex = (q) => (W - 0.1 * fat) * eye(q), ix = (q) => Math.abs(0.42 * W * eye(q + 0.5));
+      [1, -1].forEach((s) => { const y = (q) => v(s > 0 ? q : 1 - q); leafOn(k, [Q(ex(0.09), y(0.09)), Q(0.5 * W, y(0.055)), Q(0.8 * W, y(0.085)), Q(1.04 * W, y(0.18))], Math.max(1.3 * t, 0.11 * W), 1.15);
+        if (0.36 * W * kk > 3 * t + 1) leafOn(k, [Q(ix(0.27), y(0.27)), Q(0.42 * W, y(0.285)), Q(0.68 * W, y(0.35)), Q(ex(0.46) - 0.2 * fat, y(0.46))], Math.max(1.3 * t, 0.11 * W), 1.1); }); });
+      const w1 = Math.max(1.3 * t, 0.12 * W); [1, -1].forEach((s) => { const y = (q) => P(0, v(s > 0 ? q : 1 - q)); if (0.2 * W * kk > w1 / 2 + t + 0.9) leafOn(k, [y(0.4), y(0.3), y(0.2), y(0.1)], w1, 1.15); k.line([y(0.5), y(-0.005)], t, 0.8, 'round'); });
+      const r = Math.min(0.17 * W, 0.09 * p); if (r > 1.6 * t) star(k, P(0, v(0.5)), r); else k.stud(...P(0, v(0.5)), 1.2 * t, 1.8, 4, 0); if (i) k.stud(...P(0, v(0)), 1.3 * fat, 1.8, 4, 0); }
+  }
+  // The same in a tall narrow panel: two stems, a leaf in every eye.
+  function willow(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), n = count(H, 2.9 * W), p = H / n, l = []; for (let i = 0; i <= 20 * n; i++) { const q = i / 20, s = Math.sin(PI * q); l.push(P((W - 0.3 * t) * Math.sign(s) * Math.pow(Math.abs(s), 1.1), -0.05 + ((H + 0.1) * i) / (20 * n), 1.2 * t)); } k.lace(twice(F, [drawn(l, 1.2, 'round')]), F.c);
+    const wide = Math.min(0.62 * W, 2 * (W - 1.3 * t - 0.95 / kk)); for (let i = 0; i < n; i++) { if (wide > 1.35 * t) leafOn(k, [0.98, 0.74, 0.5, 0.27].map((q) => P(0, (i + q) * p)), wide, 1.15, 0.2); else k.line([P(0, i * p), P(0, (i + 1) * p)], t, 0.8, 'round'); }
+  }
+  // Running leaves: S-shaped stems leaning away from the front centre, a long leaf on each.
+  function running(k, B) {
+    const t = k.w(1), h = B.y1 - B.y0, n = count(B.ends, Math.max(h < 10 ? 1.05 * h : 0.62 * h, 3.2 * t + 2.2), 2), p = B.ends / n;
+    for (let i = 0; i <= n; i++) [1, -1].forEach((g) => { if (i === n) return; const x0 = i * p, P = (a, v, w) => [g * (x0 + a * p), B.y1 - v * h, w]; // the last one runs up to the edge and meets the one from the back
+      k.taper(through([P(0, -0.02, 1.15 * t), P(0.07, 0.2, 1.15 * t), P(0.34, 0.44, 1.1 * t), P(0.72, 0.62, 1.05 * t), P(0.94, 0.82, t), P(1, 1.02, t)], 10), 1.1, 'round'); const wide = Math.min(0.26 * p, (h < 10 ? 0.2 : 0.17) * h); if (wide > 1.1 * t) { leafOn(k, [P(0.16, 0.32), P(0.2, 0.52), P(0.3, 0.72), P(0.46, 0.9)], wide, 1.25); leafOn(k, [P(0.86, 0.72), P(0.83, 0.5), P(0.73, 0.3), P(0.56, 0.12)], wide, 1.25); } });
+    [0, B.ends].forEach((x) => [1, -1].forEach((s) => { if (s < 0 && !x) return; k.line([[x, B.y0], [x, B.y1]], t, 0.8, 'round'); star(k, [x, (B.y0 + B.y1) / 2], Math.min(0.24 * h, 0.4 * p)); }));
+  }
+
+  /* ---------- Arts and Crafts ---------- */
+  // A dog rose seen from the front: five petals round a boss. c its middle, R its size, up which way its top petal points.
+  function briar(k, c, R, up, kk) {
+    const t = k.w(1), m = 0.58, q = 0.42, a5 = PI / 5, cut = m * Math.cos(a5) + Math.sqrt(q * q - (m * Math.sin(a5)) ** 2), hub = Math.max(0.24 * R, 1.3 * t), top = -up * (PI / 2), at = (r, a) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+    if ((R - 0.8 * t - hub) * kk < 1.3) { for (let j = 0; j < 5; j++) k.dot(...at(m * R, top + j * 2 * a5), q * R, 1.25); k.dot(...c, 0.36 * R, 1.7); return; } // too small to pierce: the same rose, solid
+    for (let j = 0; j < 5; j++) { const a = top + j * 2 * a5, o = at(m * R, a), e = at(cut * R, a - a5), a0 = Math.atan2(e[1] - o[1], e[0] - o[0]); let sw = 2 * (a - a0); sw = ((sw % (2 * PI)) + 2 * PI) % (2 * PI); k.line(Array.from({ length: 25 }, (_, i) => [o[0] + q * R * Math.cos(a0 + (sw * i) / 24), o[1] + q * R * Math.sin(a0 + (sw * i) / 24)]), 1.2 * t, 1.25, 'round'); k.line([at(hub, a - a5), at(cut * R, a - a5)], t, 0.95, 'round'); if (0.4 * R * kk > 3.2 * t) k.line([at(hub, a), at(0.62 * R, a)], t, 0.7, 'round'); }
+    k.dot(...c, hub, 1.8);
+  }
+  // Briar rose: a rose in a ring of stem that threads through a square trellis, leaves in the corners.
+  function rose(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1), n = count(H, 2 * W), p = H / n, list = [], R = Math.min(W, p / 2), ring = 0.82 * R, g1 = 0.56, Z = W + 0.15;
+    const M = (a, b) => [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], fat = clamp(0.1 * R, 1.2 * t, 2.2);
+    [-1, 1].forEach((g) => list.push({ pts: Array.from({ length: 8 * n + 1 }, (_, i) => P(g * g1 * R, -0.1 + ((H + 0.2) * i) / (8 * n))), wide: 1.15 * t, h: 1.05, skin: 'flat' }));
+    for (let i = 0; i < n; i++) { const c = P(0, (i + 0.5) * p); list.push(loop(oval(c[0], c[1], ring, ring, 72), fat, 1.3, 'round')); [-1, 1].forEach((s) => list.push({ pts: Array.from({ length: 9 }, (_, j) => [F.c - Z + (2 * Z * j) / 8, c[1] + s * g1 * R]), wide: 1.15 * t, h: 1.05, skin: 'flat' })); }
+    k.lace(list, F.c, B.ends);
+    for (let i = 0; i < n; i++) {
+      const v0 = (i + 0.5) * p, c = P(0, v0), r = Math.min(0.5 * R, 0.56 * R - 0.2 * t); briar(k, c, r, B.up || 1, kk);
+      [-1, 1].forEach((g) => [-1, 1].forEach((s) => { const d = Math.SQRT1_2, off = Math.min(...[0, 1, 2, 3, 4].map((j) => { const e = Math.abs(Math.atan2(s * (B.up || 1), g) - (-(B.up || 1) * PI / 2 + (j * 2 * PI) / 5)) % (2 * PI); return Math.min(e, 2 * PI - e); })), out = r * (0.58 * Math.cos(off) + Math.sqrt(0.42 * 0.42 - (0.58 * Math.sin(off)) ** 2)), Q = (x, v, w) => P(g * x, v0 + s * v, w), l = (g1 * Math.SQRT2 - 0.02) * R - r; // from the rose to where the trellis crosses, and a leaf outside
+        k.line([Q(out * d, out * d), Q((r + l) * d, (r + l) * d)].map((z) => [z[0], z[1]]), t, 0.85, 'round');
+        const wide = Math.min(0.2 * R, 2.6 * (0.44 * R - 1.2 * t) * 0.4); if (wide > 1.35 * t && W - g1 * R > 2.6 * t) leafOn(k, [g1 * R, 0.72 * R, 0.86 * R].map((q) => Q(q, q)).concat([Q(Math.min(Z, 1.03 * R), Math.min(p / 2, 1.03 * R))]), wide, 1.2); }));
+      if (i) k.line([P(-Z, i * p), P(Z, i * p)], k.w(1.3), 1, 'flat');
+    }
+  }
+  // Hearts on tall stems between uprights, a pair of leaves on each stem. ends: runs right round.
+  const heartAt = (k, P, x, v, s, wide, h) => [1, -1].forEach((g) => k.taper(through([[0, 0.92], [0.5, 0.42], [0.92, -0.12], [0.84, -0.62], [0.46, -0.82], [0.12, -0.62], [0, -0.3]].map(([a, b]) => P(x + g * a * s, v + b * s, wide)), 8), h, 'round'));
+  function hearts(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1.05), ring = B.ends || 0, want = Math.max(k.U(ring ? 10 : 11.5), 7.3 * t + 2.2 / kk), cols = ring ? Math.max(2, Math.floor(ring / want + 0.05)) : 2 * Math.max(0, Math.floor(((2 * W) / want + 0.05 - 1) / 2)) + 1, a = ring ? ring / cols : (2 * W) / cols, n = ring ? 1 : count(H, 2.5 * a), p = H / n, at = ring ? (x, v, w) => [x, P(0, v)[1], w] : P;
+    const X = ring ? Array.from({ length: cols + 3 }, (_, i) => (i - 1) * a) : Array.from({ length: cols }, (_, i) => -W + (i + 0.5) * a);
+    X.forEach((x, c) => {
+      if (c || ring) k.line([at(x - a / 2, -0.1), at(x - a / 2, H + 0.1)].map((q) => [q[0], q[1]]), k.w(1.15), 1, 'flat');
+      for (let i = 0; i < n; i++) {
+        const v = (q) => (i + q) * p, s = Math.min((0.5 * a - 1.2 * t - 0.95 / kk) / 0.92, 0.3 * p), hv = v(0) + Math.max(0.36 * p, s + 1.2 * t); if (s < 1.3 * t) { k.line([at(x, v(0)), at(x, v(1))].map((q) => [q[0], q[1]]), t, 0.9, 'round'); k.dot(...at(x, v(0.4)).slice(0, 2), 1.3 * t, 1.4); continue; }
+        heartAt(k, at, x, hv, s, 1.15 * t, 1.25); if (s < 2.4 * t) k.plate(k.any([[0, 0.1, 0.5], [0.42, -0.35, 0.45], [-0.42, -0.35, 0.45]].map(([b, y, r]) => k.circ(...at(x + b * s, hv + y * s).slice(0, 2), r * s))), [], 0.85); // too small to pierce: a solid heart
+        k.line([at(x, v(0)), at(x, hv - 0.3 * s)].map((q) => [q[0], q[1]]), t, 0.9, 'round'); k.line([at(x, hv + 0.85 * s), at(x, v(1))].map((q) => [q[0], q[1]]), 1.2 * t, 1.05, 'round');
+        if ((s - 1.2 * t) * kk > 1.9) { const q = Math.min(0.24 * s, 1.6 * t); k.stud(...at(x, hv - 0.05 * s).slice(0, 2), Math.max(t, q), 1.6, 4, PI / 4); k.line([at(x, hv - 0.4 * s), at(x, hv)].map((z) => [z[0], z[1]]), t, 0.85, 'round'); }
+        const low = v(1) - hv - 0.92 * s; if (low > 3.2 * t + 1.2 && a * kk > 5.4 * t + 2) [1, -1].forEach((g) => { const Q = (b, y, w) => at(x + g * b, y, w), r = Math.min(low, 1.15 * a); leafOn(k, [Q(0, v(1) - 0.06 * r), Q(0.16 * a, v(1) - 0.3 * r), Q(0.32 * a, v(1) - 0.6 * r), Q(0.5 * a, v(1) - 0.94 * r)], Math.max(1.25 * t, 0.13 * a), 1.15); });
+        else [1, -1].forEach((g) => k.line([at(x + g * 0.9 * s, hv - 0.25 * s), at(x + g * a * 0.5, hv - 0.25 * s)].map((q) => [q[0], q[1]]), t, 0.8, 'round'));
+        if (i) k.line([at(-W - 0.1, v(0)), at(W + 0.1, v(0))].map((q) => [q[0], q[1]]), k.w(1.2), 1, 'flat');
+      }
+    });
+  }
+  // Roses in a row, each held by a pair of leaves.
+  function roses(k, B) {
+    const t = k.w(1), h = B.y1 - B.y0, yc = (B.y0 + B.y1) / 2, R = Math.min(0.47 * h, h / 2 - 0.1), n = count(B.ends, Math.max(1.75 * h, 7 * t + 3), 1), p = B.ends / n;
+    for (let i = -1; i <= n + 1; i++) { const x = i * p; briar(k, [x, yc], R, 1, 1); k.line([[x, B.y0], [x, yc - R]], 1.1 * t, 0.9, 'round'); [1, -1].forEach((g) => { const a = p / 2 - R, P = (b, v, w) => [x + g * (R + b * a), yc + v * h, w]; if (a < 1.4 * t + 0.8) { k.line([[x + g * 0.9 * R, yc], [x + g * p / 2, yc]], t, 0.9, 'round'); return; }
+      [1, -1].forEach((s) => leafOn(k, [P(-0.12, 0.03 * s), P(0.3, 0.16 * s), P(0.66, 0.32 * s), P(1, 0.54 * s)], Math.max(1.2 * t, 0.15 * h), 1.15)); }); k.line([[x + p / 2, B.y0], [x + p / 2, B.y1]], t, 0.9, 'flat'); k.stud(x + p / 2, yc, Math.min(0.14 * h, 0.2 * (p - 2 * R) + 0.5 * t), 1.6, 4, PI / 4); }
+  }
+  // A trellis for a tall narrow panel: two uprights and their rails, a square plate with a cut stud set between them.
+  function trellis(k, B) {
+    const F = frame(B), { W, H, P, kk } = F, t = k.w(1.05), x = 0.36 * W, one = (2 * x - t) * kk < 2.6 * t, n = count(H, 2.6 * W), p = H / n, L = (a, b, w = t, h = 1.1) => k.line([a, b], w, h, 'flat');
+    (one ? [0] : [-x, x]).forEach((q) => L(P(q, -0.1), P(q, H + 0.1)));
+    for (let i = 0; i < n; i++) { const c = P(0, (i + 0.5) * p), g = Math.min(x, 0.3 * p); if (i) L(P(-W - 0.1, i * p), P(W + 0.1, i * p), 1.1 * t, 1.15); if (one) { k.stud(...c, Math.max(0.75 * t, Math.min(1.3 * t, (W - 0.6 * t - 1 / kk) / Math.SQRT2)), 1.6, 4, PI / 4); continue; } k.plate(k.box(c[0] - x, c[1] - g, c[0] + x, c[1] + g), [], 0.45); [-g, g].forEach((q) => L(P(-x, (i + 0.5) * p + q), P(x, (i + 0.5) * p + q))); k.stud(...c, 0.8 * Math.min(x, g), 1.7, 4, PI / 4); if ((W - x - 1.1 * t) * kk > 1) L(P(-W - 0.1, (i + 0.5) * p), P(W + 0.1, (i + 0.5) * p)); }
+  }
+  // Two stems twining along a band, a leaf in every eye leaning away from the front centre.
+  function twining(k, B) {
+    const t = k.w(1), h = B.y1 - B.y0, yc = (B.y0 + B.y1) / 2, n = count(B.ends, 1.7 * h, 2), p = B.ends / n, A = h / 2 - 0.3, l = (g) => { const o = []; for (let i = -20; i <= 20 * n + 20; i++) { const q = i / 20, s = Math.sin(PI * q); o.push([q * p, yc + g * A * Math.sign(s) * Math.pow(Math.abs(s), 1.1)]); } return o; };
+    k.lace([1, -1].map((g) => ({ pts: l(g), wide: 1.25 * t, h: 1.2, skin: 'round' })), 0, B.ends); const wide = Math.min(0.34 * h, 2 * (A - 1.3 * t - 0.95));
+    for (let i = -1; i <= n; i++) { const g = i < 0 ? -1 : 1, x0 = (i < 0 ? i + 1 : i) * p, P = (q, w) => [g * (x0 + q * p), yc, w]; if (wide > 1.35 * t) leafOn(k, [0.02, 0.3, 0.6, 0.86].map((q) => P(q)), wide, 1.2, 0.18); else k.line([P(0, 0), P(1, 0)].map((q) => [q[0], q[1]]), t, 0.8, 'round'); }
+    // Little leaves in the hollows, above and below each crossing.
+    for (let i = 0; i <= n; i++) [1, -1].forEach((s) => { const d = Math.min(0.42 * h, h / 2 - 0.4), y = yc + s * (h / 2 + 0.1); if (0.3 * p > 2.2 * t && d > 2.5 * t) k.taper(through([[i * p, y, 1.1 * t], [i * p, y - s * 0.4 * d, 1.9 * t], [i * p, yc, t]], 8), 1.05, 'leaf'); });
+  }
+
+  const FILL = { beast, tendril, brooch, jaws, gate, hexes, keys, lily, dragonfly, tree, twine, rose, hearts };
   // What runs round a band, or a throat's collar: `row` is about how tall one row of it is.
   const ROW = {
     chain: { row: 14, draw: (k, B) => chainH(k, B) }, vine: { row: 14, draw: vine },
     brooch: { row: 17, draw: (k, B) => { const h = B.y1 - B.y0, n = count(B.ends, Math.max(1.04 * h, 6 * k.w(1)), 1), p = B.ends / n, R = Math.min(h, p) / 2, y = (B.y0 + B.y1) / 2, t = k.w(1); for (let i = 0; i <= n; i++) { disc(k, [i * p, y], R - (R > 9 ? 0 : 0.1), 1); if (i < n) { const x = (i + 0.5) * p; k.line([[i * p + R, y], [(i + 1) * p - R, y]], t, 0.8, 'flat'); [-1, 1].forEach((s) => { k.line([[x, y], [x, y + s * (h / 2 + 0.1)]], t, 0.8, 'flat'); }); } } } },
     ribbons: { row: 15, draw: (k, B) => chain(k, (a, c) => [a, (B.y0 + B.y1) / 2 + c], B.ends, (B.y1 - B.y0) / 2 + 0.2, 0, B.ends, 'ribbon', 0.72) },
     cells: { row: 0, draw: (k, B) => cells(k, B) }, chevrons: { row: 14, draw: chevrons }, hexes: { row: 0, draw: hexes }, keys: { row: 0, draw: keys },
+    whip: { row: 14, draw: whip }, peacock: { row: 17, draw: peacock }, running: { row: 15, draw: running }, twine: { row: 14, draw: twining }, roses: { row: 16, draw: roses }, hearts: { row: 20, draw: hearts },
   };
   // What fills the tall narrow panels at the sides of a throat.
-  const SIDE = { chain: chainV, cells, keys };
+  const SIDE = { chain: chainV, cells, keys, reeds, willow, hearts, trellis };
   const API = { through, curl, clip, weave, FILL, ROW, SIDE, EDGE, RIM, FOOT };
   if (node) module.exports = API; else root.SWP = API;
 })(typeof self !== 'undefined' ? self : this);
@@ -14030,10 +14269,10 @@ ${groups}
 
   const DEF = { on: true, collar: 'trefoils', centre: 'wheel', sides: 'lancets', edge: 'ogee', n: 12, bar: 1, rise: 1.2, drop: 0.33 };
   const PARTS = {
-    collar: { trefoils: { label: 'Zigzag and trefoils' }, roundels: { label: 'Row of quatrefoils' }, arcade: { label: 'Small arches' }, pellets: { label: 'Beads, not pierced' }, plait: { label: 'Woven plait' }, spirals: { label: 'Linked spirals, not pierced' }, chain: { label: 'Ring chain' }, vine: { label: 'Vine with berries' }, cells: { label: 'Stepped cells' }, chevrons: { label: 'Crossed chevrons' } },
-    centre: { wheel: { label: 'Wheel window' }, window: { label: 'Tall window' }, star: { label: 'Barbed quatrefoil' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed cross, woven' }, knot: { label: 'Knotwork panel' }, beast: { label: 'Urnes beasts' }, tendril: { label: 'Ringerike tendrils' }, brooch: { label: 'Disc brooch' }, jaws: { label: 'Ribbon beasts' }, gate: { label: 'Great gate' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' } },
-    sides: { lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, plain: { label: 'Stippled, with studs' }, braid: { label: 'Woven braids' }, chain: { label: 'Ring chains' }, cells: { label: 'Stepped cells' }, keys: { label: 'Square links' } },
-    edge: { ogee: { label: 'Deep point with leaves' }, fringe: { label: 'Row of pendants' }, crest: { label: 'Leaf cresting' }, straight: { label: 'Straight' }, trinity: { label: 'Deep point with a trinity knot' }, curls: { label: 'Deep point with curls' }, steps: { label: 'Stepped point' }, peaks: { label: 'Chevrons' } },
+    collar: { trefoils: { label: 'Zigzag and trefoils' }, roundels: { label: 'Row of quatrefoils' }, arcade: { label: 'Small arches' }, pellets: { label: 'Beads, not pierced' }, plait: { label: 'Woven plait' }, spirals: { label: 'Linked spirals, not pierced' }, chain: { label: 'Ring chain' }, vine: { label: 'Vine with berries' }, cells: { label: 'Stepped cells' }, chevrons: { label: 'Crossed chevrons' }, whip: { label: 'Lily buds on a wave' }, peacock: { label: 'Peacock feathers' }, running: { label: 'Running leaves' }, twine: { label: 'Twining leaves' }, roses: { label: 'Row of roses' }, hearts: { label: 'Hearts' } },
+    centre: { wheel: { label: 'Wheel window' }, window: { label: 'Tall window' }, star: { label: 'Barbed quatrefoil' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed cross, woven' }, knot: { label: 'Knotwork panel' }, beast: { label: 'Urnes beasts' }, tendril: { label: 'Ringerike tendrils' }, brooch: { label: 'Disc brooch' }, jaws: { label: 'Ribbon beasts' }, gate: { label: 'Great gate' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' }, lily: { label: 'Water lily' }, dragonfly: { label: 'Dragonfly' }, tree: { label: 'Silver tree' }, twine: { label: 'Twining leaves' }, rose: { label: 'Briar rose' }, hearts: { label: 'Hearts on stems' } },
+    sides: { lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, plain: { label: 'Stippled, with studs' }, braid: { label: 'Woven braids' }, chain: { label: 'Ring chains' }, cells: { label: 'Stepped cells' }, keys: { label: 'Square links' }, reeds: { label: 'Tall reeds' }, willow: { label: 'Twining leaves' }, hearts: { label: 'Hearts on stems' }, trellis: { label: 'Trellis with studs' } },
+    edge: { ogee: { label: 'Deep point with leaves' }, fringe: { label: 'Row of pendants' }, crest: { label: 'Leaf cresting' }, straight: { label: 'Straight' }, trinity: { label: 'Deep point with a trinity knot' }, curls: { label: 'Deep point with curls' }, steps: { label: 'Stepped point' }, peaks: { label: 'Chevrons' }, whip: { label: 'Deep point, whiplash stems' }, slender: { label: 'Slender point with leaves' }, heart: { label: 'Gentle arch with a heart' } },
   };
   const BAR = { on: true, bar: 1, rise: 1.2 };
   // shape: what the pictures are drawn on. least: too short below this, mm; good: every part has room; start: set when it is first ticked.
@@ -14041,16 +14280,16 @@ ${groups}
     throat: { parts: PARTS, def: DEF, names: { collar: 'Collar', centre: 'Centre', sides: 'Sides', edge: 'Lower edge' }, spokes: [6, 20], wheel: ['centre', 'wheel'], on: 'an 80 mm throat', least: 30, ask: 40, good: 70, full: 80, start: 80 },
     band: {
       parts: {
-        frieze: { wheels: { label: 'Row of wheels' }, roundels: { label: 'Quatrefoils in rings' }, trefoils: { label: 'Zigzag and trefoils' }, arcade: { label: 'Row of windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, plait: { label: 'Knotwork' }, trinity: { label: 'Trinity knots in rings' }, chain: { label: 'Ring chain' }, vine: { label: 'Vine with berries' }, brooch: { label: 'Disc brooches' }, ribbons: { label: 'Ribbon chain' }, cells: { label: 'Stepped cells' }, chevrons: { label: 'Crossed chevrons' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' } },
-        rims: { rope: { label: 'Rope' }, beads: { label: 'Beads' }, crest: { label: 'Leaf cresting' }, roll: { label: 'Plain roll' }, twist: { label: 'Two-strand twist' }, waves: { label: 'Curling waves' }, billets: { label: 'Bars and beads' }, facets: { label: 'Cut studs' } },
+        frieze: { wheels: { label: 'Row of wheels' }, roundels: { label: 'Quatrefoils in rings' }, trefoils: { label: 'Zigzag and trefoils' }, arcade: { label: 'Row of windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, plait: { label: 'Knotwork' }, trinity: { label: 'Trinity knots in rings' }, chain: { label: 'Ring chain' }, vine: { label: 'Vine with berries' }, brooch: { label: 'Disc brooches' }, ribbons: { label: 'Ribbon chain' }, cells: { label: 'Stepped cells' }, chevrons: { label: 'Crossed chevrons' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' }, whip: { label: 'Lily buds on a wave' }, peacock: { label: 'Peacock feathers' }, running: { label: 'Running leaves' }, twine: { label: 'Twining leaves' }, roses: { label: 'Row of roses' }, hearts: { label: 'Hearts' } },
+        rims: { rope: { label: 'Rope' }, beads: { label: 'Beads' }, crest: { label: 'Leaf cresting' }, roll: { label: 'Plain roll' }, twist: { label: 'Two-strand twist' }, waves: { label: 'Curling waves' }, billets: { label: 'Bars and beads' }, facets: { label: 'Cut studs' }, ripple: { label: 'Flowing lines' }, leaves: { label: 'Slender leaves' }, hammered: { label: 'Hammered, with rivets' } },
       },
       def: Object.assign({ frieze: 'wheels', rims: 'rope', n: 8 }, BAR), names: { frieze: 'Pattern', rims: 'Both edges' }, spokes: [5, 12], wheel: ['frieze', 'wheels'], on: 'a 20 mm band', least: 11, ask: 14, good: 16, full: 18, start: 18,
     },
     chape: {
       parts: {
         edge: PARTS.edge,
-        body: { wheels: { label: 'Stacked wheels' }, lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed crosses, woven' }, knot: { label: 'Knotwork panels' }, beast: { label: 'Urnes beasts' }, tendril: { label: 'Ringerike tendrils' }, brooch: { label: 'Disc brooches' }, jaws: { label: 'Ribbon beasts' }, gate: { label: 'Great gates' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' } },
-        foot: { leaves: { label: 'Overlapping leaves' }, ribs: { label: 'Fluted' }, plain: { label: 'Smooth' }, woven: { label: 'Woven, in relief' }, scales: { label: 'Scales' }, stepped: { label: 'Stepped cells, in relief' }, cut: { label: 'Cut diamonds' } },
+        body: { wheels: { label: 'Stacked wheels' }, lancets: { label: 'Two rows of windows' }, tall: { label: 'Tall windows' }, diamonds: { label: 'Diamonds' }, net: { label: 'Flowing net' }, cross: { label: 'Ringed crosses, woven' }, knot: { label: 'Knotwork panels' }, beast: { label: 'Urnes beasts' }, tendril: { label: 'Ringerike tendrils' }, brooch: { label: 'Disc brooches' }, jaws: { label: 'Ribbon beasts' }, gate: { label: 'Great gates' }, hexes: { label: 'Six-sided cells' }, keys: { label: 'Square links' }, lily: { label: 'Water lilies' }, dragonfly: { label: 'Dragonflies' }, tree: { label: 'Silver tree' }, twine: { label: 'Twining leaves' }, rose: { label: 'Briar roses' }, hearts: { label: 'Hearts on stems' } },
+        foot: { leaves: { label: 'Overlapping leaves' }, ribs: { label: 'Fluted' }, plain: { label: 'Smooth' }, woven: { label: 'Woven, in relief' }, scales: { label: 'Scales' }, stepped: { label: 'Stepped cells, in relief' }, cut: { label: 'Cut diamonds' }, feathers: { label: 'Peacock feathers, in relief' }, long: { label: 'Long leaves' }, hammered: { label: 'Hammered' } },
       },
       def: Object.assign({ edge: 'ogee', body: 'wheels', foot: 'leaves', n: 12, drop: 0.25 }, BAR), names: { edge: 'Upper edge', body: 'Body', foot: 'Solid tip' }, spokes: [6, 20], wheel: ['body', 'wheels'], on: 'a 110 mm chape', least: 40, ask: 60, good: 80, full: 100, start: 110,
     },
@@ -14084,6 +14323,7 @@ ${groups}
   // Across a bar, from its middle (v = 0) to its side (1), r half its width, run how far along it: round like a body; a ribbon with raised sides, beaded where there is room; flat with cut corners.
   const skinned = (skin, v, r, run) => {
     if (skin === 'ribbon') { const side = v < 0.8 ? 1 : 1 - 0.8 * ((v - 0.8) / 0.2) ** 2; if (r < 0.7) return side; const dip = v < 0.5 ? 0.34 * (1 - (v / 0.5) ** 6) : 0; if (r < 1.05) return side - dip; const step = 1.15 * r, g = run / step - Math.round(run / step), b = Math.hypot(g * step, v * r) / (0.42 * r); return side - dip + (b < 1 ? 0.4 * Math.sqrt(1 - b * b) : 0); }
+    if (skin === 'leaf') { const q = clamp((r - 0.5) / 0.6, 0, 1), side = Math.sqrt(Math.max(0, 1 - 0.9 * v * v)); return side + (1 - 0.62 * v - side) * q; } // a ridge down the middle
     if (skin === 'flat') { const side = v < 0.62 ? 1 : 1 - 0.8 * ((v - 0.62) / 0.38); return r > 0.85 ? side - 0.3 * Math.max(0, 1 - (v * r) / 0.24) : side; }
     return Math.sqrt(Math.max(0, 1 - 0.9 * v * v));
   };
@@ -14795,17 +15035,23 @@ ${groups}
     gate: { style: 'dwarven', label: 'Great gate', open: { collar: 'chevrons', centre: 'gate', sides: 'keys', edge: 'peaks' } },
     hall: { style: 'dwarven', label: 'Hall of columns', open: { collar: 'chevrons', centre: 'hexes', sides: 'keys', edge: 'peaks' } },
     links: { style: 'dwarven', label: 'Square links', open: { collar: 'chevrons', centre: 'keys', sides: 'cells', edge: 'peaks' } },
+    lily: { style: 'nouveau', label: 'Water lily', open: { collar: 'whip', centre: 'lily', sides: 'reeds', edge: 'whip' } },
+    dragonfly: { style: 'nouveau', label: 'Dragonfly', open: { collar: 'peacock', centre: 'dragonfly', sides: 'reeds', edge: 'whip' } },
+    tree: { style: 'elven', label: 'Silver tree', open: { collar: 'running', centre: 'tree', sides: 'willow', edge: 'slender' } },
+    twine: { style: 'elven', label: 'Twining leaves', open: { collar: 'twine', centre: 'twine', sides: 'willow', edge: 'slender' } },
+    rose: { style: 'crafts', label: 'Briar rose', open: { collar: 'roses', centre: 'rose', sides: 'hearts', edge: 'heart' } },
+    hearts: { style: 'crafts', label: 'Hearts and stems', open: { collar: 'hearts', centre: 'hearts', sides: 'trellis', edge: 'heart' } },
   };
   // What the ready-made designs are sorted under; one without a style is gothic.
-  const STYLES = { gothic: 'Gothic', celtic: 'Celtic', viking: 'Viking', saxon: 'Anglo-Saxon', dwarven: 'Dwarven' };
+  const STYLES = { gothic: 'Gothic', celtic: 'Celtic', viking: 'Viking', saxon: 'Anglo-Saxon', dwarven: 'Dwarven', nouveau: 'Art Nouveau', elven: 'Elven', crafts: 'Arts and Crafts' };
 
   /* The same design on another kind of fitting, so a throat, a band and a chape make a set. Every part has its partner; a drawing of
    * your own stays where it is, as it was drawn for one place. */
   const PAIR = {
-    band: { centre: { frieze: { wheel: 'wheels', window: 'arcade', star: 'diamonds', net: 'net', cross: 'trinity', knot: 'plait', beast: 'chain', tendril: 'vine', brooch: 'brooch', jaws: 'ribbons', gate: 'chevrons', hexes: 'hexes', keys: 'keys' } }, edge: { rims: { ogee: 'rope', fringe: 'beads', crest: 'crest', straight: 'roll', trinity: 'twist', curls: 'waves', steps: 'billets', peaks: 'facets' } } },
-    chape: { centre: { body: { wheel: 'wheels', window: 'lancets', star: 'diamonds', net: 'net', cross: 'cross', knot: 'knot', beast: 'beast', tendril: 'tendril', brooch: 'brooch', jaws: 'jaws', gate: 'gate', hexes: 'hexes', keys: 'keys' } }, edge: { edge: { ogee: 'ogee', fringe: 'fringe', crest: 'crest', straight: 'straight', trinity: 'trinity', curls: 'curls', steps: 'steps', peaks: 'peaks' }, foot: { ogee: 'leaves', fringe: 'ribs', crest: 'leaves', straight: 'plain', trinity: 'woven', curls: 'scales', steps: 'stepped', peaks: 'cut' } } },
+    band: { centre: { frieze: { wheel: 'wheels', window: 'arcade', star: 'diamonds', net: 'net', cross: 'trinity', knot: 'plait', beast: 'chain', tendril: 'vine', brooch: 'brooch', jaws: 'ribbons', gate: 'chevrons', hexes: 'hexes', keys: 'keys', lily: 'whip', dragonfly: 'peacock', tree: 'running', twine: 'twine', rose: 'roses', hearts: 'hearts' } }, edge: { rims: { ogee: 'rope', fringe: 'beads', crest: 'crest', straight: 'roll', trinity: 'twist', curls: 'waves', steps: 'billets', peaks: 'facets', whip: 'ripple', slender: 'leaves', heart: 'hammered' } } },
+    chape: { centre: { body: { wheel: 'wheels', window: 'lancets', star: 'diamonds', net: 'net', cross: 'cross', knot: 'knot', beast: 'beast', tendril: 'tendril', brooch: 'brooch', jaws: 'jaws', gate: 'gate', hexes: 'hexes', keys: 'keys', lily: 'lily', dragonfly: 'dragonfly', tree: 'tree', twine: 'twine', rose: 'rose', hearts: 'hearts' } }, edge: { edge: { ogee: 'ogee', fringe: 'fringe', crest: 'crest', straight: 'straight', trinity: 'trinity', curls: 'curls', steps: 'steps', peaks: 'peaks', whip: 'whip', slender: 'slender', heart: 'heart' }, foot: { ogee: 'leaves', fringe: 'ribs', crest: 'leaves', straight: 'plain', trinity: 'woven', curls: 'scales', steps: 'stepped', peaks: 'cut', whip: 'feathers', slender: 'long', heart: 'hammered' } } },
   };
-  const BACK = { frieze: { wheels: 'wheel', roundels: 'wheel', trefoils: 'window', arcade: 'window', diamonds: 'star', net: 'net', trinity: 'cross', plait: 'knot', chain: 'beast', vine: 'tendril', brooch: 'brooch', ribbons: 'jaws', cells: 'brooch', chevrons: 'gate', hexes: 'hexes', keys: 'keys' }, rims: { rope: 'ogee', beads: 'fringe', crest: 'crest', roll: 'straight', twist: 'trinity', waves: 'curls', billets: 'steps', facets: 'peaks' }, body: { wheels: 'wheel', lancets: 'window', tall: 'window', diamonds: 'star', net: 'net', cross: 'cross', knot: 'knot', beast: 'beast', tendril: 'tendril', brooch: 'brooch', jaws: 'jaws', gate: 'gate', hexes: 'hexes', keys: 'keys' } };
+  const BACK = { frieze: { wheels: 'wheel', roundels: 'wheel', trefoils: 'window', arcade: 'window', diamonds: 'star', net: 'net', trinity: 'cross', plait: 'knot', chain: 'beast', vine: 'tendril', brooch: 'brooch', ribbons: 'jaws', cells: 'brooch', chevrons: 'gate', hexes: 'hexes', keys: 'keys', whip: 'lily', peacock: 'dragonfly', running: 'tree', twine: 'twine', roses: 'rose', hearts: 'hearts' }, rims: { rope: 'ogee', beads: 'fringe', crest: 'crest', roll: 'straight', twist: 'trinity', waves: 'curls', billets: 'steps', facets: 'peaks', ripple: 'whip', leaves: 'slender', hammered: 'heart' }, body: { wheels: 'wheel', lancets: 'window', tall: 'window', diamonds: 'star', net: 'net', cross: 'cross', knot: 'knot', beast: 'beast', tendril: 'tendril', brooch: 'brooch', jaws: 'jaws', gate: 'gate', hexes: 'hexes', keys: 'keys', lily: 'lily', dragonfly: 'dragonfly', tree: 'tree', twine: 'twine', rose: 'rose', hearts: 'hearts' } };
   function match(open, to, keep) {
     if (keep) { const o = settings({ open }), out = match(open, to); return o.own ? strip(Object.assign(out, { own: o.own }), to) : out; } // with the drawing too, where it can go
     const o = settings({ open }), from = kindOf({ open: o }), same = { bar: o.bar, rise: o.rise }; if (from === to) return strip(o);
@@ -16075,7 +16321,7 @@ ${fields([
   ['Plan a belt suspension', 'Tick to plan one. The other fields appear once it is ticked.'],
   ['Style', 'Opens a page of pictures. A new style is placed clear of the throat and bands if there is room. Your other sizes stay as they are.'],
   ['Rings on', 'Belt on rings: which fittings carry the belt. Choosing one puts the loops and rings on them, and adds a metal throat or band if you have none.'],
-  ['Metal strap ends', 'Belt on rings: the plates riveted to the ends of the belt, chosen from pictures. Plain, with an engraved line, pierced with quatrefoils, pierced with a crested edge, or pierced to go with an openwork design: a trinity knot for Celtic, a whirl of three drops for Viking, a stepped cross for Anglo-Saxon and six-sided cells for Dwarven. On a belt under about 20 mm wide some of these are left out, because the holes would be too small to saw.'],
+  ['Metal strap ends', 'Belt on rings: the plates riveted to the ends of the belt, chosen from pictures. Plain, with an engraved line, pierced with quatrefoils, pierced with a crested edge, or pierced to go with an openwork design: a trinity knot for Celtic, a whirl of three drops for Viking, a stepped cross for Anglo-Saxon, six-sided cells for Dwarven, a lily for Art Nouveau, a leaf for Elven and a heart for Arts and Crafts. On a belt under about 20 mm wide some of these are left out, because the holes would be too small to saw.'],
   ['Strap end over the leather', 'Belt on rings: how much of the belt each plate covers. The third strap\'s own is shorter, to suit its width.'],
   ['Strap end plate thickness', 'Belt on rings: the metal of each plate, front and back.'],
   ['Upper band, from the mouth', 'Straps: the centre of the top band.'],
@@ -16427,6 +16673,13 @@ ${fig('viking', 'The two Viking designs. A chape ends in scales.')}
 ${fig('saxon', 'The two Anglo-Saxon designs. The openings between the walls look like cells of garnet when the leather behind is red.')}
 <p><b>Dwarven</b> has three, all straight lines and cut studs: crossed chevrons like a great gate, six-sided columns, and square links that pass through each other:</p>
 ${fig('dwarven', 'The three Dwarven designs.')}
+<p><b>Art Nouveau</b> has two: a water lily on long whiplash stems, and a dragonfly over reeds. The lily's band is a row of buds, the dragonfly's a row of peacock feathers:</p>
+${fig('nouveau', 'The two Art Nouveau designs. A chape ends in peacock feathers in relief.')}
+<p><b>Elven</b> has two: a silver tree with a twined trunk and a star at its head, and stems that twine in long pointed eyes with a leaf in each. Both end in a slender point:</p>
+${fig('elven', 'The two Elven designs. A chape ends in long leaves.')}
+<p><b>Arts and Crafts</b> has two: a five-petalled briar rose on a square trellis, and hearts on tall stems. The solid parts look hand hammered:</p>
+${fig('crafts', 'The two Arts and Crafts designs. A chape ends in hammer marks.')}
+<p>Where there isn't room to pierce a small rose or heart, the app makes it solid instead, so no opening is too small to cast.</p>
 <p>The Viking and Anglo-Saxon designs give your jeweller the main shapes: the bodies, heads, eyes and curls. Finer work, such as scales along a body, feathering or
 animal ornament inside the ribbons, is for hand engraving after casting.</p>
 <p>Every strand of the knotwork, chains and beasts is one line going over and under in turn, worked out again for your fitting, so the weave never goes wrong at the
@@ -16440,15 +16693,15 @@ edges or the back. The metal is still one solid piece: strands are joined wherev
   <li>Save the STL from <b>Printed fittings</b> under Export and try it on. Use a resin printer: the thinnest bars are about 1 mm.</li>
 </ol>
 ${fields([
-  ['Collar', 'On a throat. The band round the mouth end: a zigzag with trefoils, a row of quatrefoils, small arches, a woven plait, a ring chain, a vine with berries, stepped cells, crossed chevrons, or beads or linked spirals that aren\'t pierced.'],
-  ['Centre', 'On a throat. The middle of the front and the back: a wheel window, a tall window, a barbed quatrefoil, a flowing net, a ringed cross with woven arms, a panel of knotwork, Urnes beasts, Ringerike tendrils, a disc brooch, ribbon beasts, a great gate, six-sided cells or square links.'],
-  ['Sides', 'On a throat. Between the centre and each edge: windows in one row or two, diamonds, woven braids, ring chains, stepped cells, square links, or a stippled ground with studs.'],
-  ['Lower edge', 'How the throat ends on the leather: a deep point with leaves, with a trinity knot or with curls, a stepped point, chevrons, a row of pendants, leaf cresting, or straight.'],
-  ['Pattern', 'On a band. What runs round it between the two edges: small wheels, quatrefoils in rings, trefoils in a zigzag, windows, diamonds, a net, knotwork, trinity knots in rings, a ring chain, a vine with berries, disc brooches, a ribbon chain, stepped cells, crossed chevrons, six-sided cells or square links. A taller band, from about 30 mm, has two rows or more of most of them.'],
-  ['Both edges', 'On a band. The moulding round its top and bottom: rope, beads, leaf cresting, a two-strand twist, curling waves, bars and beads, cut studs or a plain roll. The points of leaf cresting are the band\'s own ends, so its full length is from point to point.'],
+  ['Collar', 'On a throat. The band round the mouth end: a zigzag with trefoils, a row of quatrefoils, small arches, a woven plait, a ring chain, a vine with berries, stepped cells, crossed chevrons, lily buds on a wave, peacock feathers, running or twining leaves, roses, hearts, or beads or linked spirals that aren\'t pierced.'],
+  ['Centre', 'On a throat. The middle of the front and the back: a wheel window, a tall window, a barbed quatrefoil, a flowing net, a ringed cross with woven arms, a panel of knotwork, Urnes beasts, Ringerike tendrils, a disc brooch, ribbon beasts, a great gate, six-sided cells, square links, a water lily, a dragonfly, a silver tree, twining leaves, a briar rose or hearts on stems.'],
+  ['Sides', 'On a throat. Between the centre and each edge: windows in one row or two, diamonds, woven braids, ring chains, stepped cells, square links, tall reeds, twining leaves, hearts on stems, a trellis with studs, or a stippled ground with studs.'],
+  ['Lower edge', 'How the throat ends on the leather: a deep point with leaves, with a trinity knot, with curls or with whiplash stems, a slender point with leaves, a gentle arch with a heart, a stepped point, chevrons, a row of pendants, leaf cresting, or straight.'],
+  ['Pattern', 'On a band. What runs round it between the two edges: small wheels, quatrefoils in rings, trefoils in a zigzag, windows, diamonds, a net, knotwork, trinity knots in rings, a ring chain, a vine with berries, disc brooches, a ribbon chain, stepped cells, crossed chevrons, six-sided cells, square links, lily buds on a wave, peacock feathers, running or twining leaves, roses or hearts. A taller band, from about 30 mm, has two rows or more of most of them.'],
+  ['Both edges', 'On a band. The moulding round its top and bottom: rope, beads, leaf cresting, a two-strand twist, curling waves, bars and beads, cut studs, flowing lines, slender leaves, hammer marks with rivets or a plain roll. The points of leaf cresting are the band\'s own ends, so its full length is from point to point.'],
   ['Upper edge', 'On a chape. The same shapes as a throat\'s lower edge, pointing up towards the mouth.'],
   ['Body', 'On a chape. The pattern between the upper edge and the solid tip. It narrows with the scabbard, but its bars never go under your thinnest bar.'],
-  ['Solid tip', 'On a chape. The rounded end isn\'t pierced, as it takes the knocks and closes over the point. It can have overlapping leaves, flutes, a raised weave, scales, stepped cells, cut diamonds or a smooth face.'],
+  ['Solid tip', 'On a chape. The rounded end isn\'t pierced, as it takes the knocks and closes over the point. It can have overlapping leaves, flutes, a raised weave, scales, stepped cells, cut diamonds, peacock feathers, long leaves, hammer marks or a smooth face.'],
   ['Spokes', 'Shown with wheels. How many spokes each has: 6 to 20 on a throat or chape, 5 to 12 on a band. A small wheel has fewer if they would leave no opening.'],
   ['Thinnest bar', 'How wide the thinnest bars are drawn, 0.6 to 2.5 mm. 1 mm looks fine and can usually be cast. Ask your jeweller before going under it.'],
   ['Height of the mouldings', 'How far the main mouldings stand up, 0.2 to 3 mm. The leather and the inside don\'t change.'],
@@ -17451,6 +17704,9 @@ ${fields([
   FIG.viking = setsOf('viking', 'Urnes beasts and Ringerike tendrils, each on a throat, a band and a chape, laid flat');
   FIG.saxon = setsOf('saxon', 'Disc brooch and Ribbon beasts, each on a throat, a band and a chape, laid flat');
   FIG.dwarven = setsOf('dwarven', 'Great gate, Hall of columns and Square links, each on a throat, a band and a chape, laid flat');
+  FIG.nouveau = setsOf('nouveau', 'Water lily and Dragonfly, each on a throat, a band and a chape, laid flat');
+  FIG.elven = setsOf('elven', 'Silver tree and Twining leaves, each on a throat, a band and a chape, laid flat');
+  FIG.crafts = setsOf('crafts', 'Briar rose and Hearts and stems, each on a throat, a band and a chape, laid flat');
   FIG.adamlooks = () => {
     const W = 680, b = [], { SG: G, SCD: C } = root, m = G.compute(G.defaultProject()), f = m.fittings[0], keys = Object.keys(C.LOOKS).filter((k) => k !== 'own');
     keys.forEach((k, i) => { const q = C.sketch(m, f, k), x = 10 + (i % 3) * 224, y = 10 + Math.floor(i / 3) * 206, w = 212, h = (w * q.H) / q.W; b.push(q.svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" `), text(x + w / 2, y + h + 18, C.LOOKS[k].label, { a: 'middle', size: 12.5, bold: true })); });
@@ -17995,7 +18251,7 @@ ${fields([
   }
 
   // Figures slow enough to draw only when the guide scrolls near them, with their width and height.
-  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], ringdesigns: [680, 306], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], ownwork: [680, 300],
+  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], nouveau: [680, 329], elven: [680, 329], crafts: [680, 329], ringdesigns: [680, 306], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], ownwork: [680, 300],
     hangtwo: [700, 528], hangone: [700, 410], hangwrap: [700, 428], hangknot: [700, 539], hanglash: [700, 576], hangbuckled: [700, 601], hanglaced: [700, 526], hangwoven: [700, 526], hangslide: [700, 409], hangfrog: [700, 570] };
   const SI = { figure, IDS: Object.keys(FIG), SLOW };
   if (typeof module !== 'undefined' && module.exports) module.exports = SI;
