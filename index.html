@@ -2289,6 +2289,13 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
          * that runs on past the core's own end by the leather, the clearance and `out`: never draw it from ho() or stop it at x1. */
         halfAt: (x, out = 0) => { const d = z0 + x - capStart, e = metalAt(f, Math.min(z0 + x, capStart)).inW / 2 + out; return d <= 0 ? e : Math.sqrt(Math.max(0, e * e - d * d)); },
         endAt: (out = 0) => (closesTip ? capStart - z0 + capR + addOf(f) + tipBy + out : f.x1),
+        /* How long the flat sheet is, on the metal's mid-line. A closed end takes more than endAt: the metal at each edge runs round
+         * the tip, a quarter circle, to meet in the middle. */
+        get sheetLen() {
+          if (!closesTip) return f.len;
+          const R = capR + addOf(f) + tipBy + f.t / 2, d = z0 + f.x0 - capStart;
+          return d <= 0 ? -d + (Math.PI / 2) * R : R * Math.acos(Math.min(1, d / R));
+        },
       };
     };
 
@@ -3573,7 +3580,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       ...(fd.closesTip ? [`LENGTH: inside ${f2(fd.endAt() - f.x0)} mm deep, from the top edge to the closed end; ${f2(fd.endAt(f.t) - f.x0)} mm over the metal`] : []),
       fd.closesTip ? `Closed tip: inside follows the scabbard tip, radius about ${f1(fd.tipR)} mm` : `INSIDE at bottom edge: ${f2(b.inW)} x ${f2(b.inT)} mm, inside perimeter ${f2(b.inPer)} mm`,
       `Outside with metal: top ${f1(t.outW)} x ${f1(t.outT)} mm${fd.closesTip ? '' : `, bottom ${f1(b.outW)} x ${f1(b.outT)} mm`}`,
-      `Flat sheet width on the metal mid-line: top ${f1(t.sheet)} mm${fd.closesTip ? '' : `, bottom ${f1(b.sheet)} mm`}`,
+      `Flat sheet width on the metal mid-line: top ${f1(t.sheet)} mm${fd.closesTip ? `. Its length: ${f1(fd.sheetLen)} mm, enough to run round the closed end` : `, bottom ${f1(b.sheet)} mm`}`,
     ];
     if (f.mouthTop) {
       if (m.mouth.shaped) L.push(`Top edge cut to the shape of the cross, ${f1(m.gap)} mm clear of it all the way: ${f1(m.mouth.deep)} mm from its highest to its lowest part${m.mouth.cross.has && !m.mouth.cross.both ? ', with the notch for the point on the front only' : ''}. Sizes at the top edge are where the full section starts.`);
@@ -3681,29 +3688,31 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   }
 
   /* Flat sheet for a fitting formed from sheet metal, seam at the back.
-   * Length runs down the page; width is the mid-line perimeter. */
+   * Length runs down the page; width is the mid-line perimeter. A closed chape's runs straight on past where the tip starts to
+   * round over, by the way round it (fd.sheetLen): enough to close the end, to be cut away where it overlaps. */
   function fittingDev(m, fd, o = {}) {
     const d = new Drawing();
     const f = fd.f;
-    const ys = sampleXs(m, f.x0, f.x1, 1);
+    const len = fd.sheetLen, xEnd = f.x0 + len, xTip = fd.closesTip ? m.capStart - m.z0 : null;
+    const ys = sampleXs(m, f.x0, xEnd, 1);
     const half = (x) => fd.sheetAt(x) / 2;
     const P = (x, hx) => [hx, x - f.x0];
     // Shaped ends: v is the place round the scabbard, a quarter of the sheet from the front centre to each edge.
     const endY = (end, x) => (hx) => m.fitEdge(f, end, Math.abs(hx) / (half(x) / 2));
     const up = m.lipOn === f ? (x, hx) => m.climb(f, x, Math.min(2, Math.abs(hx) / (half(f.x0) / 2))) : () => 0;
-    const topY = endY('top', f.x0), botY = endY('bottom', f.x1);
+    const topY = endY('top', f.x0), botY = fd.closesTip ? () => xEnd : endY('bottom', f.x1);
     const across = (h) => Array.from({ length: 161 }, (_, i) => -h + (2 * h * i) / 160);
-    const side = ys.filter((x) => x > topY(half(f.x0)) + 1e-6 && x < botY(half(f.x1)) - 1e-6);
+    const side = ys.filter((x) => x > topY(half(f.x0)) + 1e-6 && x < botY(half(xEnd)) - 1e-6);
     const topRow = f.mouthTop ? edgeRowOf((hx) => topY(hx) - up(topY(hx), hx), -half(f.x0), half(f.x0)).map(([x, hx]) => P(x, hx)) : across(half(f.x0)).map((hx) => P(topY(hx), hx));
     const high = Math.min(0, ...topRow.map((q) => q[1])), low = f.mouthTop ? m.mouth.deep : 0; // the lip's top and the notch's bottom
     d.poly(topRow
-      .concat(side.map((x) => P(x, half(x))), across(half(f.x1)).reverse().map((hx) => P(botY(hx), hx)), side.slice().reverse().map((x) => P(x, -half(x)))), { layer: 'cut', closed: true });
+      .concat(side.map((x) => P(x, half(x))), across(half(xEnd)).reverse().map((hx) => P(botY(hx), hx)), side.slice().reverse().map((x) => P(x, -half(x)))), { layer: 'cut', closed: true });
     const E = root.SE;
     if (E && E.has(m, f)) E.onFlat(d, m, f, fd.sheetAt, (x, hx) => P(x - up(x, hx), hx));
-    d.line(0, high - 4, 0, f.len + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
+    d.line(0, high - 4, 0, len + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
     d.poly(ys.map((x) => P(x, -half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
     d.poly(ys.map((x) => P(x, half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
-    for (let k = 10; k < f.len; k += 10) d.line(-1.5, k, 1.5, k, { layer: 'mark' });
+    for (let k = 10; k < len; k += 10) d.line(-1.5, k, 1.5, k, { layer: 'mark' });
     const wTop = 2 * half(f.x0);
     d.text(-wTop / 2, high - 17, `${f.name}: flat sheet, full size`, { size: 4, bold: true });
     d.text(-wTop / 2, high - 11, `Measured on the metal mid-line (${f.t} mm sheet). Seam at the back (both long edges).${E && E.has(m, f) ? ' The outside of the metal faces you.' : ''}`, { size: 2.5 });
@@ -3718,7 +3727,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       d.poly([[c - w, y0 - q.len / 2], [c + w, y0 - q.len / 2], [c + w, y0 + q.len / 2], [c - w, y0 + q.len / 2]], { layer: 'mark', closed: true, dash: [1, 1] });
       d.text(c, y0 + q.len / 2 + 3, 'belt loop', { size: 2.2, anchor: 'middle' });
     });
-    if (fd.closesTip) d.text(worked ? half(f.x1) + 4 : 2, f.len - 3, `Closed end: form over the buck tip, inside radius about ${f1(fd.tipR)} mm`, { size: 2.4 });
+    if (fd.closesTip) {
+      if (xTip > f.x0) d.line(-half(xTip), xTip - f.x0, half(xTip), xTip - f.x0, { layer: 'mark', dash: [4, 2] });
+      [`Closed end: ${xTip > f.x0 ? 'the tip starts to round over at the line across. ' : ''}The sheet is ${f1(len)} mm long, enough to run round the tip and meet.`,
+        `Form it over the round end of the printed buck, inside radius about ${f1(fd.tipR)} mm, cut away what overlaps, then solder.`].forEach((l, i) => d.text(-wTop / 2, len + 8 + 4 * i, l, { size: 2.5 }));
+    }
     if (f.depth > 0) d.text(-wTop / 2, high - 3, `${(G.EDGE_SHAPES[f.edge] || '')} ${f.topShaped && !f.mouthTop && f.botShaped ? 'ends' : 'end'}, ${f1(f.depth)} mm deep: shortest on the scabbard-edge lines.`, { size: 2.5 });
     return d;
   }
@@ -11412,7 +11425,7 @@ ${groups}
       const top = f.mouthTop ? [m.gap, m.lipOn === f ? [m.lip, r(m.summary.mouth.lip.step)] : 0, [0, 0.25, 0.5, 0.75, 1, 1.5, 2].map((v) => r(m.fitEdge(f, 'top', v)))] : 0;
       const art = K.shownFit(it).map((a) => { const c = Object.assign({}, a); ['name', 'src', 'id'].forEach((k) => delete c[k]); return c; });
       return { name: f.name, key: K.hash([f.type, r(f.x0), r(f.x1), f.t, f.edge, r(f.depth), f.flush, f.under, r(d.tipR), d.slot ? [r(d.slot.w), r(d.slot.t)] : 0,
-        size(d.top), size(d.bottom), d.final.rows.map((q) => size(d.innerAt(q.x))), top, art, it.rim && it.rim.on ? it.rim : 0].concat(root.SW && root.SW.has(m, f) ? [root.SW.strip(it.open, it.type)].concat(((q) => (q.length ? [['drawn', q]] : []))(root.SW.redrawn(it.open, it.type))) : [], root.SCD && root.SCD.has(m, f) ? [['cad', it.cad.mark]] : [], S && S.loopsOn(m, f).length ? [S.loopsOn(m, f).map((q) => [q.side, r(q.a), r(q.edge), q.ring, q.wire, q.hole, q.len, q.wall].concat(q.eye !== 'plain' || q.style !== 'plain' ? [q.eye, q.style] : []))] : [])) };
+        size(d.top), size(d.bottom), d.final.rows.map((q) => size(d.innerAt(q.x))), top, art, it.rim && it.rim.on ? it.rim : 0].concat(root.SW && root.SW.has(m, f) ? [root.SW.strip(it.open, it.type)].concat(((q) => (q.length ? [['drawn', q]] : []))(root.SW.redrawn(it.open, it.type))) : [], root.SCD && root.SCD.has(m, f) ? [['cad', it.cad.mark]] : [], d.closesTip ? [['sheet', r(d.sheetLen)]] : [], S && S.loopsOn(m, f).length ? [S.loopsOn(m, f).map((q) => [q.side, r(q.a), r(q.edge), q.ring, q.wire, q.hole, q.len, q.wall].concat(q.eye !== 'plain' || q.style !== 'plain' ? [q.eye, q.style] : []))] : [])) };
     }).concat(ends);
   }
   /* What differs between a pack and the fittings now, by name. */
@@ -12864,11 +12877,18 @@ ${groups}
 
   // It carries on above the mouth under a throat's lip.
   const buckTop = (m, f) => (m.lipOn === f ? -Math.ceil(m.summary.mouth.lip.h + 5) : Math.max(0, f.x0 - 10));
+  // Where a buck starts and ends. `tip`: it carries on from there round a closed chape's end, by the places it lists.
+  function buckSpan(m, fd) {
+    const f = fd.f, xc = m.capStart - m.z0, a = buckTop(m, f), b = Math.min(xc, f.x1 + 10);
+    if (!fd.closesTip) return { a, b, end: b, tip: [] };
+    const end = fd.endAt();
+    return { a: m.lipOn === f ? a : Math.max(0, Math.min(a, xc - 10)), b, end, tip: Array.from({ length: 41 }, (_, i) => xc + (end - xc) * Math.sin((Math.PI / 80) * i)).slice(f.x0 > xc ? 0 : 1) };
+  }
   /* A solid former the jeweller can shape and check the fitting on.
-   * It runs 10 mm past each end of the fitting, mouth end at Z = 0. */
+   * It runs 10 mm past each open end of the fitting, mouth end at Z = 0. A closed chape's ends in the round tip, exactly the
+   * inside of the metal (shellSection), as the printed fitting's is. */
   function fittingBuck(m, fd, offset = [0, 0, 0]) {
-    const f = fd.f;
-    const a = buckTop(m, f), b = Math.min(m.capStart - m.z0, f.x1 + 10);
+    const f = fd.f, { a, b, tip } = buckSpan(m, fd);
     const rings = [];
     const push = (x, inZone) => { const [W, T, n] = finishedSize(m, fd, x, inZone); rings.push({ z: x - a, outer: outerLoop(n, W, T), inner: null }); };
     zSamples(m, a, b, 1.5).forEach((x) => {
@@ -12877,6 +12897,7 @@ ${groups}
       else if (atBottom && f.x1 < b - 1e-6) { push(x, true); push(x, false); }
       else push(x, (x >= f.x0 - 1e-6 || m.lipOn === f) && x <= f.x1 + 1e-6);
     });
+    tip.forEach((x) => { const s = shellSection(m, fd, x, 0); rings.push({ z: x - a, outer: outerLoop(s.n, s.W, s.T), inner: null }); });
     return sweep(rings, [], offset);
   }
 
@@ -13030,13 +13051,13 @@ ${groups}
   const fitsBed = (w, d, bed) => (w <= bed.X && d <= bed.Y) || (w <= bed.Y && d <= bed.X);
 
   function buckSize(m, fd) {
-    const f = fd.f, a = buckTop(m, f), b = Math.min(m.capStart - m.z0, f.x1 + 10);
+    const f = fd.f, { a, b, end } = buckSpan(m, fd);
     let W = 0, T = 0;
     zSamples(m, a, b, 1.5).forEach((x) => {
       const inZone = x >= f.x0 - 1e-6 && x <= f.x1 + 1e-6, edge = Math.abs(x - f.x0) < 1e-6 || Math.abs(x - f.x1) < 1e-6;
       [inZone, edge ? !inZone : inZone].forEach((z) => { const [w, t] = finishedSize(m, fd, x, z); W = Math.max(W, w); T = Math.max(T, t); });
     });
-    return { W, T, H: b - a };
+    return { W, T, H: end - a };
   }
 
   /* Where the buck and its gauge rings go: in one row, or the rings in a second row if one row is
@@ -18014,11 +18035,13 @@ from the hide's furthest left and top edges. The SVG and DXF hold every piece at
       html: `
 <p>What the jeweller needs for each metal fitting: inside sizes, full-size sections, and the flat sheet to cut. Leather
 pieces aren't shown here; they are on the Leather pattern tab. This view is for looking, not for making. The <b>Jeweller pack</b>
-under this tab's Export is, once the <a href="#g-sizecheck">Final size check</a> passes: it puts it all in one numbered, dated PDF, and each fitting has a <b>Buck STL</b>: the exact finished shape to print and form the metal over, with gauge rings
+under this tab's Export is, once the <a href="#g-sizecheck">Final size check</a> passes: it puts it all in one numbered, dated PDF, and each fitting has a <b>Buck STL</b>: the exact finished shape to print and form the metal over, round tip included for a closed chape, with gauge rings
 for its open edges, laid out to fit your printer\'s bed. If they can\'t fit together, there is a <b>Buck STL</b> and a <b>Rings STL</b>.</p>
 <p>A closed chape has two lengths on its sheet: how deep it is <b>inside</b>, from the top edge to the closed end, and its length
 <b>over the metal</b>. Both are more than the Length you set, which stops where the core does: the leather and the clearance carry on
-round the tip.</p>
+round the tip. Its <b>flat sheet</b> is longer again, because the metal has to run round the tip to close it. A line across the
+sheet shows where the tip starts to round over. Past it the sheet is enough metal to close the end, not the finished shape: the
+jeweller forms it over the round end of the printed buck, cuts away what overlaps and solders it.</p>
 <p>An engraved fitting also has its art on the front view and flat sheet, a back view if something is worked there, and an <b>engraving
 template</b> to cut out and wrap round the finished metal. Magenta is engraved and red is cut right through.</p>
 <h4>Printed fittings</h4>
