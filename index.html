@@ -1642,7 +1642,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         // whether the pattern only marks the slits ('mark') or cuts them ('cut').
         apart: 80, bridges: 3, tailT: 2.5, slitCut: 'mark',
         // A belt on rings from the metal fittings (rings.js): which fittings carry it, and the metal strap ends.
-        ringsOn: 'both', plate: 'line', plateL: 45, plateT: 1.2 },
+        ringsOn: 'both', plate: 'line', plateL: 45, plateT: 1.2,
+        // A connector on the belt or a mount along it (connect.js), and how the metal is fixed to the leather.
+        endFix: 'rivets', mountFix: 'rivets', hub3: 'trefoil', hub4: 'wheel', hubM: 'windows', hubSize: 30, hubT: 3, link: 12, linkW: 3, hubAt: 240, hubDrop: 160, balance: 150 },
       output: { paper: 'A4', overlap: 10, couponAt: 0, couponLen: 60, draftLen: 200, gauges: '0, 200, 400, 600', withDesign: true, fitWall: 1.6, fitGap: 0, fitArt: true },
     };
   }
@@ -7473,7 +7475,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   const borderOnPiece = (b, kind) => { const B = borderOf(b); return B.on && (B.where === 'all' || (B.where === 'belt') === (kind === 'belt')); };
   // What there is to tool on each style: hang.js says for its own.
   const beltKinds = (b) => (root.SY && root.SY.kinds(b)) || (b.style === 'wrap' ? ['belt'] : ['belt', 'straps', 'bands']);
-  const beltOn = (b) => Object.assign({}, BELT_ON, root.SY && root.SY.NAMES[b.style]);
+  const beltOn = (b) => Object.assign({}, BELT_ON, root.SY && root.SY.names(b));
   const beltHas = (b, kind) => borderOnPiece(b, kind) || beltShown(b).some((el) => (el.on || 'belt') === kind);
   /* Tooling on one flat piece. R: { x0, x1, w, mid, open }: tooled from x0 to x1 along it, w mm wide, art measured from
    * mid; open when it runs on past both ends, as the belt does. Lines are [x, y], y from the piece's own top edge. */
@@ -8922,19 +8924,47 @@ ${groups}
    * over the leather, to the eye; y across the belt. q: the loop whose ring it hangs on. */
   const PLATES = {
     plain: { label: 'Plain' }, line: { label: 'Engraved line' }, foil: { label: 'Pierced quatrefoils' }, crest: { label: 'Crested edge' }, trinity: { label: 'Pierced trinity knot' }, whirl: { label: 'Pierced whirl' }, steps: { label: 'Pierced stepped cross' }, hexes: { label: 'Pierced six-sided cells' }, lily: { label: 'Pierced lily' }, leaf: { label: 'Pierced leaf' }, heart: { label: 'Pierced heart' }, arches: { label: 'Pierced round arches' }, cross: { label: 'Pierced splayed cross' }, lis: { label: 'Pierced fleur-de-lis' }, petals: { label: 'Pierced petals' }, star: { label: 'Pierced eight-pointed star' }, tulip: { label: 'Pierced tulip' }, boteh: { label: 'Pierced boteh' }, lotus: { label: 'Pierced lotus' }, rose: { label: 'Pierced rose' }, shell: { label: 'Pierced scallop shell' }, slits: { label: 'Slanting slashes' }, trefoil: { label: 'Pierced trefoil' }, palmette: { label: 'Pierced palmette' }, ankh: { label: 'Pierced ankh' }, sunrise: { label: 'Pierced sunrise' }, gear: { label: 'Pierced gear' }, blossom: { label: 'Pierced cherry blossom' }, cloud: { label: 'Pierced cloud head' }, moon: { label: 'Pierced moon and star' }, claw: { label: 'Pierced claw marks' }, eye: { label: 'Pierced eye' }, sunburst: { label: 'Pierced rays of glory' }, scroll: { label: 'Pierced scroll' },
+    flared: { label: 'Flared' }, rounded: { label: 'Rounded, pierced trefoil' }, lancets: { label: 'Square, pierced lancets' },
   };
   const RIVET = 1.6; // radius of a rivet hole
+  /* How a metal piece is held on leather. Rivets go through holes in both plates. The other two are hollow behind, with walls round the
+   * leather's edges and prongs cast on inside: bent over on the back, or taken through a thin plate and hammered flat on it. */
+  const FIXES = {
+    rivets: { label: 'Rivets', blurb: 'Two plates with the leather between, riveted right through. The strongest, and it can come apart again.' },
+    prongs: { label: 'Bent prongs', blurb: 'Hollow behind. Prongs go through the leather and bend over. Nothing shows on the front.' },
+    clinch: { label: 'Prongs and a back plate', blurb: 'Hollow behind. Prongs go through the leather and a thin plate, and are hammered flat on it. Nothing shows on the front.' },
+  };
+  const PRONG = 0.9, PUNCH = 1, THIN = 0.8, SLIP = 0.2; // radius of a prong and of its hole, the back plate's thickness, and the gap from the leather to a wall
+  const fixOf = (k) => (Object.prototype.hasOwnProperty.call(FIXES, k) ? k : 'rivets');
+  // How long a prong is, from the inside of the metal: through the leather, then 4 mm to bend over, or the plate and enough to hammer into a head.
+  // The thin plate the prongs are hammered on: the end of the leather, less a little.
+  const lidOf = (P) => { const l = P.trim.map(([x, h]) => [x, h - 0.2]); return l.map(([x, h]) => [x, -h]).concat(l.slice().reverse()); };
+  const prongLen = (t, fix) => (fix === 'clinch' ? t + THIN + 2.4 * PRONG : t + 4);
   const through2 = (P) => { const o = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, c, d] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]]; for (let j = 0; j < 8; j++) { const u = j / 8; o.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u))); } } o.push(P[P.length - 1]); return o; }; // a smooth line through points
   function plate(b, w, q, style = b.plate) {
-    const L = Math.max(18, num(b.plateL, 45)), t = clamp(num(b.plateT, 1.2), 0.5, 4), kl = Math.min(q.len, w), sh = clamp(0.45 * (w - kl), 4, 24), xk = L + sh + q.out, n = 14;
-    const kind = Object.prototype.hasOwnProperty.call(PLATES, style) ? style : 'line', half = w / 2;
+    const kind = Object.prototype.hasOwnProperty.call(PLATES, style) ? style : 'line', half = w / 2, fix = fixOf(b.endFix);
+    const L = Math.max(18, num(b.plateL, 45)), t = clamp(num(b.plateT, 1.2), 0.5, 4), kl = Math.min(q.len, w), sh = kind === 'lancets' ? clamp(0.2 * (w - kl), 4, 7) : clamp((kind === 'rounded' ? 0.5 : 0.45) * (w - kl), 4, 24), xk = L + sh + q.out, n = 14;
     const nose = (inset = 0) => Array.from({ length: n + 1 }, (_, i) => [L + (sh * i) / n, kl / 2 + (half - kl / 2) * Math.pow(1 - i / n, 1.7) - inset]);
-    const teeth = kind === 'crest' ? Math.max(2, Math.round(w / 8)) : 0, inner = teeth ? Array.from({ length: teeth * 12 + 1 }, (_, i) => { const k = (i / 12) % 1, u = Math.abs(2 * k - 1); return [-4 * Math.pow(1 - u, 1.5) - 0.8 * Math.sin((PI * i) / (teeth * 12)), -half + (w * i) / (teeth * 12)]; }) : [[0, -half], [0, half]];
+    // Half the width at x. Flared spreads all the way to the inner edge, a little past the strap; rounded is a quarter of an ellipse; lancets has square shoulders.
+    const wide = half + 1.5, across0 = Math.min(n * 2, 28), shaped = { flared: (x) => kl / 2 + (wide - kl / 2) * Math.pow(clamp(1 - x / (L + sh), 0, 1), 1.25), rounded: (x) => (x <= L ? half : kl / 2 + (half - kl / 2) * root0(1 - clamp((x - L) / sh, 0, 1) ** 2)), lancets: (x) => (x <= L + 1 ? half : kl / 2 + (half - kl / 2) * clamp(1 - (x - L - 1) / (sh - 1), 0, 1)) }[kind];
+    const stops = kind === 'flared' ? Array.from({ length: across0 + 1 }, (_, i) => ((L + sh) * i) / across0) : kind === 'lancets' ? [L, L + 1, L + sh] : Array.from({ length: n + 1 }, (_, i) => L + sh * Math.sin((PI * i) / (2 * n))), profile = shaped ? stops.map((x) => [x, shaped(x)]) : null;
+    const notch = { flared: [[0, wide], [2.4, 0.56 * half], [4.4, 0.28 * half], [5.6, 0]], rounded: [[0, half], [-3.6, 0.66 * half], [-0.4, 0.33 * half], [-2.8, 0]] }[kind];
+    const teeth = kind === 'crest' ? Math.max(2, Math.round(w / 8)) : 0, inner = notch ? notch.map(([x, y]) => [x, -y]).concat(notch.slice(0, -1).reverse()) : teeth ? Array.from({ length: teeth * 12 + 1 }, (_, i) => { const k = (i / 12) % 1, u = Math.abs(2 * k - 1); return [-4 * Math.pow(1 - u, 1.5) - 0.8 * Math.sin((PI * i) / (teeth * 12)), -half + (w * i) / (teeth * 12)]; }) : [[0, -half], [0, half]];
     const xn = xk - q.rh - 0.3; // the plates stop in the eye's wall, clear of its hole
-    const body = (edge) => edge.concat(nose(), [[xn, kl / 2], [xn, -kl / 2]], nose().reverse().map(([x, y]) => [x, -y]));
-    const across = w < 14 ? 1 : w < 30 ? 2 : 3, rows = Array.from({ length: across }, (_, i) => (across === 1 ? 0 : -(half - 6) + ((w - 12) * i) / (across - 1))), cols = [6, L - 7], rivets = cols.flatMap((x) => rows.map((y) => [x, y]));
+    const sides = profile ? () => profile.slice(kind === 'flared' ? 1 : 0) : nose;
+    const body = (edge) => edge.concat(sides(), [[xn, kl / 2], [xn, -kl / 2]], sides().reverse().map(([x, y]) => [x, -y]));
+    const pierced0 = [], across = w < 14 ? 1 : w < 30 ? 2 : 3, rows = Array.from({ length: across }, (_, i) => (across === 1 ? 0 : -(half - 6) + ((w - 12) * i) / (across - 1))), cols = [6, L - 7], rivets = kind === 'flared' ? (w < 18 ? [[8.5, 0]] : [1, -1].map((g) => [7, g * Math.min(0.62 * half, shaped(7) - RIVET - 1.8)])).concat(w < 18 && L < 24 ? [] : [[L - 7, 0]]) : kind === 'lancets' ? (w < 18 ? [0] : rows).map((y) => [6, y]) : kind === 'rounded' ? (w < 18 ? [0] : rows).map((y) => [6, y]).concat(w >= 18 && w < 26 ? [] : w >= 18 ? [[L - 6, half - 6], [L - 6, 6 - half]] : [[L - 6, 0]]) : cols.flatMap((x) => rows.map((y) => [x, y]));
+    const clearOfRivets = (l) => l.every(([x, y]) => rivets.every(([a, c]) => Math.hypot(x - a, y - c) > RIVET + 1.8));
+    if (kind === 'rounded') { // one trefoil, its point to the ring, as big as leaves metal round it and the rivets
+      for (let r = half - 4; r > 2.6; r -= 0.25) { const x0 = Math.max(9.6 + 0.93 * r, (8.6 + L) / 2 - 0.035 * r), l = Array.from({ length: 96 }, (_, i) => { const a = (2 * PI * i) / 96, k = ((((a + PI / 3) % (2 * PI / 3)) + 2 * PI / 3) % (2 * PI / 3)) - PI / 3, v = r * (0.5 * Math.cos(k) + root0(0.25 - (0.5 * Math.sin(k)) ** 2)); return [x0 + v * Math.cos(a), v * Math.sin(a)]; }); if (clearOfRivets(l) && l.every(([x, y]) => x < L - 1 && x > 9 && Math.abs(y) < shaped(x) - 3)) { pierced0.push(l); break; } }
+    }
+    if (kind === 'lancets') { // a row of pointed windows, their heads to the ring
+      const most = Math.floor((w - 4) / 8), k = clamp(w > 34 ? 4 : w > 26 ? 3 : 2, 1, Math.max(1, most)), bar = 2, wd = (w - 5 - (k - 1) * bar) / k, x0 = 10.4, x1 = L - 2.5, r = Math.min(0.866 * wd, (x1 - x0) * 0.55);
+      if (wd > 1.6 && x1 - x0 > 6) for (let i = 0; i < k; i++) { const c = (i - (k - 1) / 2) * (wd + bar), head = Array.from({ length: 11 }, (_, j) => { const y = (wd / 2) * (1 - j / 10); return [x1 - r + (r / 0.866 / wd) * root0(wd * wd - (y + wd / 2) ** 2), y]; }); pierced0.push([[x0, -wd / 2]].concat(head.map(([x, y]) => [x, -y]), head.slice(0, -1).reverse(), [[x0, wd / 2]]).map(([x, y]) => [x, y + c])); }
+    }
+    if (kind === 'flared') { const a = 12.5, e = L - 7 - RIVET - 2.4, h = Math.min(0.2 * half, 0.34 * shaped((a + e) / 2)); if (e - a > 6 && h > 0.8) pierced0.push(Array.from({ length: 48 }, (_, i) => { const v = (2 * PI * i) / 48; return [(a + e) / 2 + ((e - a) / 2) * Math.cos(v), h * Math.sin(v)]; })); }
     // Quatrefoils between the rivets, each as big as leaves 3 mm of metal round it.
-    const cx = (cols[0] + cols[1]) / 2, spots = across === 3 ? [-(half - 6) / 2, (half - 6) / 2] : [0], room = Math.min((cols[1] - cols[0]) / 2 - RIVET - 2, across === 3 ? (half - 6) / 2 - 1.2 : half - 3), pierced = [];
+    const cx = (cols[0] + cols[1]) / 2, spots = across === 3 ? [-(half - 6) / 2, (half - 6) / 2] : [0], room = Math.min((cols[1] - cols[0]) / 2 - RIVET - 2, across === 3 ? (half - 6) / 2 - 1.2 : half - 3), pierced = pierced0;
     if ((kind === 'foil' || kind === 'crest') && room > 2.5) spots.forEach((y) => { const p = 0.55 * room, c = 0.45 * room; pierced.push(Array.from({ length: 96 }, (_, i) => { const a = (2 * PI * i) / 96, k = ((a + PI / 4) % (PI / 2)) - PI / 4, r = p * Math.cos(k) + Math.sqrt(Math.max(0, c * c - (p * Math.sin(k)) ** 2)); return [cx + r * Math.cos(a), y + r * Math.sin(a)]; })); });
     // A trinity knot is three circles, each through the middles of the other two: what is cut out is the metal between its strands.
     // One, as big as fits between the rivets: two side by side leave gaps too small to read, or to saw. On a narrower belt it is left out.
@@ -9006,21 +9036,28 @@ ${groups}
       if (kind === 'scroll') { const C = 0.43 * R, w = Math.max(0.6, 0.13 * R), end = Math.max(1.5 * w, 0.2 * R), P = []; if (C - w > 1.1 && 1.4 * C - w - end > e4) { const N = 30, go = (4.4 * N) / N; for (let i = 0; i <= 2 * N; i++) { const u = i / N - 1, a = u < 0 ? go * u : Math.PI - go * u, wide = w * (0.62 + 0.38 * Math.cos(Math.PI * u * 0.5) ** 2); P.push([(u < 0 ? -C : C) + C * Math.cos(a), C * Math.sin(a), Math.cos(a) * (u < 0 ? 1 : -1), Math.sin(a) * (u < 0 ? 1 : -1), wide]); } const l = P.slice(4, -4), side = (g) => l.map(([x, y, nx, ny, v]) => [x + g * v * nx, y + g * v * ny]), ball = (p, q) => { const a = Math.atan2(p[1] - q[1], p[0] - q[0]), open = Math.asin(Math.min(0.9, p[4] / end)), far = end * Math.cos(open), x = p[0] + far * Math.cos(a), y = p[1] + far * Math.sin(a); return turn(end, a + Math.PI + open, a + 3 * Math.PI - open, 16, x, y).slice(1, -1); }; add(side(1).concat(ball(l[l.length - 1], l[l.length - 2]), side(-1).reverse(), ball(l[0], l[1]))); } else [1, -1].forEach((g) => add(turn(Math.min(0.42 * R, (R - e4 / 2) / 2), 0, 2 * Math.PI * (23 / 24), 23).map(([x, y]) => [x, g * (e4 / 2 + (R - e4 / 2) / 2) + y]))); }
     }
     const lines = []; if (['moon', 'claw', 'eye', 'sunburst', 'scroll', 'blossom', 'cloud', 'sunrise', 'gear', 'palmette', 'ankh', 'rose', 'shell', 'slits', 'trefoil', 'star', 'tulip', 'boteh', 'lotus', 'arches', 'cross', 'lis', 'petals', 'whirl', 'steps', 'hexes', 'lily', 'leaf', 'heart'].includes(kind) || kind === 'line' || kind === 'foil' || kind === 'trinity') { const top = nose(2.2).filter(([, y]) => y > 1.2); lines.push([[2.2, -(half - 2.2)], [2.2, half - 2.2]].concat(top, top.slice().reverse().map(([x, y]) => [x, -y]))); }
+    if (kind === 'flared') [1, -1].forEach((g) => { const a = 13, e = L + sh * 0.35, l = Array.from({ length: 21 }, (_, i) => { const x = a + ((e - a) * i) / 20; return [x, g * (shaped(x) - 1.6)]; }); lines.push(l.concat(l.slice().reverse().map(([x, y]) => [x, y - g * 0.5]))); });
+    if (kind === 'lancets') lines.push([[9.2, 2.2 - half], [9.2, half - 2.2], [8.7, half - 2.2], [8.7, 2.2 - half]]);
+    // Behind a hollow piece: how much of its width the walls take, and the leather's half width at x. A flared end narrows whatever holds it.
+    const tw = fix === 'rivets' ? 0 : Math.max(1, t), sideAt = shaped || ((x) => (x <= L ? half : kl / 2 + (half - kl / 2) * Math.pow(clamp(1 - (x - L) / sh, 0, 1), 1.7))), slant = (x) => { const e = 0.05, d = (sideAt(x + e) - sideAt(Math.max(0, x - e))) / (x < e ? x + e : 2 * e); return Math.hypot(1, d); };
+    const insideAt = (x) => (kind === 'rounded' && x > L ? Math.max(0.5, kl / 2 - tw) + (half - tw - Math.max(0.5, kl / 2 - tw)) * root0(1 - ((x - L) / Math.max(1, sh - tw)) ** 2) : sideAt(x) - tw * Math.min(3, slant(x))), leatherAt = (x) => Math.min(half, tw ? insideAt(x) - SLIP : sideAt(x) - (kind === 'flared' ? 0.6 : 0)), trim = tw || kind === 'flared' ? (kind === 'flared' ? Array.from({ length: 13 }, (_, i) => [(L * i) / 12, leatherAt((L * i) / 12)]) : [[0, leatherAt(0)], [L, leatherAt(L)]]) : null;
+    let wall = null;
+    if (tw) { const X = [0].concat(sides().map((p) => p[0]).filter((x) => x > 0.2)), out = X.map((x) => [x, sideAt(x)]), ins = X.map((x) => [x, insideAt(x)]).filter(([x, y]) => x < L + sh - (kind === 'rounded' ? tw : 0.5) && y > 1), end = ins[ins.length - 1]; wall = out.concat([[xn, kl / 2], [xn, -kl / 2]], out.slice().reverse().map(([x, y]) => [x, -y]), ins.map(([x, y]) => [x, -y]), [[end[0] + 0.6, 0.5 - end[1]], [end[0] + 0.6, end[1] - 0.5]], ins.slice().reverse()); }
     // From the end of the leather to the middle of the ring's wire, pulled tight.
-    return { kind, w, L, t, kl, sh, xk, rh: q.rh, out: q.out, base: q.base, proud: q.proud, eye: q.eye, hook: xk + q.rh - q.wire / 2, reach: xk + q.rh - q.wire / 2 - L, end: xk + q.out, front: body(inner), back: body([[0, -half], [0, half]]), rivets, pierced, lines, lap: teeth ? 4.8 : 0, belt: num(b.beltT, 4) };
+    return { kind, w, L, t, kl, sh, xk, rh: q.rh, out: q.out, base: q.base, proud: q.proud, eye: q.eye, hook: xk + q.rh - q.wire / 2, reach: xk + q.rh - q.wire / 2 - L, end: xk + q.out, front: body(inner), back: body(kind === 'flared' ? [[0, -wide], [0, wide]] : [[0, -half], [0, half]]), rivets, pierced, lines, lap: teeth ? 4.8 : kind === 'rounded' ? 3.6 : 0, belt: num(b.beltT, 4), fix, tw, trim, wall, punch: fix === 'rivets' ? RIVET : PUNCH, prong: fix === 'rivets' ? 0 : prongLen(num(b.beltT, 4), fix), over: kind === 'flared' ? 1.5 : 0 };
   }
   /* A plate as seen from the front. to(x, y) places its points; leather shows through what is pierced. */
   function drawPlate(d, P, to, o = {}) {
     const l = o.layer || 'view', M = (p) => p.map(([x, y]) => to(x, y)), half = lugLine(Object.assign({}, P, { len: P.kl })), eyeBox = half.map(([y, r]) => [P.xk + r, y]).concat(half.slice().reverse().map(([y, r]) => [P.xk - r, y]));
     if (o.lines) {
       d.poly(M(P.front), { layer: 'cut', closed: true }); d.poly(M(eyeBox), { layer: 'mark', closed: true });
-      P.rivets.forEach(([x, y]) => d.circle(...to(x, y), RIVET, { layer: 'cut' })); P.pierced.forEach((p) => d.poly(M(p), { layer: 'cut', closed: true })); P.lines.forEach((p) => d.poly(M(p), { layer: 'art', closed: true }));
+      P.rivets.forEach(([x, y]) => d.circle(...to(x, y), P.prong ? PRONG : RIVET, { layer: P.prong ? 'guide' : 'cut' })); if (P.wall) d.poly(M(P.wall), { layer: 'guide', closed: true, dash: [1, 0.8] }); P.pierced.forEach((p) => d.poly(M(p), { layer: 'cut', closed: true })); P.lines.forEach((p) => d.poly(M(p), { layer: 'art', closed: true }));
       return;
     }
     d.items.push({ type: 'area', layer: l, closed: true, loops: [M(P.front)].concat(P.pierced.map(M)), fill: '#dfc077', stroke: EDGE, w: 0.8 });
     d.poly(M(eyeBox), { layer: l, closed: true, fill: GOLD, stroke: EDGE, w: 0.8 });
     P.lines.forEach((p) => d.poly(M(p), { layer: l, closed: true, stroke: EDGE, w: 0.7 }));
-    P.rivets.forEach(([x, y]) => d.circle(...to(x, y), RIVET + 0.9, { layer: l, fill: '#f0dba4', stroke: EDGE, w: 0.7 }));
+    if (!P.prong) P.rivets.forEach(([x, y]) => d.circle(...to(x, y), RIVET + 0.9, { layer: l, fill: '#f0dba4', stroke: EDGE, w: 0.7 }));
   }
   /* Pictures for the two choosers: the shapes themselves, seen from the front and lit from the top left. `at(i, j)` gives a place on
    * the surface as [x, y down, height]. */
@@ -9059,6 +9096,18 @@ ${groups}
     const svg = root.SW ? root.SW.svgOf(p) : ''; shots.set(key, svg); return svg;
   }
   // For the choosers: a belt's end in its plate, on a ring.
+  /* What holds a metal end on, cut through from the side: two rows of rivets or prongs. mount: a plate on the face of the belt. */
+  function fixPic(fix, mount) {
+    const d = new D.Drawing(), V = { layer: 'view' }, met = (pts, fill = '#dfc077') => d.poly(pts, Object.assign({ closed: true, fill, stroke: EDGE, w: 0.9 }, V)), box = (x0, y0, x1, y1, fill) => met([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], fill), X = mount ? [12, 38] : [11, 31];
+    d.rect(-10, 0, mount ? 70 : 48, 8, Object.assign({ fill: '#6b4a2e', stroke: '#4a3220' }, V));
+    if (mount) box(2, -4, 48, 0); else { d.circle(48.5, 4, 6.4, Object.assign({ fill: '#dfc077', stroke: EDGE, w: 0.9 }, V)); d.circle(48.5, 4, 3, Object.assign({ fill: '#ffffff', stroke: EDGE, w: 0.9 }, V)); box(0, -2.8, 43, 0); if (fix === 'rivets') box(0, 8, 43, 10.8); else box(39, 0, 43, fix === 'clinch' ? 10 : 8); }
+    if (fix === 'clinch') box(mount ? 5 : 2, 8, mount ? 45 : 38, 10, GOLD);
+    X.forEach((x, i) => { const g = i ? -1 : 1, top = mount ? -4 : -2.8, low = fix === 'clinch' ? 10 : mount ? 8 : 10.8;
+      if (fix === 'rivets') { box(x - 1.6, top, x + 1.6, low, '#f0dba4'); [[top, -1], [low, 1]].forEach(([y, s]) => met(Array.from({ length: 13 }, (_, k) => [x - 3.2 * Math.cos((PI * k) / 12), y + s * 2.2 * Math.sin((PI * k) / 12)]), '#f0dba4')); }
+      else if (fix === 'prongs') met([[-1.1, -0.4], [1.1, -0.4], [1.1, 8.1], [9, 8.1], [9.4, 8.9], [8.6, 9.7], [0.4, 10.2], [-1.1, 9.4]].map(([dx, y]) => [x + g * dx, y]), '#f0dba4');
+      else { box(x - 1.1, -0.4, x + 1.1, 10, '#f0dba4'); met([[x - 3, 10], [x + 3, 10], [x + 2.2, 11.6], [x - 2.2, 11.6]], '#f0dba4'); } });
+    return d;
+  }
   function platePic(style) {
     const b = Object.assign({}, G.defaultProject().belt, { plate: style }), q = at(null, 'lower', 0, 0, sizes(DEF), {}), P = plate(b, 40, q), d = new D.Drawing(), V = { layer: 'view' };
     d.rect(-34, -20, 34 + P.L, 40, Object.assign({ fill: '#6b4a2e', stroke: '#4a3220' }, V));
@@ -9106,13 +9155,18 @@ ${groups}
     return T;
   }
   /* A strap end to print or cast, stood on its long edge so its hole is upright and nothing needs supports. The slot is the belt's
-   * own thickness and 0.2 mm; engraved lines are left to the graver. */
-  function plateSolid(P) {
+   * own thickness and 0.2 mm; engraved lines are left to the graver. A hollow one has walls instead of a back, open where the leather
+   * goes in, and prongs; to print and try (trial) it has holes for 2 mm pins, because printed prongs snap. */
+  function plateSolid(P, trial) {
     const h = P.belt / 2 + 0.1, round = (r, k = 48) => Array.from({ length: k }, (_, i) => [r * Math.cos((2 * PI * i) / k), r * Math.sin((2 * PI * i) / k)]), rivets = P.rivets.map(([x, y]) => round(RIVET, 24).map(([a, b]) => [x + a, y + b])), T = [];
-    const lay = (tris, f) => T.push(...flip(tris.map((t) => t.map(f)))), stand = ([x, y, z]) => [x, z, y + P.w / 2];
-    lay(slab(P.front, rivets.concat(P.pierced), h, h + P.t), stand); lay(slab(P.back, rivets, -h - P.t, -h), stand);
+    const lay = (tris, f) => T.push(...flip(tris.map((t) => t.map(f)))), stand = ([x, y, z]) => [x, z, y + P.w / 2 + P.over];
+    if (P.wall) {
+      const pins = trial ? P.rivets.map(([x, y]) => round(PUNCH, 24).map(([a, b]) => [x + a, y + b])) : [], deep = P.fix === 'clinch' ? THIN : 0;
+      lay(slab(P.front, pins.concat(P.pierced), h, h + P.t), stand); lay(slab(P.wall, [], -h - deep, h + 0.1), stand);
+      if (!trial) P.rivets.forEach(([x, y]) => lay(slab(round(PRONG, 20).map(([a, b]) => [x + a, y + b]), [], h - P.prong, h + 0.3), stand));
+    } else { lay(slab(P.front, rivets.concat(P.pierced), h, h + P.t), stand); lay(slab(P.back, rivets, -h - P.t, -h), stand); }
     const k = P.kl / 2 - 0.02; lay(slab([[P.L + 0.5, -k], [P.xk - P.rh - 0.4, -k], [P.xk - P.rh - 0.4, k], [P.L + 0.5, k]], [], -h - 0.1, h + 0.1), stand); // the metal that closes the slot, behind the eye
-    lay(tube(Object.assign({}, P, { len: P.kl }), P.kl), ([x, z, y]) => [P.xk + x, z, y - P.kl / 2 + P.w / 2]);
+    lay(tube(Object.assign({}, P, { len: P.kl }), P.kl), ([x, z, y]) => [P.xk + x, z, y - P.kl / 2 + P.w / 2 + P.over]);
     return T;
   }
   const withNormals = (T) => T.map(([a, b, c]) => { const u = [0, 1, 2].map((i) => b[i] - a[i]), w = [0, 1, 2].map((i) => c[i] - a[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n) || 1; return [n[0] / l, n[1] / l, n[2] / l, a, b, c]; });
@@ -9136,9 +9190,205 @@ ${groups}
     return out;
   }
 
-  const API = { EYES, RINGS, fancy, eyeAt, ringAt, ringShape, ringSolid, ringKinds, tube, shot, lit, words, warnings, DEF, EDGES, LOAD, RIVET, PLATES, can, on, sizes, settings, holds, wireFor, loopsOn, all, stand, behind, draw, one, sectionDraw, surface, eye, solids, torus, view, plate, drawPlate, platePic, plateSolid, withNormals, fill, slab, flip, ring2, f1, f2 };
+  const API = { EYES, RINGS, fancy, eyeAt, ringAt, ringShape, ringSolid, ringKinds, tube, shot, lit, words, warnings, DEF, EDGES, LOAD, SOFT, RIVET, FIXES, PRONG, PUNCH, THIN, SLIP, fixOf, prongLen, lidOf, PLATES, can, on, sizes, settings, holds, wireFor, loopsOn, all, stand, behind, draw, one, sectionDraw, surface, eye, solids, torus, view, plate, drawPlate, platePic, fixPic, plateSolid, withNormals, fill, slab, flip, ring2, f1, f2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SLP = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Scabbard Pre-Design — belt connectors and the belt mount: the pieces that bring the belt and the hanging straps together.
+ *
+ * A connector joins the belt to one strap (3 way) or two (4 way). The mount is a bar fixed along a belt that stays whole, with two
+ * straps under it. A plain ring takes every strap end straight round its wire. The others are cut from plate, with eyes round the edge
+ * the same as the loops in rings.js, so any strap end hangs from any of them by a small link lying flat.
+ *
+ * spec(b) works out one piece in its own place: [0, 0] its middle, x along the belt towards the wearer's back, y down, in mm; heights
+ * from its flat back. Every drawing, print, check and pattern asks it. hang.js finds where the piece sits and how long each strap is.
+ * Settings are on the belt: hub3, hub4 and hubM (the design for each hang), hubSize, hubT, link, linkW, endFix and mountFix. */
+(function (root) {
+  'use strict';
+  const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), S = need('SLP', './rings.js');
+  const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI, RAD = PI / 180, f1 = (v) => num(v).toFixed(1), mm = (v) => `${f1(v).replace('.0', '')} mm`;
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+  // size: across a connector's body, or along the mount. t: its metal, or a ring's wire. least and most: what it can be set to.
+  const HUBS = {
+    ring: { label: 'Plain ring', blurb: 'A soldered ring. Each strap end closes round it.', size: 40, t: 5, least: 30, most: 70 },
+    trefoil: { label: 'Pierced trefoil', blurb: 'Gothic. Three lobes under a pointed top.', size: 30, t: 3, least: 24, most: 50 },
+    quatrefoil: { label: 'Pierced quatrefoil', blurb: 'Gothic. Four lobes in a round plate.', size: 34, t: 3, least: 26, most: 56 },
+    wheel: { label: 'Wheel cross', blurb: 'A splayed cross in a hoop, with a boss in the middle.', size: 36, t: 3, least: 28, most: 60 },
+    bar: { label: 'Plain bar', blurb: 'A shaped bar with an engraved border.', size: 106, t: 2.5, least: 84, most: 170 },
+    windows: { label: 'Pierced windows', blurb: 'Gothic. Pointed windows either side of a quatrefoil.', size: 106, t: 2.5, least: 84, most: 170 },
+  };
+  // The hangs that use one (belt.ringsOn), the setting that keeps the design, and the designs there are for it.
+  const SETS = { hub3: { key: 'hub3', kinds: ['trefoil', 'ring'], ways: 3 }, hub4: { key: 'hub4', kinds: ['wheel', 'quatrefoil'], ways: 4 }, mount: { key: 'hubM', kinds: ['windows', 'bar'], ways: 2 } };
+  const DEFAULTS = { hub3: 'trefoil', hub4: 'wheel', hubM: 'windows', hubSize: 30, hubT: 3, link: 12, linkW: 3, hubAt: 240, hubDrop: 160, balance: 150, endFix: 'rivets', mountFix: 'rivets' };
+  const isOn = (b) => !!b && b.style === 'rings' && has(SETS, b.ringsOn);
+  const kindOf = (b) => { const s = SETS[b.ringsOn]; return s.kinds.includes(b[s.key]) ? b[s.key] : s.kinds[0]; };
+  const choices = (on) => Object.fromEntries(SETS[on].kinds.map((k) => [k, HUBS[k]]));
+  // Sets a design's own starting sizes. Call it when the hang or the design is picked, so a mount never starts at a connector's size.
+  function start(b) { if (isOn(b)) { const H = HUBS[kindOf(b)]; b.hubSize = H.size; b.hubT = H.t; } return b; }
+
+  /* ---------- shapes ---------- */
+  const turn = (a, r, x = 0, y = 0) => [x + r * Math.cos(a), y + r * Math.sin(a)];
+  const circle = (r, n = 64, x = 0, y = 0) => Array.from({ length: n }, (_, i) => turn((2 * PI * i) / n, r, x, y));
+  const smin = (k, a, b) => { const h = Math.max(0, 1 - Math.abs(a - b) / k); return Math.min(a, b) - (h * h * k) / 4; };
+  // A bar from the middle out to x1, half h wide, in direction a, as a distance to its edge (less than 0 inside).
+  const arm = (a, x1, h) => { const c = Math.cos(a), s = Math.sin(a); return (x, y) => { const u = x * c + y * s, v = Math.abs(-x * s + y * c) - h, w = Math.max(-u, u - x1); return Math.max(v, w) > 0 && v > 0 && w > 0 ? Math.hypot(v, w) : Math.max(v, w); }; };
+  /* The outline of a shape seen whole from its middle: f less than 0 inside. at: angles that must be met exactly, where it has corners. */
+  function trace(f, far, at = []) {
+    const own = at.map((a) => ((a % (2 * PI)) + 2 * PI) % (2 * PI)), n = 160, off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    const A = Array.from({ length: n }, (_, i) => (2 * PI * i) / n).filter((a) => own.every((b) => off(a, b) > PI / n)).concat(own).sort((a, b) => a - b);
+    return A.map((a) => { const c = Math.cos(a), s = Math.sin(a); let hi = far; while (hi > 0.5 && f(hi * c, hi * s) > 0) hi -= 0.2; let lo = hi; hi += 0.2; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (f(m * c, m * s) > 0) hi = m; else lo = m; } return [lo * c, lo * s]; });
+  }
+  // n lobes about the middle, r to their tips, the points between them taken off so nothing sharp is left standing.
+  const foil = (n, r, a0, x = 0, y = 0) => { const at = (a) => { const w = (2 * PI) / n, k = ((((a - a0 + w / 2) % w) + w) % w) - w / 2; return r * (0.5 * Math.cos(k) + Math.sqrt(Math.max(0, 0.25 - (0.5 * Math.sin(k)) ** 2))); }; return Array.from({ length: 120 }, (_, i) => { const a = (2 * PI * i) / 120; let s = 0; for (let j = -4; j <= 4; j++) s += at(a + (j * PI) / 90); return turn(a, s / 9, x, y); }); };
+  // A pointed window: its sill at y1, its point at y0, w wide.
+  const windowAt = (x, y0, y1, w) => { const r = Math.min(0.866 * w, 0.6 * (y1 - y0)), side = (g) => Array.from({ length: 11 }, (_, j) => { const u = (w / 2) * (1 - j / 10); return [x + g * u, y0 + r - (r / 0.866 / w) * Math.sqrt(Math.max(0, w * w - (u + w / 2) ** 2))]; }); return [[x - w / 2, y1]].concat(side(-1), side(1).slice(0, -1).reverse(), [[x + w / 2, y1]]); };
+  const areaOf = (l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+  // A loop moved d to its left all the way round; at a corner no further than twice that.
+  function shift(l, d) {
+    return l.map((p, i) => { const a = l[(i + l.length - 1) % l.length], b = l[(i + 1) % l.length], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1, n = [-u[1] / lu - v[1] / lv, u[0] / lu + v[0] / lv], k = Math.hypot(...n) || 1, half = Math.max(0.5, k / 2); return [p[0] + (n[0] / k) * (d / half), p[1] + (n[1] / k) * (d / half)]; });
+  }
+  const seg = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], t = clamp(((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1), 0, 1); return Math.hypot(p[0] - a[0] - t * x, p[1] - a[1] - t * y); };
+  const between = (A, B) => Math.min(...A.map((p) => B.reduce((m, a, i) => Math.min(m, seg(p, a, B[(i + 1) % B.length])), 1e9)));
+
+  /* ---------- one piece ---------- */
+  // Flat metal round an opening, pulled across: the same sum as rings.js's for wire, for a strip w wide and t thick at radius R.
+  const flat = (R, w, t) => (S.SOFT * PI * t * w * w) / (6 * R);
+  const kept = new Map(), USES = ['ringsOn', 'hub3', 'hub4', 'hubM', 'hubSize', 'hubT', 'link', 'linkW', 'beltW', 'beltT', 'mountFix'];
+  function spec(b0) {
+    const key = JSON.stringify(USES.map((k) => b0[k])); if (kept.has(key)) return kept.get(key);
+    const b = Object.assign({}, G.defaultProject().belt, b0), on = has(SETS, b.ringsOn) ? b.ringsOn : 'hub3', kind = kindOf(Object.assign({}, b, { ringsOn: on })), H = HUBS[kind], mount = on === 'mount';
+    const size = clamp(num(b.hubSize, H.size), H.least, H.most), ringed = kind === 'ring', t = ringed ? clamp(num(b.hubT, H.t), 2, 10) : clamp(num(b.hubT, H.t), 1.5, 6);
+    const q = ringed ? S.sizes({ ring: size - 2 * t, wire: t, len: 8, wall: 2.5 }) : S.sizes({ ring: num(b.link, 12), wire: num(b.linkW, 3), len: 7, wall: 2 });
+    const L = { on, kind, mount, ringed, size, t, q, ways: SETS[on].ways, label: H.label, fix: mount ? S.fixOf(b.mountFix) : null, holes: [], lines: [], balls: [], rivets: [], weak: [] };
+    // An eye: its middle c out along a, or at [x, y]; the middle of its link, pulled tight, is `mid`.
+    const eye = (role, a, x, y) => ({ role, a, x, y, mid: [x + (q.rh - q.wire / 2 + q.R) * Math.cos(a), y + (q.rh - q.wire / 2 + q.R) * Math.sin(a)] });
+    if (ringed) {
+      L.eyes = ['front', 'back', 'down'].map((role) => ({ role, a: null, x: 0, y: 0, mid: [0, 0] }));
+      L.outline = circle(size / 2, 96); L.holes = [circle(size / 2 - t, 96)]; L.up = L.down = size / 2; L.w = size; L.least = t;
+      L.weak.push({ where: 'the ring', force: S.holds(q.ring, q.wire) });
+    } else if (!mount) {
+      const r = size / 2, re = r + q.c, x1 = re - q.rh - 0.3, A = (on === 'hub3' ? [['front', 200], ['back', -20], ['down', 90]] : [['front', 205], ['back', -25], ['throat', 115], ['band', 65]]).map(([k, a]) => [k, a * RAD]);
+      L.eyes = A.map(([k, a]) => eye(k, a, ...turn(a, re)));
+      const arms = A.map(([, a]) => arm(a, x1, q.len / 2)), corners = A.flatMap(([, a]) => [-1, 1].map((g) => a + g * Math.atan2(q.len / 2, x1))), tip = kind === 'trefoil' ? 0.24 * size : 0;
+      const point = (x, y) => { const v = -y - r + 2, w = 0.19 * size * (1 - v / (tip + 2)) + 0.5; return Math.max(Math.abs(x) - w, v - tip - 2, -v - 4); }, body = (x, y) => { let d = Math.hypot(x, y) - r; arms.forEach((f) => { d = smin(2.5, d, f(x, y)); }); return tip ? smin(4, d, point(x, y)) : d; };
+      L.outline = trace(body, r + tip + 8, corners.concat(tip ? [-PI / 2] : []));
+      if (kind === 'trefoil') { const rim = Math.max(3.2, 0.115 * size); L.holes = [foil(3, r - rim, PI / 2)]; L.balls = [{ x: 0, y: -r - 0.2, r: Math.min(1.6, 0.05 * size) }]; L.weak.push({ where: 'the metal round the trefoil', force: flat(r - rim / 2, rim, t) }); }
+      else if (kind === 'quatrefoil') { const rim = Math.max(3.2, 0.12 * size); L.holes = [foil(4, r - rim, 0)]; L.weak.push({ where: 'the metal round the quatrefoil', force: flat(r - rim / 2, rim, t) }); }
+      else {
+        const rim = Math.max(3.4, 0.125 * size), ri = r - rim, boss = Math.max(3.4, 0.125 * size), hw = (u) => 0.045 * size + 0.09 * size * (u / ri) ** 2, N = 12, edge = Array.from({ length: N + 1 }, (_, i) => { let u0 = Math.sqrt(boss * boss - 1), u1 = Math.sqrt(ri * ri - hw(ri) ** 2); const u = u0 + ((u1 - u0) * i) / N; return [u, hw(u)]; });
+        const a0 = Math.atan2(edge[0][1], edge[0][0]), a1 = Math.atan2(edge[N][1], edge[N][0]), rb = Math.hypot(...edge[0]), re2 = Math.hypot(...edge[N]), arc = (from, to, rr, n) => Array.from({ length: n - 1 }, (_, i) => turn(from + ((to - from) * (i + 1)) / n, rr));
+        for (let k = 0; k < 4; k++) L.holes.push(edge.concat(arc(a1, PI / 2 - a1, re2, 14), edge.slice().reverse().map(([x, y]) => [y, x]), arc(PI / 2 - a0, a0, rb, 5)).map(([x, y]) => { const c = Math.cos((k * PI) / 2), s = Math.sin((k * PI) / 2); return [x * c - y * s, x * s + y * c]; }));
+        L.balls = [{ x: 0, y: 0, r: boss * 0.8 }]; L.weak.push({ where: 'the hoop', force: flat(r - rim / 2, rim, t) });
+      }
+    } else {
+      // The mount: 106 x 22 mm with a gable at the starting size, lower on a belt too narrow for it.
+      const bW = Math.max(10, num(b.beltW, 40)), k = size / 106, h = Math.min(k, (bW / 2 - 1.5) / 17.5), n = q.len / 2, ex = 22 * k, X1 = 48 * k, P = [[X1 + 5 * k, 0], [X1, 6 * h], [X1 - 4 * k, 6.5 * h], [X1 - 6 * k, 11 * h]], bot = 11 * h, yc = bot + q.c, foot = yc - q.rh - 0.3, web = 2;
+      const eyeTab = (x) => [[x + n + web, bot], [x + n + 0.6, bot + 0.2], [x + n, bot + 0.7], [x + n, foot], [x - n, foot], [x - n, bot + 0.7], [x - n - 0.6, bot + 0.2], [x - n - web, bot]].map(([a, c]) => [a, Math.min(c, foot)]), top = [[-X1 + 6 * k, -11 * h], [-13 * k, -11 * h], [-8 * k, -13.5 * h], [0, -17.5 * h], [8 * k, -13.5 * h], [13 * k, -11 * h], [X1 - 6 * k, -11 * h], [X1 - 4 * k, -6.5 * h], [X1, -6 * h]];
+      L.eyes = [['throat', -ex], ['band', ex]].map(([role, x]) => eye(role, PI / 2, x, yc)); L.raised = true;
+      L.outline = P.concat(eyeTab(ex), eyeTab(-ex), P.slice(1).reverse().map(([x, y]) => [-x, y]), [[-X1 - 5 * k, 0], [-X1, -6 * h], [-X1 + 4 * k, -6.5 * h]], top);
+      L.rivets = [[-X1 + 1.5 * k, 0], [X1 - 1.5 * k, 0], [0, -11.9 * h]];
+      if (kind === 'windows') { const w = Math.min(6.2 * k, 8.4 * k - 2), y1 = 6.4 * h, y0 = -6.8 * h; [15, 23.4, 31.8].forEach((x) => [-1, 1].forEach((g) => L.holes.push(windowAt(g * x * k, y0, y1, w)))); L.holes.push(foil(4, Math.min(6.4 * h, 8 * k), 0, 0, -0.6 * h)); L.weak.push({ where: 'the metal under the windows', force: (8 * S.SOFT * t * (bot - y1) ** 2) / 6 / w }); }
+      else L.lines.push(shift(P.slice(0, 4).concat([[-X1 + 6 * k, bot], [-X1 + 4 * k, 6.5 * h], [-X1, 6 * h], [-X1 - 5 * k, 0], [-X1, -6 * h], [-X1 + 4 * k, -6.5 * h]], top), 2));
+      // The eyes stand forward so the links clear the belt: the pull bends the neck behind them.
+      L.weak.push({ where: 'the necks of the eyes', force: (S.SOFT * (q.len + web) * t * t) / 6 / Math.max(0.5, q.out - t / 2) });
+      L.half = X1 + 5 * k;
+    }
+    if (!ringed) {
+      L.weak.push({ where: 'the links', force: S.holds(q.ring, q.wire) }, { where: 'the eyes', force: flat(q.rh + q.wall / 2, q.wall, q.len) });
+      const xs = L.outline.map((p) => p[0]), ys = L.outline.map((p) => p[1]); L.w = Math.max(...xs, ...L.eyes.map((e) => e.x + q.out)) - Math.min(...xs, ...L.eyes.map((e) => e.x - q.out)); L.up = -Math.min(...ys); L.down = Math.max(...ys, ...L.eyes.map((e) => e.y + q.out));
+      const drill = L.fix === 'rivets' ? S.RIVET : 0, cuts = L.holes.concat(drill ? L.rivets.map(([x, y]) => circle(drill, 24, x, y)) : []);
+      L.least = Math.min(...cuts.map((c, i) => Math.min(between(c, L.outline), between(L.outline, c), ...cuts.slice(i + 1).map((o) => Math.min(between(c, o), between(o, c))))), 99);
+    }
+    L.weak.sort((x, y) => x.force - y.force);
+    if (mount) { const T = Math.max(0.5, num(b.beltT, 4)); L.belt = T; L.punch = L.fix === 'rivets' ? S.RIVET : S.PUNCH; L.prong = L.fix === 'rivets' ? 0 : S.prongLen(T, L.fix); }
+    L.links = ringed ? 0 : L.eyes.length;
+    if (kept.size > 200) kept.clear(); kept.set(key, L); return L;
+  }
+
+  /* ---------- drawing ---------- */
+  const GOLD = '#d3ae5c', PALE = '#dfc077', EDGE = '#7a5f2c';
+  // An eye from the front, a plain tube on its side across the pull.
+  const eyeBox = (L, e) => { const { q } = L, u = [Math.cos(e.a), Math.sin(e.a)], n = [-u[1], u[0]]; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [e.x + (i * u[0] * q.out) + (j * n[0] * q.len) / 2, e.y + i * u[1] * q.out + (j * n[1] * q.len) / 2]); };
+  /* A ring or link seen flat, its middle at c. */
+  function ringAt(d, c, q, o = {}) { d.items.push({ type: 'area', layer: o.layer || 'view', closed: true, loops: [circle(q.R + q.wire / 2, 48, ...c), circle(q.R - q.wire / 2, 48, ...c)], fill: GOLD, stroke: EDGE, w: 0.8 }); }
+  /* The piece from the front. to(x, y) places it. lines: for the jeweller, on the layers the files keep. */
+  function draw(d, L, to = (x, y) => [x, y], o = {}) {
+    const M = (l) => l.map(([x, y]) => to(x, y)), l = o.layer || 'view';
+    if (o.lines) {
+      [L.outline].concat(L.holes).forEach((p) => d.poly(M(p), { layer: 'cut', closed: true })); if (!L.ringed) L.eyes.forEach((e) => d.poly(M(eyeBox(L, e)), { layer: 'mark', closed: true }));
+      L.rivets.forEach(([x, y]) => d.circle(...to(x, y), L.prong ? S.PRONG : S.RIVET, { layer: L.prong ? 'guide' : 'cut' })); L.balls.forEach((p) => d.circle(...to(p.x, p.y), p.r, { layer: 'mark' })); L.lines.forEach((p) => d.poly(M(p), { layer: 'art', closed: true })); return;
+    }
+    d.items.push({ type: 'area', layer: l, closed: true, loops: [M(L.outline)].concat(L.holes.map(M)), fill: PALE, stroke: EDGE, w: 0.9 });
+    if (!L.ringed) L.eyes.forEach((e) => d.poly(M(eyeBox(L, e)), { layer: l, closed: true, fill: GOLD, stroke: EDGE, w: 0.8 }));
+    L.lines.forEach((p) => d.poly(M(p), { layer: l, closed: true, stroke: EDGE, w: 0.7 }));
+    L.balls.forEach((p) => d.circle(...to(p.x, p.y), p.r, { layer: l, fill: '#f0dba4', stroke: EDGE, w: 0.7 }));
+    if (!L.prong) L.rivets.forEach(([x, y]) => d.circle(...to(x, y), S.RIVET + 0.9, { layer: l, fill: '#f0dba4', stroke: EDGE, w: 0.7 }));
+  }
+  /* For the choosers: the piece with a strap end on each eye. */
+  function pic(on, kind) {
+    const b = start(Object.assign({}, G.defaultProject().belt, { style: 'rings', ringsOn: on, plate: 'plain', plateL: 30, [SETS[on].key]: kind })), L = spec(b), d = new D.Drawing(), V = { layer: 'view', fill: '#6b4a2e', stroke: '#4a3220' }, dirs = { front: PI + 0.1, back: -0.1, down: PI / 2, throat: 118 * RAD, band: 62 * RAD }, ends = [];
+    if (L.mount) d.rect(-68, -20, 136, 40, V);
+    L.eyes.forEach((e) => {
+      const a = dirs[e.role], w = e.role === 'front' || e.role === 'back' ? 30 : 20, u = [Math.cos(a), Math.sin(a)], P = S.plate(b, w, L.q), from = [e.mid[0] + u[0] * L.q.R, e.mid[1] + u[1] * L.q.R], put = (x, y) => [from[0] + u[0] * (P.hook - x) - u[1] * y, from[1] + u[1] * (P.hook - x) + u[0] * y];
+      if (!L.ringed) ringAt(d, e.mid, L.q);
+      d.poly([put(P.L, -w / 2), put(-16, -w / 2), put(-16, w / 2), put(P.L, w / 2)], Object.assign({ closed: true }, V)); ends.push([P, put]);
+    });
+    draw(d, L); ends.forEach(([P, put]) => S.drawPlate(d, P, put));
+    return d;
+  }
+
+  /* ---------- solids ---------- */
+  /* The piece to print or cast, flat back down. The front's edges are taken off by 0.5 mm. trial: holes for 2 mm pins instead of prongs. */
+  function solid(L, trial) {
+    if (L.ringed) return S.ringSolid(L.q);
+    const T = [], { q, t } = L, z = L.raised ? q.out : t / 2, lift = L.raised ? 0 : Math.max(0, q.out - t / 2), up = ([x, y, h]) => [x, -y, h + lift], lay = (l) => T.push(...S.flip(l.map((v) => v.map(up)))), cut = Math.min(0.5, 0.25 * t, L.least / 4);
+    const drill = !L.rivets.length ? 0 : L.fix === 'rivets' ? S.RIVET : trial ? S.PUNCH : 0, ccw = (l, k) => (areaOf(l) * k > 0 ? l : l.slice().reverse()), out = ccw(L.outline, 1), holes = L.holes.concat(drill ? L.rivets.map(([x, y]) => circle(drill, 24, x, y)) : []).map((l) => ccw(l, -1)), B = [out].concat(holes), F = B.map((l) => shift(l, cut)), one = [];
+    S.fill(F[0], F.slice(1)).forEach(([a, b, c]) => one.push([[...a, t], [...b, t], [...c, t]])); S.fill(B[0], B.slice(1)).forEach(([a, b, c]) => one.push([[...a, 0], [...c, 0], [...b, 0]]));
+    B.forEach((l, k) => l.forEach((p, i) => { const j = (i + 1) % l.length, r = l[j], P = F[k][i], R = F[k][j]; one.push([[...p, 0], [...r, 0], [...r, t - cut]], [[...p, 0], [...r, t - cut], [...p, t - cut]], [[...p, t - cut], [...r, t - cut], [...R, t]], [[...p, t - cut], [...R, t], [...P, t]]); }));
+    lay(one);
+    L.eyes.forEach((e) => { const u = [Math.cos(e.a), Math.sin(e.a)], n = [-u[1], u[0]]; lay(S.tube(Object.assign({}, q, { len: q.len }), q.len).map((v) => v.map(([a, h, s]) => [e.x + a * u[0] + (s - q.len / 2) * n[0], e.y + a * u[1] + (s - q.len / 2) * n[1], z + h]))); });
+    if (L.raised) L.eyes.forEach((e) => { const w = q.len / 2 - 0.02, y0 = e.y - q.rh - 1.2; lay(S.slab([[e.x - w, y0], [e.x + w, y0], [e.x + w, e.y], [e.x - w, e.y]], [], 0, Math.min(t, q.wall) - 0.1)); }); // the neck carries on under the eye
+    L.balls.forEach((p) => { const n = 28, k = 7, at = (i, j) => { const a = (2 * PI * i) / n, v = (PI / 2) * (j / k); return [p.x + p.r * Math.cos(v) * Math.cos(a), p.y + p.r * Math.cos(v) * Math.sin(a), t - 0.4 + p.r * 0.9 * Math.sin(v)]; }, l = []; for (let i = 0; i < n; i++) { const i2 = (i + 1) % n; for (let j = 0; j < k; j++) { l.push([at(i, j), at(i2, j), at(i2, j + 1)]); if (j < k - 1) l.push([at(i, j), at(i2, j + 1), at(i, j + 1)]); } l.push([[p.x, p.y, t - 0.4], at(i2, 0), at(i, 0)]); } lay(l.map((v) => v.map((c, i) => (Math.abs(c[0] - p.x) < 1e-9 && Math.abs(c[1] - p.y) < 1e-9 ? [p.x, p.y, c[2]] : c)))); });
+    // Prongs come out of the back, so the piece is stood face down to print them upright.
+    if (L.prong && !trial) { L.rivets.forEach(([x, y]) => lay(S.slab(circle(S.PRONG, 20, x, y), [], -L.prong, 0.4))); }
+    if (L.prong && !trial) { const top = Math.max(...T.map((v) => Math.max(v[0][2], v[1][2], v[2][2]))); return T.map((v) => v.map(([x, y, h]) => [x, -y, top - h])); }
+    return T;
+  }
+
+  /* ---------- words and checks ---------- */
+  const what = (L) => (L.mount ? 'belt mount' : L.ringed ? 'connector ring' : 'connector');
+  // One line of sizes, for the lists.
+  const words = (L) => (L.ringed ? `${L.label.toLowerCase()}, ${mm(L.size)} across in ${mm(L.t)} wire` : `${L.label.toLowerCase()}, ${mm(L.mount ? 2 * L.half : L.w)} ${L.mount ? 'long' : 'across the eyes'}, ${mm(L.t)} metal`);
+  // The pull that starts to bend the first part to give, in newtons.
+  const bends = (L) => L.weak[0];
+  function warnings(m) {
+    const out = [], b = m.p.belt; if (!b || !b.on || b.style !== 'rings') return out;
+    const add = (text, more) => out.push(Object.assign({ level: 'warn', text, fix: 'belt' }, more)), ends = S.fixOf(b.endFix), over = 'The sword hangs from these, and a pull can straighten a bent prong. Use rivets, or prongs and a back plate.';
+    if (ends === 'prongs') add(`The metal strap ends are held by bent prongs. ${over}`);
+    const prongs = ends !== 'rivets' && num(b.plateT, 1.2) < 1; if (prongs) add('Prongs cast on a plate under 1 mm thick can show through on the front. Make the strap end plate 1 mm or more.');
+    if (!isOn(b)) return out;
+    const L = spec(b), w = bends(L), kg = (v) => Math.floor(v / 9.81), pull = root.SY && root.SY.pullOf ? root.SY.pullOf(m, b) : 1, ask = S.LOAD * Math.max(1, pull);
+    if (L.mount && L.fix === 'prongs') add(`The belt mount is held by bent prongs. ${over}`);
+    const H = HUBS[L.kind], set = num(b.hubSize), thick = num(b.hubT), lo = L.ringed ? 2 : 1.5, hi = L.ringed ? 10 : 6;
+    if (Math.abs(set - L.size) > 0.01) add(`The ${what(L)} goes from ${H.least} to ${H.most} mm, so it is drawn at ${mm(L.size)} and not ${mm(set)}. Change its ${L.mount ? 'length' : 'size'}.`, { hold: true });
+    if (Math.abs(thick - L.t) > 0.01) add(`The ${what(L)} is made from ${mm(lo)} to ${mm(hi)} metal, so it is drawn at ${mm(L.t)} and not ${mm(thick)}. Change its thickness.`, { hold: true });
+    if (w.force < ask) add(`The ${what(L)}: ${w.where} would start to bend at about ${kg(w.force)} kg of pull, and it needs to take ${Math.ceil(ask / 9.81)} kg. ${w.where === 'the links' ? 'Use thicker link wire or smaller links.' : w.where === 'the ring' ? 'Use thicker wire or a smaller ring.' : 'Use thicker metal.'}`, { hold: true });
+    if (L.least < 1.2 && !L.ringed) add(`The ${what(L)} has only ${f1(L.least)} mm of metal between its openings. Make it bigger, or choose a plainer one.`, { hold: true });
+    if (!L.ringed && L.q.ring < 2 * L.q.wall + 4) add(`${mm(L.q.ring)} links are too small to turn in their eyes. Use ${mm(2 * L.q.wall + 4)} inside or more.`, { hold: true });
+    if (!L.ringed && L.q.wire < 2) add('Link wire under 2 mm wears through quickly. Use 2 mm or more.');
+    if (L.mount && num(b.beltW, 40) < 30) add(`The belt mount needs a wider belt: ${mm(num(b.beltW, 40))} leaves its windows and rivets too close together. Use 30 mm or more.`);
+    return out;
+  }
+
+  const API = { HUBS, SETS, DEFAULTS, isOn, kindOf, choices, start, spec, draw, ringAt, pic, solid, what, words, bends, warnings, circle, foil, shift, between };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.SCN = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -9192,14 +9442,17 @@ ${groups}
   // What each style is made of that can be tooled.
   const KINDS = { rings: ['belt', 'straps'], knot: ['belt', 'straps', 'bands'], lash: ['belt'], buckled: ['belt', 'straps', 'bands'], laced: ['belt', 'bands'], woven: ['belt', 'bands'], slide: ['belt'], frog: ['belt', 'bands'] };
   // A knotted strap that runs up to the belt itself has no other strap. NAMES: what the kinds are called where the usual words don't fit.
-  const kinds = (b) => (b.style === 'rings' && b.ringsOn !== 'three' ? ['belt'] : b.style === 'knot' && b.knotEnd === 'belt' ? ['belt', 'bands'] : KINDS[b.style]);
+  const kinds = (b) => (b.style === 'rings' && ['both', 'split'].includes(ringsOf(b)) ? ['belt'] : b.style === 'knot' && b.knotEnd === 'belt' ? ['belt', 'bands'] : KINDS[b.style]);
   const NAMES = { rings: { straps: 'Third strap' }, knot: { straps: 'Hanging straps', bands: 'Knot straps' } };
+  const names = (b) => (b.style === 'rings' && b.ringsOn !== 'three' ? { straps: 'Hanging straps' } : NAMES[b.style]);
   // Hung from two places.
   const paired = (b) => ['buckled', 'knot'].includes(b.style) && String(b.points) !== '1';
   const DEFAULTS = G.defaultProject().belt;
   // The settings only these styles use that the customer can see (records.js), and every setting of theirs.
   const SEEN = { rings: ['ringsOn', 'plate', 'plateL'], knot: ['points', 'knotEnd'], lash: ['apart', 'bridges'], buckled: ['points', 'wideW', 'overlay', 'overlayW'], laced: ['thongs'], woven: ['tails', 'slits'], slide: ['slideW'], frog: ['frogH', 'loopW'] };
-  const OWN = ['full', 'round', 'front', 'holes', 'holePitch', 'tail', 'fold', 'points', 'wideW', 'ring', 'sew', 'overlay', 'overlayW', 'thongs', 'tails', 'slits', 'slideW', 'foot', 'bridge', 'cord', 'frogH', 'loopW', 'knotEnd', 'neck', 'spare', 'apart', 'bridges', 'tailT', 'slitCut', 'ringsOn', 'plate', 'plateL', 'plateT'];
+  // The keys that count for this belt: what a connector adds comes in only once there is one, so older approvals still match.
+  const seen = (b) => (SEEN[b.style] || []).concat(b.style !== 'rings' ? [] : [].concat(hubbed(b) ? [SETS[b.ringsOn], 'hubSize'].concat(b.ringsOn === 'hub3' ? ['hubAt'] : ['hubDrop']) : [], b.endFix && b.endFix !== 'rivets' ? ['endFix'] : [], b.ringsOn === 'mount' && b.mountFix && b.mountFix !== 'rivets' ? ['mountFix'] : []));
+  const OWN = ['full', 'round', 'front', 'holes', 'holePitch', 'tail', 'fold', 'points', 'wideW', 'ring', 'sew', 'overlay', 'overlayW', 'thongs', 'tails', 'slits', 'slideW', 'foot', 'bridge', 'cord', 'frogH', 'loopW', 'knotEnd', 'neck', 'spare', 'apart', 'bridges', 'tailT', 'slitCut', 'ringsOn', 'plate', 'plateL', 'plateT', 'endFix', 'mountFix', 'hub3', 'hub4', 'hubM', 'hubSize', 'hubT', 'link', 'linkW', 'hubAt', 'hubDrop', 'balance'];
 
   const ROUND = 1000;   // the belt is drawn for this until the wearer is measured
   const MEET = 15;      // a buckled band's two sides come together this far off the scabbard's edge
@@ -9282,11 +9535,11 @@ ${groups}
     const W = wearer(b), w = beltW(b), pt = part('belt', 'Belt', 'belt', beltT(b), { say: '' }), stitch = num(m.p.leather.stitchPitch, 4);
     buckled(pt, w, { fold: W.fold, reach: W.round, n: W.n, pitch: W.pitch, tail: W.tail, stitch });
     const at = W.fold + W.front;
-    pt.region = { x0: 2 * W.fold, x1: W.fold + W.round - ((W.n - 1) / 2) * W.pitch - 10, w, mid: at, open: true, xa: num(o.over) - at };
+    pt.region = { x0: 2 * W.fold, x1: W.fold + W.round - ((W.n - 1) / 2) * W.pitch - 10, w, mid: at + num(o.mid), open: true, xa: num(o.over) - at };
     (o.at || []).forEach(([x, half, words]) => { [-1, 1].forEach((g) => mark(pt, at + x + g * half, 0, at + x + g * half, w, [3, 2])); note(pt, at + x, w + 4, words, 'middle'); });
     (o.slits || []).forEach(([x, y, len]) => slit(pt, at + x, y, len, 1.5));
     pt.say = `Belt: ${f1(pt.len)} x ${f1(w)} mm, for ${f1(W.round)} mm round the wearer at the middle hole. Outside face, bottom edge at the bottom`;
-    if (W.front > W.round - 100) pt.bad = 'The buckle is set too far from the scabbard for this belt. Make Buckle to the scabbard smaller.';
+    if (W.front > W.round - 100) pt.bad = 'The buckle is set too far round for this belt. Make Buckle to the ' + (b.style === 'rings' && under(b.ringsOn) ? (b.ringsOn === 'mount' ? 'mount' : 'connector') : 'scabbard') + ' smaller.';
     tooling(pt, b, 'belt', pt.region, o);
     return pt;
   }
@@ -9783,55 +10036,95 @@ ${groups}
     both: { label: 'Both sides of the throat', blurb: 'The belt joins the throat on each side. The scabbard hangs straight down.' },
     split: { label: 'The throat and a band below', blurb: 'The buckle part hangs on the throat, the long part on a band further down. That leans the scabbard.' },
     three: { label: 'Three rings', blurb: 'Both sides of the throat, and a third strap from a band below up to the belt. You set the lean.' },
+    hub3: { label: '3 way connector', blurb: 'The belt joins both sides of the throat, then a connector behind it. A strap runs from there down to a band. You set the lean.' },
+    hub4: { label: '4 way connector', blurb: 'The belt joins at a connector, and two straps hang the scabbard from it, by the throat and a band. You set the lean.' },
+    mount: { label: 'Belt mount', blurb: 'A metal mount along a belt in one piece, with two straps under it to the throat and a band. You set the lean.' },
   };
+  const SETS = { hub3: 'hub3', hub4: 'hub4', mount: 'hubM' }, hubbed = (b) => b.style === 'rings' && Object.prototype.hasOwnProperty.call(SETS, b.ringsOn), under = (k) => k === 'hub4' || k === 'mount'; // under: the scabbard hangs below the belt, off its front end
   const ringsOf = (b) => (Object.prototype.hasOwnProperty.call(RINGS_ON, b.ringsOn) ? b.ringsOn : 'both');
   // The loops a choice needs: [what for, the fitting, its edge].
   function ringSpots(m, b) {
     const metal = m.fittings, throat = metal.find((f) => f.type === 'throat'), band = metal.find((f) => f.type === 'band' && (!throat || f.x0 > throat.x1 - 0.5)), k = ringsOf(b);
-    return [['front', throat, 'lower', 27], ['back', k === 'split' ? band : throat, 'upper', k === 'split' ? 115 : 27]].concat(k === 'three' ? [['third', band, 'upper', 200]] : []);
+    return (under(k) ? [] : [['front', throat, 'lower', 27]]).concat([['back', k === 'split' ? band : throat, 'upper', k === 'split' ? 115 : 27]], k === 'three' || SETS[k] ? [['third', band, 'upper', 200]] : []);
   }
   /* Turns on exactly the loops a choice needs, adding a metal throat or band where there is none. Returns what it did, in words. */
   function putRings(p) {
     const b = p.belt, k = ringsOf(b), its = p.fittings.items, did = [], S = root.SLP, make = (type, x) => Object.assign({ type, material: 'metal', name: type === 'throat' ? 'Throat' : 'Band', length: type === 'throat' ? 55 : 18, t: 1, flush: false, leatherUnder: true, edge: 'straight', edgeDepth: 12 }, x);
     let throat = its.find((i) => i.type === 'throat'), band = its.filter((i) => i.type === 'band' && i.material !== 'leather').sort((q, r) => num(q.at) - num(r.at))[0];
     if (!throat) { throat = make('throat'); its.unshift(throat); did.push('added a metal throat'); }
-    if (k !== 'both' && !band) { band = make('band', { at: 0 }); its.splice(its.indexOf(throat) + 1, 0, band); did.push('added a metal band'); band.at = k === 'three' ? 190 : 100; }
-    const want = new Map([[throat, { lower: true, upper: k !== 'split' }]].concat(k === 'both' ? [] : [[band, { lower: false, upper: true }]]));
+    if (k !== 'both' && !band) { band = make('band', { at: 0 }); its.splice(its.indexOf(throat) + 1, 0, band); did.push('added a metal band'); band.at = k === 'split' ? 100 : 190; }
+    const want = new Map([[throat, { lower: !under(k), upper: k !== 'split' }]].concat(k === 'both' ? [] : [[band, { lower: false, upper: true }]]));
     its.forEach((i) => { if (!S.can(i)) return; const w = want.get(i); if (w) i.loops = Object.assign({}, S.DEF, i.loops, w); else if (i.loops) Object.assign(i.loops, { upper: false, lower: false }); });
     return did;
   }
-  function planRings(m, b, o) {
-    const S = root.SLP, bW = beltW(b), bT = beltT(b), t = strapT(b), W = wearer(b), stitch = num(m.p.leather.stitchPitch, 4), warnings = measureFirst(W), parts = [], lost = [], k = ringsOf(b);
-    const got = Object.fromEntries(ringSpots(m, b).map(([who, f, side, a]) => {
+  // The loops this hang needs, by what hangs from each. One that is missing is stood in for, so the hang can still be drawn.
+  function hungOn(m, b, k, warnings, lost) {
+    const S = root.SLP, hub = !!SETS[k], names = { front: 'buckle part of the belt', back: k === 'hub3' ? 'short piece of belt' : hub ? 'throat strap' : 'long part of the belt', third: hub ? 'band strap' : 'third strap' };
+    return Object.fromEntries(ringSpots(m, b).map(([who, f, side, a]) => {
       const q = f && S.loopsOn(m, f).find((r) => r.side === side); if (q) return [who, q];
       const v = f ? S.loopsOn(m, f, { [side]: true })[0] : S.stand(m, side, a); lost.push(v);
       const band = who === 'third' || (who === 'back' && k === 'split'), leather = !f && (m.pieces || []).some((r) => r.type === (band ? 'band' : 'throat'));
-      warnings.push(f ? `The ${f.name.toLowerCase()} has no loop on its ${side} edge for the ${{ front: 'buckle part of the belt', back: 'long part of the belt', third: 'third strap' }[who]} to hang from. Press Put the rings on under Suspension, or tick it under Fittings.`
+      warnings.push(f ? `The ${f.name.toLowerCase()} has no loop on its ${side} edge for the ${names[who]} to hang from. Press Put the rings on under Suspension, or tick it under Fittings.`
         : `The belt needs a metal ${band ? 'band below the throat' : 'throat'} to hang from${leather ? ': a leather one cannot carry a soldered loop' : ''}. ${leather ? `Make the ${band ? 'band' : 'throat'} metal under Fittings.` : 'Press Put the rings on under Suspension to add one.'}`);
       return [who, v];
-    })), { front: qF, back: qB, third: qT } = got;
+    }));
+  }
+  /* The end of a strap that goes into a plate: how far in from the end, and half the leather's width there. A hollow or flared end narrows it. */
+  const near2 = (l) => l.filter((p, i) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 1e-6);
+  const endAt = (P, w, X, g) => { // down across the end at X; the strap runs on in direction g
+    if (!P.trim) return [[X, 0], [X, w]];
+    const t = P.trim.map(([x, h]) => [X + g * (P.L - x), h]); return near2([[X + g * P.L, 0]].concat(t.map(([x, h]) => [x, w / 2 - h]), t.slice().reverse().map(([x, h]) => [x, w / 2 + h]), [[X + g * P.L, w]]));
+  };
+  const cols = (P) => P.rivets.map(([x, y]) => [P.L - x, y + P.w / 2]);
+  /* The buckle part of a belt in two: from its fold round the buckle bar to its metal end, fLen from the bar. */
+  function frontPart(b, P0, W, fLen, x, stitch) {
+    const bW = beltW(b), front = part('front', 'Belt, buckle part', 'belt', beltT(b)), E1 = W.fold + Math.max(fLen, W.fold);
+    outline(front, [[0, 0]].concat(endAt(P0, bW, E1, -1), [[0, bW]]));
+    slit(front, W.fold, bW / 2, Math.min(16, W.fold * 0.5), 5, [1, 0]); mark(front, W.fold, 0, W.fold, bW, [3, 2]); note(front, W.fold + 1, bW + 4, 'fold round the buckle bar');
+    stitches(front, 3, W.fold * 0.55, [3, bW - 3], stitch); stitches(front, 1.45 * W.fold, 2 * W.fold - 3, [3, bW - 3], stitch);
+    cols(P0).forEach(([u, y]) => hole(front, E1 - u, y, P0.punch)); mark(front, E1 - P0.L, 0, E1 - P0.L, bW, [3, 2]); note(front, E1 - P0.L / 2, bW + 4, 'metal strap end', 'middle');
+    front.region = { x0: 2 * W.fold, x1: E1 - P0.L - P0.lap - 3, w: bW, mid: W.fold + (E1 - W.fold - P0.L) / 2, open: true, xa: x - P0.reach - E1 };
+    front.say = `Belt, buckle part: ${f1(front.w)} x ${f1(bW)} mm, ${f1(E1 - W.fold)} mm from the buckle bar to the end. Outside face, bottom edge at the bottom`;
+    return front;
+  }
+  /* The long part: from its metal end to the middle hole, R from the end, and on to the tip. */
+  function backPart(b, PB, W, reach, x) {
+    const bW = beltW(b), back = part('back', 'Belt, long part', 'belt', beltT(b)), R = Math.max(60, reach), L = R + ((W.n - 1) / 2) * W.pitch + W.tail;
+    outline(back, PB.trim ? tipOf(L, bW).concat(endAt(PB, bW, 0, 1).reverse()) : [[0, 0]].concat(tipOf(L, bW), [[0, bW]]));
+    for (let i = 0; i < W.n; i++) hole(back, R + (i - (W.n - 1) / 2) * W.pitch, bW / 2, 2.5);
+    note(back, R, bW + 4, 'middle hole', 'middle'); cols(PB).forEach(([u, y]) => hole(back, u, y, PB.punch)); mark(back, PB.L, 0, PB.L, bW, [3, 2]); note(back, PB.L / 2, bW + 4, 'metal strap end', 'middle');
+    back.region = { x0: PB.L + PB.lap + 3, x1: R - ((W.n - 1) / 2) * W.pitch - 10, w: bW, mid: R / 2, open: true, xa: x + PB.reach };
+    back.say = `Belt, long part: ${f1(back.w)} x ${f1(bW)} mm, ${f1(R)} mm from the end to the middle hole, for ${f1(W.round)} mm round the wearer. Outside face, bottom edge at the bottom`;
+    return back;
+  }
+  // The cross's arm lies in the same plane as the belt's front end.
+  function armInWay(m, { A, S0, sn, cs, F, P0, bW }, warnings) {
+    const gapBelow = m.z0, arm = num(m.p.sword.guardSpan, 200) / 2, onIt = ([x, y]) => { const Y = y + bW / 2; return [A + x * sn + Y * cs, S0 + x * cs - Y * sn]; };
+    const near = [0, P0.hook + P0.lap, P0.hook + 60].flatMap((u) => [-1, 1].map((v) => onIt([F.x - u, F.y + (v * bW) / 2]))).filter(([, s]) => s < 0 && -s < arm + 5).map(([a]) => a + gapBelow);
+    if (near.length && Math.min(...near) < 2) warnings.push(`At this lean the cross's lower arm crosses the front of the belt, by up to ${Math.ceil(2 - Math.min(...near))} mm. The belt will have to pass in front of the arm or behind it. To clear it, lean the scabbard less or put the throat's loop lower.`);
+  }
+  // What holds the metal on, for the shopping list. plates: [[plate, how many]].
+  function fixings(plates) {
+    const by = new Map(), out = []; plates.forEach(([P, n]) => { const k = `${P.fix} ${f1(P.belt + 2 * P.t)}`, e = by.get(k) || { fix: P.fix, thick: P.belt + 2 * P.t, holes: 0, n: 0 }; e.holes += n * P.rivets.length; e.n += n; by.set(k, e); });
+    const rows = [...by.values()], r = rows.filter((e) => e.fix === 'rivets'), c = rows.filter((e) => e.fix === 'clinch');
+    if (r.length) out.push(`${r.reduce((t, e) => t + e.holes, 0)} rivets, 3 mm, for ${r.map((e) => `${f1(e.thick)} mm`).join(' and ')} of plate and leather`);
+    if (c.length) out.push(`${c.reduce((t, e) => t + e.n, 0)} thin back plates, ${f1(root.SLP.THIN)} mm, for the strap ends`);
+    return out;
+  }
+  function planRings(m, b, o) {
+    if (hubbed(b)) return planHub(m, b, o);
+    const S = root.SLP, bW = beltW(b), bT = beltT(b), t = strapT(b), W = wearer(b), stitch = num(m.p.leather.stitchPitch, 4), warnings = measureFirst(W), parts = [], lost = [], k = ringsOf(b);
+    const { front: qF, back: qB, third: qT } = hungOn(m, b, k, warnings, lost);
     // Level rings set the lean, unless a third strap does.
     const level = Math.atan2(qB.a - qF.a, qF.mid + qB.mid), th = k === 'three' ? leaning(b) : level, sn = Math.sin(th), cs = Math.cos(th), A = (qF.a + qB.a) / 2, S0 = (qB.mid - qF.mid) / 2;
     const at = (a, s) => [(a - A) * sn + (s - S0) * cs, -bW / 2 + (a - A) * cs - (s - S0) * sn];
     const cF = at(qF.a, -qF.mid), cB = at(qB.a, qB.mid), F = { x: cF[0] - qF.R, y: cF[1] }, B = { x: cB[0] + qB.R, y: cB[1] }, P0 = S.plate(b, bW, qF), PB = S.plate(b, bW, qB);
-    const xS = at(qF.a, -qF.edge)[0], span = Math.hypot(B.x - F.x, B.y - F.y), cols = (P) => P.rivets.map(([x, y]) => [P.L - x, y + P.w / 2]);
+    const xS = at(qF.a, -qF.edge)[0], span = Math.hypot(B.x - F.x, B.y - F.y);
     // A ring that hangs off the belt's level carries its metal end there; the leather comes back to the level in the next 120 mm.
     const off = (K, x) => { const k = clamp((Math.abs(x - K.x) - P0.hook - P0.lap) / 120, 0, 1); return (K.y + bW / 2) * (1 - k * k * (3 - 2 * k)); };
     // Along the belt from the buckle bar: to the ring, across the scabbard from ring to ring, and on to the middle hole.
     const toRing = W.front - (xS - F.x), fLen = toRing - P0.reach, reach = W.round - toRing - span - PB.reach;
-    const front = part('front', 'Belt, buckle part', 'belt', bT), back = part('back', 'Belt, long part', 'belt', bT), E1 = W.fold + Math.max(fLen, W.fold);
-    outline(front, [[0, 0], [E1, 0], [E1, bW], [0, bW]]);
-    slit(front, W.fold, bW / 2, Math.min(16, W.fold * 0.5), 5, [1, 0]); mark(front, W.fold, 0, W.fold, bW, [3, 2]); note(front, W.fold + 1, bW + 4, 'fold round the buckle bar');
-    stitches(front, 3, W.fold * 0.55, [3, bW - 3], stitch); stitches(front, 1.45 * W.fold, 2 * W.fold - 3, [3, bW - 3], stitch);
-    cols(P0).forEach(([x, y]) => hole(front, E1 - x, y, S.RIVET)); mark(front, E1 - P0.L, 0, E1 - P0.L, bW, [3, 2]); note(front, E1 - P0.L / 2, bW + 4, 'metal strap end', 'middle');
-    front.region = { x0: 2 * W.fold, x1: E1 - P0.L - P0.lap - 3, w: bW, mid: W.fold + (E1 - W.fold - P0.L) / 2, open: true, xa: F.x - P0.reach - E1 };
-    front.say = `Belt, buckle part: ${f1(front.w)} x ${f1(bW)} mm, ${f1(E1 - W.fold)} mm from the buckle bar to the end. Outside face, bottom edge at the bottom`;
-    const R = Math.max(60, reach), L = R + ((W.n - 1) / 2) * W.pitch + W.tail;
-    outline(back, [[0, 0]].concat(tipOf(L, bW), [[0, bW]]));
-    for (let i = 0; i < W.n; i++) hole(back, R + (i - (W.n - 1) / 2) * W.pitch, bW / 2, 2.5);
-    note(back, R, bW + 4, 'middle hole', 'middle'); cols(PB).forEach(([x, y]) => hole(back, x, y, S.RIVET)); mark(back, PB.L, 0, PB.L, bW, [3, 2]); note(back, PB.L / 2, bW + 4, 'metal strap end', 'middle');
-    back.region = { x0: PB.L + PB.lap + 3, x1: R - ((W.n - 1) / 2) * W.pitch - 10, w: bW, mid: R / 2, open: true, xa: B.x + PB.reach };
-    back.say = `Belt, long part: ${f1(back.w)} x ${f1(bW)} mm, ${f1(R)} mm from the end to the middle hole, for ${f1(W.round)} mm round the wearer. Outside face, bottom edge at the bottom`;
+    const front = frontPart(b, P0, W, fLen, F.x, stitch), back = backPart(b, PB, W, reach, B.x);
     if (fLen < 2 * W.fold + P0.L + 10) warnings.push(`The buckle part is too short for its fold and its metal end. Set Buckle to the scabbard to ${Math.ceil(W.front + 2 * W.fold + P0.L + 10 - fLen)} mm or more.`);
     if (reach < 200) warnings.push(`Only ${Math.max(0, Math.round(reach))} mm of belt is left behind the scabbard. Check Round the wearer and Buckle to the scabbard.`);
     tooling(front, b, 'belt', front.region, o); tooling(back, b, 'belt', back.region, o, true);
@@ -9842,8 +10135,8 @@ ${groups}
       const c = at(qT.a, qT.mid), w = Math.max(10, num(b.strapW, 20)), P = S.plate(Object.assign({}, b, { plateL: Math.min(num(b.plateL, 45), Math.max(28, 1.6 * w)), beltT: t }), w, qT), clear = B.x + PB.hook + PB.lap + w / 2 + 6, tx = Math.max(c[0], clear), top = [tx, off(B, tx)];
       const l = Math.hypot(top[0] - c[0], top[1] - c[1]) || 1, dir = [(top[0] - c[0]) / l, (top[1] - c[1]) / l], hang = l - qT.R, up = hang - P.reach, over = 2 * bW + bT + 2 * t, tail = SCREWS[1] + 2 * STEP + 12;
       const hs = part('strap', 'Third strap', 'straps', t), len = up + over + tail;
-      outline(hs, [[0, 0]].concat([[len - 0.2 * w, 0], [len, 0.2 * w], [len, 0.8 * w], [len - 0.2 * w, w]], [[0, w]]));
-      cols(P).forEach(([x, y]) => hole(hs, x, y, S.RIVET)); mark(hs, P.L, 0, P.L, w, [3, 2]); note(hs, P.L / 2, w + 4, 'metal strap end', 'middle');
+      { const tip = [[len - 0.2 * w, 0], [len, 0.2 * w], [len, 0.8 * w], [len - 0.2 * w, w]]; outline(hs, P.trim ? tip.concat(endAt(P, w, 0, 1).reverse()) : [[0, 0]].concat(tip, [[0, w]])); }
+      cols(P).forEach(([x, y]) => hole(hs, x, y, P.punch)); mark(hs, P.L, 0, P.L, w, [3, 2]); note(hs, P.L / 2, w + 4, 'metal strap end', 'middle');
       [[up, 'belt bottom edge'], [up + bW, 'fold over the belt'], [up + bW + bT + 2 * t, 'fold'], [up + over, 'belt bottom edge']].forEach(([v, s], i) => { mark(hs, v, 0, v, w, [3, 2]); note(hs, v + 1, w + (i === 2 ? 7.5 : 4), s); });
       SCREWS.forEach((v) => hole(hs, up - v, w / 2, 2));
       for (let v = SCREWS[0] - STEP; v <= SCREWS[1] + 2 * STEP; v += STEP) hole(hs, up + over + v, w / 2, 2);
@@ -9855,48 +10148,192 @@ ${groups}
       T = { x: c[0] + dir[0] * qT.R, y: c[1] + dir[1] * qT.R, dir, top, hang, up, len, plate: P, q: qT };
       if (qT.a - qB.a < 80) warnings.push('The third ring is under 80 mm below the throat\'s, so it does little to steady the scabbard. Move the band down.');
     }
-    // The cross's arm lies in the same plane as the belt's front end.
-    const gapBelow = m.z0, arm = num(m.p.sword.guardSpan, 200) / 2, onIt = ([x, y]) => { const Y = y + bW / 2; return [A + x * sn + Y * cs, S0 + x * cs - Y * sn]; };
-    const near = [0, P0.hook + P0.lap, P0.hook + 60].flatMap((u) => [-1, 1].map((v) => onIt([F.x - u, F.y + (v * bW) / 2]))).filter(([, s]) => s < 0 && -s < arm + 5).map(([a]) => a + gapBelow);
-    if (near.length && Math.min(...near) < 2) warnings.push(`At this lean the cross's lower arm crosses the front of the belt, by up to ${Math.ceil(2 - Math.min(...near))} mm. The belt will have to pass in front of the arm or behind it. To clear it, lean the scabbard less or put the throat's loop lower.`);
+    armInWay(m, { A, S0, sn, cs, F, P0, bW }, warnings);
     const deg = th / RAD, half = qF.mid + qB.mid, stop = (want) => Math.round(qF.a + Math.tan(want * RAD) * half - (qB.f ? qB.a - qB.f.x0 : 9));
     if (k === 'split' && qB.f && deg > 55) warnings.push(`Hung from these two rings the scabbard leans ${Math.round(deg)} degrees, nearly flat. For about 45 degrees, put the ${qB.f.name.toLowerCase()} ${stop(45)} mm below the mouth; for about 30, ${stop(30)} mm.`);
     else if (k === 'split' && deg < -2) warnings.push('The band with the ring is above the throat\'s ring, so the scabbard would lean forward. Move the band down.');
     else if (k === 'three') flatRide(b, warnings);
-    const n = T ? 3 : 2, tw = T ? T.plate.w : 0, thick = (v) => f1(v + 2 * num(b.plateT, 1.2));
+    const n = T ? 3 : 2, tw = T ? T.plate.w : 0;
     return { th, at, off, F, B, T, lost, A, xS, af: qF.a, ar: qB.a, plate: P0, span, fLen, reach: undefined, backLen: reach, items: [{ name: 'Rings', a: A, w: 0, half: halfAt(m, A), join: 'back', beltX: undefined }], parts, warnings, spacing: 0, loops: [qF, qB].concat(qT ? [qT] : []),
       regions: { belt: front.region, straps: parts.find((q) => q.kind === 'straps') ? parts.find((q) => q.kind === 'straps').region : front.region },
-      metal: [`${n} rings, ${f1(qF.ring)} mm inside, ${f1(qF.wire)} mm wire`, `2 metal strap ends for the ${f1(bW)} mm belt${T ? `, 1 for the ${f1(tw)} mm strap` : ''}`, `${2 * P0.rivets.length + (T ? T.plate.rivets.length : 0)} rivets, 3 mm, for ${T && Math.abs(t - bT) > 0.05 ? `${thick(bT)} mm (belt) and ${thick(t)} mm (strap)` : `${thick(bT)} mm`} of plate and leather`, `1 buckle for a ${f1(bW)} mm belt`].concat(T ? ['2 belt screws for the third strap'] : []),
+      metal: [`${n} rings, ${f1(qF.ring)} mm inside, ${f1(qF.wire)} mm wire`, `2 metal strap ends for the ${f1(bW)} mm belt${T ? `, 1 for the ${f1(tw)} mm strap` : ''}`, ...fixings([[P0, 2]].concat(T ? [[T.plate, 1]] : [])), `1 buckle for a ${f1(bW)} mm belt`].concat(T ? ['2 belt screws for the third strap'] : []),
       brief: `Buckle part ${f1(front.w)} mm, long part ${f1(back.w)} mm${T ? `, third strap ${f1(T.len)} mm` : ''}. Leans about ${Math.round(deg)} degrees.` };
+  }
+
+  /* ---------- from a connector, or a mount on the belt ----------
+   * connect.js gives the piece and where its eyes are. A 3 way connector sits in the belt behind the scabbard, which still hangs on both
+   * sides of its throat; the strap from it to the band holds the lean. From a 4 way connector or a mount the scabbard hangs by two straps
+   * to one edge, so it swings until its weight is under the place where they meet: that sets where the connector goes, from the
+   * sheathed sword's point of balance. Every strap runs straight from one ring to the next, pulled tight. */
+  const JOIN = { holes: 7, first: 12, step: 10, apart: 20, lap: 64 }; // a strap in two pieces: the top one's holes from its tip, and how far they overlap as planned
+  const unit = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; }, crossed = (p, q) => p[0] * q[1] - p[1] * q[0];
+  /* What each of two straps carries, as a share of the sword's weight, and how far the hang is from balance (0: it stays put). */
+  function pulls(E1, R1, E2, R2, Gv) {
+    const d1 = unit(R1, E1), d2 = unit(R2, E2), det = crossed(d1, d2); if (Math.abs(det) < 1e-6) return { t1: 0, t2: 0, off: 0, lost: true };
+    const t1 = d2[0] / det, t2 = -d1[0] / det; return { t1, t2, off: t1 * crossed([R1[0] - Gv[0], R1[1] - Gv[1]], d1) + t2 * crossed([R2[0] - Gv[0], R2[1] - Gv[1]], d2) };
+  }
+  /* Where a 4 way connector or a mount comes for a lean: its middle along the belt from the mouth's middle, and the pulls. */
+  function balanced(L, th, drop, y, s1, s2, bal) {
+    const sn = Math.sin(th), cs = Math.cos(th), at = (a, s) => [a * sn + s * cs, drop + a * cs - s * sn], R1 = at(...s1), R2 = at(...s2), Gv = at(bal, 0), eyes = L.eyes.filter((e) => e.role === 'throat' || e.role === 'band'), e1 = eyes.find((e) => e.role === 'throat').mid, e2 = eyes.find((e) => e.role === 'band').mid;
+    const f = (x) => pulls([x + e1[0], y + e1[1]], R1, [x + e2[0], y + e2[1]], R2, Gv), good = (q) => !q.lost && q.t1 > 0.02 && q.t2 > 0.02; let best = null;
+    for (let i = -80; i < 80; i++) { const x0 = Gv[0] + i * 4, x1 = x0 + 4, q0 = f(x0), q1 = f(x1); if (!good(q0) || !good(q1) || q0.off * q1.off > 0) continue; let lo = x0, hi = x1; for (let k = 0; k < 40; k++) { const c = (lo + hi) / 2; if (f(c).off * q0.off > 0) lo = c; else hi = c; } if (!best || Math.abs(lo - Gv[0]) < Math.abs(best.x - Gv[0])) best = { x: lo, ok: true }; }
+    const x = best ? best.x : Gv[0], q = f(x); return { x, y, ok: !!best, at, R1, R2, Gv, t1: q.t1, t2: q.t2 };
+  }
+  const pullOf = (m, b0) => { const b = Object.assign({}, DEFAULTS, b0); if (!under(b.ringsOn) || b.style !== 'rings' || !m.measured) return 1; const H = planHub(m, b, { quick: true }); return H.ok ? Math.max(1, H.t1, H.t2) : 1; };
+  function planHub(m, b, o) {
+    const S = root.SLP, N = root.SCN, k = ringsOf(b), L = N.spec(b), { q } = L, mount = k === 'mount', three = k === 'hub3', bW = beltW(b), bT = beltT(b), t = strapT(b), w = Math.max(10, num(b.strapW, 20)), W = wearer(b), stitch = num(m.p.leather.stitchPitch, 4), warnings = mount ? [] : measureFirst(W), parts = [], lost = [], ends = [], runs = [];
+    const { front: qF, back: qB, third: qT } = hungOn(m, b, k, warnings, lost), th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), eye = (r) => L.eyes.find((e) => e.role === r);
+    const beltEnd = (l) => Object.assign({}, b, l ? { plateL: Math.min(num(b.plateL, 45), l) } : {}), strapEnd = Object.assign({}, b, { plateL: Math.min(num(b.plateL, 45), Math.max(28, 1.6 * w)), beltT: t }), used = (P, where) => { ends.push({ P, where }); return P; };
+    let at, C, A, S0 = 0, F = null, B = null, xS, bal = null;
+    const y = mount ? -bW / 2 : -bW / 2 - eye('back').mid[1]; // a connector's belt eyes are level with the belt's middle
+    if (three) {
+      A = (qF.a + qB.a) / 2; S0 = (qB.mid - qF.mid) / 2; at = (a, s) => [(a - A) * sn + (s - S0) * cs, -bW / 2 + (a - A) * cs - (s - S0) * sn];
+      C = [at(qB.a, qB.edge)[0] + Math.max(40, num(b.hubAt, 240)), y]; xS = at(qF.a, -qF.edge)[0];
+    } else {
+      const drop = Math.max(20, num(b.hubDrop, 160)), run = (v) => balanced(L, v, drop, y, [qB.a, qB.mid], [qT.a, qT.mid], num(b.balance, 150)); bal = run(th);
+      if (o.quick) return bal;
+      at = bal.at; C = [bal.x, y]; A = 0; xS = C[0];
+      if (!bal.ok) { const can = []; for (let g = 0; g <= 75; g++) if (run(g * RAD).ok) can.push(g); warnings.push(can.length ? `The scabbard won't hang at this lean: all its weight would come on one strap. With these fittings it can hang between about ${can[0]} and ${can[can.length - 1]} degrees. Change Lean from vertical, or move the band.` : 'The scabbard can\'t hang level on these two straps. Move the band further down, past the point of balance.'); }
+    }
+    const from = (role) => { const e = eye(role); return { c: [C[0] + e.mid[0], C[1] + e.mid[1]], R: q.R }; }, ringOf = (v) => ({ c: at(v.a, v.g * v.mid), R: v.R });
+    // One strap between two rings: its two plates, and the leather there is room for.
+    const reachTo = (J, K, w2, PJ, PK) => { const d = unit(J.c, K.c), D0 = Math.hypot(K.c[0] - J.c[0], K.c[1] - J.c[1]), a = [J.c[0] + d[0] * J.R, J.c[1] + d[1] * J.R], z = [K.c[0] - d[0] * K.R, K.c[1] - d[1] * K.R], long = D0 - J.R - K.R - PJ.reach - PK.reach, r = { d, a, z, w: w2, PJ, PK, long, whole: D0 }; runs.push(r); return r; };
+    if (!mount) {
+      const cF = three ? ringOf(qF) : from('front'), kB = from('back'), P0 = used(S.plate(beltEnd(), bW, three ? qF : q), 'buckle part of the belt'), PB = used(S.plate(beltEnd(), bW, q), 'long part of the belt'); F = { x: cF.c[0] - cF.R, y: cF.c[1], P: P0 }; B = { x: kB.c[0] + kB.R, y: kB.c[1], P: PB };
+      const xBar = (three ? xS : C[0]) - W.front, fLen = F.x - xBar - P0.reach, back = W.round - (B.x - xBar) - PB.reach, front = frontPart(b, P0, W, fLen, F.x, stitch), rear = backPart(b, PB, W, back, B.x);
+      tooling(front, b, 'belt', front.region, o); tooling(rear, b, 'belt', rear.region, o, true); parts.push(front, rear); B.len = back;
+      if (fLen < 2 * W.fold + P0.L + 10) warnings.push(`The buckle part is too short for its fold and its metal end. Set ${three ? 'Buckle to the scabbard' : 'Buckle to the connector'} to ${Math.ceil(W.front + 2 * W.fold + P0.L + 10 - fLen)} mm or more.`);
+      if (back < 200) warnings.push(`Only ${Math.max(0, Math.round(back))} mm of belt is left behind the connector. Check Round the wearer and ${three ? 'Buckle to the scabbard' : 'Buckle to the connector'}.`);
+      if (three) armInWay(m, { A, S0, sn, cs, F, P0, bW }, warnings);
+    } else {
+      const belt = wholeBelt(m, b, { over: C[0], mid: -(L.half + W.front) / 2, at: [[0, 0, 'middle of the mount']], sel: o.sel }), mid = W.fold + W.front; L.rivets.forEach(([x, v]) => hole(belt, mid + x, bW / 2 + v, L.punch));
+      [-1, 1].forEach((g) => mark(belt, mid + g * L.half, bW / 2 - 6, mid + g * L.half, bW / 2 + 6)); parts.push(belt); B = { x: C[0] + L.half, y: C[1] };
+    }
+    const plain = (key, name, r, kind, t2, say) => { // a strap in one piece
+      const pt = part(key, name, kind, t2), l = Math.max(r.long, r.PJ.L + r.PK.L + 4), v = r.w;
+      outline(pt, endAt(r.PK, v, l, -1).concat(endAt(r.PJ, v, 0, 1).reverse())); [[r.PJ, (u) => u], [r.PK, (u) => l - u]].forEach(([P, g]) => { cols(P).forEach(([u, c]) => hole(pt, g(u), c, P.punch)); mark(pt, g(P.L), 0, g(P.L), v, [3, 2]); });
+      note(pt, l / 2, v + 4, 'a metal strap end at each end', 'middle'); pt.region = { x0: r.PJ.L + r.PJ.lap + 3, x1: l - r.PK.L - r.PK.lap - 3, w: v, mid: l / 2, open: true }; pt.say = `${name}: ${f1(l)} x ${f1(v)} mm. ${say}`; parts.push(pt); r.l = l; return pt;
+    };
+    const roomFor = (r) => r.PJ.L + r.PK.L + r.PJ.lap + r.PK.lap + 8;
+    // The strap that sets the lean, in two pieces that overlap and screw together.
+    const split = (r, name) => {
+      const J = JOIN, span = J.first + (J.holes - 1) * J.step, needJ = r.PJ.L + r.PJ.lap + 5 + span, needK = J.first + J.apart + 8 + r.PK.lap + r.PK.L, sum = r.long + J.lap, a = Math.max(needJ, Math.min(sum / 2, sum - needK)), z = Math.max(needK, sum - a), up = part('strap', `${name}, upper piece`, 'straps', t), low = part('strap2', `${name}, lower piece`, 'straps', t);
+      const tip = [[a - 0.35 * w, 0], [a, w / 2], [a - 0.35 * w, w]]; outline(up, tip.concat(endAt(r.PJ, w, 0, 1).reverse())); outline(low, [[0, 0]].concat(endAt(r.PK, w, z, -1), [[0, w]]));
+      cols(r.PJ).forEach(([u, c]) => hole(up, u, c, r.PJ.punch)); mark(up, r.PJ.L, 0, r.PJ.L, w, [3, 2]); note(up, r.PJ.L / 2, w + 4, 'metal strap end', 'middle'); for (let i = 0; i < J.holes; i++) hole(up, a - J.first - i * J.step, w / 2, 2);
+      [2, 4].forEach((i) => mark(up, a - J.first - i * J.step, 0, a - J.first - i * J.step, 3)); note(up, a - span, w + 4, 'screws start at the marked holes');
+      cols(r.PK).forEach(([u, c]) => hole(low, z - u, c, r.PK.punch)); mark(low, z - r.PK.L, 0, z - r.PK.L, w, [3, 2]); note(low, z - r.PK.L / 2, w + 4, 'metal strap end', 'middle'); [0, 1].forEach((i) => hole(low, J.first + i * J.apart, w / 2, 2)); note(low, J.first, w + 7.5, 'belt screws, under the upper piece');
+      up.region = { x0: r.PJ.L + r.PJ.lap + 3, x1: a - span - 6, w, mid: (r.PJ.L + a - span) / 2, open: true }; low.region = { x0: J.first + J.apart + 8, x1: z - r.PK.L - r.PK.lap - 3, w, mid: (J.first + J.apart + z - r.PK.L) / 2, open: true };
+      up.say = `${name}, upper piece: ${f1(a)} x ${f1(w)} mm. Its metal end hangs from the connector`.replace('connector', mount ? 'mount' : 'connector'); low.say = `${name}, lower piece: ${f1(z)} x ${f1(w)} mm. Its metal end hangs from the band. Overlaps the upper piece by ${J.lap} mm as planned`;
+      parts.push(up, low); [up, low].forEach((p) => { if (p.region.x1 - p.region.x0 > 10) tooling(p, b, 'straps', p.region, o); }); r.up = a; r.split = true; r.need = needJ + needK - J.lap; return r;
+    };
+    const P1 = () => S.plate(strapEnd, w, q), longer = (r, by) => Math.ceil(by / Math.max(0.3, Math.abs(r.d[1])));
+    let drop, short = null;
+    if (three) {
+      const pB = S.plate(beltEnd(30), bW, qB), pH = S.plate(beltEnd(30), bW, q); used(pB, 'short piece, throat end'); used(pH, 'short piece, connector end');
+      short = reachTo(ringOf(qB), from('front'), bW, pB, pH); const pt = plain('mid', 'Belt, short piece', short, 'belt', bT, 'Between the throat and the connector. Outside face, bottom edge at the bottom');
+      if (pt.region.x1 - pt.region.x0 > 6) tooling(pt, b, 'belt', pt.region, o, true);
+      const lack = roomFor(short) - short.long; if (lack > 0) warnings.push(`There is no room for the short piece of belt between the throat and the connector. Set Scabbard to the connector to ${Math.ceil(num(b.hubAt, 240) + lack + 1)} mm or more.`);
+      const c = ringOf(qT); drop = reachTo(from('down'), c, w, used(P1(), 'hanging strap, connector end'), used(S.plate(strapEnd, w, qT), 'hanging strap, band end')); split(drop, 'Hanging strap');
+      if (qT.a - qB.a < 80) warnings.push('The band\'s ring is under 80 mm below the throat\'s, so it does little to steady the scabbard. Move the band down.');
+      else if (drop.long < drop.need) warnings.push(`The hanging strap has ${Math.max(0, Math.round(drop.long))} mm of leather, and its metal ends and holes need ${Math.ceil(drop.need)} mm. Set Scabbard to the connector to ${Math.ceil(num(b.hubAt, 240) + (drop.need - drop.long) / Math.max(0.2, -drop.d[0]) + 1)} mm or more, or move the band further from the mouth.`);
+    } else {
+      short = reachTo(from('throat'), ringOf(qB), w, used(P1(), `throat strap, ${mount ? 'mount' : 'connector'} end`), used(S.plate(strapEnd, w, qB), 'throat strap, throat end')); const pt = plain('mid', 'Throat strap', short, 'straps', t, `Between the ${mount ? 'mount' : 'connector'} and the throat`);
+      if (pt.region.x1 - pt.region.x0 > 6) tooling(pt, b, 'straps', pt.region, o);
+      drop = reachTo(from('band'), ringOf(qT), w, used(P1(), `band strap, ${mount ? 'mount' : 'connector'} end`), used(S.plate(strapEnd, w, qT), 'band strap, band end')); split(drop, 'Band strap');
+      const lack = Math.max(roomFor(short) - short.long > 0 ? longer(short, roomFor(short) - short.long) : 0, drop.need > drop.long ? longer(drop, drop.need - drop.long) : 0); if (lack > 0) warnings.push(`The straps are too short for their metal ends. Set Mouth below the ${mount ? 'mount' : 'connector'} to ${Math.ceil(num(b.hubDrop, 160) + lack + 1)} mm or more.`);
+    }
+    flatRide(b, warnings);
+    // Strap ends that would lie on top of each other round the connector.
+    const place = (P, a, d) => P.front.map(([x, v]) => [a[0] + d[0] * (P.hook - x) - d[1] * v, a[1] + d[1] * (P.hook - x) + d[0] * v]), at4 = [].concat(F && !three ? [place(F.P, [F.x, F.y], [-1, 0])] : [], B.P ? [place(B.P, [B.x, B.y], [1, 0])] : [], three ? [place(short.PK, short.z, [-short.d[0], -short.d[1]])] : [place(short.PJ, short.a, short.d)], [place(drop.PJ, drop.a, drop.d)]);
+    if (at4.some((p, i) => at4.some((v, j) => j > i && overlap(p, v)))) warnings.push(mount ? 'The two metal strap ends under the mount touch each other. Make the mount longer or the straps narrower.' : L.ringed ? 'The metal strap ends touch each other round the ring. Use a bigger ring or narrower straps.' : 'The metal strap ends touch each other round the connector. Use a bigger connector, longer links or narrower straps.');
+    // What moving the screws one hole does to the lean.
+    let per;
+    if (three) { const P = ringOf(qB).c, r = Math.abs(crossed([drop.z[0] - P[0], drop.z[1] - P[1]], drop.d)); per = JOIN.step / Math.max(20, r) / RAD; }
+    else { const s1 = [qB.a, qB.mid], s2 = [qT.a, qT.mid], l1 = Math.hypot(C[0] - bal.R1[0], C[1] - bal.R1[1]), l2 = Math.hypot(C[0] - bal.R2[0], C[1] - bal.R2[1]), g0 = num(b.balance, 150), lean = (e) => { const D1 = Math.hypot(s2[0] - s1[0], s2[1] - s1[1]), x = (l1 * l1 - e * e + D1 * D1) / (2 * D1), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), u = [(s2[0] - s1[0]) / D1, (s2[1] - s1[1]) / D1], c = [s1[0] + u[0] * x - u[1] * h, s1[1] + u[1] * x + u[0] * h]; return Math.atan2(c[1], g0 - c[0]); }; per = Math.abs(lean(l2 + JOIN.step) - lean(l2)) / RAD; }
+    const loops = [qF, qB, qT].filter(Boolean), what = mount ? 'mount' : 'connector', deg = Math.round(th / RAD), nail = mount ? { rivets: [`${L.rivets.length} rivets, 3 mm, for ${f1(L.t + bT)} mm of metal and leather`], prongs: [], clinch: [`1 thin back plate, ${f1(S.THIN)} mm, for the mount`] }[L.fix] : [];
+    const main = parts.find((p) => p.region && p.kind === 'belt').region, str = parts.filter((p) => p.kind === 'straps' && p.region).sort((x, z) => z.region.x1 - z.region.x0 - (x.region.x1 - x.region.x0))[0];
+    return { th, at, off: (K, x) => { if (!K.P) return 0; const v = clamp((Math.abs(x - K.x) - K.P.hook - K.P.lap) / 120, 0, 1); return (K.y + bW / 2) * (1 - v * v * (3 - 2 * v)); }, F, B, T: null, lost, A, xS, af: (qF || qB).a, ar: qB.a, plate: (F || B).P || drop.PJ, ends, hub: { L, C, runs, short, drop, per, bal, what }, backLen: B.len, items: [{ name: 'Rings', a: A, w: 0, half: halfAt(m, A), join: 'back', beltX: undefined }], parts, warnings, spacing: 0, loops,
+      regions: { belt: main, straps: str ? str.region : main },
+      metal: [`1 ${N.what(L)}: ${N.words(L)}`].concat(L.links ? [`${L.links} links, ${f1(q.ring)} mm inside, ${f1(q.wire)} mm wire`] : [], [`${loops.length} rings on the fittings, ${f1(loops[0].ring)} mm inside, ${f1(loops[0].wire)} mm wire`, `${ends.length} metal strap ends${mount ? ` for the ${f1(w)} mm straps` : `: ${ends.filter((e) => e.P.w === bW && e.P.belt === bT).length} for the ${f1(bW)} mm belt, ${ends.filter((e) => !(e.P.w === bW && e.P.belt === bT)).length} for the ${f1(w)} mm straps`}`], fixings(ends.map((e) => [e.P, 1])), nail, [`1 buckle for a ${f1(bW)} mm belt`, '2 belt screws for the strap that sets the lean']),
+      brief: `${three ? 'Hanging strap' : 'Band strap'} ${f1(drop.long)} mm of leather, ${three ? 'short belt piece' : 'throat strap'} ${f1(short.long)} mm. Leans ${deg} degrees, and one hole changes it by about ${f1(per)} degrees.` };
+  }
+  // Two shapes that lie over each other.
+  function overlap(P, Q) {
+    const inside = ([x, y], l) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > y !== l[j][1] > y && x < ((l[j][0] - l[i][0]) * (y - l[i][1])) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }, X = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    return P.some((p) => inside(p, Q)) || Q.some((p) => inside(p, P)) || P.some((a, i) => { const b = P[(i + 1) % P.length]; return Q.some((c, j) => { const d = Q[(j + 1) % Q.length]; return X(a, b, c) * X(a, b, d) < 0 && X(c, d, a) * X(c, d, b) < 0; }); });
   }
 
   /* The metal strap ends the jeweller makes: each kind once, with how many. */
   function endPlates(m, b0) {
     const P = plan(m, b0);
+    if (P.hub) { // the same size and loop is the same piece, wherever it goes
+      const by = new Map(); P.ends.forEach(({ P: q, where }) => { const k = JSON.stringify([q.kind, q.w, q.L, q.belt, q.rh, q.out, q.kl]), e = by.get(k); if (e) { e.n++; e.where.push(where); } else by.set(k, { P: q, n: 1, where: [where] }); });
+      return [...by.values()].map((e, i) => Object.assign(e, { name: `Strap end ${String.fromCharCode(65 + i)}` }));
+    }
     return [{ P: P.plate, n: 2, name: 'Belt strap end' }].concat(P.T ? [{ P: P.T.plate, n: 1, name: 'Third strap end' }] : []);
   }
-  /* Their sheet, full size: from the front, from the side, and the numbers. */
+  /* Their sheet, full size: from the front, from the side, and the numbers. o.page: just that page, two kinds to a page (one on a wide belt), so each prints full size on A4 or Letter. */
+  const perPage = (b) => (beltW(b) > 45 ? 1 : 2), endPages = (m, b) => Math.ceil(endPlates(m, b).length / perPage(b));
   function endSheet(m, b, o = {}) {
-    const d = new D.Drawing(), S = root.SLP, all = endPlates(m, b), say = (x, y, s, q) => d.text(x, y, s, Object.assign({ size: 2.7 }, q));
-    say(0, 0, 'Strap ends', { size: 5.5, bold: true }); say(0, 6, `Metal ends for the belt of ${m.p.name}`, { size: 3 });
+    const d = new D.Drawing(), S = root.SLP, all = endPlates(m, b), say = (x, y, s, q) => d.text(x, y, s, Object.assign({ size: 2.7 }, q)), hub = plan(m, b).hub;
+    const pages = o.page === undefined ? 1 : endPages(m, b), last = pages === 1 || o.page === pages - 1;
+    say(0, 0, `Strap ends${pages > 1 ? `, sheet ${o.page + 1} of ${pages}` : ''}`, { size: 5.5, bold: true }); say(0, 6, `Metal ends for the belt of ${m.p.name}`, { size: 3 });
     say(0, 11.5, o.pack && root.SZ ? root.SZ.packName(o.pack) : 'NOT FOR MAKING: no pack number', { bold: true });
     let y = 20;
-    all.forEach(({ P, n, name }) => {
-      say(0, y, `${name}: make ${n}`, { size: 3.6, bold: true });
-      const c = y + 8 + P.w / 2, x0 = 8, sx = x0 + P.end + 32, mid = c; // the side view beside the front one
-      S.drawPlate(d, P, (x, v) => [x0 + x, c + v], { lines: true });
+    all.filter((e, i) => o.page === undefined || Math.floor(i / perPage(b)) === o.page).forEach(({ P, n, name, where }) => {
+      say(0, y, `${name}: make ${n}`, { size: 3.6, bold: true }); if (where) { const l = D.breakLine(`For the ${where.join('; the ')}.`, 165); l.forEach((v) => { y += 4.4; say(0, y, v); }); }
+      const c = y + 8 + P.over + P.w / 2, x0 = 8, sx = x0 + P.end + G.clamp(177 - 2 * P.end, 18, 32), mid = c; // the side view beside the front one
+      S.drawPlate(d, P, (x, v) => [x0 + x, c + v], { lines: true }); if (P.fix === 'clinch') d.poly(S.lidOf(P).map(([x, v]) => [x0 + x, c + v]), { layer: 'fit', closed: true });
       D.dimH(d, x0, x0 + P.L, c + P.w / 2 + 8, `${f1(P.L)} mm over the leather`); D.dimV(d, x0 + P.end + 6, c - P.w / 2, c + P.w / 2, `${f1(P.w)} mm`);
       const h = P.belt / 2, xn = P.xk - P.rh - 0.3, bar = (z0, z1, x1) => d.poly([[sx, mid + z0], [sx + x1, mid + z0], [sx + x1, mid + z1], [sx, mid + z1]], { layer: 'cut', closed: true });
-      bar(-h - P.t, -h, xn); bar(h, h + P.t, xn); d.circle(sx + P.xk, mid, P.out, { layer: 'cut' }); d.circle(sx + P.xk, mid, P.rh, { layer: 'cut' });
+      const deep = P.fix === 'clinch' ? S.THIN : 0; bar(-h - P.t, -h, xn);
+      if (P.prong) { bar(-h, h + deep, xn); P.rivets.filter(([, v], i, l) => l.findIndex((r) => Math.abs(r[0] - l[i][0]) < 0.1) === i).forEach(([x]) => d.poly([[sx + x - S.PRONG, mid - h], [sx + x - S.PRONG, mid - h + P.prong], [sx + x + S.PRONG, mid - h + P.prong], [sx + x + S.PRONG, mid - h]], { layer: 'mark' })); } else bar(h, h + P.t, xn);
+      d.circle(sx + P.xk, mid, P.out, { layer: 'cut' }); d.circle(sx + P.xk, mid, P.rh, { layer: 'cut' });
       d.poly([[sx + P.L, mid - h], [sx + P.L, mid + h]], { layer: 'cut' }); say(sx, mid - P.out - 5, 'From the side'); say(x0, y + 5, 'From the front');
       y = c + P.w / 2 + 18;
-      [`Two plates of ${f1(P.t)} mm metal with a ${f1(P.belt)} mm slot between them for the leather, joined at the loop.`,
+      const cutIn = P.pierced.length ? { flared: ' The slot goes through the front plate only.', rounded: ' The trefoil goes through the front plate only.', lancets: ' The windows go through the front plate only.' }[P.kind] || ' The quatrefoils go through the front plate only.' : '';
+      (P.prong ? [`One plate of ${f1(P.t)} mm metal, hollow behind: walls ${f1(P.tw)} mm thick and ${f1(P.belt + (P.fix === 'clinch' ? S.THIN : 0))} mm deep round the edge (grey, broken line), open at the end where the leather goes in.`,
         `Loop: ${f1(P.kl)} mm wide, ${f1(2 * P.out)} mm across${P.proud ? ` (design: ${S.EYES[P.eye].label.toLowerCase()})` : ''}, with a ${f1(2 * P.rh)} mm hole running across the belt, ${f1(P.xk - P.L)} mm past the end of the leather.`,
-        `${P.rivets.length} rivet holes, ${f1(2 * S.RIVET)} mm, through both plates.${P.pierced.length ? ' The quatrefoils go through the front plate only.' : ''}${P.lines.length ? ' Magenta is engraved, on the front plate.' : ''}`].forEach((s) => D.breakLine(s, 165).forEach((l) => { say(0, y, l); y += 4.4; }));
+        `${P.rivets.length} prongs, ${f1(2 * S.PRONG)} mm across and ${f1(P.prong)} mm long from the inside of the plate, at the grey circles. Leave them soft: they are ${P.fix === 'clinch' ? 'hammered flat on the back plate' : 'bent over on the back of the leather'}.${cutIn.replace(' through the front plate only', ' right through the plate')}${P.lines.length ? ' Magenta is engraved.' : ''}`].concat(P.fix === 'clinch' ? [`Back plate: ${f1(S.THIN)} mm metal, to the blue line, with a ${f1(2 * S.PUNCH)} mm hole for each prong.`] : []) : [`Two plates of ${f1(P.t)} mm metal with a ${f1(P.belt)} mm slot between them for the leather, joined at the loop.`,
+        `Loop: ${f1(P.kl)} mm wide, ${f1(2 * P.out)} mm across${P.proud ? ` (design: ${S.EYES[P.eye].label.toLowerCase()})` : ''}, with a ${f1(2 * P.rh)} mm hole running across the belt, ${f1(P.xk - P.L)} mm past the end of the leather.`,
+        `${P.rivets.length} rivet holes, ${f1(2 * S.RIVET)} mm, through both plates.${cutIn}${P.lines.length ? ' Magenta is engraved, on the front plate.' : ''}`]).forEach((s) => D.breakLine(s, 165).forEach((l) => { say(0, y, l); y += 4.4; }));
       y += 9;
     });
-    const q = plan(m, b).loops[0];
+    if (!last) return d;
+    const q = plan(m, b).loops[0], put = (t) => D.breakLine(t, 165).forEach((l) => { say(0, y, l); y += 4.4; });
+    if (hub) { put(`Every loop above takes a ring. The ${hub.L.ringed ? 'connector ring' : 'links'} and the rings on the fittings are on the ${hub.what}'s own sheet.`); return d; }
     D.breakLine(`Rings: ${all.reduce((s, r) => s + r.n, 0)} of ${f1(q.wire)} mm wire, ${f1(q.ring)} mm inside. Put each one through the loop on its fitting and the loop on its strap end, then solder it shut before any leather is near.`, 165).forEach((l) => { say(0, y, l); y += 4.4; });
+    return d;
+  }
+
+  /* The connector's or mount's sheet, full size: from the front, from the side, and the numbers. Null without one. */
+  function hubSheet(m, b0, o = {}) {
+    const b = Object.assign({}, DEFAULTS, b0), P = hubbed(b) ? plan(m, b) : null; if (!P) return null;
+    const S = root.SLP, N = root.SCN, L = P.hub.L, { q } = L, d = new D.Drawing(), say = (x, y, s, v) => d.text(x, y, s, Object.assign({ size: 2.7 }, v)), Name = L.mount ? 'Belt mount' : 'Belt connector', G0 = P.loops[0], x0 = 8 - Math.min(...L.outline.map((p) => p[0]), ...L.eyes.map((e) => (e.a === null ? 0 : e.x - q.out)));
+    say(0, 0, Name, { size: 5.5, bold: true }); say(0, 6, `${L.label}, for the belt of ${m.p.name}`, { size: 3 }); say(0, 11.5, o.pack && root.SZ ? root.SZ.packName(o.pack) : 'NOT FOR MAKING: no pack number', { bold: true });
+    const c = 28 + L.up, w = Math.max(...L.outline.map((p) => p[0])), low = Math.max(...L.outline.map((p) => p[1]), L.down); let y = c + low + 8;
+    say(x0 - L.w / 2, 22, 'From the front'); N.draw(d, L, (x, v) => [x0 + x, c + v], { lines: true });
+    D.dimH(d, x0 - w, x0 + w, c + low + 6, `${f1(2 * w)} mm`); D.dimV(d, x0 + Math.max(w, L.w / 2) + 7, c - L.up, c + low, `${f1(L.up + low)} mm`);
+    // From the side: its back to the left, the eyes where they stand.
+    const sx = x0 + Math.max(w, L.w / 2) + 34, z = L.ringed ? 0 : L.raised ? q.out : L.t / 2, oy = L.outline.map((p) => p[1]); say(sx - 4, 22, 'From the side');
+    if (L.ringed) d.poly([[sx, c - L.size / 2], [sx + L.t, c - L.size / 2], [sx + L.t, c + L.size / 2], [sx, c + L.size / 2]], { layer: 'cut', closed: true });
+    else {
+      d.poly([[sx, c + Math.min(...oy)], [sx + L.t, c + Math.min(...oy)], [sx + L.t, c + Math.max(...oy)], [sx, c + Math.max(...oy)]], { layer: 'cut', closed: true });
+      const e = L.eyes[L.eyes.length - 1], down = L.on === 'hub3' || L.mount; if (down) { d.circle(sx + z, c + e.y, q.out, { layer: 'cut' }); d.circle(sx + z, c + e.y, q.rh, { layer: 'cut' }); }
+      L.rivets.slice(1).forEach(([, v]) => { if (L.prong) d.poly([[sx, c + v - S.PRONG], [sx - L.prong, c + v - S.PRONG], [sx - L.prong, c + v + S.PRONG], [sx, c + v + S.PRONG]], { layer: 'mark' }); });
+    }
+    y += 10; const put = (t) => { D.breakLine(t, 165).forEach((l) => { say(0, y, l); y += 4.4; }); y += 1.4; }, weak = N.bends(L);
+    if (L.ringed) put(`One ring of ${f1(L.t)} mm wire, ${f1(q.ring)} mm inside and ${f1(L.size)} mm across. The strap ends go on it before it is soldered shut.`);
+    else {
+      put(`One piece in ${f1(L.t)} mm metal, ${L.mount ? `${f1(2 * w)} mm long` : `${f1(L.size)} mm across the body and ${f1(L.w)} mm across the eyes`}. ${L.mount ? 'Its back is flat and lies on the belt.' : 'Its back is flat.'}${L.balls.length ? ' Black circles are domes on the front.' : ''}${L.lines.length ? ' Magenta is engraved.' : ''}`);
+      put(`${L.eyes.length} eyes, ${f1(q.len)} mm wide and ${f1(2 * q.out)} mm across, each with a ${f1(2 * q.rh)} mm hole running along the ${L.mount ? 'mount' : 'edge it stands on'}. ${L.raised ? `Their middles are ${f1(z)} mm in front of the back, so nothing stands behind it.` : `Their middles are half way through the metal, so each stands ${f1(Math.max(0, q.out - L.t / 2))} mm out at the front and back.`}`);
+      if (L.fix === 'rivets') put(`${L.rivets.length} rivet holes, ${f1(2 * S.RIVET)} mm.`);
+      if (L.prong) put(`${L.rivets.length} prongs on the back, ${f1(2 * S.PRONG)} mm across and ${f1(L.prong)} mm long, at the grey circles. Leave them soft: they are ${L.fix === 'clinch' ? 'hammered flat on the back plate' : 'bent over behind the belt'}.`);
+      if (L.fix === 'clinch') put(`Back plate: ${f1(S.THIN)} mm metal, a plain bar ${f1(2 * (L.half - 4))} x ${f1(L.up - 1 + 8)} mm or to suit, with a ${f1(2 * S.PUNCH)} mm hole for each prong, placed as on the front.`);
+      put(`${L.links} links of ${f1(q.wire)} mm wire, ${f1(q.ring)} mm inside. Each joins one eye to one strap end.`);
+    }
+    put(`${P.loops.length} rings on the fittings, ${f1(G0.wire)} mm wire, ${f1(G0.ring)} mm inside. Put each ring and link through both its loops, then solder it shut before any leather is near.`);
+    put(`Strength: in soft brass or silver ${weak.where} would start to bend at about ${Math.floor(weak.force / 9.81)} kg of pull.`);
     return d;
   }
 
@@ -9915,6 +10352,10 @@ ${groups}
   // under: what lies behind the scabbard; over: what lies on it.
   function hangOn(d, m, P, view) {
     const V = (o) => Object.assign({ layer: 'view' }, o), b = P.b, at = P.at, bW = P.bW, box = (x0, x1, y0, y1, o) => d.rect(x0, y0, x1 - x0, y1 - y0, V(o)), text = (x, y, s, o = {}) => d.text(x, y, s, V(Object.assign({ size: 6, fill: '#2a2a2a' }, o)));
+    // The end of a strap in its plate, across from one side to the other; to(x, s) is a place on the plate. Null where it is cut square.
+    const tail = (Q, to) => (Q.trim ? [to(0, -Q.w / 2)].concat(Q.trim.map(([x, h]) => to(x, -h)), Q.trim.slice().reverse().map(([x, h]) => to(x, h)), [to(0, Q.w / 2)]) : [to(Q.L, -Q.w / 2), to(Q.L, Q.w / 2)]);
+    // A belt part running off the view: g is -1 for the part with the buckle, 1 for the long one.
+    const beltTo = (K, Q, g) => { const x0 = g < 0 ? view.x0 : view.x1, x1 = K.x + g * (Q.trim ? Q.hook : Q.reach), up = [], dn = []; for (let i = 0; i <= 24; i++) { const x = x0 + ((x1 - x0) * i) / 24; up.push([x, P.off(K, x) - bW]); dn.push([x, P.off(K, x)]); } return up.concat(tail(Q, (x, s) => [K.x + g * (Q.hook - x), K.y + s]), dn.reverse()); };
     const beltFill = '#6b4a2e', beltEdge = '#4a3220', tool = () => { const E = root.SE; if (!E || !E.beltHas(b, 'belt')) return; P.parts.filter((q) => q.kind === 'belt' && q.region).forEach((q) => E.onHang(d, b, 'belt', q.key === 'back' ? Object.assign({}, q.region, { runsOnly: true }) : q.region, ([x, y]) => { const X = x + q.region.xa; return X < view.x0 || X > view.x1 ? null : [X, y - bW]; })); };
     const sleeve = (a0, a1, out, fill) => { const l = [], r = []; for (let i = 0; i <= 16; i++) { const a = a0 + ((a1 - a0) * i) / 16, h = halfAt(m, a) + out; l.push(at(a, h)); r.push(at(a, -h)); } d.poly(l.concat(r.reverse()), V({ closed: true, fill, stroke: DARK })); };
     const buckle = (x, y, w) => { d.poly([[x - w / 2 - 3, y - 7], [x + w / 2 + 3, y - 7], [x + w / 2 + 3, y + 7], [x - w / 2 - 3, y + 7]], V({ closed: true, stroke: BRASS, w: 3 })); d.line(x, y + 7, x, y - 9, V({ stroke: BRASS, w: 2.4 })); };
@@ -10000,14 +10441,41 @@ ${groups}
       const p = at(P.a9, halfAt(m, P.a9)); text(p[0] + 16, p[1] + 6, wov ? `${P.tails.length} tail${P.tails.length > 1 ? 's' : ''} woven through the band` : `Thonged to both edges of the band`);
       text(at(0, 0)[0] + 90, at(0, 0)[1] - 4, `Leaning ${f1(num(b.angle))} degrees`);
     } };
+    if (P.hub) return { under() { if (P.hub.L.mount) belt(); }, over() {
+      const S = root.SLP, N = root.SCN, E = root.SE, H = P.hub, { L, C } = H, q = L.q, dy = P.off, wood = 'rgba(122,78,48,1)', V1 = (l, fill, o) => d.poly(l, V(Object.assign({ closed: true, fill, stroke: beltEdge }, o)));
+      const on = (r) => (l, v) => [r.a[0] + r.d[0] * l - r.d[1] * v, r.a[1] + r.d[1] * l + r.d[0] * v], far = (r) => Math.hypot(r.z[0] - r.a[0], r.z[1] - r.a[1]);
+      if (!L.mount) {
+        V1(beltTo(P.F, P.F.P, -1), beltFill); V1(beltTo(P.B, P.B.P, 1), beltFill);
+        if (E && E.beltHas(b, 'belt')) P.parts.filter((p) => ['front', 'back'].includes(p.key)).forEach((p) => E.onHang(d, b, 'belt', p.key === 'back' ? Object.assign({}, p.region, { runsOnly: true }) : p.region, ([x, y]) => { const X = x + p.region.xa; return X < view.x0 || X > view.x1 ? null : [X, y - bW + dy(p.key === 'back' ? P.B : P.F, X)]; }));
+      }
+      // The straps, their tooling, then the rings they hang on and the metal over those.
+      H.runs.forEach((r) => {
+        const g = on(r), D0 = far(r), belted = r === H.short && P.hub.L.on === 'hub3', kind = belted ? 'belt' : 'straps', pt = P.parts.find((p) => p.key === (r === H.short ? 'mid' : 'strap'));
+        V1(tail(r.PK, (x, v) => g(D0 - r.PK.hook + x, v)).concat(tail(r.PJ, (x, v) => g(r.PJ.hook - x, v)).reverse()), belted ? beltFill : wood, { stroke: belted ? beltEdge : DARK });
+        const tooled = (p, x0) => { if (E && p && E.beltHas(b, kind) && p.region.x1 - p.region.x0 > 6) E.onHang(d, b, kind, belted ? Object.assign({}, p.region, { runsOnly: true }) : p.region, ([x, y]) => (x < p.region.x0 - 0.1 || x > p.region.x1 + 0.1 ? null : g(x0 + x, y - r.w / 2))); };
+        tooled(pt, r.PJ.reach);
+        if (r.split) {
+          const low = P.parts.find((p) => p.key === 'strap2'), end = r.PJ.reach + r.up, tip = 0.35 * r.w; tooled(low, D0 - r.PK.reach - low.w);
+          d.poly([g(end - tip, -r.w / 2), g(end, 0), g(end - tip, r.w / 2)], V({ stroke: DARK, w: 1.2 }));
+          for (let i = 0; i < JOIN.holes; i++) { const c = g(end - JOIN.first - i * JOIN.step, 0), set = i === 2 || i === 4; d.circle(c[0], c[1], set ? 3 : 1.6, V({ fill: set ? BRASS : '#1d140d', stroke: DARK })); }
+        }
+      });
+      if (!L.ringed) L.eyes.forEach((e) => N.ringAt(d, [C[0] + e.mid[0], C[1] + e.mid[1]], q));
+      N.draw(d, L, (x, y) => [C[0] + x, C[1] + y]);
+      H.runs.forEach((r) => { const g = on(r), D0 = far(r); S.drawPlate(d, r.PJ, (x, v) => g(r.PJ.hook - x, v)); S.drawPlate(d, r.PK, (x, v) => g(D0 - r.PK.hook + x, -v)); });
+      if (!L.mount) { S.drawPlate(d, P.F.P, (x, v) => [P.F.x - (P.F.P.hook - x), P.F.y + v]); S.drawPlate(d, P.B.P, (x, v) => [P.B.x + P.B.P.hook - x, P.B.y + v]); }
+      P.lost.forEach((v) => { const c = at(v.a, v.g * v.mid); d.circle(c[0], c[1], v.R, V({ stroke: '#b3261e', w: 1.6, dash: [3, 2] })); });
+      const bx = P.xS - Math.min(num(b.front, 250), -view.x0 + P.xS - 20); if (bx > view.x0 + 5) sideBuckle(bx, bW);
+      const c = on(H.drop)(far(H.drop) * 0.55, 0), tx = Math.max(c[0] + 34, C[0] + (L.mount ? L.half : L.w / 2) + 24); text(tx, Math.max(c[1], 30), `${L.on === 'hub3' ? 'Hanging strap' : 'Band strap'}: two belt screws set its length`); text(tx, Math.max(c[1], 30) + 11, `Leaning ${f1(P.th / RAD)} degrees. One hole changes that by ${f1(H.per)} degrees`);
+      if (H.bal) { const g = H.bal.Gv, z = 6; d.circle(g[0], g[1], z, V({ stroke: '#2a2a2a', fill: '#fff', w: 1 })); d.poly([[g[0], g[1]], [g[0] + z, g[1]], ...Array.from({ length: 7 }, (_, i) => [g[0] + z * Math.cos((i * Math.PI) / 12), g[1] + z * Math.sin((i * Math.PI) / 12)])], V({ closed: true, fill: '#2a2a2a', stroke: '#2a2a2a', w: 0.3 })); d.poly([[g[0], g[1]], [g[0] - z, g[1]], ...Array.from({ length: 7 }, (_, i) => [g[0] - z * Math.cos((i * Math.PI) / 12), g[1] - z * Math.sin((i * Math.PI) / 12)])], V({ closed: true, fill: '#2a2a2a', stroke: '#2a2a2a', w: 0.3 })); const e = at(num(b.balance, 150), -halfAt(m, Math.max(0, num(b.balance, 150)))); text(e[0] - 14, e[1] + 6, 'Point of balance', { anchor: 'end' }); }
+    } };
     if (P.style === 'rings') return { under() {}, over() {
       const S = root.SLP, F = P.F, B = P.B, dy = P.off, V1 = (l, fill, o) => d.poly(l, V(Object.assign({ closed: true, fill, stroke: beltEdge }, o)));
-      const strip = (K, x0, x1, y0, y1, n = 24) => { const up = [], dn = []; for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; up.push([x, y0 + dy(K, x)]); dn.push([x, y1 + dy(K, x)]); } return up.concat(dn.reverse()); };
-      V1(strip(F, view.x0, F.x - P.plate.reach, -bW, 0), beltFill); V1(strip(B, B.x + P.plate.reach, view.x1, -bW, 0), beltFill);
+      V1(beltTo(F, P.plate, -1), beltFill); V1(beltTo(B, P.plate, 1), beltFill);
       if (root.SE && root.SE.beltHas(b, 'belt')) P.parts.filter((q) => q.kind === 'belt').forEach((q) => root.SE.onHang(d, b, 'belt', q.key === 'back' ? Object.assign({}, q.region, { runsOnly: true }) : q.region, ([x, y]) => { const X = x + q.region.xa; return X < view.x0 || X > view.x1 ? null : [X, y - bW + dy(q.key === 'back' ? B : F, X)]; }));
       if (P.T) {
         const T = P.T, w = T.plate.w, [ux, uy] = T.dir, on3 = (l, s) => [T.x + ux * l - uy * s, T.y + uy * l + ux * s], top = T.hang + 0.5, y = T.top[1];
-        V1([on3(T.plate.reach, -w / 2), on3(top, -w / 2), on3(top, w / 2), on3(T.plate.reach, w / 2)], 'rgba(122,78,48,1)', { stroke: DARK });
+        V1([on3(top, -w / 2), on3(top, w / 2)].concat(tail(T.plate, (x, s) => on3(T.plate.hook - x, s)).reverse()), 'rgba(122,78,48,1)', { stroke: DARK });
         V1([[T.top[0] - w / 2 - 1, -bW - 3 + y], [T.top[0] + w / 2 + 1, -bW - 3 + y], [T.top[0] + w / 2 + 1, 4 + y], [T.top[0] - w / 2 - 1, 4 + y]], '#7a4e30', { stroke: DARK });
         SCREWS.forEach((v) => { const q = on3(T.hang - v, 0); d.circle(q[0], q[1], 3, V({ fill: BRASS, stroke: DARK })); });
         S.drawPlate(d, T.plate, (x, s) => on3(T.plate.hook - x, s));
@@ -10097,12 +10565,21 @@ ${groups}
     slide: ['Saw the slide to the side view, then to the view from above; hollow the feet to the gauge', 'Glue the slide to the leather and bind each foot with cord', 'Thread the belt behind the slide and try it on the wearer'],
     frog: ['Cut the frog in one piece; bevel and burnish the edges', 'Close it round the scabbard at the front', 'Fold the tongue over the belt and stitch it down'],
   };
+  // The steps for this belt: rings change with what they hang from and how the metal is held on.
+  function stepsFor(b0) {
+    const b = Object.assign({}, DEFAULTS, b0), S = root.SLP, fix = (k) => (S ? S.fixOf(k) : 'rivets'), hub = hubbed(b); if (b.style !== 'rings' || (!hub && fix(b.endFix) === 'rivets')) return STEPS[b.style];
+    const L = hub && root.SCN ? root.SCN.spec(b) : null, piece = L && root.SCN.what(L), HOLD = { rivets: 'Punch the rivet holes from the pattern, put the leather in the strap ends and rivet through', prongs: 'Punch the prong holes from the pattern, press each strap end on until the prongs come through, and bend them over flat towards the middle', clinch: 'Punch the prong holes from the pattern, press each strap end on, lay its thin plate over the prongs and hammer them flat on it' };
+    return [STEPS.rings[0].replace('through both its loops, on the fitting and on the strap end,', hub ? `through its two loops, at the fittings and at the ${L.mount ? 'mount' : 'connector'},` : 'through both its loops, on the fitting and on the strap end,'), STEPS.rings[1]].concat(L && L.mount ? [{ rivets: 'Rivet the mount to the belt through its holes, before the buckle goes on', prongs: 'Push the mount\'s prongs through the belt and bend them over flat, before the buckle goes on', clinch: 'Push the mount\'s prongs through the belt and its thin back plate, and hammer them flat, before the buckle goes on' }[L.fix]] : [], [HOLD[fix(b.endFix)]], hub ? [`Screw the two pieces of the ${b.ringsOn === 'hub3' ? 'hanging' : 'band'} strap together at the marked holes`, `Stitch on the buckle, hang the sword from the ${piece} on the wearer, and move the screws a hole at a time until the lean is right`] : [STEPS.rings[3]]);
+  }
+  // Where the pictures of a connector's hang look, to take in the whole of it: [x, y, width, height].
+  const hangBox = (b) => (b.ringsOn === 'hub3' ? [-150, -190, 520, 520] : [-185, -62, 440, 440]);
   const describe = (b0) => {
-    const b = Object.assign({}, DEFAULTS, b0), mm = (v) => `${f1(v).replace('.0', '')} mm`;
+    const b = Object.assign({}, DEFAULTS, b0), mm = (v) => `${f1(v).replace('.0', '')} mm`, L = hubbed(b) && root.SCN ? root.SCN.spec(b) : null;
+    if (L) { const S = root.SLP, how = (k) => S.FIXES[S.fixOf(k)].label.toLowerCase(), pl = (S.PLATES[b.plate] || S.PLATES.line).label; return `${{ hub3: 'Belt and hanging strap joined by a 3 way connector', hub4: 'Two hanging straps from a 4 way connector in the belt', mount: 'Two hanging straps from a mount on the belt' }[b.ringsOn]} (${L.label.toLowerCase()}), with ${pl.toLowerCase()} strap ends${b.endFix && b.endFix !== 'rivets' ? ` held by ${how(b.endFix)}` : ''}`; }
     return `${STYLES[b.style]}${{ rings: `, ${{ both: 'one each side of the throat', split: 'one on the throat and one on a band below', three: 'two on the throat and a third on a band below' }[ringsOf(b)]}, with ${root.SLP ? (root.SLP.PLATES[b.plate] || root.SLP.PLATES.line).label.toLowerCase() : 'metal'} strap ends`, knot: `, ${String(b.points) === '1' ? 'one knot' : 'two knots'}, ${b.knotEnd === 'belt' ? 'straight up to the belt' : 'with a buckle beside each'}`, buckled: `, ${String(b.points) === '1' ? 'one band' : 'two bands'} ${mm(num(b.wideW, 50))} wide${b.overlay ? ' with a contrast strip' : ''}`, lash: '', laced: '', woven: `, ${b.tails} tail${String(b.tails) === '1' ? '' : 's'}`, slide: `, ${mm(num(b.slideW, 24))} wide`, frog: `, ${b.closure === 'laced' ? 'laced' : 'stitched'} at the front` }[b.style] || ''}`;
   };
 
-  const Y = { endPlates, endSheet, RINGS_ON, ringsOf, ringSpots, putRings, STYLES, BLURBS, KINDS, NAMES, TYING, LACING, HOW, kinds, lashAt, slitEnds, coverSlits, artWarnings, paired, knotPath, DEFAULTS, SEEN, OWN, STEPS, has, plan, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
+  const Y = { hangBox, endPlates, endPages, endSheet, hubSheet, RINGS_ON, ringsOf, ringSpots, putRings, STYLES, BLURBS, KINDS, NAMES, TYING, LACING, HOW, kinds, lashAt, slitEnds, coverSlits, artWarnings, paired, knotPath, DEFAULTS, SEEN, seen, names, hubbed, pullOf, balanced, OWN, STEPS, stepsFor, has, plan, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = Y;
   else root.SY = Y;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -10237,6 +10714,13 @@ ${groups}
     'belt.angle': { why: 'About 20 to 40 degrees suits wearing it on foot. Over 55 it rides almost flat, which suits horseback.' },
     'belt.plateL': { why: 'Room for two rows of rivets, each about 6 mm in from an edge.' },
     'belt.plateT': { why: 'Stiff enough in brass or silver to rivet through without bowing. Under 1 mm bends easily.' },
+    'belt.hubAt': { why: 'Far enough back for the short piece of belt and the hanging strap to have room for their metal ends and holes.' },
+    'belt.hubDrop': { why: 'Leaves a throat strap long enough for a metal end at each end, with the hilt within reach.' },
+    'belt.balance': { why: 'A first guess. Sheathe the sword, balance the scabbard on one finger, and measure from the mouth.' },
+    'belt.hubSize': { why: 'Leaves room round it for a 40 mm belt and 20 mm straps, with metal enough to carry the sword.' },
+    'belt.hubT': { why: 'Carries the sword in soft brass or silver with some to spare. Checks works out the pull it takes.' },
+    'belt.link': { why: 'Just wide enough to turn freely in the eyes. A smaller link is a stronger one.' },
+    'belt.linkW': { why: 'About 12 kg before a 12 mm link in soft brass or silver starts to bend.' },
     'belt.front': { why: 'Puts the buckle at the front of the body with the scabbard on the hip. Try it on the wearer with a tape.' },
     'belt.holePitch': { why: 'About an inch, the usual spacing for a belt.' },
     'belt.wideW': { why: 'Wide enough to spread the pull and to tool, narrow enough to lie flat on a taper.' },
@@ -10728,7 +11212,7 @@ ${groups}
       else steps.push(t);
       if (t.startsWith('Cut the leather piece') && thin.some((z) => z.kind !== 'strip')) steps.push('Skive the flesh side by the skiving sheet, testing each cut on an offcut; check with a thickness gauge');
     });
-    if (belt) steps.push(...(p.belt && H.has(p.belt.style) ? H.STEPS[p.belt.style] : p.belt && p.belt.style === 'wrap' ? STEP_SETS.wrap : STEP_SETS.belt));
+    if (belt) steps.push(...(p.belt && H.has(p.belt.style) ? H.stepsFor(p.belt) : p.belt && p.belt.style === 'wrap' ? STEP_SETS.wrap : STEP_SETS.belt));
     if (belt && p.belt && (p.belt.full || ['laced', 'woven'].includes(p.belt.style))) steps.push('Stitch the buckle to the belt; try it on the wearer before you punch the holes');
     return steps;
   }
@@ -11032,7 +11516,7 @@ ${groups}
         return c;
       })),
       risers: hash((p.risers || {}).items || []),
-      belt: hash(p.belt.on ? Object.assign(without(p.belt, 'lacePitch', 'tie', 'slitGap', 'art', 'border', 'join', ...Y.OWN), Object.fromEntries((Y.SEEN[p.belt.style] || []).map((k) => [k, p.belt[k]])), p.belt.style !== 'wrap' && !Y.has(p.belt.style) && p.belt.join && p.belt.join !== 'front' ? { join: p.belt.join } : {}, shownFit(p.belt).length ? { art: shownFit(p.belt).map((a) => without(a, 'name', 'src')) } : {}, p.belt.border && p.belt.border.on ? { border: p.belt.border } : {}) : 0),
+      belt: hash(p.belt.on ? Object.assign(without(p.belt, 'lacePitch', 'tie', 'slitGap', 'art', 'border', 'join', ...Y.OWN), Object.fromEntries(Y.seen(p.belt).map((k) => [k, p.belt[k]])), p.belt.style !== 'wrap' && !Y.has(p.belt.style) && p.belt.join && p.belt.join !== 'front' ? { join: p.belt.join } : {}, shownFit(p.belt).length ? { art: shownFit(p.belt).map((a) => without(a, 'name', 'src')) } : {}, p.belt.border && p.belt.border.on ? { border: p.belt.border } : {}) : 0),
       ...mouth,
     };
   }
@@ -11436,11 +11920,16 @@ ${groups}
   const packs = (p) => ((p.job || {}).packs || []).filter((q) => q && q.no && q.parts);
   const dateText = (d) => { const q = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return q ? `${+q[3]} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][q[2] - 1]} ${q[1]}` : String(d || ''); };
   const packName = (q) => `Jeweller pack ${q.no}, ${dateText(q.date)}`;
+  // The connector or mount, as one more piece of the jeweller's work.
+  function hubPart(b0) {
+    const N = root.SCN; if (!N || !N.isOn(b0)) return [];
+    const r = (v) => Math.round(v * 100) / 100, L = N.spec(b0); return [{ name: L.mount ? 'Belt mount' : 'Belt connector', key: K.hash([L.on, L.kind, L.size, L.t, L.q.ring, L.q.wire, L.links, r(L.up), r(L.down)].concat(L.mount ? [L.fix, L.prong] : [])) }];
+  }
   /* A mark for everything the jeweller is told about each fitting, so any change to it is noticed. */
   function parts(m) {
     const r = (v) => Math.round(v * 100) / 100, S = root.SLP, b = m.p.belt;
     // The metal strap ends are the jeweller's work too, once the belt hangs on rings.
-    const ends = S && root.SY && b.on && b.style === 'rings' ? [{ name: 'Strap ends', key: K.hash(root.SY.endPlates(m, b).map(({ P, n }) => [n, P.kind, r(P.w), r(P.L), P.t, r(P.belt), P.rh, P.out, r(P.kl)].concat(P.proud ? [P.eye] : []))) }] : [];
+    const ends = S && root.SY && b.on && b.style === 'rings' ? [{ name: 'Strap ends', key: K.hash(root.SY.endPlates(m, b).map(({ P, n }) => [n, P.kind, r(P.w), r(P.L), P.t, r(P.belt), P.rh, P.out, r(P.kl)].concat(P.proud ? [P.eye] : [], P.prong ? [P.fix, r(P.prong), r(P.tw)] : []))) }].concat(hubPart(b)) : [];
     return m.fittings.map((f) => {
       const d = m.fittingData(f), it = m.p.fittings.items[f.i] || {}, size = (e) => [r(e.inW), r(e.inT), r(e.inPer)];
       const top = f.mouthTop ? [m.gap, m.lipOn === f ? [m.lip, r(m.summary.mouth.lip.step)] : 0, [0, 0.25, 0.5, 0.75, 1, 1.5, 2].map((v) => r(m.fitEdge(f, 'top', v)))] : 0;
@@ -11462,8 +11951,8 @@ ${groups}
     const all = packs(p), last = all[all.length - 1] || null, any = m.measured && m.fittings.length > 0;
     const checks = any ? m.fittings.map((f) => check(m, f)) : [];
     const stops = checks.filter((c) => c.state !== 'good').map((c) => `${c.name}: ${c.text}`)
-      .concat(any ? m.warnings.concat(root.SR ? root.SR.warnings(m) : [], root.SCD ? root.SCD.warnings(m) : []).filter((w) => w.hold || w.level === 'error').map((w) => w.text) : []);
-    const notes = any ? m.warnings.filter((w) => w.level === 'warn' && !w.hold && w.fix === 'fittings').concat(E ? E.warnings(m).filter((w) => w.level === 'warn' && (w.fix === 'fittings' || (w.fix && w.fix.fit))) : [], root.SLP ? root.SLP.warnings(m).filter((w) => w.level === 'warn') : [], root.SW ? root.SW.warnings(m).filter((w) => w.level === 'warn') : [], root.SCD ? root.SCD.warnings(m).filter((w) => !w.hold) : []).map((w) => w.text) : [];
+      .concat(any ? m.warnings.concat(root.SR ? root.SR.warnings(m) : [], root.SCD ? root.SCD.warnings(m) : [], root.SCN ? root.SCN.warnings(m) : []).filter((w) => w.hold || w.level === 'error').map((w) => w.text) : []);
+    const notes = any ? m.warnings.filter((w) => w.level === 'warn' && !w.hold && w.fix === 'fittings').concat(E ? E.warnings(m).filter((w) => w.level === 'warn' && (w.fix === 'fittings' || (w.fix && w.fix.fit))) : [], root.SLP ? root.SLP.warnings(m).filter((w) => w.level === 'warn') : [], root.SCN ? root.SCN.warnings(m).filter((w) => !w.hold) : [], root.SW ? root.SW.warnings(m).filter((w) => w.level === 'warn') : [], root.SCD ? root.SCD.warnings(m).filter((w) => !w.hold) : []).map((w) => w.text) : [];
     const diff = last && m.measured ? changes(last.parts, parts(m)) : null, same = !!diff && !diff.changed.length && !diff.gone.length && !diff.added.length;
     return { any, checks, stops, notes, ok: any && !stops.length, last, current: same, diff, next: last ? (same ? last.no : last.no + 1) : 1 };
   }
@@ -11585,6 +12074,7 @@ ${groups}
     p.risers.items.forEach((r) => { r.at = to(r.at); ['from', 'to'].forEach((e) => { if (r[e] !== undefined) r[e] = to(r[e]); }); });
     p.belt.upper = to(p.belt.upper);
     p.belt.lower = to(p.belt.lower);
+    p.belt.balance = to(p.belt.balance);
     p.design.dividers = G.parseList(p.design.dividers).map(to).join(', ');
     // The throat and chape keep their size, so on a shorter scabbard a band or strap can end up on them: slide it clear.
     const end = (type) => p.fittings.items.filter((it) => it.type === type).reduce((a, it) => Math.max(a, num(it.length)), 0);
@@ -19022,15 +19512,38 @@ ${fig('hangs', 'The ways to hang it, drawn on the example sword.')}
 example sword's sizes. Yours are on the tab.</p>
 <h4>Belt on rings from the metal fittings</h4>
 <p>The metal fittings carry the sword. Small loops on their edges hold rings, and each part of the belt ends in a riveted metal
-strap end that hangs from a ring. <b>Rings on</b> has three ways to do it:</p>
-${fig('ringson', 'Three ways to hang from rings. The scabbard is drawn at the lean each one gives.')}
+strap end that hangs from a ring. <b>Rings and connectors</b> has six ways to do it:</p>
+${fig('ringson', 'Six ways to hang from rings. The first two are drawn at the lean they give, the rest at 30 degrees.')}
 <ul>
   <li><b>Both sides of the throat:</b> the belt joins the throat at each edge, and the scabbard hangs straight down.</li>
   <li><b>The throat and a band below:</b> the buckle part hangs on the throat's lower edge, the long part on the band's upper edge. The rings pull level, so the further down the band is, the more the scabbard leans. If it would ride nearly flat, Checks says where to move the band.</li>
   <li><b>Three rings:</b> both sides of the throat, and a third strap from a band below up to the belt. You set the lean, and the strap is cut to hold it. It folds over the belt and is held by two belt screws, with spare holes 10 mm apart to change the lean.</li>
+  <li><b>3 way connector:</b> the belt joins both sides of the throat, then a metal connector behind the scabbard. A strap runs from the connector down to a band. You set the lean.</li>
+  <li><b>4 way connector:</b> both parts of the belt and two straps meet at one connector. The straps hang the scabbard below the belt, by the throat and a band. You set the lean.</li>
+  <li><b>Belt mount:</b> a metal mount fixed along a belt in one piece, with two straps hanging from it. You set the lean.</li>
 </ul>
 <p>Choosing one puts the loops on your fittings. Their sizes are on the <a href="#g-fittings">Fittings tab</a>. Glue alone won't carry a sword: <b>pin each fitting that has a ring through to the core</b>.</p>
 ${fig('hangrings', 'Belt on rings from the metal fittings, and its pieces. This is the three-ring hang.')}
+<h4>Connectors and the belt mount</h4>
+${fig('connectors', 'The connectors and mounts. Any strap end goes with any of them.')}
+<p>Each one is a single piece with an eye for every strap. A small link, a closed ring lying flat, joins each eye to a strap end, so the straps swing freely. A plain ring needs no links: the strap ends close round it.</p>
+${fig('hangconnector', 'Hung from a 4 way connector, and its pieces.')}
+<ul>
+  <li><b>Where it goes:</b> behind a 3 way connector the scabbard is held on both sides, so you choose how far back the connector sits. From a 4 way connector or a mount the scabbard swings freely, so it only stays at your lean if its weight is under the place it hangs from. Measure the <b>point of balance</b> and the app works out where along the belt the connector goes and how long both straps are.</li>
+  <li><b>Changing the lean:</b> the strap to the band is in two pieces that overlap, joined by two belt screws. Holes 10 mm apart give 20 mm either way. The bar above the drawing says how much one hole changes the lean.</li>
+  <li><b>The cross:</b> on a sword with a long cross, its rear arm passes the throat strap. Let the arm go in front, with the strap on the wearer's side of it. Try it in card and cord before you cut the straps.</li>
+  <li><b>If it can't hang at your lean,</b> Checks says which leans it can.</li>
+  <li><b>Strength:</b> the app works out the pull each part takes before it bends, in soft brass or silver. A connector that would bend under the sword holds the jeweller pack until it is thicker.</li>
+</ul>
+${fig('hangmount', 'Hung from a mount on the belt, and its pieces.')}
+<h4>Rivets or prongs</h4>
+${fig('fixings', 'Cut through from the side. Top: a strap end. Bottom: a mount.')}
+<ul>
+  <li><b>Rivets</b> go through two plates with the leather between them. They are the strongest and can be drilled out again, so they are the starting choice for anything that carries the sword.</li>
+  <li><b>Bent prongs</b> are cast on a plate that is hollow behind. The leather sits inside its walls, so the pattern is cut narrower there to fit, and the prongs go through it and bend over. The front stays clear. A pull can straighten a bent prong, so Checks warns you when the sword hangs from them.</li>
+  <li><b>Prongs and a back plate</b> look the same from the front. The prongs also go through a thin plate and are hammered flat on it, which holds much better.</li>
+</ul>
+<p>The holes in the leather, and their size, follow your choice. Ask your jeweller to leave the prongs soft so they bend without cracking, and try one on scrap of the same thickness first.</p>
 <h4>Two straps to two bands</h4>
 <p>Plain straps that hang from the belt to narrow bands. Two hold the scabbard steady as you walk.</p>
 ${fig('hangtwo', 'Two straps to two bands, and its pieces.')}
@@ -19085,8 +19598,22 @@ ${fig('hangfrog', 'One-piece frog, and its pieces.')}
 ${fields([
   ['Plan a belt suspension', 'Tick to plan one. The other fields appear once it is ticked.'],
   ['Style', 'Opens a page of pictures. A new style is placed clear of the throat and bands if there is room. Your other sizes stay as they are.'],
-  ['Rings on', 'Belt on rings: which fittings carry the belt. Choosing one puts the loops and rings on them, and adds a metal throat or band if you have none.'],
-  ['Metal strap ends', 'Belt on rings: the plates riveted to the ends of the belt, chosen from pictures. Plain, with an engraved line, pierced with quatrefoils, pierced with a crested edge, or pierced to go with an openwork design: a trinity knot for Celtic, a whirl of three drops for Viking, a stepped cross for Anglo-Saxon, six-sided cells for Dwarven, a lily for Art Nouveau, a leaf for Elven, a heart for Arts and Crafts, round arches for Romanesque, a splayed cross for Templar and crusader, a fleur-de-lis for heraldic, four petals for Byzantine, an eight-pointed star for Moorish, a tulip for Ottoman, a boteh for Persian and Mughal, a lotus for Indian, a rose for Tudor and Elizabethan, a scallop shell for Renaissance, slanting slashes for Landsknecht, a trefoil for Victorian Gothic Revival, a palmette for Greek and Roman, an ankh for Ancient Egyptian, a sunrise for Art Deco, a gear for Steampunk, a cherry blossom for Japanese, a cloud head for Chinese, a moon and star for Infernal and celestial, claw marks for Draconic, an eye for Eldritch, rays of glory for Baroque, and a scroll for Rococo. On a narrow belt (under about 25 mm for the fleur-de-lis, 20 mm for some others) they are left out, because the holes would be too small to saw.'],
+  ['Rings and connectors', 'Belt on rings: which fittings carry the belt, and whether it goes through a connector or a mount. Choosing one puts the loops and rings on your fittings, and adds a metal throat or band if you have none.'],
+  ['Connector', '3 way and 4 way: the design, chosen from pictures. Choosing one sets its starting size.'],
+  ['Belt mount', 'Belt mount: the design, chosen from pictures. On a belt under 40 mm wide it is made lower to fit.'],
+  ['Metal strap ends', 'Belt on rings: the plates riveted to the ends of the belt, chosen from pictures. Plain, with an engraved line, pierced with quatrefoils, pierced with a crested edge, or pierced to go with an openwork design: a trinity knot for Celtic, a whirl of three drops for Viking, a stepped cross for Anglo-Saxon, six-sided cells for Dwarven, a lily for Art Nouveau, a leaf for Elven, a heart for Arts and Crafts, round arches for Romanesque, a splayed cross for Templar and crusader, a fleur-de-lis for heraldic, four petals for Byzantine, an eight-pointed star for Moorish, a tulip for Ottoman, a boteh for Persian and Mughal, a lotus for Indian, a rose for Tudor and Elizabethan, a scallop shell for Renaissance, slanting slashes for Landsknecht, a trefoil for Victorian Gothic Revival, a palmette for Greek and Roman, an ankh for Ancient Egyptian, a sunrise for Art Deco, a gear for Steampunk, a cherry blossom for Japanese, a cloud head for Chinese, a moon and star for Infernal and celestial, claw marks for Draconic, an eye for Eldritch, rays of glory for Baroque, and a scroll for Rococo. Three more have their own outline: flared, with sides that sweep in to the ring; rounded, with a pierced trefoil; and square, with pierced lancet windows. On a narrow belt (under about 25 mm for the fleur-de-lis, 20 mm for some others) they are left out, because the holes would be too small to saw.'],
+  ['Strap ends held by', 'Belt on rings: rivets, bent prongs, or prongs and a back plate. See <b>Rivets or prongs</b> above.'],
+  ['Mount held by', 'Belt mount: the same three ways, chosen on its own.'],
+  ['Scabbard to the connector', '3 way: from the back edge of the throat to the middle of the connector, along the belt.'],
+  ['Mouth below the connector', '4 way: how far the mouth hangs below the belt\'s bottom edge.'],
+  ['Mouth below the mount', 'Belt mount: how far the mouth hangs below the belt\'s bottom edge.'],
+  ['Balance, from the mouth', '4 way and belt mount: put the sword in the scabbard, balance it on one finger, and measure from the mouth to your finger. Before the scabbard is made, start with the suggested number and measure again before you cut the straps.'],
+  ['Connector size', 'Across the ring, or across the round part of the others without their eyes.'],
+  ['Mount length', 'Belt mount: from end to end.'],
+  ['Connector thickness', 'The metal it is made from. For a plain ring, its wire.'],
+  ['Mount thickness', 'Belt mount: the metal it is made from. The eyes stand forward of it, clear of the belt.'],
+  ['Small links, inside', 'Connectors and mounts with eyes: the inside of each link.'],
+  ['Small link wire', 'Connectors and mounts with eyes: the wire of each link. This is usually the first part to bend.'],
   ['Strap end over the leather', 'Belt on rings: how much of the belt each plate covers. The third strap\'s own is shorter, to suit its width.'],
   ['Strap end plate thickness', 'Belt on rings: the metal of each plate, front and back.'],
   ['Upper band, from the mouth', 'Straps: the centre of the top band.'],
@@ -19136,6 +19663,8 @@ ${fields([
   ['Pattern for the whole belt', 'Adds the belt itself, from the buckle to the tip. A two-part belt always has one.'],
   ['Round the wearer', 'Whole belt: measure round them where the belt will sit, over the clothes it will be worn with. The belt fits at its middle hole. Until you enter it the belt is drawn for 1000 mm, and Checks says so. A build style never keeps it.'],
   ['Buckle to the scabbard', 'Whole belt: from the buckle bar to the scabbard, or to the first strap.'],
+  ['Buckle to the connector', '4 way: from the buckle bar to the middle of the connector.'],
+  ['Buckle to the mount', 'Belt mount: from the buckle bar to the middle of the mount.'],
   ['Belt holes and the space between them', 'Whole belt: an odd number puts one in the middle.'],
   ['Belt past the last hole', 'Whole belt: from the last hole to the tip.'],
   ['Belt folded round the buckle', 'Whole belt: turned back round the buckle bar and stitched.'],
@@ -19156,7 +19685,7 @@ front centre, or from the back centre when the bands close at the front. For the
   <li><b>Try it in card first.</b> Print the patterns at 100%, cut them from card and put them on the finished scabbard before you cut good leather.</li>
   <li><b>Bands on a taper</b> are cut a little wider at the mouth end, so keep the marked side towards the mouth. The marks show where the front, back and edges fall.</li>
   <li><b>Woven tails:</b> thin the tails to about half on the flesh side if your belt is over 3 mm, so they lie flat in the weave.</li>
-  <li><b>Metal strap ends:</b> the STLs beside the belt patterns are to 3D-print and try. Print them standing on their long edge, with a brim. The jeweller's own sheet and STLs are in the jeweller pack.</li>
+  <li><b>Metal strap ends:</b> the STLs beside the belt patterns are to 3D-print and try. Print them standing on their long edge, with a brim. A connector or mount has STLs too, for the piece and one of its links: print it lying on its back. Where the metal has prongs, the print has 2 mm holes instead, because printed prongs snap: hold it with pins or small nails. The jeweller's own sheet and STLs are in the jeweller pack.</li>
   <li><b>Slide:</b> saw the side view, then the view from above, and hollow the feet until the gauge fits. With a 3D printer, <b>Slide STL</b> prints the same shape as a trial, or to wrap or paint. Print it on its side, and use hardwood for one that carries a sword.</li>
   <li><b>What to buy</b> (rings, buckles, rivets, cord and thong) is on the job sheet.</li>
 </ul>
@@ -19723,9 +20252,9 @@ ${fields([
   ['Print draft fit', 'The first part of the core as an STL file, to 3D-print and try on the sword. See <a href="#g-draft">Print draft fit</a>.'],
   ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
   ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
-  ['Jeweller pack', 'Shown when there are metal fittings. Sizes, sections and flat sheets, plus a buck STL per fitting, all with the pack\'s number. An openwork fitting adds an <b>Openwork STL</b> to cast from, a solid plate one a <b>Solid plate STL</b>, belt rings that aren\'t plain add an STL each, and a belt on rings adds its strap ends, as a sheet and STLs. For a piece from Adam CAD, send your own STL with the pack. Held until the <a href="#g-sizecheck">Final size check</a> passes; until then only the gauge rings can be saved.'],
+  ['Jeweller pack', 'Shown when there are metal fittings. Sizes, sections and flat sheets, plus a buck STL per fitting, all with the pack\'s number. An openwork fitting adds an <b>Openwork STL</b> to cast from, a solid plate one a <b>Solid plate STL</b>, belt rings that aren\'t plain add an STL each, and a belt on rings adds its strap ends, as a sheet and STLs. A connector or a belt mount has a sheet and an STL of its own. For a piece from Adam CAD, send your own STL with the pack. Held until the <a href="#g-sizecheck">Final size check</a> passes; until then only the gauge rings can be saved.'],
   ['Printed fittings', 'Shown when there are metal fittings. Each one as a hollow STL at the metal\'s inside size, to try on the scabbard or use as the finished piece. A piece from Adam CAD is printed from your own file instead. See <a href="#g-fittingstab">Fittings tab</a>.'],
-  ['Suspension straps', 'Shown when a suspension is planned. Every band, strap, frog, slide or belt piece at full size. A slide or a metal strap end also has an STL to print.'],
+  ['Suspension straps', 'Shown when a suspension is planned. Every band, strap, frog, slide or belt piece at full size. A slide, a metal strap end, a connector and a belt mount also have STLs to print.'],
   ['Hide layout', 'Shown once pieces are placed on the Hide layout tab. A one-page sheet to lay them out by, and every piece at full size in its place as an SVG or DXF.'],
   ['Numbers', 'Every size as a CSV file.'],
 ])}
@@ -20661,16 +21190,20 @@ ${fields([
     slide: [(P, at) => [at(P.A, 0), 'Slide, carved from one piece of wood.'], (P, at) => [at(P.A + 53, 0), 'Each foot is bound to the scabbard with cord.'], () => [[-95, -20], 'The belt passes under the bridge. It isn\'t fixed, so the scabbard can slide along it.']],
     frog: [(P, at) => [at(P.items[0].a + 18, -16), 'One sleeve round the scabbard, laced up the front.'], (P) => [[P.items[0].beltX, 12], 'A tongue runs up from the back of the sleeve, cut in the same piece.'], (P) => [[P.items[0].beltX, -20], 'It folds over the belt and is stitched down behind.']],
   };
+  // Hung from a connector or a mount: the same page as each style's, on the rings.
+  const HUNG = { connector: 'hub4', mount: 'mount' }, mid = (r, t) => [r.a[0] + (r.z[0] - r.a[0]) * t, r.a[1] + (r.z[1] - r.a[1]) * t];
+  HANG.connector = [(P) => [[P.hub.C[0], P.hub.C[1]], 'The connector joins both parts of the belt and both straps.'], (P) => [[P.F.x - 45, P.F.y], 'Buckle part of the belt. The long part goes on the other side.'], (P) => [mid(P.hub.short, 0.5), 'Throat strap, one piece with a metal end at each end.'], (P) => [mid(P.hub.drop, 0.5), 'Band strap, in two pieces screwed together. Moving the screws sets the lean.'], (P, at) => [at(P.b.balance, 0), 'Point of balance. The app puts the connector where the scabbard hangs still with its weight here.']];
+  HANG.mount = [(P) => [[P.hub.C[0], P.hub.C[1]], 'The mount, fixed along the belt. The belt stays in one piece.'], (P) => [P.hub.drop.a, 'Small links let the straps swing.'], (P) => [mid(P.hub.short, 0.5), 'Throat strap, one piece with a metal end at each end.'], (P) => [mid(P.hub.drop, 0.5), 'Band strap, in two pieces screwed together. Moving the screws sets the lean.']];
   const PIECES = { two: ['Upper band', 'Upper strap', 'Lower band', 'Lower strap'], one: ['Band', 'Strap'], wrap: ['The belt where it crosses, with its slits'] };
   Object.keys(HANG).forEach((k) => {
     FIG[`hang${k}`] = () => {
-      const { SG: G, SL: L, SY: Y, SB: B } = root, p = G.defaultProject(), W = 700, b = [], low = ['two', 'one', 'knot', 'buckled', 'frog'].includes(k), name = L.BELT_STYLES[k];
-      p.belt.style = k;
+      const { SG: G, SL: L, SY: Y, SB: B } = root, p = G.defaultProject(), W = 700, b = [], low = ['two', 'one', 'knot', 'buckled', 'frog'].includes(k), name = HUNG[k] ? Y.RINGS_ON[HUNG[k]].label : L.BELT_STYLES[k];
+      p.belt.style = HUNG[k] ? 'rings' : k;
       if (k === 'lash') p.fittings.items = p.fittings.items.filter((f) => f.type !== 'band');
-      if (k === 'rings') { p.belt.ringsOn = 'three'; Y.putRings(p); } if (Y.has(k)) B.clearStraps(p);
+      if (k === 'rings' || HUNG[k]) { p.belt.ringsOn = HUNG[k] || 'three'; if (HUNG[k]) root.SCN.start(p.belt); Y.putRings(p); } if (Y.has(k)) B.clearStraps(p);
       const m = G.compute(p), hung = L.beltDrawing(m, p.belt, { patterns: false }), P = hung.plan, u = [sin(P.th), cos(P.th)];
       const at = P.at || ((a, s) => [a * u[0] + s * u[1], P.drop + a * u[1] - s * u[0]]);
-      const s = 0.92, x0 = low ? -140 : -165, y0 = low ? -60 : -150, vw = 340, vh = 306, X = ([x, y]) => [10 + (x - x0) * s, 8 + (y - y0) * s];
+      const box = HUNG[k] ? Y.hangBox(p.belt) : null, s = box ? 340 / box[2] : 0.92, x0 = box ? box[0] : low ? -140 : -165, y0 = box ? box[1] : low ? -60 : -150, vw = 340, vh = 306, X = ([x, y]) => [10 + (x - x0) * s, 8 + (y - y0) * s];
       b.push(rect(10, 8, vw, vh, { fill: '#ffffff', stroke: MUTED }), embed(hung.d, { tx: 10 - x0 * s, ty: 8 - y0 * s, s, clip: [10, 8, vw, vh], keep: (it) => it.layer === 'view' && !(low && it.type === 'poly' && it.pts.every((q) => q[1] < -46)) }));
       // The numbers, and what each one is.
       let y = 14;
@@ -20696,13 +21229,25 @@ ${fields([
   });
   // Which fittings carry the rings: the three choices side by side.
   FIG.ringson = () => {
-    const W = 700, H = 262, b = [], { SG: G, SL: L, SY: Y, SX: X } = root;
+    const W = 700, H = 512, b = [], { SG: G, SL: L, SY: Y, SX: X, SCN: N } = root;
     Object.entries(Y.RINGS_ON).forEach(([k, o], i) => {
-      const p = G.defaultProject(); Object.assign(p.belt, { style: 'rings', ringsOn: k }); if (k === 'split') p.fittings.items.find((f) => f.type === 'band').at = 119; Y.putRings(p);
-      const d = L.beltDrawing(G.compute(p), p.belt, { patterns: false }).d, x = 10 + i * 230; d.items = d.items.filter((q) => q.layer === 'view' && q.type !== 'text');
-      b.push(`<svg x="${x}" y="10" width="220" height="206" viewBox="-165 -150 350 328">${X.screenSVG(d)}</svg>`, text(x + 110, 238, o.label, { a: 'middle', size: 12.5, bold: true }));
+      const p = G.defaultProject(); Object.assign(p.belt, { style: 'rings', ringsOn: k }); N.start(p.belt); if (k === 'split') p.fittings.items.find((f) => f.type === 'band').at = 119; Y.putRings(p);
+      const d = L.beltDrawing(G.compute(p), p.belt, { patterns: false }).d, x = 10 + (i % 3) * 230, y = 10 + Math.floor(i / 3) * 250, v = N.isOn(p.belt) ? Y.hangBox(p.belt) : [-165, -150, 350, 328]; d.items = d.items.filter((q) => q.layer === 'view' && q.type !== 'text');
+      b.push(`<svg x="${x}" y="${y}" width="220" height="206" viewBox="${v.join(' ')}">${X.screenSVG(d)}</svg>`, text(x + 110, y + 228, o.label, { a: 'middle', size: 12.5, bold: true }));
     });
-    return svg(W, H, 'The rings on both sides of the throat, on the throat and a band, and three rings', b);
+    return svg(W, H, 'The six ways to hang from rings: ' + Object.values(Y.RINGS_ON).map((o) => o.label).join('; '), b);
+  };
+  // The connectors and mounts, each with strap ends on it.
+  FIG.connectors = () => {
+    const W = 700, b = [], { SCN: N, SX: X } = root, all = Object.keys(N.SETS).flatMap((on) => N.SETS[on].kinds.map((k) => [on, k])), put = (pic, x, y, w, h) => { const q = pic.bbox(2); b.push(`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${[q.x, q.y, q.w, q.h].map((v) => v.toFixed(1)).join(' ')}">${X.screenSVG(pic)}</svg>`); };
+    all.forEach(([on, k], i) => { const x = 10 + (i % 3) * 230, y = 10 + Math.floor(i / 3) * 218; put(N.pic(on, k), x, y, 220, 160); b.push(text(x + 110, y + 180, `${N.HUBS[k].label}\n${{ hub3: '3 way', hub4: '4 way', mount: 'belt mount' }[on]}`, { a: 'middle', size: 12.5 })); });
+    return svg(W, 440, 'The connectors and mounts: ' + all.map(([, k]) => N.HUBS[k].label).join('; '), b);
+  };
+  // The three ways to hold a strap end or a mount on, cut through from the side.
+  FIG.fixings = () => {
+    const W = 700, b = [], { SLP: S, SX: X } = root;
+    Object.entries(S.FIXES).forEach(([k, o], i) => { const x = 10 + i * 230; [false, true].forEach((mount, j) => b.push(`<svg x="${x}" y="${8 + j * 92}" width="220" height="88" viewBox="-12 -9 75 30">${X.screenSVG(S.fixPic(k, mount))}</svg>`)); b.push(text(x + 110, 206, o.label, { a: 'middle', size: 12.5, bold: true })); });
+    return svg(W, 222, 'Rivets, bent prongs, and prongs with a back plate, each on a strap end and on a mount, cut through from the side', b);
   };
   // One loop end-on, with the ring's wire in it, as on the jeweller's sheet.
   FIG.ringloop = () => {
@@ -21159,7 +21704,7 @@ ${fields([
   }
 
   // Figures slow enough to draw only when the guide scrolls near them, with their width and height.
-  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], nouveau: [680, 329], elven: [680, 329], crafts: [680, 329], romanesque: [680, 329], templar: [680, 329], heraldic: [680, 329], byzantine: [680, 329], moorish: [680, 329], ottoman: [680, 329], persian: [680, 329], indian: [680, 329], tudor: [680, 329], renaissance: [680, 329], landsknecht: [680, 329], victorian: [680, 329], greek: [680, 329], egyptian: [680, 329], deco: [680, 329], steampunk: [680, 329], japanese: [680, 329], chinese: [680, 329], celestial: [680, 329], draconic: [680, 329], eldritch: [680, 329], baroque: [680, 329], rococo: [680, 329], ringdesigns: [680, 306], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], partbars: [680, 338], platesets: [680, 236], platestyles: [680, 956], platelater: [680, 956], ownwork: [680, 300],
+  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], nouveau: [680, 329], elven: [680, 329], crafts: [680, 329], romanesque: [680, 329], templar: [680, 329], heraldic: [680, 329], byzantine: [680, 329], moorish: [680, 329], ottoman: [680, 329], persian: [680, 329], indian: [680, 329], tudor: [680, 329], renaissance: [680, 329], landsknecht: [680, 329], victorian: [680, 329], greek: [680, 329], egyptian: [680, 329], deco: [680, 329], steampunk: [680, 329], japanese: [680, 329], chinese: [680, 329], celestial: [680, 329], draconic: [680, 329], eldritch: [680, 329], baroque: [680, 329], rococo: [680, 329], ringdesigns: [680, 306], hangconnector: [700, 519], hangmount: [700, 444], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], partbars: [680, 338], platesets: [680, 236], platestyles: [680, 956], platelater: [680, 956], ownwork: [680, 300],
     hangtwo: [700, 528], hangone: [700, 410], hangwrap: [700, 428], hangknot: [700, 539], hanglash: [700, 576], hangbuckled: [700, 601], hanglaced: [700, 526], hangwoven: [700, 526], hangslide: [700, 409], hangfrog: [700, 570] };
   const SI = { figure, IDS: Object.keys(FIG), SLOW };
   if (typeof module !== 'undefined' && module.exports) module.exports = SI;
@@ -21336,9 +21881,10 @@ ${fields([
   const straps = (p) => p.belt.on && ['two', 'one'].includes(p.belt.style);
   const hung = (...ks) => (p) => p.belt.on && ks.includes(p.belt.style); // on one of these styles
   const metalOn = (p) => (p.fittings.items || []).some((f) => f.material !== 'leather');
-  const twoPart = hung('laced', 'woven', 'lash', 'rings'), onRings = hung('rings'), third = (p) => onRings(p) && p.belt.ringsOn === 'three', ringed = hung('buckled'), pairOf = (p) => p.belt.style === 'two' || SY.paired(p.belt);
+  const twoPart = hung('laced', 'woven', 'lash', 'rings'), onRings = hung('rings'), third = (p) => onRings(p) && p.belt.ringsOn === 'three', hubbed = (p) => p.belt.on && SCN.isOn(p.belt), hubOn = (...ks) => (p) => hubbed(p) && ks.includes(p.belt.ringsOn), hubCut = (p) => hubbed(p) && SCN.kindOf(p.belt) !== 'ring', ringed = hung('buckled'), pairOf = (p) => p.belt.style === 'two' || SY.paired(p.belt);
   const wholeBelt = (p) => p.belt.on && (p.belt.full || twoPart(p));
   const printed = (p) => p.core.method === 'printed', rodded = (p) => printed(p) && p.core.joint === 'rods';
+  const MOUNT_FIX = { rivets: { label: 'Rivets', blurb: 'Through the mount and the belt. The strongest.' }, prongs: { label: 'Bent prongs', blurb: 'Cast on the back, pushed through the belt and bent over.' }, clinch: { label: 'Prongs and a back plate', blurb: 'Cast on the back, pushed through the belt and a thin plate, and hammered flat on it.' } };
   const shapeOpts = Object.fromEntries(Object.entries(SG.SHAPES).map(([k, v]) => [k, v.label]));
   const bladePic = (k) => ({ box: [-30, -11, 60, 22], lines: [{ closed: true, pts: SG.bladeSectionPoints(k, 54, 16) }] });
   /* The cross from the front, blade down, for the choices. */
@@ -21450,9 +21996,12 @@ ${fields([
       { p: 'belt.upper', key: true, label: 'Slide, from the mouth', unit: 'mm', hint: 'Middle of the slide', when: hung('slide') },
       { p: 'belt.upper', key: true, label: 'Frog, from the mouth', unit: 'mm', hint: 'Middle of the sleeve', when: hung('frog') },
       { p: 'belt.upper', key: true, label: 'Belt crosses at, from the mouth', unit: 'mm', hint: 'Where the middle of the belt crosses the scabbard', when: hung('wrap', 'laced', 'woven') },
-      { p: 'belt.ringsOn', key: true, label: 'Rings on', type: 'pick', wide: true, options: SY.RINGS_ON, pic: ringsPic, title: 'Choose which fittings carry the belt', intro: 'Choosing one puts the loops and rings on your fittings, and adds a metal throat or band if you have none.', pick: () => ringUp(), when: onRings },
+      { p: 'belt.ringsOn', key: true, label: 'Rings and connectors', type: 'pick', wide: true, options: SY.RINGS_ON, pic: ringsPic, title: 'Choose how the belt meets the scabbard', intro: 'Choosing one puts the loops and rings on your fittings, and adds a metal throat or band if you have none.', pick: () => { hubStart(); ringUp(); }, when: onRings },
+      ...Object.entries(SCN.SETS).map(([on, s]) => ({ p: `belt.${s.key}`, key: true, label: on === 'mount' ? 'Belt mount' : 'Connector', type: 'pick', wide: true, options: SCN.choices(on), pic: (k) => svgOf(SCN.pic(on, k)), title: on === 'mount' ? 'Choose the belt mount' : `Choose the ${s.ways} way connector`, intro: 'Any strap end goes with any of these. Choosing one sets its starting size.', pick: () => hubStart(), when: hubOn(on) })),
       { ringNote: true },
-      { p: 'belt.plate', key: true, label: 'Metal strap ends', type: 'pick', wide: true, options: SLP.PLATES, pic: (k) => svgOf(SLP.platePic(k)), title: 'Choose the metal strap ends', intro: 'Two plates riveted through the end of the leather, with a loop for the ring. They fit your belt\'s own width.', when: onRings },
+      { p: 'belt.plate', key: true, label: 'Metal strap ends', type: 'pick', wide: true, options: SLP.PLATES, pic: (k) => svgOf(SLP.platePic(k)), title: 'Choose the metal strap ends', intro: 'The metal on the end of each strap, with a loop for the ring. They fit your belt\'s own width.', when: onRings },
+      { p: 'belt.endFix', key: true, label: 'Strap ends held by', type: 'pick', wide: true, options: SLP.FIXES, pic: (k) => svgOf(SLP.fixPic(k)), title: 'Choose how the strap ends are held on', intro: 'Each is cut through from the side: metal, leather, then what holds them.', when: onRings },
+      { p: 'belt.mountFix', key: true, label: 'Mount held by', type: 'pick', wide: true, options: MOUNT_FIX, pic: (k) => svgOf(SLP.fixPic(k, true)), title: 'Choose how the mount is held on', intro: 'Each is cut through from the side: the mount, the belt, then what holds them.', when: hubOn('mount') },
       { p: 'belt.points', key: true, label: 'Number of bands', type: 'select', options: { 1: 'One', 2: 'Two' }, when: ringed },
       { p: 'belt.points', key: true, label: 'Number of knots', type: 'select', options: { 1: 'One', 2: 'Two' }, when: hung('knot') },
       { p: 'belt.lower', key: true, label: 'Lower knot, from the mouth', unit: 'mm', when: (p) => hung('knot')(p) && pairOf(p) },
@@ -21466,7 +22015,17 @@ ${fields([
       { p: 'belt.overlay', key: true, label: 'Contrast strip round each band', type: 'check', when: ringed },
       { p: 'belt.overlayW', key: true, label: 'Contrast strip width', unit: 'mm', when: (p) => ringed(p) && p.belt.overlay },
       { p: 'belt.slideW', key: true, label: 'Slide width', unit: 'mm', when: hung('slide') },
-      { p: 'belt.angle', label: 'Lean from vertical', unit: 'deg', hint: 'About 20 to 40 on foot', when: (p) => p.belt.on && p.belt.style !== 'lash' && (!onRings(p) || third(p)) },
+      { p: 'belt.angle', label: 'Lean from vertical', unit: 'deg', hint: 'About 20 to 40 on foot', when: (p) => p.belt.on && p.belt.style !== 'lash' && (!onRings(p) || third(p) || hubbed(p)) },
+      { p: 'belt.hubAt', key: true, label: 'Scabbard to the connector', unit: 'mm', step: 5, min: 0, hint: 'From the back edge of the throat to the connector\'s middle', when: hubOn('hub3') },
+      { p: 'belt.hubDrop', key: true, label: 'Mouth below the connector', unit: 'mm', step: 5, min: 0, hint: 'From the belt\'s bottom edge', when: hubOn('hub4') },
+      { p: 'belt.hubDrop', key: true, label: 'Mouth below the mount', unit: 'mm', step: 5, min: 0, hint: 'From the belt\'s bottom edge', when: hubOn('mount') },
+      { p: 'belt.balance', key: true, label: 'Balance, from the mouth', unit: 'mm', step: 5, hint: 'Where the scabbard balances on one finger with the sword in it', when: hubOn('hub4', 'mount') },
+      { p: 'belt.hubSize', label: 'Connector size', unit: 'mm', hint: 'Across the ring or the round part, without its eyes', when: hubOn('hub3', 'hub4') },
+      { p: 'belt.hubSize', label: 'Mount length', unit: 'mm', when: hubOn('mount') },
+      { p: 'belt.hubT', label: 'Connector thickness', unit: 'mm', step: 0.1, hint: 'The metal, or a plain ring\'s wire', when: hubOn('hub3', 'hub4') },
+      { p: 'belt.hubT', label: 'Mount thickness', unit: 'mm', step: 0.1, when: hubOn('mount') },
+      { p: 'belt.link', label: 'Small links, inside', unit: 'mm', step: 0.5, hint: 'Each joins an eye to a strap end', when: hubCut },
+      { p: 'belt.linkW', label: 'Small link wire', unit: 'mm', step: 0.1, when: hubCut },
       { p: 'belt.plateL', label: 'Strap end over the leather', unit: 'mm', min: 18, when: onRings },
       { p: 'belt.plateT', label: 'Strap end plate thickness', unit: 'mm', step: 0.1, min: 0.5, when: onRings },
       { p: 'belt.drop', label: 'Mouth below the belt', unit: 'mm', when: hung('two', 'one', 'knot', 'buckled', 'frog') },
@@ -21478,8 +22037,8 @@ ${fields([
       { p: 'belt.tie', label: 'Lace left for the knot', unit: 'mm', when: wrapped },
       { p: 'belt.tailT', label: 'Tail thickness', unit: 'mm', step: 0.5, hint: 'Pared on the flesh side', when: hung('lash') },
       { p: 'belt.tie', label: 'Tail left to tie', unit: 'mm', when: hung('lash') },
-      { p: 'belt.strapW', label: 'Strap width', unit: 'mm', when: (p) => third(p) || hung('two', 'one', 'knot', 'buckled')(p) },
-      { p: 'belt.strapT', label: 'Strap thickness', unit: 'mm', step: 0.5, hint: 'Bands and frogs too', when: (p) => third(p) || hung('two', 'one', 'knot', 'buckled', 'laced', 'woven', 'frog')(p) },
+      { p: 'belt.strapW', label: 'Strap width', unit: 'mm', when: (p) => third(p) || hubbed(p) || hung('two', 'one', 'knot', 'buckled')(p) },
+      { p: 'belt.strapT', label: 'Strap thickness', unit: 'mm', step: 0.5, hint: 'Bands and frogs too', when: (p) => third(p) || hubbed(p) || hung('two', 'one', 'knot', 'buckled', 'laced', 'woven', 'frog')(p) },
       { p: 'belt.neck', label: 'Knot to the buckle', unit: 'mm', when: (p) => hung('knot')(p) && p.belt.knotEnd !== 'belt' },
       { p: 'belt.spare', label: 'Spare to pull the knot tight', unit: 'mm', step: 5, hint: 'Trimmed off once the hang is right', when: hung('knot') },
       { p: 'belt.ring', label: 'Ring, inside', unit: 'mm', when: ringed },
@@ -21494,7 +22053,9 @@ ${fields([
       { p: 'belt.attach', label: 'Stitched length at each strap end', unit: 'mm', when: hung('two', 'one', 'knot', 'frog') },
       { p: 'belt.full', key: true, label: 'Pattern for the whole belt', type: 'check', when: (p) => p.belt.on && !twoPart(p) },
       { p: 'belt.round', key: true, label: 'Round the wearer', unit: 'mm', step: 5, min: 0, hint: 'Where the belt will sit, over their clothes. 0 = not measured yet', when: wholeBelt },
-      { p: 'belt.front', label: 'Buckle to the scabbard', unit: 'mm', step: 5, when: wholeBelt },
+      { p: 'belt.front', label: 'Buckle to the scabbard', unit: 'mm', step: 5, when: (p) => wholeBelt(p) && !hubOn('hub4', 'mount')(p) },
+      { p: 'belt.front', label: 'Buckle to the connector', unit: 'mm', step: 5, when: hubOn('hub4') },
+      { p: 'belt.front', label: 'Buckle to the mount', unit: 'mm', step: 5, hint: 'To the middle of the mount', when: hubOn('mount') },
       { p: 'belt.holes', label: 'Belt holes', step: 1, when: wholeBelt },
       { p: 'belt.holePitch', label: 'Between the belt holes', unit: 'mm', when: wholeBelt },
       { p: 'belt.tail', label: 'Belt past the last hole', unit: 'mm', when: wholeBelt },
@@ -21653,8 +22214,13 @@ ${fields([
   // Which fittings carry the rings, each on the example sword, with its band where that hang wants it.
   function ringsPic(k) {
     const id = `rings ${k}`;
-    if (!stylePics[id]) { const p = SG.defaultProject(); Object.assign(p.belt, { style: 'rings', ringsOn: k }); if (k === 'split') p.fittings.items.find((f) => f.type === 'band').at = 119; SY.putRings(p); stylePics[id] = hangPic(p); }
+    if (!stylePics[id]) { const p = SG.defaultProject(); Object.assign(p.belt, { style: 'rings', ringsOn: k }); SCN.start(p.belt); if (k === 'split') p.fittings.items.find((f) => f.type === 'band').at = 119; SY.putRings(p); stylePics[id] = hangPic(p); }
     return stylePics[id];
+  }
+  // A connector or mount just chosen starts at its own size.
+  function hubStart() {
+    if (!SCN.isOn(project.belt)) return;
+    SCN.start(project.belt); ['hubSize', 'hubT'].forEach((k) => document.querySelectorAll(`[id="f-belt-${k}"]`).forEach((el) => { el.value = project.belt[k]; }));
   }
   function ringUp() {
     const did = SY.putRings(project); if (ui.fitDraw) ui.fitDraw();
@@ -24114,7 +24680,7 @@ ${fields([
       ? 'Magenta = tooling lines (the ART layer on the pattern)  ·  Brass = metal fittings  ·  Dark brown = leather pieces  ·  Pale bands = risers' + (hasFillers() ? '  ·  Pale shapes = fillers under the leather' : '') + '  ·  Grey dashed = front centre'
       : ui.view === 'belt'
       ? (SY.has(project.belt.style)
-        ? 'Top: how it hangs (screen only)  ·  Below: each piece to cut, full size. Red cut  ·  Black fold lines and marks' + (project.belt.style === 'slide' && !project.belt.full ? '' : '  ·  Green stitch holes') + (project.belt.style === 'knot' ? '  ·  Shaded: shows on the front once tied' : project.belt.style === 'lash' ? '  ·  Grey dashes: no glue on the core' : '')
+        ? 'Top: how it hangs (screen only)  ·  Below: each piece to cut, full size. Red cut  ·  Black fold lines and marks' + (project.belt.style === 'slide' && !project.belt.full ? '' : '  ·  Green stitch holes') + (hubOn('hub4', 'mount')(project) ? '  ·  Black and white disc = point of balance' : '') + (project.belt.style === 'knot' ? '  ·  Shaded: shows on the front once tied' : project.belt.style === 'lash' ? '  ·  Grey dashes: no glue on the core' : '')
         : project.belt.style === 'wrap'
         ? 'Top: how it hangs (screen only)  ·  Below: the belt where it crosses, full size. Red slits to cut  ·  Grey belt and scabbard edges'
         : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes') + (SE.describeBelt(project.belt).length ? '  ·  Magenta tooling' : '')
@@ -24185,7 +24751,7 @@ ${fields([
   function problems(m, p) {
     const open = p === project, extra = [];
     if (p.belt.on) SL.beltPlan(m, p.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
-    if (m.measured) [SM.printWarnings(m), SR.warnings(m), SE.warnings(m), SW.warnings(m), SCD.warnings(m), SLP.warnings(m), SV.warnings(m), SY.artWarnings(m), SZ.warnings(m, p), open ? SH.warnings(hideLayouts()) : [], SK.warnings(m, p)].forEach((l) => extra.push(...l));
+    if (m.measured) [SM.printWarnings(m), SR.warnings(m), SE.warnings(m), SW.warnings(m), SCD.warnings(m), SLP.warnings(m), SCN.warnings(m), SV.warnings(m), SY.artWarnings(m), SZ.warnings(m, p), open ? SH.warnings(hideLayouts()) : [], SK.warnings(m, p)].forEach((l) => extra.push(...l));
     const sg = SL.suggestion(SL.read('log'), p.leather.t, p.leather.name);
     if (sg.n && Math.abs(sg.stretch - p.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(p.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
     const design = m.measured ? SA.warnings(m, p.design) : [];
@@ -24302,6 +24868,7 @@ ${fields([
     return q;
   }
   const withPack = (fn) => async () => { const q = await jewellerPack(); if (q) fn(q); };
+  const hubName = () => (project.belt.ringsOn === 'mount' ? 'Belt mount' : 'Belt connector');
   const jewellerItems = (only, pack) => {
     const out = [];
     model.fittings.filter((f) => only === undefined || f.i === only.i).forEach((f) => {
@@ -24309,7 +24876,7 @@ ${fields([
       out.push({ d: SD.fittingSpec(model, fd, { pack }), title: `${f.name}: sizes` }, { d: SD.fittingDev(model, fd, { pack }), title: `${f.name}: flat sheet` });
       if (SE.has(model, f)) out.push({ d: SE.template(model, f), title: `${f.name}: engraving template` });
     });
-    if (only === undefined && onRings(project)) out.push({ d: SY.endSheet(model, project.belt, { pack }), title: 'Strap ends' });
+    if (only === undefined && onRings(project)) { for (let page = 0; page < SY.endPages(model, project.belt); page++) out.push({ d: SY.endSheet(model, project.belt, { pack, page }), title: 'Strap ends' }); if (hubbed(project)) out.push({ d: SY.hubSheet(model, project.belt, { pack }), title: hubName() }); }
     return out;
   };
   const jewellerPDF = (only, suffix, pack) => {
@@ -24323,11 +24890,13 @@ ${fields([
     const d = new SD.Drawing();
     let x = 0;
     model.fittings.forEach((f) => { const dev = SD.fittingDev(model, model.fittingData(f), { pack }); const b = dev.bbox(); d.append(dev, x - b.x, -b.y); x += b.w + 15; });
-    if (onRings(project)) { const e = SY.endSheet(model, project.belt, { pack }), b = e.bbox(); d.append(e, x - b.x, -b.y); }
+    if (onRings(project)) { const e = SY.endSheet(model, project.belt, { pack }), b = e.bbox(); d.append(e, x - b.x, -b.y); x += b.w + 15; if (hubbed(project)) { const u = SY.hubSheet(model, project.belt, { pack }), c = u.bbox(); d.append(u, x - c.x, -c.y); } }
     return d;
   };
   // The metal strap ends as solids, one of each kind.
-  const endFiles = (pack) => SY.endPlates(model, project.belt).map(({ P, name: nm }) => [nm, () => fileSTL(SLP.withNormals(SLP.plateSolid(P)), `${slug(nm)}${pack ? `-pack-${pack.no}` : '-to-print'}`, `${nm}${pack ? `, pack ${pack.no}` : ' to print'}`)]);
+  const endFiles = (pack) => SY.endPlates(model, project.belt).map(({ P, name: nm }) => [nm, () => fileSTL(SLP.withNormals(SLP.plateSolid(P, !pack)), `${slug(nm)}${pack ? `-pack-${pack.no}` : '-to-print'}`, `${nm}${pack ? `, pack ${pack.no}` : ' to print'}`)]);
+  // The connector or mount, and one link to go with it when it is to print and try.
+  const hubFiles = (pack) => { if (!hubbed(project)) return []; const L = SCN.spec(project.belt), one = (nm, tris, words) => [nm, () => fileSTL(SLP.withNormals(tris), `${slug(nm)}${pack ? `-pack-${pack.no}` : '-to-print'}`, `${words}${pack ? `, pack ${pack.no}` : ', to print'}`)]; return [one(hubName(), SCN.solid(L, !pack), hubName())].concat(L.links && !pack ? [one('Small link', SLP.ringSolid(L.q), `Small link, ${L.links} needed`)] : []); };
   // The rings themselves, one of each kind: every kind to print, and for the jeweller the ones with a design.
   const ringFiles = (pack) => SLP.ringKinds(model).filter((e) => !pack || e.q.style !== 'plain').map(({ q, n, name: nm }) => [nm, () => fileSTL(SLP.withNormals(SLP.ringSolid(q)), `${slug(nm)}${pack ? `-pack-${pack.no}` : '-to-print'}`, `${nm}, ${n} needed${pack ? `, pack ${pack.no}` : ', to print'}`)]);
   const templatesDrawing = () => {
@@ -24758,16 +25327,16 @@ ${fields([
           note: (st.current ? 'Nothing has changed since this pack was saved, so its files keep the same number. ' : `The final size check has passed. Saving any of these files makes pack ${st.next}, with today's date.${st.last ? ` Ask your jeweller to throw pack ${st.last.no} away.` : ''} `)
             + 'Sizes and full-size sections for every fitting, plus the flat sheet. Each fitting also has a forming buck to print, with gauge rings for its open edges.' + (worked ? ' Engraved fittings have their art on the front view and flat sheet, and a full-size template to wrap round the finished metal.' : '') + (model.fittings.some((f) => SCD.has(model, f)) ? ` Send your own STL with it for ${model.fittings.filter((f) => SCD.has(model, f)).map((f) => f.name).join(', ')}: the pack names the file, and holds only the sizes.` : '') + (model.fittings.some((f) => SW.has(model, f)) ? ' Openwork also has a solid model at the metal\'s own thickness, for casting: ask them to allow for shrinkage.' : ''),
           buttons: [['Jeweller PDF', jPDF, true], ['Flat sheets SVG', shSVG], ['DXF', shDXF]].concat(worked ? [['Engraving templates SVG', tpSVG], ['Templates DXF', tpDXF]] : []),
-          list: model.fittings.map((f) => [f.name, [['PDF', withPack((q) => jewellerPDF(f, `${slug(f.name)}-sizes-pack-${q.no}`, q))]].concat(stl(f))]).concat(onRings(project) ? [['Strap ends', endFiles().map(([nm], k) => [`${nm} STL`, withPack((q) => endFiles(q)[k][1]())])]] : []).concat(ringFiles({}).length ? [['Rings', ringFiles({}).map(([nm], k) => [`${nm} STL`, withPack((q) => ringFiles(q)[k][1]())])]] : []),
-          bundle: !ready ? [] : [['jeweller', jPDF], ['jeweller', shSVG], ['jeweller', shDXF]].concat(worked ? [['jeweller', tpSVG], ['jeweller', tpDXF]] : [], ...model.fittings.map((f) => stl(f).map(([, fn]) => ['jeweller', fn])), onRings(project) ? endFiles().map((_, k) => ['jeweller', withPack((q) => endFiles(q)[k][1]())]) : [], ringFiles({}).map((_, k) => ['jeweller', withPack((q) => ringFiles(q)[k][1]())])) });
+          list: model.fittings.map((f) => [f.name, [['PDF', withPack((q) => jewellerPDF(f, `${slug(f.name)}-sizes-pack-${q.no}`, q))]].concat(stl(f))]).concat(onRings(project) ? [['Strap ends', endFiles().map(([nm], k) => [`${nm} STL`, withPack((q) => endFiles(q)[k][1]())])]] : []).concat(hubFiles({}).length ? [[hubName(), hubFiles({}).map(([nm], k) => [`${nm} STL`, withPack((q) => hubFiles(q)[k][1]())])]] : []).concat(ringFiles({}).length ? [['Rings', ringFiles({}).map(([nm], k) => [`${nm} STL`, withPack((q) => ringFiles(q)[k][1]())])]] : []),
+          bundle: !ready ? [] : [['jeweller', jPDF], ['jeweller', shSVG], ['jeweller', shDXF]].concat(worked ? [['jeweller', tpSVG], ['jeweller', tpDXF]] : [], ...model.fittings.map((f) => stl(f).map(([, fn]) => ['jeweller', fn])), onRings(project) ? endFiles().map((_, k) => ['jeweller', withPack((q) => endFiles(q)[k][1]())]) : [], hubFiles({}).map((_, k) => ['jeweller', withPack((q) => hubFiles(q)[k][1]())]), ringFiles({}).map((_, k) => ['jeweller', withPack((q) => ringFiles(q)[k][1]())])) });
       }
     }
     if (project.belt.on) {
       const bp = () => SL.beltDrawing(model, project.belt, { diagram: false }).d;
       const bPDF = () => filePDF(bp(), 'suspension', 'Suspension straps', SY.HOW[project.belt.style] ? [SY.HOW[project.belt.style][0]].concat(SY.HOW[project.belt.style][1].map((s, i) => `${i + 1}. ${s}`)) : []), bSVG = () => fileSVG(bp(), 'suspension', 'Suspension straps'), bDXF = () => fileDXF(bp(), 'suspension');
-      const slide = project.belt.style === 'slide' ? () => fileSTL(SY.slideMesh(SY.plan(model, project.belt)), 'slide', 'scabbard slide') : null, ends = onRings(project) ? endFiles().map(([nm, fn]) => [`${nm} STL`, fn]) : [];
+      const slide = project.belt.style === 'slide' ? () => fileSTL(SY.slideMesh(SY.plan(model, project.belt)), 'slide', 'scabbard slide') : null, ends = onRings(project) ? endFiles().concat(hubFiles()).map(([nm, fn]) => [`${nm} STL`, fn]) : [];
       sets.push({ id: 'belt', title: 'Suspension straps', tabs: ['belt'],
-        note: (project.belt.style === 'slide' ? 'The slide from the side, from above and from the end, at full size. The STL is the same slide to 3D-print, as a trial or to carve over.' : project.belt.style === 'knot' ? 'Every strap at full size, with each pass of the knot marked. The PDF has the tying steps on its first page. Tie it in string first to check the length.' : project.belt.style === 'lash' ? 'Both halves of the belt at full size, and a paper guide that wraps the scabbard to mark its slits. The PDF has the lacing steps on its first page. Try it on scrap first.' : onRings(project) ? 'Each strap at full size, with the rivet holes for its metal end. The STLs are the strap ends to 3D-print and try, standing on their long edge: use a brim. What the jeweller makes from is in the jeweller pack, on the Fittings tab.' : SY.has(project.belt.style) ? 'Every piece at full size, with its holes, slits and fold lines. Cut it from card first and try it on the scabbard.' : 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.') + (SE.describeBelt(project.belt).length ? ' The tooling is on the ART layer (magenta).' : ''),
+        note: (project.belt.style === 'slide' ? 'The slide from the side, from above and from the end, at full size. The STL is the same slide to 3D-print, as a trial or to carve over.' : project.belt.style === 'knot' ? 'Every strap at full size, with each pass of the knot marked. The PDF has the tying steps on its first page. Tie it in string first to check the length.' : project.belt.style === 'lash' ? 'Both halves of the belt at full size, and a paper guide that wraps the scabbard to mark its slits. The PDF has the lacing steps on its first page. Try it on scrap first.' : onRings(project) ? `Each strap at full size, with the ${SLP.fixOf(project.belt.endFix) === 'rivets' ? 'rivet' : 'prong'} holes for its metal end. The STLs are to 3D-print and try: the strap ends stand on their long edge, so use a brim${hubbed(project) ? `, and the ${project.belt.ringsOn === 'mount' ? 'mount' : 'connector'} lies on its back` : ''}.${[project.belt.endFix].concat(project.belt.ringsOn === 'mount' ? [project.belt.mountFix] : []).some((k) => SLP.fixOf(k) !== 'rivets') ? ' Where the metal has prongs, the print has 2 mm holes instead, for pins: printed prongs snap.' : ''} What the jeweller makes from is in the jeweller pack, on the Fittings tab.` : SY.has(project.belt.style) ? 'Every piece at full size, with its holes, slits and fold lines. Cut it from card first and try it on the scabbard.' : 'Bands and straps at full size, with fold, stitch and lacing marks. Try them on the belt before you stitch the loops.') + (SE.describeBelt(project.belt).length ? ' The tooling is on the ART layer (magenta).' : ''),
         buttons: [['PDF to print', bPDF, true], ['SVG', bSVG], ['DXF', bDXF]].concat(slide ? [['Slide STL', slide]] : [], ends), bundle: [['suspension', bPDF], ['suspension', bSVG], ['suspension', bDXF]].concat(slide ? [['suspension', slide]] : [], ends.map(([, fn]) => ['suspension', fn])) });
     }
     sets.push({ id: 'numbers', title: 'Numbers', tabs: ['numbers', 'elevation'], note: 'Every size at every station, as a spreadsheet file.',
@@ -25210,7 +25779,7 @@ ${fields([
   }
   // Close up on where it hangs, so the styles can be told apart.
   function hangPic(p) {
-    const box = ['two', 'one', 'knot', 'buckled', 'frog'].includes(p.belt.style) ? [-130, -60, 330, 330] : [-165, -150, 330, 330];
+    const box = ['two', 'one', 'knot', 'buckled', 'frog'].includes(p.belt.style) ? [-130, -60, 330, 330] : SCN.isOn(p.belt) ? SY.hangBox(p.belt) : [-165, -150, 330, 330];
     const d = p.belt.on ? noText(SL.beltDrawing(SG.compute(p), p.belt, { patterns: false }).d) : noText(SA.frontDrawing(SG.compute(p), p.design));
     d.items = d.items.filter((it) => it.layer === 'view');
     return !p.belt.on ? svgOf(d) : svgOf(d).replace(/viewBox="[^"]*"/, `viewBox="${box.join(' ')}"`);
