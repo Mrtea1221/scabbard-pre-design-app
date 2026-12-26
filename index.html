@@ -3655,7 +3655,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       root.SLP.sectionDraw(d, m, q, sx, y + up + 4);
       d.text(sx, y + up * 2 + 8, `${f1(q.hole)} mm hole, ${f1(q.wire)} mm wire`, { size: 2.6 });
     }
-    d.text(0, y + tMax + 22, 'Blue = inside of the fitting. Grey dashed = outside with the metal.' + (fd.slot ? ' Black dashed = blade slot.' : '') + (art && art.lines.length ? ` Magenta = engraved.${art.lines.some((l) => l.work === 'pierce') ? ' Red = cut right through.' : ''}` : ''), { size: 2.5 });
+    d.text(0, y + tMax + 22, 'Blue = inside of the fitting. Grey dashed = outside with the metal.' + (fd.slot ? ' Black dashed = blade slot.' : '') + (art && art.lines.length ? ` Magenta = ${art.lines.some((l) => l.part === 'frame') ? 'inner edge of the raised frame' : 'engraved'}.${art.lines.some((l) => l.work === 'pierce') ? ' Red = cut right through.' : ''}` : ''), { size: 2.5 });
     return d;
   }
 
@@ -7262,7 +7262,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const report = { end: new Set(), off: new Set(), seam: new Set(), tip: new Set(), inner: new Set() };
     if (f.leather) return { lines, S, report };
     if (brought(m, f)) return { lines, S, report };
-    if (open(m, f)) return { lines: root.SW.outlines(m, f).map((l) => ({ closed: true, pts: l.pts, work: 'pierce', el: null, part: 'open' })), S, report };
+    if (open(m, f)) return { lines: root.SW.outlines(m, f).map((l) => ({ closed: true, pts: l.pts, work: 'pierce', el: null, part: 'open' })).concat(root.SW.frames(m, f).map((l) => ({ closed: true, pts: l.pts, work: 'engrave', el: null, part: 'frame' }))), S, report };
     A.useFonts(m.p.design || {});
     if (R.on) {
       const inset = Math.max(0.3, num(R.inset, 2)), gap = Math.max(0, num(R.gap, 3));
@@ -7389,7 +7389,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const lx = -half(f.x0);
     d.text(lx, -16, `${f.name}: engraving template, full size`, { size: 4, bold: true });
     d.text(lx, -10.5, 'Cut it out and wrap it round the finished fitting, this side out, its edges meeting at the back seam.', { size: 2.5 });
-    d.text(lx, -6.5, `Magenta is engraved${art.lines.some((l) => l.work === 'pierce') ? '; red is cut right through' : ''}. Dashed lines = scabbard edges.`, { size: 2.5 });
+    d.text(lx, -6.5, `Magenta is ${art.lines.some((l) => l.part === 'frame') ? 'the inner edge of the raised frame' : 'engraved'}${art.lines.some((l) => l.work === 'pierce') ? '; red is cut right through' : ''}. Dashed lines = scabbard edges.`, { size: 2.5 });
     if (S.fd.closesTip) d.text(lx, x1 - f.x0 + 8, 'Stops where the tip begins to round over. Follow the front view from there.', { size: 2.5 });
     return d;
   }
@@ -14913,6 +14913,181 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
 
 </script>
 <script>
+/* Solid plate with cut-outs: the second way to build a throat or a band (openwork.js keeps it as open.build = 'plate'). The metal comes
+ * first: a plate with a raised frame soldered on or cast with it, holes sawn through what the frame leaves open, and wire and pellets on
+ * top that hold nothing together. Drawn on a quarter, as openwork.js is: s mm from the front centre, y mm down from the mouth end.
+ *
+ * Two rules keep it strong at every size, so no part has to: a hole is trimmed wherever it would come nearer than `bar` to another hole or
+ * to the metal's own edge, and a long window is split into tiers. The metal down each edge of the fitting, where loops go, is never cut. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const G = node ? require('./geometry.js') : root.SG;
+  const { clamp } = G, PI = Math.PI, hyp = Math.hypot, UP = -PI / 2;
+
+  /* ---------- shapes, as distances: below 0 inside. b is the box each lies in. ---------- */
+  const shape = (f, x0, y0, x1, y1) => Object.assign(f, { b: [x0, y0, x1, y1] });
+  const circ = (x, y, r) => shape((s, t) => hyp(s - x, t - y) - r, x - r, y - r, x + r, y + r);
+  const foil = (x, y, n, R, turn = UP) => { const r = (n === 3 ? 0.46 : 0.42) * R, q = R - r, c = Array.from({ length: n }, (_, i) => [x + q * Math.cos(turn + (2 * PI * i) / n), y + q * Math.sin(turn + (2 * PI * i) / n)]); return shape((s, t) => { let d = hyp(s - x, t - y) - (n === 3 ? 0.53 : 0.57) * R; for (const [a, b] of c) d = Math.min(d, hyp(s - a, t - b) - r); return d; }, x - R, y - R, x + R, y + R); };
+  // A leaf from one place to another, w half its width where it is widest, `fat` how far along that is.
+  const leaf = (x0, y0, x1, y1, w, fat = 0.6) => {
+    const e = Math.log(0.5) / Math.log(fat), P = Array.from({ length: 19 }, (_, i) => { const u = i / 18; return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, Math.max(0.1, w * Math.pow(Math.sin(PI * Math.pow(0.03 + 0.94 * u, e)), 0.85))]; });
+    return shape((s, t) => { let d = 1e9; for (let i = 1; i < 19; i++) { const [a, b, r] = P[i - 1], [c, f, q] = P[i], X = c - a, Y = f - b, u = clamp(((s - a) * X + (t - b) * Y) / (X * X + Y * Y), 0, 1); d = Math.min(d, hyp(s - a - u * X, t - b - u * Y) - (r + u * (q - r))); } return d; }, Math.min(x0, x1) - w, Math.min(y0, y1) - w, Math.max(x0, x1) + w, Math.max(y0, y1) + w);
+  };
+  const box = (x0, y0, x1, y1) => shape((s, t) => Math.max(x0 - s, s - x1, y0 - t, t - y1), x0, y0, x1, y1);
+  // A window with a head of three lobes, from its top y0 to its foot y1; and a plain pointed one.
+  const light = (x, y0, y1, w) => { const c = y0 + 1.9 * w; return y1 - y0 < 2.6 * w ? foil(x, (y0 + y1) / 2, 3, Math.min(1.1 * w, (y1 - y0) / 2)) : shape((s, t) => Math.min(hyp(s - x, t - c + 1.3 * w) - 0.6 * w, hyp(Math.abs(s - x) - 0.42 * w, t - c + 0.35 * w) - 0.58 * w, Math.max(Math.abs(s - x) - 0.93 * w, c - 0.35 * w - t, t - y1)), x - w, y0, x + w, y1); };
+  const arched = (x, y0, y1, w) => { const R = 2.1 * w, h = Math.sqrt(R * R - (R - w) ** 2); return shape((s, t) => { const k = Math.abs(s - x), q = y0 + h - t; return q > 0 ? hyp(k + R - w, q) - R : Math.max(k - w, t - y1); }, x - w, y0, x + w, y1); };
+  const kite = (x, y, a, b) => { const l = hyp(a, b); return shape((s, t) => (Math.abs(s - x) * b + Math.abs(t - y) * a - a * b) / l, x - a, y - b, x + a, y + b); };
+
+  /* ---------- the parts ----------
+   * c: what a part draws with and in. hole, sunk (where the frame is left open), wire (a line along the fitting; `twist` for rope), ring and
+   * ball add to the metal. u is the size of small details, bar the least metal between holes, side how far out holes may go. */
+  // Places for a row of holes R to each side of their middle, from the front centre to the uncut edge.
+  const along = (c, R, gap) => { const room = c.side - R, n = Math.max(0, Math.floor(room / (2 * R + gap) + 1e-6)); return { n, p: n ? room / n : 0, at: Array.from({ length: n + 1 }, (_, i) => (n ? (i * room) / n : 0)) }; };
+  const tiers = (y0, y1, bar, most) => { const n = Math.max(1, Math.ceil((y1 - y0 + bar) / (most + bar))), h = (y1 - y0 - (n - 1) * bar) / n; return Array.from({ length: n }, (_, i) => [y0 + i * (h + bar), y0 + i * (h + bar) + h]); };
+  const ROW = {
+    foils: (c, y, R) => { const r = 0.3 * R, few = r < 0.6, { p, at } = along(c, R, few ? c.bar : 2 * r + 1.6 * c.bar); at.forEach((x, i) => { c.hole(foil(x, y, 4, R, PI / 4)); if (!few && i) c.hole(circ(x - p / 2, y, r)); }); },
+    trefoils: (c, y, R) => along(c, R, 0.6 * c.bar).at.forEach((x, i) => c.hole(foil(x, y + (i % 2 ? -0.12 : 0.12) * R, 3, R, i % 2 ? -UP : UP))),
+    lights: (c, y, R) => { const w = clamp(0.44 * R, 0.8, 2.2); along(c, w, 1.15 * c.bar).at.forEach((x) => c.hole(light(x, y - R, y + R, w))); },
+    leaves: (c, y, R) => { const { p, at } = along(c, R, 2.3 * c.bar + 0.55 * R); at.forEach((x, i) => { c.hole(foil(x, y, 4, R, 0)); if (i) [1, -1].forEach((g) => c.hole(leaf(x - p / 2, y + g * (c.bar / 2 + 0.1), x - p / 2, y + g * (R + 0.35), 0.31 * R, 0.55))); }); },
+    lozenges: (c, y, R) => { const a = 1.05 * R, r = 0.24 * R, { p, at } = along(c, a, Math.max(0.5 * c.bar, 1.4 * c.bar - 0.4 * R)); at.forEach((x, i) => { c.hole(kite(x, y, a, R)); if (i && r > 0.6) [1, -1].forEach((g) => c.hole(circ(x - p / 2, y + g * (R - r), r))); }); },
+  };
+  const studs = (c, y, r, step) => { const n = Math.max(1, Math.round(c.E / step)); for (let i = 0; i <= n; i++) c.ball((i * c.E) / n, y, r, 0.9 * r); };
+  // The three-lobed hole that fits a corner of a sunk square, clear of a ring round its middle.
+  const corner = (c, w, h, R, cy, both = [1, -1]) => { for (let r = 3.2 * c.u; r > 1.3; r -= 0.1) { const x = w - 0.9 - r, y = h - 0.9 - r; if (hyp(x, y) < R + 0.5 + r) continue; both.forEach((g) => c.hole(foil(x, cy + g * y, 3, r, Math.atan2(g * y, x)))); return; } };
+  const CENTRE = {
+    // z: { w: half its width, y0, y1 }
+    wheel: (c, z) => {
+      const cy = (z.y0 + z.y1) / 2, h = (z.y1 - z.y0) / 2, R = Math.min(z.w - 1.2 * c.u, h - 1.2 * c.u); c.sunk(box(-z.w, z.y0, z.w, z.y1)); c.ring(0, cy, R, 0.95 * c.u); if (R < 6) { c.hole(foil(0, cy, 4, R - 0.6 * c.bar, PI / 4)); return; }
+      const n = clamp(c.o.n, 3, Math.max(3, Math.floor((2 * PI * 0.62 * R) / (c.bar + 2)))), r0 = Math.max(0.37 * R, 3), r1 = R - 0.95 * c.u - 1.3, w = Math.min(0.14 * R, 0.62 * R * Math.sin(PI / n) - c.bar / 2 - 0.1), q = 0.82 * R, r2 = Math.min(0.065 * R, q * Math.sin(PI / n) - 0.8 * w - c.bar);
+      for (let k = 0; k < n; k++) { const a = UP + ((k + 0.5) * 2 * PI) / n, b = UP + (k * 2 * PI) / n; c.hole(leaf(r0 * Math.cos(a), cy + r0 * Math.sin(a), (r1 - 0.1) * Math.cos(a), cy + (r1 - 0.1) * Math.sin(a), w)); if (r2 > 0.6) c.hole(circ(q * Math.cos(b), cy + q * Math.sin(b), r2)); }
+      c.ring(0, cy, 0.26 * R, 0.038 * R); c.boss(0, cy, 0.215 * R); corner(c, z.w, h, R, cy);
+    },
+    window: (c, z) => {
+      const w = z.w, H = z.y1 - z.y0, panel = arched(0, z.y0, z.y1, w); c.sunk(panel); const inside = (f) => shape((s, t) => Math.max(f(s, t), panel(s, t) + 0.8), ...f.b);
+      const R = Math.min(0.36 * w, 0.2 * H), cy = z.y0 + 0.86 * w, foot = z.y1 - 1.5 * c.u, g = c.bar, n = clamp(Math.round((2 * (w - 1.3 * c.u)) / Math.max(8.5 * c.u, 3 * g)), 1, 6), lw = (2 * (w - 1.3 * c.u) - (n - 1) * g) / (2 * n), top = cy + R + 0.8 * c.bar;
+      c.hole(foil(0, cy, 4, R, PI / 4)); c.ring(0, cy, R + 0.5 * c.u, 0.4 * c.u); const r = 0.15 * w; if (r > 1.2) c.hole(inside(foil(0.56 * w, cy + 0.72 * R, 3, r, 0.5))); const s0 = 0.17 * w; if (s0 > 1.2) c.hole(inside(circ(0, z.y0 + 0.31 * w, 0.62 * s0)));
+      if (foot - top > Math.max(4, 2.2 * c.bar)) tiers(top, foot, 1.25 * c.bar, 13).forEach(([a, b]) => { for (let i = 0; i < n; i++) c.hole(light(-(n - 1) * (lw + g / 2) + i * (2 * lw + g), a, b, lw)); });
+    },
+    quatre: (c, z) => {
+      const cy = (z.y0 + z.y1) / 2, h = (z.y1 - z.y0) / 2, R = Math.min(z.w, h), q = 0.58 * R, l = 0.42 * R; c.sunk(foil(0, cy, 4, R, 0)); const r = l - 0.75 * c.u - 0.55 * c.bar;
+      if (r > 1.2) for (let k = 0; k < 4; k++) { const a = (k * PI) / 2; c.hole(foil(q * Math.cos(a) * 1.04, cy + q * Math.sin(a) * 1.04, 3, r, a)); }
+      const m = Math.min(0.24 * R, q * 1.04 - r - c.bar); if (m > 1.2) c.hole(foil(0, cy, 4, m, PI / 4)); const x = z.w - 0.1 * R, e = Math.min(0.13 * R, 2.4 * c.u); if (e > 1.1) { [1, -1].forEach((g) => c.hole(foil(Math.min(x, 0.84 * R), cy + g * Math.min(h - 0.1 * R, 0.84 * R), 3, e, Math.atan2(g, 1)))); }
+      if (h - R > 5) [1, -1].forEach((g) => c.hole(circ(0, cy + g * (R + (h - R) / 2 + 0.3), Math.min(1.6 * c.u, (h - R) / 2 - 0.5 * c.bar))));
+    },
+    boss: (c, z) => {
+      const cy = (z.y0 + z.y1) / 2, h = (z.y1 - z.y0) / 2, R = Math.min(z.w, h) - 1.2 * c.u, q = 0.74 * R, n = clamp(Math.floor((2 * PI * q) / (2.6 + 1.6 * c.bar)), 6, 16), r = Math.min(0.12 * R, q * Math.sin(PI / n) - 0.75 * c.bar); c.sunk(circ(0, cy, R)); c.ring(0, cy, R, 0.95 * c.u);
+      if (r > 0.6) for (let k = 0; k < n; k++) { const a = UP + (k * 2 * PI) / n; c.hole(circ(q * Math.cos(a), cy + q * Math.sin(a), r)); } c.ring(0, cy, 0.5 * R, 0.05 * R); c.boss(0, cy, 0.43 * R); corner(c, z.w, h, R, cy);
+    },
+  };
+  // z: { x0, x1, y0, y1 }. Each splits its width into as many panels as fit.
+  const panels = (z, wide) => { const W = z.x1 - z.x0, n = Math.max(1, Math.round(W / wide)), w = W / n; return Array.from({ length: n }, (_, i) => [z.x0 + (i + 0.5) * w, w / 2]); };
+  const SIDES = {
+    windows: (c, z) => panels(z, 13.5 * c.u).forEach(([x, w0]) => {
+      const w = w0 - 0.6 * c.u; if (w < 1.7) return; c.sunk(arched(x, z.y0, z.y1, w)); const two = w - 1.1 * c.u > 1.5 * c.bar + 0.5, lw = two ? (2 * (w - 1.1 * c.u) - c.bar) / 4 : Math.min(2.2, w - 0.9), R = Math.min(0.44 * w, 3), cy = z.y0 + 1.15 * w + 0.35 * R, foot = z.y1 - 1.6 * c.u, top = two && R > 1.2 ? cy + R + 0.8 * c.bar : z.y0 + 1.1 * w;
+      if (two && R > 1.2) c.hole(foil(x, cy, 4, R, PI / 4)); if (foot - top > 2.5) tiers(top, foot, 1.3 * c.bar, 13).forEach(([a, b]) => (two ? [-1, 1] : [0]).forEach((g) => c.hole(light(x + g * (lw + c.bar / 2), a, b, lw))));
+    }),
+    foils: (c, z) => panels(z, 11.5 * c.u).forEach(([x, w0]) => {
+      const w = w0 - 0.6 * c.u, R = Math.min(w - 1.1 * c.u, 4.6); if (R < 1.2) return; c.sunk(box(x - w, z.y0, x + w, z.y1)); const r = 0.26 * R, few = r < 0.6, room = z.y1 - z.y0 - 2 * R - 2.2 * c.u, n = Math.max(0, Math.floor(room / (2 * R + (few ? c.bar : 2 * r + 1.6 * c.bar)))), y0 = z.y0 + R + 1.1 * c.u, p = n ? room / n : 0;
+      for (let i = 0; i <= n; i++) { const y = n ? y0 + i * p : (z.y0 + z.y1) / 2; c.hole(foil(x, y, 4, R, PI / 4)); if (i && !few) c.hole(circ(x, y - p / 2, r)); }
+    }),
+    leaves: (c, z) => panels(z, 14 * c.u).forEach(([x, w0]) => {
+      const w = w0 - 0.6 * c.u; if (w < 2.6) return; c.sunk(arched(x, z.y0, z.y1, w)); const top = z.y0 + 1.5 * w, foot = z.y1 - 1.4 * c.u, lw = clamp(0.24 * w, 0.8, 1.7), dx = w - 1.1 * c.u - c.bar / 2 - 0.55 * lw, dy = 0.75 * dx, n = Math.max(1, Math.floor((foot - top - dy) / (2.3 * lw + 1.25 * c.bar))), p = (foot - top - dy) / n;
+      for (let i = 0; i <= n; i++) [1, -1].forEach((g) => { const y = foot - i * p - 0.4 * lw; c.hole(leaf(x + g * (c.bar / 2 + 0.6 * lw), y, x + g * (c.bar / 2 + 0.55 * lw + dx - 0.5 * lw), y - dy, lw)); }); const tip = Math.min(1.15 * w, 7); if (tip > 3) c.hole(leaf(x, z.y0 + 1.6 * w, x, z.y0 + 1.6 * w - tip, 0.2 * w, 0.45));
+    }),
+    plain: (c, z) => panels(z, 13.5 * c.u).forEach(([x, w0]) => { const w = w0 - 0.6 * c.u; if (w < 1.7) return; c.sunk(arched(x, z.y0, z.y1, w)); const n = Math.max(1, Math.round((z.y1 - z.y0 - 1.9 * w) / (6.5 * c.u))); for (let i = 0; i < n; i++) c.ball(x, z.y1 - 3.2 * c.u - i * 6.5 * c.u, 1.1 * c.u, 1 * c.u); }),
+  };
+  /* The lower edge: line(s) is how far down the metal goes there, below `sill`, D the depth it has. Its lowest point is the end of the fitting. */
+  const EDGE = {
+    pendant: (c, sill, D) => {
+      const lip = Math.min(5 * c.u, 0.3 * D), pend = 0.35 * c.E, g = (c.E - pend) / Math.max(1, Math.round((c.E - pend) / (13 * c.u))), r = Math.min(1.75 * c.u, 0.1 * D), scal = Math.min(4 * c.u, 0.24 * D);
+      c.line((s) => (s < pend ? lip + (D - 0.8 * r - lip) * Math.pow(1 - s / pend, 1.25) : lip + scal * Math.pow(Math.abs(Math.sin((PI * (s - pend)) / g)), 0.7))); c.tip(0, r);
+      const R = Math.min(3.5 * c.u, 0.2 * D, 0.32 * pend); const R1 = c.fit((v) => foil(0, sill + 1.25 * c.u + 0.35 * c.bar + v, 4, v, PI / 4), R); if (R1) c.fit((v) => circ(0, sill + 1.25 * c.u + 1.3 * c.bar + 2 * R1 + v, v), 0.27 * R1, 0.6);
+      for (let x = pend; x < c.E - 0.1; x += g) { const q = Math.min(2.2 * c.u, 0.5 * (lip + scal) - 0.55 * c.bar - 0.3); if (x + g / 2 + q < c.side) c.fit((v) => foil(x + g / 2, sill + (lip + scal) / 2 + 0.25 * c.u, 3, v, -UP), q); c.ball(x, sill + lip - 1.2 * c.u, 0.85 * c.u, 0.8 * c.u); } c.ball(c.E, sill + lip - 1.2 * c.u, 0.85 * c.u, 0.8 * c.u);
+    },
+    lappets: (c, sill, D) => {
+      const n = Math.max(1, Math.round(c.E / Math.max(12.5 * c.u, 0.62 * D))), p = c.E / n, r = Math.min(1.3 * c.u, 0.09 * D), lip = Math.min(3.6 * c.u, 0.26 * D), at = (s) => Math.abs(s / p - Math.round(s / p)) * 2; c.line((s) => lip + (D - 0.8 * r - lip) * Math.pow(1 - Math.pow(at(s), 1.35), 0.95));
+      for (let i = 0; i <= n; i++) { c.tip(i * p, r); const R = Math.min(0.3 * p, 0.22 * D); if (i * p + R > c.side) continue; const R1 = c.fit((v) => foil(i * p, sill + 1.2 * c.u + 0.4 * c.bar + v, 3, v), R); if (R1) c.fit((v) => circ(i * p, sill + 1.2 * c.u + 1.3 * c.bar + 1.8 * R1 + v, v), 0.3 * R1, 0.6); }
+    },
+    point: (c, sill, D) => {
+      const lip = Math.min(5 * c.u, 0.3 * D), r = Math.min(1.75 * c.u, 0.1 * D), line = (s) => { const q = 1 - clamp(s / c.E, 0, 1); return lip + (D - 0.8 * r - lip) * (0.62 * q * q * (3 - 2 * q) + 0.38 * Math.pow(q, 2.6)); }; c.line(line); c.tip(0, r);
+      const room = (v) => Math.min(3.9 * c.u, (line(v) - 1.2 * c.u - 1.5 * c.bar) / 2); let x = 0, R = room(0); // each as big as the metal there allows, smaller towards the edges
+      for (let i = 0; i < 9 && R > 1.2 && x + R < c.side; i++) { c.hole(foil(x, sill + 1.2 * c.u + 0.45 * c.bar + R, i ? 3 : 4, R, i ? -UP : PI / 4)); let q = R; for (let k = 0; k < 8; k++) q = room(x + R + c.bar + q); x += R + c.bar + q; R = q; }
+      const R0 = room(0), r2 = 0.3 * R0; if (r2 > 0.6 && line(0) > 2 * R0 + 2 * r2 + 3.4 * c.bar + 1.2 * c.u) c.hole(circ(0, sill + 1.2 * c.u + 1.45 * c.bar + 2 * R0 + r2, r2));
+    },
+    straight: (c, sill) => { studs(c, (sill + c.L) / 2, 0.75 * c.u, 6.5 * c.u); c.wire(c.L - 1.25 * c.u, 0.85 * c.u); },
+  };
+  const RIM = {
+    studs: (c, b) => { [0, 1].forEach((g) => { const y = (v) => (g ? c.L - v : v); c.wire(y(0.055 * c.L), 0.0375 * c.L, true); c.wire(y(b - 0.02 * c.L), 0.03 * c.L); studs(c, y(0.15 * c.L), 0.034 * c.L, 6.7 * c.u); }); },
+    rope: (c, b) => { [0, 1].forEach((g) => { const y = (v) => (g ? c.L - v : v); c.wire(y(b / 2), 0.05 * c.L, true); }); },
+    roll: (c, b) => { [0, 1].forEach((g) => { const y = (v) => (g ? c.L - v : v); c.wire(y(0.055 * c.L), 0.045 * c.L); c.wire(y(b - 0.02 * c.L), 0.028 * c.L); }); },
+  };
+
+  /* ---------- putting them together ---------- */
+  // o: the settings, as openwork.js cleans them. Returns what its own draw() does, and sunk(s, y): below 0 where the frame is left open.
+  function draw(kind, E, L, o, base) {
+    const u = kind === 'band' ? clamp(Math.min(E / 40, L / 20), 0.6, 1.5) : clamp(Math.min(E / 40, L / 80), 0.35, 1.6), holes = [], sunks = [], wires = [], rings = [], balls = [], bosses = [], tips = [], bar = o.bar, frame = o.frame; let line = null, sill = L;
+    const c = { E, L, u, o, bar, side: E - Math.max(3 * u, 1.3 * bar, o.pads ? o.pads.w : 0), hole: (f) => holes.push(f), sunk: (f) => sunks.push(f), wire: (y, r, twist) => wires.push([y, r, twist]), ring: (x, y, R, r) => rings.push([x, y, R, r]), ball: (x, y, r, z) => balls.push([x, y, r, z]), boss: (x, y, r) => bosses.push([x, y, r]), line: (f) => { line = f; },
+      // The largest hole that keeps clear of the others and of the edge: make(R) from R down to `least`, or none. Returns the size used.
+      fit: (make, R, least = 1.2) => { for (; R >= least; R -= 0.1) { const f = make(R), x = (f.b[0] + f.b[2]) / 2, y = (f.b[1] + f.b[3]) / 2; let ok = true; for (let k = 0; ok && k < 24; k++) { const a = (k * PI) / 12, s = x + R * Math.cos(a), t = y + R * Math.sin(a); ok = f(s, t) > 0.35 * R || ((!line || t + bar * 0.9 * Math.sin(a) < sill + line(Math.min(Math.abs(s + bar * 0.9 * Math.cos(a)), 2 * E - Math.abs(s + bar * 0.9 * Math.cos(a)))) + 0.05) && !holes.some((g) => g(Math.abs(s), t) < bar * 0.9)); } if (ok) { holes.push(f); return R; } } return 0; }, tip: (x, r) => tips.push([x, r]) };
+    if (kind === 'band') { const b = 0.245 * L; RIM[o.rims](c, b); sunks.push(shape((s, y) => Math.abs(y - L / 2) - (L / 2 - b), -1, b, E + 1, L - b)); ROW[o.frieze](c, L / 2, Math.min(4.6, L / 2 - b - 1.25 * u)); }
+    else {
+      const hc = Math.max(8.5, 13.1 * u), D = o.edge === 'straight' ? 5.4 * u : o.drop * L; sill = L - D; const y0 = hc + 2 * u, y1 = sill - 2 * u, half = 0.5 * E - 1.6 * u; c.wire(1.5 * u, 0.95 * u, true); c.wire(hc, 0.8 * u, true); c.wire(sill, 0.9 * u, true);
+      if (o.collar === 'plain') { sunks.push(box(-1, 3.4 * u, E + 1, hc - 1.9 * u)); studs(c, (1.5 * u + hc) / 2, 1.1 * u, 6.5 * u); } else ROW[o.collar](c, (2.3 * u + hc - 0.8 * u) / 2 + 0.1 * u, Math.min(4.6, (hc - 3.1 * u) / 2 - 1.3 * u));
+      if (y1 - y0 > 6) { CENTRE[o.centre](c, { w: half, y0, y1 }); if (c.side - half > 4.5) SIDES[o.sides](c, { x0: half + 1.4 * u, x1: c.side, y0, y1 }); }
+      EDGE[o.edge](c, sill, D);
+    }
+    const rise = Math.min(1.7, o.rise / Math.max(0.3, ...wires.map((q) => q[1]))); // the thickest wire stands as high as asked, the rest in proportion
+    // The lower edge as a line of points, 0.1 mm apart or so, for how far a place is from it.
+    const n = 400, step = (1.06 * E) / n, pts = line ? Float64Array.from({ length: n + 1 }, (_, i) => sill + line(Math.min(i * step, 2 * E - i * step))) : null;
+    const edge = (s, y) => { if (!pts) return -4; let d = 1e9; if (y > sill + 0.4) { const reach = Math.ceil(4 / step), m = Math.round(s / step); for (let i = Math.max(1, m - reach); i <= Math.min(n, m + reach); i++) { const a = (i - 1) * step, X = step, Y = pts[i] - pts[i - 1], t = clamp(((s - a) * X + (y - pts[i - 1]) * Y) / (X * X + Y * Y), 0, 1); d = Math.min(d, hyp(s - a - t * X, y - pts[i - 1] - t * Y)); } d = Math.min(4, d); const k = Math.min(n, Math.max(0, s / step)), j = Math.min(n - 1, Math.floor(k)); if (y < pts[j] + (k - j) * (pts[j + 1] - pts[j])) d = -d; } else d = -4; for (const [x, r] of tips) d = Math.min(d, hyp(s - x, y - (L - r)) - r); return d; };
+    const REACH = 3 + bar, near = (b, x, y, d) => x > b[0] - d && x < b[2] + d && y > b[1] - d && y < b[3] + d, tiles = new Map(), tile = (s, y) => { const a = Math.floor(s / 3), b = Math.floor(y / 3), k = a * 4096 + b; let t = tiles.get(k); if (!t) { t = holes.filter((f) => near(f.b, 3 * a + 1.5, 3 * b + 1.5, 1.6 + REACH)); tiles.set(k, t); } return t; };
+    const sunk = (s0, y) => { const s = Math.abs(s0); let k = 1e3; for (const f of sunks) if (near(f.b, s, y, 1)) k = Math.min(k, f(s, y)); return k; };
+    const at = (s0, y) => {
+      const s = Math.abs(s0), out = edge(s, y); let e = 1e3, e2 = 1e3; for (const f of tile(s, y)) { const d = f(s, y); if (d < e) { e2 = e; e = d; } else if (d < e2) e2 = d; }
+      const hole = Math.max(e, bar - e2, bar + out), phi = Math.max(-hole, out), d = Math.max(0, Math.min(hole, -out)); if (phi > 0.6) return [phi, base, base]; // trimmed where it comes too near another, or the edge
+      const k = sunk(s, y), deep = frame * clamp(0.5 - k / 0.5, 0, 1), wideHere = e + Math.min(e2, -out); let h = base + frame - deep - (d < 0.4 ? 0.3 * (1 - d / 0.4) ** 2 : 0) - 0.22 * Math.max(0, 1 - Math.abs(d - 1.05) / 0.3) * clamp((wideHere - 2.5) / 0.6, 0, 1); // the edge of a hole is eased, with a graver's line round it where there is room
+      if (k < -0.5 && d > 1.5) { const g = y / 0.82, r = Math.round(g), v = s / 0.95 - (((r % 2) + 2) % 2) / 2; h -= 0.09 * Math.max(0, 1 - hyp((v - Math.round(v)) * 0.95, (g - r) * 0.82) / 0.36); }
+      if (phi < 0) {
+        const top = base + frame, low = base + frame - deep; for (const [y1, r, twist] of wires) { const v = Math.abs(y - y1) / r; if (v < 1) { let q = Math.sqrt(1 - v * v); if (twist) { const g = Math.abs((((s + (y - y1) * 1.2) / (2.2 * r) + 1e3) % 1) - 0.5) * 2; q *= 0.62 + 0.38 * Math.sqrt(1 - 0.98 * g * g); } h = Math.max(h, top + rise * r * q); } }
+        for (const [x, c1, R, r] of rings) { const v = Math.abs(hyp(s - x, y - c1) - R) / r; if (v < 1) h = Math.max(h, base + (frame > 0.3 ? 0.3 : 0) + rise * r * Math.sqrt(1 - v * v)); }
+        for (const [x, c1, r, z] of balls) { const v = hyp(s - x, y - c1) / r; if (v < 1) h = Math.max(h, low + rise * z * Math.sqrt(1 - v * v)); }
+        for (const [x, r] of tips) { const v = hyp(s - x, y - (L - r)) / r; if (v < 1) h = Math.max(h, base + 0.4 * frame + 0.85 * rise * r * Math.sqrt(1 - v * v)); }
+        for (const [x, c1, r] of bosses) { const v = hyp(s - x, y - c1) / r; if (v < 1) { const f = Math.abs(Math.cos(4 * Math.atan2(y - c1, s - x))); h = Math.max(h, low + rise * Math.min(1.4, 0.36 * r) * (v < 0.3 ? 1.15 + 0.25 * Math.sqrt(1 - (v / 0.3) ** 2) : 0.2 + 0.85 * Math.sqrt(1 - v * v) * (0.55 + 0.45 * Math.pow(f, 0.45)))); } }
+      }
+      h = Math.max(0.6 * base, h); return [phi, h, h];
+    };
+    return { at, sunk, sill, laid: null, wide: false, woven: false, partAt: () => '' };
+  }
+
+  const names = (l) => Object.fromEntries(Object.entries(l).map(([k, label]) => [k, { label }]));
+  // As KINDS in openwork.js. A pattern's name must not be one openwork.js has under REDRAWN.
+  const KINDS = {
+    throat: { parts: { collar: names({ foils: 'Quatrefoils and round holes', trefoils: 'Trefoils, up and down', lights: 'Row of small windows', plain: 'Studs, not pierced' }), centre: names({ wheel: 'Wheel of petals', window: 'Great window', quatre: 'Large quatrefoil', boss: 'Boss in a ring of holes' }), sides: names({ windows: 'Paired windows', foils: 'Columns of quatrefoils', leaves: 'Leaves on a stem', plain: 'Studs, not pierced' }), edge: names({ pendant: 'Point between scallops', lappets: 'Row of points', point: 'One deep point', straight: 'Straight' }) }, def: { on: true, collar: 'foils', centre: 'wheel', sides: 'windows', edge: 'pendant', n: 8, bar: 1.8, rise: 1, frame: 0.6, drop: 0.25 }, spokes: [6, 12], wheel: ['centre', 'wheel'] },
+    band: { parts: { frieze: names({ leaves: 'Quatrefoils and leaves', foils: 'Quatrefoils and round holes', trefoils: 'Trefoils, up and down', lights: 'Row of windows', lozenges: 'Diamonds' }), rims: names({ studs: 'Rope and studs', rope: 'Rope', roll: 'Plain rolls' }) }, def: { on: true, frieze: 'leaves', rims: 'studs', n: 8, bar: 1.8, rise: 1, frame: 0.6 }, spokes: [5, 12], wheel: ['frieze', ''] },
+  };
+  // The band's part that goes with each of a throat's, and back (see match in openwork.js).
+  const PAIR = { frieze: { wheel: 'leaves', window: 'lights', quatre: 'lozenges', boss: 'foils' }, rims: { pendant: 'studs', lappets: 'rope', point: 'rope', straight: 'roll' } };
+  const BACK = { leaves: 'wheel', lights: 'window', lozenges: 'quatre', trefoils: 'quatre', foils: 'boss' };
+  const match = (o, to) => {
+    const same = { build: 'plate', bar: o.bar, rise: o.rise, frame: o.frame };
+    if (to === 'band') return Object.assign({ kind: 'band', frieze: PAIR.frieze[o.centre], rims: PAIR.rims[o.edge] }, same);
+    const set = READY[BACK[o.frieze]].throat, edge = Object.assign({}, KINDS.throat.def, set).edge; return Object.assign({}, set, { edge: PAIR.rims[edge] === o.rims ? edge : o.rims === 'studs' ? 'pendant' : o.rims === 'roll' ? 'straight' : 'point' }, same);
+  };
+  // Ready-made sets. `goes`: the openwork design (READY) each is the partner of, for a chape to match and for changing from one build to the other.
+  const READY = {
+    wheel: { goes: 'wheel', label: 'Wheel of petals', throat: {}, band: {} },
+    window: { goes: 'great', label: 'Great window', throat: { collar: 'lights', centre: 'window', sides: 'windows', edge: 'lappets' }, band: { frieze: 'lights', rims: 'rope' } },
+    quatre: { goes: 'star', label: 'Large quatrefoil', throat: { collar: 'trefoils', centre: 'quatre', sides: 'foils', edge: 'point' }, band: { frieze: 'lozenges', rims: 'rope' } },
+    boss: { goes: 'net', label: 'Boss and leaves', throat: { collar: 'plain', centre: 'boss', sides: 'leaves', edge: 'straight' }, band: { frieze: 'foils', rims: 'roll' } },
+  };
+  const API = { draw, match, BACK, KINDS, READY, T: 1.2 };
+  if (node) module.exports = API; else root.SWL = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Openwork fittings: metal cut through to the leather, with raised mouldings and shaped ends, drawn from parts that refit
  * themselves to the fitting. Each kind of fitting (throat, band, chape) has its own parts: see KINDS. A design is drawn on one quarter of the fitting unrolled: s mm from the front centre to the
  * scabbard's edge, y mm down from the mouth end. The other three quarters mirror it, so it always meets at the edges and the back.
@@ -14921,7 +15096,9 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
  * outside stands off its inside there. The 3D view, the print, the outlines the jeweller cuts and the checks all read it.
  * A chape narrows, so its design is drawn on a straight strip from the solid tip up to its upper edge, shrunk to the width there is
  * at each place, and every bar given back the thickness it lost (onTaper). The tip itself is never pierced.
- * Kept as fittings.items[i].open = { on, the kind's parts, n, bar, rise, drop, own }; absent until used. Away from its fitting a
+ * A throat or a band can be solid plate with cut-outs instead: open.build = 'plate', absent for openwork. plate.js draws that, with parts,
+ * names and sizes of its own (kitOf), into the same field, so all the rest is shared.
+ * Kept as fittings.items[i].open = { on, the kind's parts, n, bar, bars, rise, drop, own }; absent until used. Away from its fitting a
  * band's or a chape's design carries `kind`; a throat's never does, so older approvals and saved designs still match. */
 (function (root) {
   'use strict';
@@ -14930,6 +15107,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   const { num, clamp } = G;
   const Q = node ? require('./stencil.js') : root.SQ;
   const V = node ? require('./patterns.js') : root.SWP;
+  const PL = node ? require('./plate.js') : root.SWL;
   const { strength } = node ? require('./strength.js') : root.SWS;
 
   const DEF = { on: true, collar: 'trefoils', centre: 'wheel', sides: 'lancets', edge: 'ogee', n: 12, bar: 1, rise: 1.2, drop: 0.33 };
@@ -14959,6 +15137,13 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       def: Object.assign({ edge: 'ogee', body: 'wheels', foot: 'leaves', n: 12, drop: 0.25 }, BAR), names: { edge: 'Upper edge', body: 'Body', foot: 'Solid tip' }, spokes: [6, 20], wheel: ['body', 'wheels'], on: 'a 110 mm chape', least: 40, ask: 60, good: 80, full: 100, start: 110,
     },
   };
+  // Solid plate has parts and sizes of its own, on the same places. kitOf: what a fitting's design is made up from, as it is built now.
+  ['throat', 'band'].forEach((k) => { KINDS[k].plate = Object.assign({}, KINDS[k], PL.KINDS[k]); });
+  const isPlate = (o) => !!o && o.build === 'plate' && !!KINDS[kindOf({ open: o })].plate, kitOf = (kind, o) => (o && o.build === 'plate' && KINDS[kind].plate) || KINDS[kind];
+  // The parts whose bars can have a width of their own (open.bars, absent until used). A band's edges and a chape's tip are solid, so a band's
+  // one pierced part goes by `bar`. The frame between the parts always does. These choices have no bars to thicken.
+  const BARRED = { throat: ['collar', 'centre', 'sides', 'edge'], band: [], chape: ['edge', 'body'] }, SOLID = { collar: ['pellets', 'spirals'], sides: ['plain'], edge: ['straight'] };
+  const barsIn = (o) => { if (isPlate(o)) return []; const gone = goneFor(o); return BARRED[kindOf({ open: o })].filter((k) => !gone.includes(k) && !(SOLID[k] || []).includes(o[k])); };
   const NAMES = KINDS.throat.names;
   const isKind = (k) => Object.prototype.hasOwnProperty.call(KINDS, k), kindOf = (it) => (it && isKind(it.type) ? it.type : it && it.open && isKind(it.open.kind) ? it.open.kind : 'throat');
   const STERLING = 0.01036; // g per cubic mm
@@ -14967,14 +15152,15 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   // geometry.js asks the first half of this of an item before there is a model. A chape closes over the tip; nothing else may reach it.
   const has = (m, f) => !f.leather && G.openworkOn(itemOf(m, f)) && (f.type === 'chape' ? m.capStart - m.z0 - f.x0 > 12 : f.x1 < m.coreLen - 0.5);
   const settings = (it) => {
-    const kind = kindOf(it), K = KINDS[kind], src = (it && it.open) || {}, o = Object.assign({}, K.def, src);
+    const kind = kindOf(it), src = (it && it.open) || {}, K = kitOf(kind, src), solid = K !== KINDS[kind], o = Object.assign({}, K.def, src); if (!solid) { delete o.build; delete o.frame; }
     if (kind === 'throat') ['kind', 'frieze', 'rims', 'body', 'foot'].forEach((k) => delete o[k]);
-    else { Object.keys(o).forEach((k) => { if (!(k in K.def) && k !== 'own') delete o[k]; }); o.kind = kind; }
+    else { Object.keys(o).forEach((k) => { if (!(k in K.def) && k !== 'own' && k !== 'bars' && k !== 'build') delete o[k]; }); o.kind = kind; }
     Object.keys(K.parts).forEach((part) => { if (!Object.prototype.hasOwnProperty.call(K.parts[part], o[part])) o[part] = K.def[part]; });
-    o.n = clamp(Math.round(num(o.n, K.def.n)), ...K.spokes); o.bar = clamp(num(o.bar, DEF.bar), 0.6, 2.5); o.rise = clamp(num(o.rise, DEF.rise), 0.2, 3); if ('drop' in K.def) o.drop = clamp(num(o.drop, K.def.drop), 0.1, 0.5);
+    o.n = clamp(Math.round(num(o.n, K.def.n)), ...K.spokes); o.bar = solid ? clamp(num(o.bar, K.def.bar), 1.2, 4) : clamp(num(o.bar, DEF.bar), 0.6, 2.5); if (solid) o.frame = clamp(num(o.frame, K.def.frame), 0, 1.5); o.rise = clamp(num(o.rise, K.def.rise), 0.2, 3); if ('drop' in K.def) o.drop = clamp(num(o.drop, K.def.drop), 0.1, 0.5);
     // Loops soldered on it need solid metal behind them, up to the collar (rings.js).
     delete o.pads; const pads = it && it.type ? root.SLP && root.SLP.behind(it) : src.pads; if (pads && kind !== 'chape') o.pads = pads;
-    const own = Q.clean(o.own); if (own) { if (!whereOf(kind)[own.where]) own.where = 'front'; o.own = own; } else delete o.own;
+    const own = solid ? null : Q.clean(o.own); if (own) { if (!whereOf(kind)[own.where]) own.where = 'front'; o.own = own; } else delete o.own;
+    const wide = o.bars; delete o.bars; if (wide && typeof wide === 'object') { const l = barsIn(o).filter((k) => wide[k] !== '' && wide[k] !== null && Number.isFinite(+wide[k])).map((k) => [k, clamp(+wide[k], 0.6, 2.5)]); if (l.length) o.bars = Object.fromEntries(l); }
     return o;
   };
   // Where a drawing of your own can go, on each kind of fitting.
@@ -14994,10 +15180,12 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   };
   // T: only for a chape, { k(y) the scale at y, drop } (see onTaper).
   function draw(E, L, set, base, T) {
-    const o = settings({ open: set }), kind = kindOf({ open: o }), bars = [], plates = [], domes = [], RISE = o.rise / 1.2, bar = o.bar;
+    const o = settings({ open: set }), kind = kindOf({ open: o }); if (isPlate(o)) return PL.draw(kind, E, L, o, base);
+    const bars = [], plates = [], domes = [], RISE = o.rise / 1.2, barOf = (part) => (o.bars && o.bars[part]) || o.bar;
+    let bar = barOf(kind === 'chape' ? 'body' : 'centre'); // the width of the part being drawn: set before each. Never read it, or w, inside a shape, which is asked later
     const u = kind === 'band' ? clamp(Math.min(E / 40, L / 22), 0.6, 1.5) : clamp(Math.min(E / 40, L / 80), 0.35, 1.6), U = (v) => v * u;      // the size of small details
     const own1 = o.own && kind === 'chape' ? Q.flip(o.own) : o.own, where = own1 ? own1.where : ''; if (where === 'centre' || where === 'front') o.centre = 'own'; if (where === 'front') o.sides = 'own';
-    const w = (k) => Math.max(Math.min(1, k) * bar, k * bar * Math.min(1.3, u)); // a bar's width: never under the thinnest you allow
+    const wide = (b, k) => Math.max(Math.min(1, k) * b, k * b * Math.min(1.3, u)), w = (k) => wide(bar, k), fw = (k) => wide(o.bar, k); // a bar's width: never under the thinnest you allow; fw for the frame between the parts
     const stroke = (pts, wide, h, more) => {
       const len = [0], b = [1e9, 1e9, -1e9, -1e9]; pts.forEach(([x, y], i) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); if (i) len.push(len[i - 1] + Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1])); });
       bars.push(Object.assign({ pts, r: wide / 2, h: h * RISE, len, b }, more));
@@ -15084,16 +15272,16 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     };
 
     /* where things go */
-    const hc = U(kind === 'chape' ? 2.6 : 12.2), drop = o.edge === 'straight' || kind === 'band' ? 0 : clamp(T ? T.drop : o.drop * L, U(6), 0.55 * (L - hc)), sill = o.edge === 'straight' ? L - w(1.8) / 2 : L - drop - 0.25, Hb = sill - hc, cy = hc + Hb / 2 + U(0.1);
-    const R = Math.max(3, Math.min(Hb / 2 - 1.05 * w(1.3) - U(0.3), 0.5 * E)), mid = o.centre === 'wheel' || o.centre === 'star' || o.centre === 'cross' ? R + w(1.15) + U(1.3) : where === 'centre' && own1.fit === 'inside' ? clamp((Hb - w(1.8) / 2) / own1.ar / 2 + w(1.9) / 2, U(9), 0.72 * E) : kind === 'chape' ? 0.52 * E : clamp(0.47 * Hb, U(9), 0.5 * E);
-    const nb = Math.max(1, Math.round((E - mid) / Math.max(U(10.4), 5.2 * bar))), bays = Array.from({ length: nb }, (_, i) => [mid + ((E - mid) * i) / nb, mid + ((E - mid) * (i + 1)) / nb]);
+    const hc = U(kind === 'chape' ? 2.6 : 12.2), drop = o.edge === 'straight' || kind === 'band' ? 0 : clamp(T ? T.drop : o.drop * L, U(6), 0.55 * (L - hc)), sill = o.edge === 'straight' ? L - fw(1.8) / 2 : L - drop - 0.25, Hb = sill - hc, cy = hc + Hb / 2 + U(0.1);
+    const R = Math.max(3, Math.min(Hb / 2 - 1.05 * w(1.3) - U(0.3), 0.5 * E)), mid = o.centre === 'wheel' || o.centre === 'star' || o.centre === 'cross' ? R + w(1.15) + U(1.3) : where === 'centre' && own1.fit === 'inside' ? clamp((Hb - fw(1.8) / 2) / own1.ar / 2 + fw(1.9) / 2, U(9), 0.72 * E) : kind === 'chape' ? 0.52 * E : clamp(0.47 * Hb, U(9), 0.5 * E);
+    const nb = Math.max(1, Math.round((E - mid) / Math.max(U(10.4), 5.2 * barOf(kind === 'chape' ? 'edge' : 'sides')))), bays = Array.from({ length: nb }, (_, i) => [mid + ((E - mid) * i) / nb, mid + ((E - mid) * (i + 1)) / nb]);
 
     /* your own drawing: all of it, or a part of the front framed by the metal round it */
     const own = where === 'centre' || where === 'front' ? [box(-1, hc - 9, E + 1, sill + 0.1)] : []; // what the stippled ground must keep out of
     const rose = (cx, y, r) => { stroke(arc(cx, y, r * 1.1), w(1.4), 0.95); domes.push({ rose: true, cx, cy: y, r: r * 1.02 }); };
     // A wheel window: kk is how much smaller it ends up, on a chape.
     const wheel = (cy, R, kk = 1) => {
-      const k = R / 17.2, hub = 5.3 * k, room = (n) => (2 * Math.PI * (hub + w(1.5) / 2 + 0.4)) / n - w(1.05);
+      const k = R / 17.2, hub = 5.3 * k, leg = w(1.05) / 2, room = (n) => (2 * Math.PI * (hub + w(1.5) / 2 + 0.4)) / n - w(1.05);
       let n = o.n; while (n > 6 && kk * room(n) - (1 - kk) * bar < 0.55) n--;
       const out = R - 1.15 * w(1.3), mid2 = 0.62 * R, holes = [], half = Math.PI / n, polar = (r, a) => [r * Math.cos(a), cy + r * Math.sin(a)], head = out - 0.35 * w(0.9);
       stroke(arc(0, cy, R, 150), w(2.2), 1.45); stroke(arc(0, cy, R - 0.72 * w(2.2), 150), 0.75 * w(1), 0.5); rose(0, cy, 4.75 * k);
@@ -15103,7 +15291,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
         [1, -1].forEach((sg) => stroke(Array.from({ length: 15 }, (_, j) => { const t = j / 14; return polar(mid2 + (head - mid2) * Math.pow(Math.sin((t * Math.PI) / 2), 0.9), a + sg * half * (1 - Math.pow(t, 1.9))); }), w(0.95), 0.75));
         const ca = Math.cos(a), sa = Math.sin(a), r1 = Math.min(0.62 * lw, 0.17 * (head - mid2) + 0.35 * lw), r2 = 0.55 * lw, [tx, ty] = polar(mid2 + 0.62 * lw + r1 * 0.75, a), sides = [-1, 1].map((q) => polar(mid2 + 0.22 * lw, a + (q * 0.44 * lw) / mid2)), slope = Math.sin(half), from = hub + w(1.5) / 2 + 0.1;
         const pts = [polar(from, a), polar(head, a)], pad = lw + 0.5;
-        if (lw > 0.35) holes.push(heart(shape((s, y) => { const U1 = s * ca + (y - cy) * sa, V = Math.abs(-s * sa + (y - cy) * ca); return Math.min(Math.hypot(s - tx, y - ty) - r1, Math.hypot(s - sides[0][0], y - sides[0][1]) - r2, Math.hypot(s - sides[1][0], y - sides[1][1]) - r2, Math.max(from - U1, U1 - mid2 - 0.2 * lw, V - (slope * U1 - w(1.05) / 2))); }, Math.min(pts[0][0], pts[1][0]) - pad, Math.min(pts[0][1], pts[1][1]) - pad, Math.max(pts[0][0], pts[1][0]) + pad, Math.max(pts[0][1], pts[1][1]) + pad), circ(...polar(mid2 + 0.45 * lw, a), 0.35 * lw)));
+        if (lw > 0.35) holes.push(heart(shape((s, y) => { const U1 = s * ca + (y - cy) * sa, V = Math.abs(-s * sa + (y - cy) * ca); return Math.min(Math.hypot(s - tx, y - ty) - r1, Math.hypot(s - sides[0][0], y - sides[0][1]) - r2, Math.hypot(s - sides[1][0], y - sides[1][1]) - r2, Math.max(from - U1, U1 - mid2 - 0.2 * lw, V - (slope * U1 - leg))); }, Math.min(pts[0][0], pts[1][0]) - pad, Math.min(pts[0][1], pts[1][1]) - pad, Math.max(pts[0][0], pts[1][0]) + pad, Math.max(pts[0][1], pts[1][1]) + pad), circ(...polar(mid2 + 0.45 * lw, a), 0.35 * lw)));
         const e = Math.min(0.62 * k * 1.15, 0.5 * (2 * head * Math.sin(half) * 0.62 - 2 * w(0.95))); if (kk * e - ((1 - kk) * bar) / 2 > 0.42) holes.push(circ(...polar(mid2 + 0.79 * (head - mid2), b), e));
       }
       plate(circ(0, cy, R), holes, 0.12, CUT); own.push(circ(0, cy, R));
@@ -15112,19 +15300,19 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const net = (mid, hc, sill, Hb, round) => {
       const n = Math.max(1, Math.round(mid / Math.max(U(6.4), 2.6 * bar + 1.6))), a = mid / n, rows = Math.max(2, Math.round(Hb / (1.55 * a) / 1)), p = Hb / rows, amp = a / 2 - 0.12 * w(1);
       for (let i = -n; i < n; i++) stroke(Array.from({ length: 121 }, (_, j) => { const y = hc - U(0.4) + ((Hb + U(0.4)) * j) / 120, t = (y - hc) / p; return [(i + 0.5) * a + (i % 2 ? -1 : 1) * amp * Math.cos(Math.PI * t), y]; }), w(1.15), 1);
-      const holes = [];
+      const holes = [], post = 0.5 * fw(1.9);
       for (let i = -n; i <= n; i++) for (let j = 0; j <= rows; j++) {
         // Openings sit where two neighbouring waves are apart, their points above and below.
         const open = (i + j) % 2 === 0, x = i * a, y = hc + j * p; if (!open) { if (Math.abs(x) < mid - 0.1 && j && j < rows) dome(x, y, 0.95 * w(1), 1.15); continue; }
         const hw = a - w(1.15) / 2 - 0.15, hh = p; if (hw < 0.4) continue;
         holes.push(shape((s, q) => { const t = Math.abs(q - y) / p, wide = a / 2 + amp * Math.cos(Math.PI * Math.min(1, t)); return Math.max((Math.abs(s - x) - wide) * 0.72, Math.abs(q - y) - hh); }, x - a, y - p, x + a, y + p));
       }
-      const inside = box(-mid, hc - U(1), mid, sill); plate(inside, [shape((s, y) => { let d = 1e9; for (const f of holes) if (s > f.b[0] - 1 && s < f.b[2] + 1 && y > f.b[1] - 1 && y < f.b[3] + 1) d = Math.min(d, f(s, y)); return Math.max(d, hc + 0.1 - y, round ? y - sill - 0.1 : Math.abs(s) - mid + 0.5 * w(1.9)); }, -mid, hc, mid, sill)], 0.06, CUT); own.push(inside);
+      const inside = box(-mid, hc - U(1), mid, sill); plate(inside, [shape((s, y) => { let d = 1e9; for (const f of holes) if (s > f.b[0] - 1 && s < f.b[2] + 1 && y > f.b[1] - 1 && y < f.b[3] + 1) d = Math.min(d, f(s, y)); return Math.max(d, hc + 0.1 - y, round ? y - sill - 0.1 : Math.abs(s) - mid + post); }, -mid, hc, mid, sill)], 0.06, CUT); own.push(inside);
     };
     // The tools patterns.js draws with. lace: strands that cross, each over and under in turn; taper: a line that changes width as it goes.
     const bent = (pts, wide, h, more) => { stroke(pts, Math.max(...wide), h, Object.assign({ radii: wide.map((v) => v / 2) }, more)); };
     const tools = {
-      o, kind, E, L, u, U, w, bar, stroke, arc, bez, circ, box, shape, any, foil, lobes, dagger, plate, dome, leaf, roundel, knot, ribbon, own, CUT, UP, T,
+      o, kind, E, L, u, U, w, get bar() { return bar; }, stroke, arc, bez, circ, box, shape, any, foil, lobes, dagger, plate, dome, leaf, roundel, knot, ribbon, own, CUT, UP, T,
       line: (pts, wide, h, skin) => stroke(pts, wide, h, { skin }), dot: (x, y, r, h) => dome(x, y, r, h), stud: (cx, cy, r, h, n = 4, turn = 0) => domes.push({ facet: n, turn, cx, cy, r, h: h * RISE }),
       taper: (pts, h, skin) => bent(pts.map((p) => [p[0], p[1]]), pts.map((p) => p[2]), h, { skin }),
       lace: (list, axis, ends) => { const q = V.weave(list, axis, ends); q.bars.forEach((b) => { if (Math.max(...b.pts.map((p) => p[0])) < -2 - Math.max(...b.w)) return; bent(b.pts, b.w, b.h, { weave: b.weave, skin: b.skin, from: b.from, joins: b.joins, laced: true }); }); woven = true; return q; },
@@ -15137,7 +15325,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
         arch(x0, x1, ys, rise).forEach((a) => stroke(a, w(1.45), 0.95)); if (rr - w(1) > 0.35) { stroke(arc(c, cr, rr, 60), w(0.85), 0.6); holes.push(lobes(c, cr, 4, rr + 0.12, Math.PI / 4)); }
         const e = 0.075 * W; if (e > 0.45) holes.push(circ(c, cr - rr - w(0.9) - e * 0.6, e));
         (two ? [x0 + W / 4, x1 - W / 4] : [c]).forEach((k) => {
-          const hw = lw / 2 - w(two ? 1.05 : 1.7) / 2 - (two ? 0.2 * w(1) : 0); [[cr + rr + w(1) + 1.95 * hw, bar2 - w(1.1) / 2 - 0.15], [bar2 + w(1.1) / 2 + 0.25 + 2.05 * hw, sill - w(1.8) / 2 - 0.1]].forEach(([y, yb]) => { if (yb - y < 0.6 * hw) return; holes.push(light(k, y, yb, hw)); arch(k - lw / 2, k + lw / 2, y, 2.35 * (lw / 2)).forEach((a) => stroke(a, w(0.95), 0.55)); });
+          const hw = lw / 2 - (two ? w(1.05) : fw(1.7)) / 2 - (two ? 0.2 * w(1) : 0); [[cr + rr + w(1) + 1.95 * hw, bar2 - w(1.1) / 2 - 0.15], [bar2 + w(1.1) / 2 + 0.25 + 2.05 * hw, sill - fw(1.8) / 2 - 0.1]].forEach(([y, yb]) => { if (yb - y < 0.6 * hw) return; holes.push(light(k, y, yb, hw)); arch(k - lw / 2, k + lw / 2, y, 2.35 * (lw / 2)).forEach((a) => stroke(a, w(0.95), 0.55)); });
         });
         if (low) stroke([[x0, bar2], [x1, bar2]], w(1.1), 0.7); if (two) { stroke([[c, cr + rr], [c, sill]], w(1.05), 0.6); if (low) dome(c, bar2, 1.05 * w(1.05), 1); }
         const inside = inArch(x0, x1, ys, rise, sill - ys); plate(inside, holes, 0.12, CUT); return [inside, [x0 + W * 0.13, top + 0.1], [x1 - W * 0.13, top + 0.1]];
@@ -15146,19 +15334,19 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
         const W = x1 - x0, c = (x0 + x1) / 2, rise = Math.min(1.15 * W, 0.34 * Hb), top = hc + U(1.4), ys = top + rise, two = W / 2 - w(1.05) > 1, holes = [], lw = two ? W / 2 : W;
         arch(x0, x1, ys, rise).forEach((a) => stroke(a, w(1.5), 1));
         const d = Math.min(0.2 * W, 0.3 * rise); if (two && d > 0.6) holes.push(dagger(Array.from({ length: 60 }, (_, i) => [c, ys + 0.42 * rise - (1.05 * rise * i) / 59]), d, -0.05));
-        (two ? [x0 + W / 4, x1 - W / 4] : [c]).forEach((k) => { const hw = lw / 2 - w(two ? 1.05 : 1.7) / 2 - (two ? 0.2 * w(1) : 0), y = (two ? ys + 0.62 * rise : ys + 0.1 * rise) + 0.6 * hw; holes.push(light(k, y, sill - w(1.8) / 2 - 0.1, hw)); if (two) arch(k - lw / 2, k + lw / 2, y, 2.35 * (lw / 2)).forEach((a) => stroke(a, w(0.95), 0.6)); });
+        (two ? [x0 + W / 4, x1 - W / 4] : [c]).forEach((k) => { const hw = lw / 2 - (two ? w(1.05) : fw(1.7)) / 2 - (two ? 0.2 * w(1) : 0), y = (two ? ys + 0.62 * rise : ys + 0.1 * rise) + 0.6 * hw; holes.push(light(k, y, sill - fw(1.8) / 2 - 0.1, hw)); if (two) arch(k - lw / 2, k + lw / 2, y, 2.35 * (lw / 2)).forEach((a) => stroke(a, w(0.95), 0.6)); });
         if (two) { stroke([[c, ys + 0.62 * rise], [c, sill]], w(1.05), 0.75); }
         const inside = inArch(x0, x1, ys, rise, sill - ys); plate(inside, holes, 0.12, CUT); return [inside, [x0 + W * 0.13, top + 0.1], [x1 - W * 0.13, top + 0.1]];
       },
       diamonds: (x0, x1, hc, sill, Hb) => {
         const W = x1 - x0, n = Math.max(1, Math.round(Hb / (1.25 * W))), p = Hb / n, c = (x0 + x1) / 2, holes = [], y0 = hc - U(0.3), r = (W * p) / (2 * Math.hypot(W, p)); // the circle that fits a diamond
         for (let i = 0; i < n; i++) { const y = y0 + (i + 0.5) * p; if (kind !== 'chape') [[x0, x1], [x1, x0]].forEach(([a, b]) => stroke([[a, y - p / 2], [b, y + p / 2]].map(([x, q]) => [x, q]), 0.01, 0)); stroke([[c, y - p / 2], [x1, y], [c, y + p / 2], [x0, y], [c, y - p / 2]], w(1.15), 0.9); holes.push(lobes(c, y, 4, r - w(1.15) / 2 + w(1) * 0.7, 0)); }
-        const tri = (r * W) / 2 / (W / 2 + 0.01); for (let i = 0; i <= n; i++) [x0, x1].forEach((x) => { const y = y0 + i * p, e = 0.2 * Math.min(W, p) * 1.0 - 0.3 * w(1), sg = x === x0 ? 1 : -1; if (e > 0.45 && y > hc + 1 && y < sill - 1) holes.push(circ(x + sg * (w(1.9) / 2 + e + 0.45 * w(1)), y, Math.min(e, tri * 0.42))); });
+        const tri = (r * W) / 2 / (W / 2 + 0.01); for (let i = 0; i <= n; i++) [x0, x1].forEach((x) => { const y = y0 + i * p, e = 0.2 * Math.min(W, p) * 1.0 - 0.3 * w(1), sg = x === x0 ? 1 : -1; if (e > 0.45 && y > hc + 1 && y < sill - 1) holes.push(circ(x + sg * (fw(1.9) / 2 + e + 0.45 * w(1)), y, Math.min(e, tri * 0.42))); });
         const inside = box(x0, hc - U(1), x1, sill); plate(inside, holes, 0.12, CUT); return [inside];
       },
-      ...Object.fromEntries(Object.entries(V.SIDE).map(([key, fill]) => [key, (x0, x1, hc, sill) => { const a = x0 + w(1.65) / 2 - 0.1, b = x1 - w(1.65) / 2 + 0.1, y0 = hc - U(0.15), y1 = sill - w(1.8) / 2 + 0.1; fill(tools, { x0: a, x1: b, y0, y1, up: 1 }); return [box(a, y0, b, y1)]; }])),
+      ...Object.fromEntries(Object.entries(V.SIDE).map(([key, fill]) => [key, (x0, x1, hc, sill) => { const a = x0 + fw(1.65) / 2 - 0.1, b = x1 - fw(1.65) / 2 + 0.1, y0 = hc - U(0.15), y1 = sill - fw(1.8) / 2 + 0.1; fill(tools, { x0: a, x1: b, y0, y1, up: 1 }); return [box(a, y0, b, y1)]; }])),
       braid: (x0, x1, hc, sill) => {
-        const t = w(1.65) / 2 - 0.1, b = w(1.8) / 2 - 0.1; panel(x0 + t, x1 - t, hc - U(0.15), sill - b, (x1 - x0 - 2 * t) / 4.6, CUTS.braid); return [box(x0, hc - U(1), x1, sill)];
+        const t = fw(1.65) / 2 - 0.1, b = fw(1.8) / 2 - 0.1; panel(x0 + t, x1 - t, hc - U(0.15), sill - b, (x1 - x0 - 2 * t) / 4.6, CUTS.braid); return [box(x0, hc - U(1), x1, sill)];
       },
       plain: (x0, x1, hc, sill, Hb) => {
         const W = x1 - x0, n = Math.max(2, Math.round(Hb / U(11))), c = (x0 + x1) / 2; for (let i = 0; i < n; i++) { const y = hc + (Hb * (i + 0.5)) / n; dome(c, y, U(1.3), 1.1); stroke(arc(c, y, Math.min(U(2.4), 0.36 * W), 48), 0.6, 0.35); }
@@ -15169,7 +15357,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const edging = () => {
     const bud = (x, y, k = 1) => { dome(x, y, U(1.35) * k, 1.35); dome(x, y + U(1.75) * k, U(0.82) * k, 0.9); };
     const pendant = (a, b, deep, cut) => { const c = (a + b) / 2; arch(a, b, sill, deep, -1).forEach((q) => stroke(q, w(1.5), 1.05)); const r = Math.min((b - a) * 0.27, deep * 0.32); plate(inArch(a, b, sill, deep, 0, -1), cut ? [lobes(c, sill + deep * 0.42, 3, r + w(1) * 0.6, -UP)] : [], 0.12, CUT); bud(c, sill + deep + U(0.5)); };
-    if (V.EDGE[o.edge]) { V.EDGE[o.edge](tools, { sill, drop, L, E, mid, bays }); if (o.centre !== 'wheel') stroke([[-3, sill], [mid, sill]], w(1.5), 1); }
+    if (V.EDGE[o.edge]) { V.EDGE[o.edge](tools, { sill, drop, L, E, mid, bays }); if (o.centre !== 'wheel') stroke([[-3, sill], [mid, sill]], fw(1.5), 1); }
     else if (o.edge === 'ogee' || o.edge === 'trinity') {
       const tri = o.edge === 'trinity';
       const kx = mid / 19.7, ky = (drop - U(1)) / 25.7, P = (x, y) => [x * kx, sill + y * ky], og = bez([P(19.7, 0), P(18.2, 11.5), P(3.4, 8.5), P(0, 23)], 80); stroke(og, w(1.9), 1.35);
@@ -15181,7 +15369,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
         const c = sill + r + w(0.6); if (r > 1.4) knotRing(0, c, r, Math.PI / 2, w(1.2)); const at = P(13.2, 3.4), e = Math.min(1.5 * kk, at[0] - r - w(1.2) / 2 - w(1)); plate(inside, [e > 0.45 ? dagger(bez([P(15.6, 1.9), P(13.4, 4), P(11.4, 4.6), [Math.max(r * 0.9, P(8, 0)[0]), c + r * 0.55 + w(1)]], 120), Math.max(0.5, 1.5 * kk), -0.02) : null], 0.12, Object.assign({ not: own }, CUT));
       } else if (1.75 * kk > 0.5) plate(inside, holes, 0.12, Object.assign({ not: own }, CUT)); else plate(inside, [], 0.12, { stipple: true, not: own });
       if (!tri) stroke(bez([P(7.6, 0), P(6.4, 3), P(3.2, 5), P(0.2, 16)], 40), w(0.9), 0.7);
-      if (o.centre !== 'wheel') stroke([[-3, sill], [mid, sill]], w(1.5), 1);
+      if (o.centre !== 'wheel') stroke([[-3, sill], [mid, sill]], fw(1.5), 1);
       (tri ? [] : [0.2, 0.38, 0.56, 0.74]).forEach((t) => { const i = Math.round(t * 80), a = og[i - 1], b = og[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, d = w(1.9) / 2 + U(0.7); leaf(og[i][0] + nx * d, og[i][1] + ny * d, nx, ny, Math.max(1.2, U(1.9))); });
       const tip = L - U(3.6) - 0.3; dome(0, tip - U(1.7), U(1.9), 1.75); leaf(U(2.3), tip - U(0.4), 0.86, 0.5, U(2)); leaf(0, tip + U(1.2), 0, 1, U(2.4));
       const deep = Math.min(drop * 0.42, 1.75 * (bays[0][1] - bays[0][0]) / 2 + U(1)); bays.forEach(([a, b]) => pendant(a, b, deep, true)); bays.slice(1).map((b) => b[0]).concat([E]).forEach((x) => bud(x, sill + U(1.5)));
@@ -15193,7 +15381,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       const n = Math.max(3, Math.round(E / U(6.6))), p = E / n, r = (c) => Math.min(U(2.9) * (1.15 - (0.35 * c) / E), 0.46 * p), deep = (c) => { const t = clamp(c / (0.92 * E), 0, 1), q = 0.5 + 0.5 * Math.cos(Math.PI * t); return U(3.4) + Math.max(0, drop - U(3.4) - 2.15 * r(0)) * q * q; };
       const low = Array.from({ length: 161 }, (_, i) => { const c = -p + ((E + 2 * p) * i) / 160, k = Math.abs(c), f = Math.abs(((k / p) % 1) - 0.5) * 2; return [c, sill + deep(k) - U(0.9) * (1 - f * f)]; }), curve = (s) => { const t = ((s + p) / (E + 2 * p)) * 160, i = clamp(Math.floor(t), 0, 159); return low[i][1] + (t - i) * (low[i + 1][1] - low[i][1]); };
       stroke(low, w(1.5), 1.1); const holes = [];
-      for (let i = 0; i < n; i++) { const c = (i + 0.5) * p, a = sill + w(1.8) / 2 + w(1) * 0.5, b = curve(c) - w(1.5) / 2 - w(1) * 0.5, wide = p / 2 - w(1) * 0.62; let y = a; while (b - y > 1.1) { const h = Math.min(wide, (b - y) / 2); if (h < 0.5) break; holes.push(lobes(c, y + h, h > 1.1 ? 4 : 0, h + w(1) * (h > 1.1 ? 0.55 : 1), Math.PI / 4)); y += 2 * h + w(1) * 0.9; } }
+      for (let i = 0; i < n; i++) { const c = (i + 0.5) * p, a = sill + fw(1.8) / 2 + w(1) * 0.5, b = curve(c) - w(1.5) / 2 - w(1) * 0.5, wide = p / 2 - w(1) * 0.62; let y = a; while (b - y > 1.1) { const h = Math.min(wide, (b - y) / 2); if (h < 0.5) break; holes.push(lobes(c, y + h, h > 1.1 ? 4 : 0, h + w(1) * (h > 1.1 ? 0.55 : 1), Math.PI / 4)); y += 2 * h + w(1) * 0.9; } }
       plate(shape((s, y) => Math.max(sill - 1 - y, (y - curve(clamp(s, 0, E))) * 0.7), -1, sill - 1, E + 1, L), holes, 0.12, CUT);
       for (let i = 0; i <= n; i++) { const c = i * p, y = curve(c), q = r(c); if (y - sill > U(4)) stroke([[c, sill], [c, y]], w(0.95), 0.65); dome(c, y, 0.42 * q, 1.3); [-1, 1].forEach((sg) => leaf(c + sg * 0.52 * q, y + 0.5 * q, sg * 0.8, 0.6, 0.62 * q)); leaf(c, y + 0.95 * q, 0, 1, 0.92 * q); }
     }
@@ -15267,9 +15455,9 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
 
     /* a chape, from its solid tip (y = 0) up to its upper edge */
     const chape = () => {
-      const rail = w(2.3); stroke([[-3, U(1.3)], [E + 3, U(1.3)]], U(2.6), 1.25, { rope: U(2.3), at: 0 }); plate(box(-1, -5, E + 1, hc), [], 0.1);
+      const rail = fw(2.3); stroke([[-3, U(1.3)], [E + 3, U(1.3)]], U(2.6), 1.25, { rope: U(2.3), at: 0 }); plate(box(-1, -5, E + 1, hc), [], 0.1);
       if (where === 'all') { put(E, hc - 0.1, L, { top: true }); return; }
-      if (where) put(E - rail / 2 + 0.1, hc - 0.1, sill - w(1.8) / 2 + 0.1, { top: true, bottom: true, left: true, right: true });
+      if (where) put(E - rail / 2 + 0.1, hc - 0.1, sill - fw(1.8) / 2 + 0.1, { top: true, bottom: true, left: true, right: true });
       else if (o.body === 'wheels') {
         const most = E - rail / 2, m = Math.max(1, Math.round(Hb / (2 * most + w(1)))), p = Hb / m, R = Math.min(most, p / 2), t = w(2.2) / 2, e = w(1.05) / 2;
         for (let j = 0; j < m; j++) wheel(hc + (j + 0.5) * p, R, T.k(hc + (j + 0.5) * p));
@@ -15279,25 +15467,25 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
           if (kk * (r - w(1)) - (1 - kk) * bar > 0.3) { const x = E - rail / 2 - r - e, c = inner ? y : j ? y - r - e - 0.2 : y + r + e; roundel(x, c, r, inner ? 4 : 3, inner ? Math.PI / 4 : j ? -UP : UP); own.push(circ(x, c, r - 0.2)); }
         }
       } else if (V.FILL[o.body]) {
-        const x = E - rail / 2 + 0.1, y0 = hc - 0.1, y1 = sill - w(1.8) / 2 + 0.1; V.FILL[o.body](tools, { x0: -x, x1: x, y0, y1, up: -1, kk: T.k(hc + 0.1 * Hb) }); own.push(box(-x, y0, x, y1));
+        const x = E - rail / 2 + 0.1, y0 = hc - 0.1, y1 = sill - fw(1.8) / 2 + 0.1; V.FILL[o.body](tools, { x0: -x, x1: x, y0, y1, up: -1, kk: T.k(hc + 0.1 * Hb) }); own.push(box(-x, y0, x, y1));
       } else if (o.body === 'cross') {
         const most = E - rail / 2, m = Math.max(1, Math.round(Hb / (2 * most + w(1)))), p = Hb / m, R = Math.min(most, p / 2); for (let j = 0; j < m; j++) ringCross(hc + (j + 0.5) * p, R, T.k(hc + (j + 0.5) * p));
         for (let j = 0; j <= m; j++) { const y = hc + j * p, inner = j > 0 && j < m; let r = 0; for (let k = 0.5; k < 0.4 * R; k += 0.05) { const e = w(1.05) / 2; if (Math.hypot(E - rail / 2 - k - e, p / 2 - (inner ? 0 : k + e)) < R + w(2.2) / 2 + k + 0.2) break; r = k; } if (T.k(y) * (r - w(1)) - (1 - T.k(y)) * bar > 0.3) { const x = E - rail / 2 - r - w(1.05) / 2, c = inner ? y : j ? y - r - w(1.05) / 2 - 0.2 : y + r + w(1.05) / 2; roundel(x, c, r, inner ? 4 : 3, inner ? Math.PI / 4 : j ? -UP : UP); own.push(circ(x, c, r - 0.2)); } }
       } else if (o.body === 'knot') { // panels, with fewer strands as it narrows
         const m = Math.max(1, Math.round(Hb / (1.35 * E))), x = E - rail / 2 + 0.1; let y = hc - 0.1; const total = Array.from({ length: m }, (_, j) => T.k(hc + ((j + 0.5) * Hb) / m)).reduce((a, k) => a + 1 / k ** 0.5, 0);
-        for (let j = 0; j < m; j++) { const kk = T.k(hc + ((j + 0.5) * Hb) / m), H = ((Hb / total) / kk ** 0.5), b = j === m - 1 ? sill : y + H, u1 = Math.max(U(5), (0.8 + (1 - kk) * bar) / (kk * (1 - RIB) * Math.SQRT2)); panel(-x, x, y + (j ? w(1.8) / 2 - 0.1 : 0), b - w(1.8) / 2 + 0.1, u1, CUTS.panel); if (j < m - 1) stroke([[-3, b], [E + 3, b]], w(1.8), 1.15); y = b; }
+        for (let j = 0; j < m; j++) { const kk = T.k(hc + ((j + 0.5) * Hb) / m), H = ((Hb / total) / kk ** 0.5), b = j === m - 1 ? sill : y + H, u1 = Math.max(U(5), (0.8 + (1 - kk) * bar) / (kk * (1 - RIB) * Math.SQRT2)); panel(-x, x, y + (j ? fw(1.8) / 2 - 0.1 : 0), b - fw(1.8) / 2 + 0.1, u1, CUTS.panel); if (j < m - 1) stroke([[-3, b], [E + 3, b]], fw(1.8), 1.15); y = b; }
       } else if (o.body === 'net') net(E, hc, sill, Hb);
       else { // tiers of windows, fewer side by side as it narrows
         const m = Math.max(1, Math.round(Hb / ((o.body === 'diamonds' ? 1.5 : 2) * E))), p = Hb / m;
         for (let j = 0; j < m; j++) {
           const a = hc + j * p, b = a + p, kk = T.k(a + p / 2), n = Math.max(1, Math.round((2 * E * kk) / Math.max(12.5, 9 * bar))), W = (2 * E) / n;
-          for (let i = 0; i < n; i++) { const x0 = -E + i * W; if (x0 + W <= 0.01) continue; own.push(flip((a + b) / 2, () => { const l = sideWork[o.body](x0, x0 + W, a, b, p); l.slice(1).forEach(([x, y]) => dome(x, y, U(0.6), 0.7)); return l; })); if (x0 > -0.01) stroke([[x0, a], [x0, b]], w(1.65), 1.1); }
-          if (j) stroke([[-3, a], [E + 3, a]], w(1.8), 1.15);
+          for (let i = 0; i < n; i++) { const x0 = -E + i * W; if (x0 + W <= 0.01) continue; own.push(flip((a + b) / 2, () => { const l = sideWork[o.body](x0, x0 + W, a, b, p); l.slice(1).forEach(([x, y]) => dome(x, y, U(0.6), 0.7)); return l; })); if (x0 > -0.01) stroke([[x0, a], [x0, b]], fw(1.65), 1.1); }
+          if (j) stroke([[-3, a], [E + 3, a]], fw(1.8), 1.15);
         }
       }
       if (!where) plate(box(-1, hc - U(1), E + 1, sill), [], 0.1, { stipple: true, not: own });
-      stroke([[E, 0], [E, sill]], rail, 1.15); stroke([[-3, sill], [E + 3, sill]], w(1.8), 1.2);
-      edging();
+      stroke([[E, 0], [E, sill]], rail, 1.15); stroke([[-3, sill], [E + 3, sill]], fw(1.8), 1.2);
+      bar = barOf('edge'); edging();
     };
 
     if (kind === 'band') band();
@@ -15306,6 +15494,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     else {
     /* collar: a roll, a frieze, a rope */
     {
+      bar = barOf('collar');
       const y0 = U(2.9), y1 = U(9.6), yc = (y0 + y1) / 2, H = y1 - y0, half = Math.max(2, Math.round(E / Math.max(U(4), 2.6 * bar + 0.9))), q = E / half, holes = [];
       if (V.ROW[o.collar]) { V.ROW[o.collar].draw(tools, { x0: -E, x1: E, y0: y0 - 0.05, y1: y1 + 0.05, ends: E }); holes.push(box(-E - 1, y0 - 0.05, E + 1, y1 + 0.05)); }
       else if (o.collar === 'trefoils') for (let i = 0; i <= half; i++) {
@@ -15332,17 +15521,18 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     }
 
     /* centre */
+    bar = barOf('centre');
     const ground = box(-1, hc - U(1), mid, sill);
-    if (where === 'centre') put(mid - w(1.9) / 2 + 0.1, hc - 0.1, sill - w(1.8) / 2 + 0.1, { top: true, bottom: true, left: true, right: true });
-    else if (where === 'front') put(E - w(2.3) / 2 + 0.1, hc - 0.1, sill - w(1.8) / 2 + 0.1, { top: true, bottom: true, left: true, right: true });
+    if (where === 'centre') put(mid - fw(1.9) / 2 + 0.1, hc - 0.1, sill - fw(1.8) / 2 + 0.1, { top: true, bottom: true, left: true, right: true });
+    else if (where === 'front') put(E - fw(2.3) / 2 + 0.1, hc - 0.1, sill - fw(1.8) / 2 + 0.1, { top: true, bottom: true, left: true, right: true });
     else if (o.centre === 'wheel') {
       wheel(cy, R);
     } else if (o.centre === 'cross') {
       ringCross(cy, R);
     } else if (o.centre === 'knot') {
-      panel(-(mid - w(1.9) / 2 + 0.1), mid - w(1.9) / 2 + 0.1, hc - U(0.15), sill - w(1.8) / 2 + 0.1, U(3.2), CUTS.panel);
+      panel(-(mid - fw(1.9) / 2 + 0.1), mid - fw(1.9) / 2 + 0.1, hc - U(0.15), sill - fw(1.8) / 2 + 0.1, U(3.2), CUTS.panel);
     } else if (V.FILL[o.centre]) {
-      const x = mid - w(1.9) / 2 + 0.1, y0 = hc - U(0.15), y1 = sill - w(1.8) / 2 + 0.1; V.FILL[o.centre](tools, { x0: -x, x1: x, y0, y1, up: 1 }); own.push(box(-x, y0, x, y1));
+      const x = mid - fw(1.9) / 2 + 0.1, y0 = hc - U(0.15), y1 = sill - fw(1.8) / 2 + 0.1; V.FILL[o.centre](tools, { x0: -x, x1: x, y0, y1, up: 1 }); own.push(box(-x, y0, x, y1));
     } else if (o.centre === 'star') {
       // A quatrefoil with the corners of a square showing between its lobes.
       const lob = 0.5 * R, off = R - lob, sq = 0.8 * R, rad = (a) => { let r = sq / (Math.abs(Math.cos(a)) + Math.abs(Math.sin(a))) * 1.0; r = Math.max(r, (sq * 0.86) / Math.max(Math.abs(Math.cos(a - Math.PI / 4)), Math.abs(Math.sin(a - Math.PI / 4))) / 1.02 * 0.92); for (let i = 0; i < 4; i++) { const q = a - (i * Math.PI) / 2, d = off * Math.cos(q), e = lob * lob - (off * Math.sin(q)) ** 2; if (e > 0) r = Math.max(r, d + Math.sqrt(e)); } return r; };
@@ -15363,28 +15553,29 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       const top = cr + rr + w(1.2);
       for (let i = 0; i < n; i++) {
         const c = -mid + (i + 0.5) * lw, hw = lw / 2 - w(1.05) / 2, near = Math.abs(c) < rr * 1.02, y = near ? top + 2.2 * hw : ys + 1.2 * hw;
-        holes.push(light(c, y, sill - w(1.8) / 2, hw)); arch(c - lw / 2, c + lw / 2, y, 2.45 * (lw / 2)).forEach((a) => stroke(a, w(0.95), 0.6)); if (i) stroke([[c - lw / 2, Math.max(ys, Math.abs(c - lw / 2) < rr ? top + 0.5 : ys)], [c - lw / 2, sill]], w(1.05), 0.8);
+        holes.push(light(c, y, sill - fw(1.8) / 2, hw)); arch(c - lw / 2, c + lw / 2, y, 2.45 * (lw / 2)).forEach((a) => stroke(a, w(0.95), 0.6)); if (i) stroke([[c - lw / 2, Math.max(ys, Math.abs(c - lw / 2) < rr ? top + 0.5 : ys)], [c - lw / 2, sill]], w(1.05), 0.8);
       }
       [-1, 1].forEach((sg) => { const c = sg * 0.66 * mid, y = ys - 0.2 * rise, r = 0.17 * mid; holes.push(lobes(c, y, 3, r + w(1) * 0.5, UP)); });
       const inside = inArch(-mid, mid, ys, rise, sill - ys); plate(inside, holes, 0.12, CUT); own.push(inside);
-      const sr = 0.17 * mid; if (sr - w(1) > 0.3) { const x = mid - sr - w(1.9) * 0.62, y = hc + sr + U(0.7); roundel(x, y, sr, 3, UP); own.push(circ(x, y, sr - 0.2)); }
+      const sr = 0.17 * mid; if (sr - w(1) > 0.3) { const x = mid - sr - fw(1.9) * 0.62, y = hc + sr + U(0.7); roundel(x, y, sr, 3, UP); own.push(circ(x, y, sr - 0.2)); }
     } else {
       // Waves that part and meet, as in flowing tracery.
       net(mid, hc, sill, Hb);
     }
     if (o.centre === 'wheel' || o.centre === 'star' || o.centre === 'cross') {
       // Roundels in the corners, as big as fit between the ring, the buttress and the collar.
-      const b = Hb / 2 - U(0.2), out = R + w(2.2) / 2; let r = 0; for (let k = 0.5; k < 0.4 * R; k += 0.05) { const e = k + w(1.05) / 2; if (o.centre !== 'star' && Math.hypot(mid - w(1.9) / 2 - e, b - e) < out + e - w(1.05)) break; if (o.centre === 'star' && k > 0.17 * R) break; r = k; }
-      if (r - w(1) > 0.35) { [[cy - b + r + w(1.05) / 2, UP], [cy + b - r - w(1.05) / 2, -UP]].forEach(([y, t]) => { const x = mid - w(1.9) / 2 - r - w(1.05) / 2; roundel(x, y, r, 3, t); own.push(circ(x, y, r - 0.2)); }); if (o.centre === 'wheel') [0.23, 0.42].forEach((k) => dome(k * R, hc + U(1.5), U(0.6), 0.7)); }
+      const b = Hb / 2 - U(0.2), out = R + w(2.2) / 2; let r = 0; for (let k = 0.5; k < 0.4 * R; k += 0.05) { const e = k + w(1.05) / 2; if (o.centre !== 'star' && Math.hypot(mid - fw(1.9) / 2 - e, b - e) < out + e - w(1.05)) break; if (o.centre === 'star' && k > 0.17 * R) break; r = k; }
+      if (r - w(1) > 0.35) { [[cy - b + r + w(1.05) / 2, UP], [cy + b - r - w(1.05) / 2, -UP]].forEach(([y, t]) => { const x = mid - fw(1.9) / 2 - r - w(1.05) / 2; roundel(x, y, r, 3, t); own.push(circ(x, y, r - 0.2)); }); if (o.centre === 'wheel') [0.23, 0.42].forEach((k) => dome(k * R, hc + U(1.5), U(0.6), 0.7)); }
     }
     if (!where) plate(ground, [], 0.1, { stipple: true, not: own });
 
+    bar = barOf('sides');
     if (where !== 'front') bays.forEach(([a, b]) => { const [inside, ...studs] = sideWork[o.sides](a, b, hc, sill, Hb); plate(box(a, hc - U(1), b, hc + 0.5 * Hb), [], 0.1, { stipple: true, not: [inside] }); studs.forEach(([x, y]) => dome(x, y, U(0.6), 0.7)); });
     /* buttresses and the sill */
-    (where === 'front' ? [E] : bays.map((b) => b[0]).concat([E])).forEach((x, i, l) => { const k = i === l.length - 1 ? 2.3 : i ? 1.65 : 1.9; stroke([[x, hc - U(0.8)], [x, sill]], w(k), 1.15); if (o.sides === 'lancets') [0.33, 0.725].forEach((t) => { const y = hc + t * Hb; stroke([[x - w(k) * 0.62, y], [x + w(k) * 0.62, y]], w(1), 1.45); }); });
-    stroke([[o.edge === 'ogee' ? mid : -3, sill], [E + 3, sill]], w(1.8), 1.2);
+    (where === 'front' ? [E] : bays.map((b) => b[0]).concat([E])).forEach((x, i, l) => { const k = i === l.length - 1 ? 2.3 : i ? 1.65 : 1.9; stroke([[x, hc - U(0.8)], [x, sill]], fw(k), 1.15); if (o.sides === 'lancets') [0.33, 0.725].forEach((t) => { const y = hc + t * Hb; stroke([[x - fw(k) * 0.62, y], [x + fw(k) * 0.62, y]], fw(1), 1.45); }); });
+    stroke([[o.edge === 'ogee' ? mid : -3, sill], [E + 3, sill]], fw(1.8), 1.2);
 
-    edging();
+    bar = barOf('edge'); edging();
     }
 
     /* One place on the metal: phi, below 0 inside it, and how far its outside stands off its inside. */
@@ -15449,7 +15640,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     };
     // The lowest point hangs at the front centre: draw everything a hair longer so it ends exactly where the fitting does.
     let low = L; if (kind !== 'band' && o.edge !== 'straight' && where !== 'all') while (low > 0.9 * L && at(0, low)[0] >= 0) low -= 0.02;
-    const k = low / L; return { at: k < 1 ? (s, y) => at(s, y * k) : at, sill: sill / k, laid, wide: wideOf(o), woven };
+    const k = low / L, parts = barsIn(o), part = (s, y) => (kind === 'throat' && y * k < hc ? 'collar' : y * k > sill ? 'edge' : kind === 'chape' ? 'body' : Math.abs(s) < mid ? 'centre' : 'sides');
+    return { at: k < 1 ? (s, y) => at(s, y * k) : at, sill: sill / k, laid, wide: wideOf(o), woven, partAt: (s, y) => { const q = part(s, y); return parts.includes(q) ? q : ''; } }; // which part with bars of its own a place is in
   }
 
   /* ---------- on a chape ---------- */
@@ -15462,7 +15654,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     for (let i = n - 1; i >= 0; i--) Y[i] = Y[i + 1] + (h * E) / T.q((i + 0.5) * h); // Y at y = i h, up from the foot
     const Yof = (y) => { const t = clamp(y / h, 0, n), i = Math.min(n - 1, Math.floor(t)); return Y[i] + (t - i) * (Y[i + 1] - Y[i]); };
     const back = (q) => { let lo = 0, hi = n; while (hi - lo > 1) { const c = (lo + hi) >> 1; if (Y[c] >= q) lo = c; else hi = c; } return h * (lo + (Y[lo] - q) / Math.max(1e-9, Y[lo] - Y[hi])); };
-    const D = draw(E, Y[0], o, base, { k: (q) => T.q(back(clamp(q, 0, Y[0]))) / E, drop: Y[0] - Yof(o.drop * T.len) });
+    const D = draw(E, Y[0], o, base, { k: (q) => T.q(back(clamp(q, 0, Y[0]))) / E, drop: Y[0] - Yof(o.drop * T.len) }), { edge = o.bar, body = o.bar } = o.bars || {};
     // The solid tip, in relief: t runs from its upper end to the very tip, a from the front centre to the edge.
     const round = T.q(T.foot), ribs = Math.max(2, Math.round(round / 2.7)), leaves = Math.max(1, Math.round(round / 7)), foot = (s, y) => {
       const t = clamp((y - T.foot) / (T.L - T.foot), 0, 1), a = clamp(Math.abs(s) / T.q(y), 0, 1);
@@ -15478,7 +15670,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       const t = clamp((y - T.foot) / (T.L - T.foot), 0, 1), u = clamp(s / T.q(y), -1, 1) * nw, v = t * mw, e = Math.cos(Math.PI * u), fade = Math.min(1, 7 * t) * Math.min(1, 5 * (1 - t));
       const one = (c, x) => { const d = Math.abs(c - 2 * Math.round((c - 1) / 2) - 1) / 0.62; return d < 1 ? (1 - d ** 6) * (0.62 + 0.3 * x) - 0.22 * Math.exp(-((d / 0.24) ** 2)) : 0; }; const a = Math.max(one(u - v, e), one(u + v, -e)), b = Math.max(one(u - v, -e), one(u + v, e)); return [a * fade, b * fade];
     };
-    return { at: (s, y) => { if (y > T.foot) { const d = -Math.max(0.5, Math.min(2, y - T.foot)), z = base * 1.05; if (o.foot !== 'woven') { const h = z + RISE * foot(s, y); return [d, h, h]; } const [a, b] = weave(s, y); return [d, z + RISE * a, z + RISE * b]; } const k = T.q(y) / E, [p, z, z2] = D.at(s / k, Yof(y)); return [k * p - ((1 - k) * o.bar) / 2, z, z2]; }, wide: D.wide, laid: D.laid, woven: D.woven || o.foot === 'woven' };
+    return { at: (s, y) => { if (y > T.foot) { const d = -Math.max(0.5, Math.min(2, y - T.foot)), z = base * 1.05; if (o.foot !== 'woven') { const h = z + RISE * foot(s, y); return [d, h, h]; } const [a, b] = weave(s, y); return [d, z + RISE * a, z + RISE * b]; } const k = T.q(y) / E, up = Yof(y), [p, z, z2] = D.at(s / k, up); return [k * p - ((1 - k) * (up > D.sill ? edge : body)) / 2, z, z2]; }, wide: D.wide, laid: D.laid, woven: D.woven || o.foot === 'woven', partAt: (s, y) => (y > T.foot ? '' : D.partAt(s * E / T.q(y), Yof(y))) };
   }
   // The shape the pictures of a chape's parts are drawn on: 110 mm long, 48 mm across its front at the top.
   const SHOWN = (() => { const cap = 103, R = 9, L = cap + (R * Math.PI) / 2; return { len: 110, L, foot: cap - 1, q: (y) => (y < cap ? 24 - 9 * Math.min(1, y / 88) : 5 + 10 * Math.sqrt(Math.max(0, 1 - ((y - cap) / (L - cap)) ** 2))) }; })();
@@ -15508,7 +15700,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const o = settings({ open: set }), kind = kindOf({ open: o });
     return keep(JSON.stringify([short(o), E.toFixed(3), L.toFixed(3), base, Nq, R0, more].concat(T ? [T.key] : [])), () => {
       const R = R0 + more, kc = Math.round((rollAt(E, L) * R0) / L), row = (k) => (k <= kc ? k : Math.max(kc, k - more));
-      const D = T ? onTaper(o, base, T) : draw(E, L, o, base), turn = D.woven && !D.wide, wide = D.wide || turn, C = wide ? 2 * Nq : Nq, N = C + 1, phi = new Float64Array(N * (R + 1)), h = new Float32Array(N * (R + 1));
+      const D = T ? onTaper(o, base, T) : draw(E, L, o, base), turn = D.woven && !D.wide, wide = D.wide || turn, C = wide ? 2 * Nq : Nq, N = C + 1, phi = new Float64Array(N * (R + 1)), h = new Float32Array(N * (R + 1)), sunk = D.sunk ? new Float64Array(N * (R + 1)) : null;
       // The heights are read twice as close as the grid and averaged over the metal, so a moulding at a slant doesn't come out in steps.
       // The openings are never averaged: every line that is cut stays where it was drawn.
       const N2 = 2 * C + 1, M2 = 2 * R0 + 1, hh = new Float32Array(N2 * M2), hz = turn ? new Float32Array(N2) : null, on = new Uint8Array(N2 * M2), mid = (l, k) => (k % 2 ? (l[k >> 1] + l[(k >> 1) + 1]) / 2 : l[k >> 1]), P2 = new Float64Array(N * (R0 + 1));
@@ -15520,7 +15712,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
         if (!(a % 2) && !(b % 2)) { const k = (b >> 1) * N + (a >> 1); P2[k] = Math.abs(p) < 1e-3 ? (p < 0 ? -1e-3 : 1e-3) : p; h[k] = z; }
       }
       const soft = soften(hh, on, N2, M2, turn);
-      for (let y = R; y >= 0; y--) { const from = row(y); for (let i = 0; i <= C; i++) { const k = from * N + i, j = 2 * from * N2 + 2 * i; phi[y * N + i] = P2[k]; h[y * N + i] = on[j] ? soft[j] : h[k]; } }
+      for (let y = R; y >= 0; y--) { const from = row(y); for (let i = 0; i <= C; i++) { const k = from * N + i, j = 2 * from * N2 + 2 * i; phi[y * N + i] = P2[k]; h[y * N + i] = on[j] ? soft[j] : h[k]; if (sunk) sunk[y * N + i] = -D.sunk((i * E) / Nq, (from * L) / R0) || -1e-3; } }
       const area = (E / Nq) * (L / R0), cell = T ? (y) => (T.qs[y] / Nq) * T.dl[y] : () => area, place = (p) => { const y = (p / N) | 0; return T ? [((p % N) / Nq - (wide ? 1 : 0)) * T.qs[y], T.ys[y]] : [((p % N) * E) / Nq - (wide ? E : 0), (row(y) * L) / R0]; }, label = new Int32Array(N * (R + 1)).fill(-1), parts = [];
       const scan = () => { label.fill(-1); parts.length = 0; for (let s = 0; s < phi.length; s++) { if (label[s] >= 0) continue; const metal = phi[s] < 0, id = parts.length, st = [s], all = []; let left = false, right = false, end = false; label[s] = id; while (st.length) { const k = st.pop(), y = (k / N) | 0, i = k % N; all.push(k); if (i === 0) left = true; if (i === C) right = true; if (kind === 'chape' ? y === 0 : y === R || (kind === 'band' && y === 0)) end = true; const go = (q) => { if (label[q] < 0 && phi[q] < 0 === metal) { label[q] = id; st.push(q); } }; if (i < C) go(k + 1); if (i) go(k - 1); if (y < R) go(k + N); if (y) go(k - N); } parts.push({ metal, all, left, right, end, area: (T ? all.reduce((a, k) => a + cell((k / N) | 0), 0) : all.length * area) * (left || right ? 2 : 1) }); } };
       scan();
@@ -15528,7 +15720,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       parts.forEach((q) => { if (q.metal ? q.all.length < most : !q.end && q.area < 0.5) { if (q.metal) { lost += q.area; if (q.area > 0.3) loose.push(place(q.all[q.all.length >> 1])); } q.all.forEach((k) => { phi[k] = q.metal ? 0.05 : -0.05; if (!q.metal) h[k] = Math.max(h[k], base); }); } });
       scan();
       let top = 0, low = 0, first = R; for (let k = 0; k < phi.length; k++) if (phi[k] < 0) { if (h[k] > top) top = h[k]; low = Math.max(low, (k / N) | 0); first = Math.min(first, (k / N) | 0); }
-      return { phi, h, label, parts: parts.map(({ all, ...q }) => q), N, Nq, C, wide, turn, loose, laid: D.laid, copies: wide ? 2 : 4, R, R0, more, kc, E, L, area, cell, place, T, lost, high: top - base, reach: T ? L - T.ys[first] : (row(low) * L) / R0 };
+      return { phi, h, sunk, label, parts: parts.map(({ all, ...q }) => q), N, Nq, C, wide, turn, loose, laid: D.laid, partAt: D.partAt, copies: wide ? 2 : 4, R, R0, more, kc, E, L, area, cell, place, T, lost, high: top - base, reach: T ? L - T.ys[first] : (row(low) * L) / R0 };
     });
   }
   // The column of a field for column i of K = 4 Nq going right round from the back seam: the back mirrors the front, at each edge.
@@ -15598,7 +15790,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     }
     const open = F.parts.filter((q) => !q.metal && !q.end), count = open.reduce((n, q) => n + Math.max(1, F.copies / ((q.left ? 2 : 1) * (q.right ? 2 : 1))), 0);
     const bends = strength(F, column); // the weakest place of each piece, weakest first
-    return { openings: count, bends, weak: bends.filter((q) => q.force < SOFT_N), web, least: open.length ? Math.min(...open.map((q) => q.area)) : 0, most: open.length ? Math.max(...open.map((q) => q.area)) : 0, grams: F.copies * vol * STERLING, lost: F.lost, loose: F.loose, thin, reach: F.reach, laid: F.laid && { bars: F.laid.bars, held: F.laid.held, thickened: F.laid.thickened } };
+    const where = (p) => (p ? F.partAt(p[0], p[1]) : ''); bends.forEach((b) => { b.part = where(b.at); });
+    return { openings: count, bends, thinPart: where(thin), weak: bends.filter((q) => q.force < SOFT_N), web, least: open.length ? Math.min(...open.map((q) => q.area)) : 0, most: open.length ? Math.max(...open.map((q) => q.area)) : 0, grams: F.copies * vol * STERLING, lost: F.lost, loose: F.loose, thin, reach: F.reach, laid: F.laid && { bars: F.laid.bars, held: F.laid.held, thickened: F.laid.thickened } };
   }
 
   // How far the highest moulding stands off the wall.
@@ -15607,8 +15800,10 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   /* ---------- the outlines, for the jeweller and the flat drawings ---------- */
   // Every opening, and what is cut away below the lower edge, as closed lines of [x, v]. The laid-out metal starts and ends at the back seam.
   const outlines = (m, f) => keep(whole('lines', m, f), () => trace(m, f));
-  function trace(m, f) {
-    const F = fieldOf(m, f), { N, Nq, R, phi } = F;
+  // On solid plate, the inner edges of the raised frame, the same way.
+  const frames = (m, f) => { const o = settings(itemOf(m, f)); return isPlate(o) && o.frame > 0.05 ? keep(whole('frames', m, f), () => trace(m, f, true)) : []; };
+  function trace(m, f, frame) {
+    const F = fieldOf(m, f), { N, Nq, R } = F, phi = frame ? F.sunk : F.phi;
     const K = 4 * Nq, P = (i, y) => { if (i < 0 || i > K || y < 0 || y > R) return -0.001; return phi[y * N + column(F, i)]; };
     const seg = new Map(), cross = (a, b) => { const [i0, y0] = a, [i1, y1] = b, p = P(i0, y0), q = P(i1, y1), t = p / (p - q); return [clamp(i0 + t * (i1 - i0), 0, K), clamp(y0 + t * (y1 - y0), 0, R)]; }, key = (a, b) => `${a[0]},${a[1]},${b[0]},${b[1]}`;
     const pt = new Map(), idOf = (a, b) => { const k = key(a, b); if (!pt.has(k)) pt.set(k, cross(a, b)); return k; };
@@ -15682,10 +15877,10 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   }
   const svgOf = (p, w, h) => `<svg viewBox="0 0 ${p.W} ${p.H}" width="${w || p.W}" height="${h || p.H}" role="img" aria-hidden="true"><image width="${p.W}" height="${p.H}" href="${toURL(p)}"/></svg>`;
   // One choice of a part, shown where it goes: on an 80 mm throat, a 20 mm band or a 110 mm chape.
-  const SHOW = { throat: { E: 40, L: 80, collar: [-20, 0, 20, 14], centre: [-20, 11, 20, 56], sides: [17, 11, 40, 56], edge: [-40, 46, 40, 80] }, band: { E: 40, L: 20, whole: [-20, 0, 20, 20], frieze: [-20, 0, 20, 20], rims: [-14, 0, 14, 14] }, chape: { E: 24, L: SHOWN.L, T: SHOWN, edge: [-24, 0, 24, 40], body: [-22, 26, 22, 100], foot: [-18, 88, 18, SHOWN.L] } };
+  const SHOW = { throat: { E: 40, L: 80, collar: [-20, 0, 20, 14], centre: [-20, 11, 20, 56], sides: [17, 11, 40, 56], edge: [-40, 46, 40, 80] }, band: { E: 40, L: 20, whole: [-20, 0, 20, 20], frieze: [-20, 0, 20, 20], rims: [-14, 0, 14, 14] }, plate: { centre: [-21, 13, 21, 60], sides: [17, 13, 40, 60], edge: [-40, 57, 40, 80] }, chape: { E: 24, L: SHOWN.L, T: SHOWN, edge: [-24, 0, 24, 40], body: [-22, 26, 22, 100], foot: [-18, 88, 18, SHOWN.L] } };
   const pics = new Map(), pic = (key, make) => { if (!pics.has(key)) pics.set(key, svgOf(make())); return pics.get(key); };
   const show = (kind, set, W, cut) => { const q = SHOW[kind]; return paint(Object.assign({}, set, { kind }), q.E, q.L, W, cut, undefined, q.T); };
-  const sample = (part, k, W = 150, kind = 'throat') => pic(`${kind} ${part} ${k} ${W}`, () => show(kind, Object.assign({}, KINDS[kind].def, { [part]: k }), W, SHOW[kind][part]));
+  const sample = (part, k, W = 150, kind = 'throat', build) => pic(`${kind} ${part} ${k} ${W} ${build || ''}`, () => show(kind, Object.assign({}, kitOf(kind, { build }).def, build ? { build } : {}, { [part]: k }), W, (build && SHOW[build][part]) || SHOW[kind][part]));
   // A whole design, on the same shapes, and some to start from.
   const thumb = (open, W = 170) => { const o = settings({ open }), kind = kindOf({ open: o }); return pic(JSON.stringify([short(o), W]), () => show(kind, o, W, SHOW[kind].whole)); };
   const READY = {
@@ -15738,53 +15933,66 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   };
   const BACK = { frieze: { wheels: 'wheel', roundels: 'wheel', trefoils: 'window', arcade: 'window', diamonds: 'star', net: 'net', trinity: 'cross', plait: 'knot', chain: 'beast', vine: 'tendril', brooch: 'brooch', ribbons: 'jaws', cells: 'brooch', chevrons: 'gate', hexes: 'hexes', keys: 'keys', whip: 'lily', peacock: 'dragonfly', running: 'tree', twine: 'twine', roses: 'rose', hearts: 'hearts', interlaced: 'portal', palmettes: 'palmette', pattees: 'templar', potents: 'jerusalem', lis: 'lis', shields: 'lions', looped: 'looped', gems: 'leaved', stars: 'stars', lobed: 'horseshoe', tulips: 'tulips', balls: 'ogees', cartouches: 'medallion', botehs: 'iris', lotus: 'lotus', jali: 'peacocks' }, rims: { rope: 'ogee', beads: 'fringe', crest: 'crest', roll: 'straight', twist: 'trinity', waves: 'curls', billets: 'steps', facets: 'peaks', ripple: 'whip', leaves: 'slender', hammered: 'heart', zigzag: 'arch', mail: 'shield', lozenges: 'coronet', gems: 'scallops', stars: 'lobed', crescents: 'crescent', cartouches: 'pendant', lotus: 'lotus' }, body: { wheels: 'wheel', lancets: 'window', tall: 'window', diamonds: 'star', net: 'net', cross: 'cross', knot: 'knot', beast: 'beast', tendril: 'tendril', brooch: 'brooch', jaws: 'jaws', gate: 'gate', hexes: 'hexes', keys: 'keys', lily: 'lily', dragonfly: 'dragonfly', tree: 'tree', twine: 'twine', rose: 'rose', hearts: 'hearts', portal: 'portal', palmette: 'palmette', templar: 'templar', jerusalem: 'jerusalem', lis: 'lis', lions: 'lions', looped: 'looped', leaved: 'leaved', stars: 'stars', horseshoe: 'horseshoe', tulips: 'tulips', ogees: 'ogees', medallion: 'medallion', iris: 'iris', lotus: 'lotus', peacocks: 'peacocks' } };
   function match(open, to, keep) {
+    if (isPlate(settings({ open }))) { // a chape is never plate, so it gets the openwork that goes with the set
+      const o = settings({ open }), from = kindOf({ open: o }); if (from === to) return strip(o); if (KINDS[to].plate) return strip(PL.match(o, to), to);
+      return match(READY[PL.READY[from === 'band' ? PL.BACK[o.frieze] : o.centre].goes].open, to);
+    }
     if (keep) { const o = settings({ open }), out = match(open, to); return o.own ? strip(Object.assign(out, { own: o.own }), to) : out; } // with the drawing too, where it can go
-    const o = settings({ open }), from = kindOf({ open: o }), same = { bar: o.bar, rise: o.rise }; if (from === to) return strip(o);
+    const o = settings({ open }), from = kindOf({ open: o }), own = o.bars || {}, same = { bar: to === 'band' ? own.centre || own.body || o.bar : o.bar, rise: o.rise }; if (from === to) return strip(o); // a band's one pierced part is the centre's partner
     if (from !== 'throat') { // by way of the throat that goes with it
       const centre = BACK.frieze[o.frieze] || BACK.body[o.body], edge = o.edge || BACK.rims[o.rims], list = Object.values(READY).map((q) => settings({ open: q.open }));
-      const t = Object.assign({}, list.find((q) => q.centre === centre && q.edge === edge) || list.find((q) => q.centre === centre), same, { edge }); return to === 'throat' ? strip(t) : match(t, to);
+      const t = Object.assign({}, list.find((q) => q.centre === centre && q.edge === edge) || list.find((q) => q.centre === centre), same, { edge, bars: { centre: own.body, edge: own.edge } }); return to === 'throat' ? strip(t) : match(t, to);
     }
-    const out = Object.assign({ kind: to }, same); Object.entries(PAIR[to]).forEach(([k, l]) => Object.entries(l).forEach(([part, by]) => { out[part] = by[o[k]]; }));
+    const out = Object.assign({ kind: to }, same); Object.entries(PAIR[to]).forEach(([k, l]) => Object.entries(l).forEach(([part, by]) => { out[part] = by[o[k]]; })); if (to === 'chape') out.bars = { body: own.centre, edge: own.edge };
     if (to === 'chape' && o.centre === 'window' && o.sides === 'tall') out.body = 'tall';
     return strip(out);
   }
+  // The same fitting built the other way, 'plate' or 'openwork': the design that goes with this one.
+  function rebuilt(open, kind, build) {
+    const o = settings({ type: kind, open }), plate = build === 'plate'; if (plate === isPlate(o)) return strip(o, kind);
+    const t = kind === 'throat' ? o : match(o, 'throat'), sets = Object.values(PL.READY); if (!plate) return match(READY[PL.READY[t.centre].goes].open, kind);
+    const set = sets.find((q) => READY[q.goes].open.centre === t.centre) || sets[0]; return strip(Object.assign({ build: 'plate' }, kind === 'band' ? { kind } : {}, set[kind]), kind);
+  }
+  // Plate is no stronger than openwork unless it is thick: brings a fitting's metal up to that. Says whether it did.
+  const thicken = (it) => { if (!isPlate(settings(it)) || num(it.t, 1) >= PL.T) return false; it.t = PL.T; return true; };
   /* Give the metal fittings in `items`, except number `i`, the design on number `i`. Returns the names of those done and of those made
    * longer so that every part has room. */
   function matchAll(items, i) {
     const done = [], longer = [];
     items.forEach((it, j) => {
       if (j === i || !KINDS[it.type] || it.material === 'leather') return;
-      it.open = Object.assign({ on: true }, match(settings(items[i]), it.type)); done.push(it.name); const K = KINDS[it.type]; if (!(+it.length >= K.good)) { it.length = K.start; longer.push(`${it.name} is now ${K.start} mm long`); }
+      it.open = Object.assign({ on: true }, match(settings(items[i]), it.type)); done.push(it.name); if (thicken(it)) longer.push(`${it.name} is now ${PL.T} mm thick`); const K = KINDS[it.type]; if (!(+it.length >= K.good)) { it.length = K.start; longer.push(`${it.name} is now ${K.start} mm long`); }
     });
     return { done, longer };
   }
   // The ready-made designs of a kind: a name means the same set on each.
-  const readyFor = (kind) => Object.values(READY).map((q) => ({ label: q.label, style: q.style || 'gothic', open: kind === 'throat' ? q.open : match(q.open, kind) }));
+  const readyFor = (kind, build) => (build === 'plate' ? Object.values(PL.READY).map((q) => ({ label: q.label, style: 'gothic', open: Object.assign({ build }, kind === 'band' ? { kind } : {}, q[kind]) })) : Object.values(READY).map((q) => ({ label: q.label, style: q.style || 'gothic', open: kind === 'throat' ? q.open : match(q.open, kind) })));
 
   /* ---------- in words, and checks ---------- */
   const mm = (v) => `${Math.round(v * 10) / 10} mm`;
   // The parts a drawing of your own takes the place of.
   const goneFor = (o) => { const kind = kindOf({ open: o }), w = o.own ? o.own.where : ''; return !w ? [] : kind === 'band' ? ['frieze'] : kind === 'chape' ? (w === 'all' ? ['edge', 'body'] : ['body']) : { centre: ['centre'], front: ['centre', 'sides'], all: Object.keys(PARTS) }[w]; };
-  const describe = (m, f, plain) => { const o = settings(itemOf(m, f)), { parts, names } = KINDS[f.type], gone = goneFor(o), used = Object.keys(parts).filter((k) => !gone.includes(k)); return `openwork, cut right through to the leather (${(o.own ? [`from the drawing "${o.own.name}"`] : []).concat(used.map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`)).join(', ')}${plain ? '' : `, mouldings ${mm(o.rise)} high`})`; };
+  const describe = (m, f, plain) => { const o = settings(itemOf(m, f)), { parts, names } = kitOf(f.type, o), gone = goneFor(o), used = Object.keys(parts).filter((k) => !gone.includes(k)); if (isPlate(o)) return `solid plate ${mm(baseOf(f))} thick with holes sawn right through${o.frame > 0.05 ? `, a frame raised ${mm(o.frame)} on it` : ''} and wire and studs on top (${used.map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`).join(', ')}${plain ? '' : `, at least ${mm(o.bar)} of metal between holes, highest point ${mm(standsUp(m, f))} off the plate`})`; return `openwork, cut right through to the leather (${(o.own ? [`from the drawing "${o.own.name}"`] : []).concat(used.map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`)).join(', ')}${plain ? '' : `, mouldings ${mm(o.rise)} high`})`; };
   function warnings(m) {
     const out = [], push = (level, text) => out.push({ level, text, fix: 'fittings' });
     m.fittings.forEach((f) => {
-      const it = itemOf(m, f), K = KINDS[f.type]; if (f.leather || !G.openworkOn(it)) return;
-      if (!has(m, f)) { push('warn', f.type === 'chape' ? `${f.name}: ${mm(f.len)} is too short for openwork, as its tip stays solid. Make it at least ${K.ask} mm, or ${K.full} mm for full detail.` : `${f.name}: it reaches the tip, so its openwork is left off. Make it shorter, or change its type to Chape.`); return; }
-      const q = facts(m, f), len = sizeOf(m, f, baseOf(f)).L, below = f.x1 - f.x0 - len > 0.5 ? ' below the deepest part of its mouth' : '', bar = settings(it).bar;
-      if (len < K.least) { push('warn', `${f.name}: ${mm(len)}${below} is too short for openwork. Leave it at least ${K.ask} mm, or ${K.full} mm for full detail.`); return; }
+      const it = itemOf(m, f), solid = isPlate(settings(it)), K = kitOf(f.type, settings(it)), work = solid ? 'solid plate' : 'openwork'; if (f.leather || !G.openworkOn(it)) return;
+      if (!has(m, f)) { push('warn', f.type === 'chape' ? `${f.name}: ${mm(f.len)} is too short for openwork, as its tip stays solid. Make it at least ${K.ask} mm, or ${K.full} mm for full detail.` : `${f.name}: it reaches the tip, so its ${work} is left off. Make it shorter, or change its type to Chape.`); return; }
+      const q = facts(m, f), len = sizeOf(m, f, baseOf(f)).L, below = f.x1 - f.x0 - len > 0.5 ? ' below the deepest part of its mouth' : '', set = settings(it), bar = Math.min(set.bar, ...Object.values(set.bars || {})), raise = (part) => (part ? `Bars in the ${K.names[part].toLowerCase()} or Thinnest bar` : solid ? 'Least metal between holes' : 'Thinnest bar');
+      if (len < K.least) { push('warn', `${f.name}: ${mm(len)}${below} is too short for ${work}. Leave it at least ${K.ask} mm, or ${K.full} mm for full detail.`); return; }
       const own = settings(it).own;
       if (q.lost > 2 && own) push('warn', `${f.name}: ${q.loose.length === 1 ? 'a piece' : `${Math.max(2, q.loose.length)} pieces`} of your drawing ${q.loose.length === 1 ? "doesn't" : "don't"} join the rest of the metal, so ${q.loose.length === 1 ? 'it is' : 'they are'} left out. Tick Hold loose pieces with bars, or join them in the drawing.`);
-      else if (q.lost > 2) push('warn', `${f.name}: part of the openwork doesn't join the rest at this size, so it is left off. Make the fitting longer, or the bars thicker.`);
-      if (q.web < 0.75) push('warn', `${f.name}: the thinnest metal between two openings is ${mm(q.web)}, which can break in casting or wear. Make the fitting longer, or raise Thinnest bar.`);
-      else if (q.web < 0.95 || bar < 0.95) push('info', `${f.name}: the thinnest metal between two openings is ${mm(q.web)}. Ask your jeweller whether they can cast or saw that fine.`);
+      else if (q.lost > 2) push('warn', `${f.name}: part of the ${work} doesn't join the rest at this size, so it is left off. Make the fitting longer, or the bars thicker.`);
+      if (q.web < 0.75) push('warn', `${f.name}: the thinnest metal between two openings is ${mm(q.web)}, which can break in casting or wear. Make the fitting longer, or raise ${raise(q.thinPart)}.`);
+      else if (!solid && (q.web < 0.95 || bar < 0.95)) push('info', `${f.name}: the thinnest metal between two openings is ${mm(q.web)}. Ask your jeweller whether they can cast or saw that fine.`);
+      if (solid && baseOf(f) < 1.1) push('info', `${f.name}: solid plate gets its strength from its thickness, and ${mm(baseOf(f))} is thin for it. Set Metal thickness to ${PL.T} mm or more.`);
       const b = q.bends[0], more = q.weak.length > 1 ? ` ${q.weak.length} places on the front take less than ${pull(SOFT_N)}.` : '';
-      if (b && b.force < SOFT_N) push('warn', `${f.name}: ${b.hung ? `part of the openwork reaches ${mm(b.reach)} from a single stem ${mm(b.wide)} wide` : `one bar runs ${mm(b.reach)} with nothing holding it, and is ${mm(b.wide)} wide`}, so a pull of about ${pull(b.force)} would bend it in cast silver.${more} Raise Thinnest bar${own ? ', or join it to its neighbours in the drawing' : b.hung ? ', or choose another part' : ', or make the fitting shorter'}.`);
-      else if (b && b.force < CARE_N) push('info', `${f.name}: the weakest part of the openwork takes a pull of about ${pull(b.force)} before it bends in cast silver. Polish it by hand, not on a wheel, or raise Thinnest bar.`);
+      if (b && b.force < SOFT_N) push('warn', `${f.name}: ${b.hung ? `part of the openwork reaches ${mm(b.reach)} from a single stem ${mm(b.wide)} wide` : `one bar runs ${mm(b.reach)} with nothing holding it, and is ${mm(b.wide)} wide`}, so a pull of about ${pull(b.force)} would bend it in cast silver.${more} Raise ${raise(b.part)}${own ? ', or join it to its neighbours in the drawing' : b.hung ? ', or choose another part' : ', or make the fitting shorter'}.`);
+      else if (b && b.force < CARE_N) push('info', `${f.name}: the weakest part of the openwork takes a pull of about ${pull(b.force)} before it bends in cast silver. Polish it by hand, not on a wheel, or raise ${raise(b.part)}.`);
       if (own && own.where === 'all' && len - q.reach > 1) push('warn', `${f.name}: your drawing ends ${mm(len - q.reach)} short of the fitting's length. Make the fitting ${mm(f.x1 - f.x0 - (len - q.reach))} long, or choose Stretch to the space.`);
       if (own && q.laid && q.laid.bars && q.web >= 0.75) push('info', `${f.name}: ${q.laid.held === 1 ? 'a loose piece' : `${q.laid.held} loose pieces`} of your drawing ${q.laid.held === 1 ? 'is' : 'are'} held by ${q.laid.bars === 1 ? 'an added bar' : `${q.laid.bars} added bars`}. Look at where they fall before you send it.`);
       if (own && q.most > 600) push('info', `${f.name}: one opening in your drawing is about ${Math.round(q.most / 100)} square cm. Metal that open can bend, so think about more lines across it, or thicker metal.`);
-      if (len < K.good - (f.type === 'throat' ? 8 : 0) && !(own && own.where === 'all')) push('info', `${f.name}: at ${mm(len)} long${below} the openwork loses its finer detail. ${K.full} mm shows every part properly.`);
+      if (len < K.good - (f.type === 'throat' ? 8 : 0) && !(own && own.where === 'all')) push('info', `${f.name}: at ${mm(len)} long${below} the ${work} loses its finer detail. ${K.full} mm shows every part properly.`);
       const other = [(it.art || []).some((a) => a && !a.hidden) || (it.rim && it.rim.on) ? 'engraving' : ''].filter(Boolean);
       if (other.length) push('info', `${f.name}: its engraving is left off while Openwork is on.`);
     });
@@ -15818,7 +16026,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   // Whether an end is a full ring, which a print can stand on, or cut into points.
   const fullEnd = (m, f) => { const o = settings(itemOf(m, f)), own = o.own && o.own.where === 'all', flat = o.edge === 'straight' && !own; return f.type === 'band' ? { top: o.rims !== 'crest', bottom: o.rims !== 'crest' } : f.type === 'chape' ? { top: flat, bottom: false } : { top: true, bottom: flat }; };
 
-  const W = { OWN: { where: Q.WHERE, fit: Q.FIT }, whereOf, fitOf, matchAll, DEF, PARTS, NAMES, KINDS, kindOf, goneFor, pull, match, readyFor, STYLES, forKind, fullEnd, onTaper, SHOWN, show, has, settings, draw, field, sizeOf, baseOf, gridOf, rowsOf, facts, standsUp, outlines, solid, forView, paint, redrawn, picture, toURL, svgOf, sample, thumb, READY, describe, warnings, strip, designs, saveDesign, removeDesign };
+  const W = { barsIn, isPlate, kitOf, rebuilt, thicken, frames, plateT: PL.T, OWN: { where: Q.WHERE, fit: Q.FIT }, whereOf, fitOf, matchAll, DEF, PARTS, NAMES, KINDS, kindOf, goneFor, pull, match, readyFor, STYLES, forKind, fullEnd, onTaper, SHOWN, show, has, settings, draw, field, sizeOf, baseOf, gridOf, rowsOf, facts, standsUp, outlines, solid, forView, paint, redrawn, picture, toURL, svgOf, sample, thumb, READY, describe, warnings, strip, designs, saveDesign, removeDesign };
   if (node) module.exports = W; else root.SW = W;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -17401,7 +17609,7 @@ animal ornament inside the ribbons, is for hand engraving after casting.</p>
 <p>Every strand of the knotwork, chains and beasts is one line going over and under in turn, worked out again for your fitting, so the weave never goes wrong at the
 edges or the back. The metal is still one solid piece: strands are joined wherever they cross. Parts from different styles can be mixed.</p>
 <ol>
-  <li>On the fitting's card in the sidebar, open <b>Openwork</b> and tick <b>Cut the metal through in patterns</b>. A fitting too short for every part is made longer: a throat to 80 mm, a band to 18 mm, a chape to 110 mm.</li>
+  <li>On the fitting's card in the sidebar, open <b>Openwork</b> and tick <b>Cut the metal through in patterns</b>. On a throat or a band, choose <b>Openwork</b> or <b>Solid plate</b>. A fitting too short for every part is made longer: a throat to 80 mm, a band to 18 mm, a chape to 110 mm.</li>
   <li>Press <b>Choose a design</b> to start from a ready-made one, or one of your own.</li>
   <li>Change any part, then the sizes. The picture, the number of openings, the thinnest metal, the pull its weakest part takes and the weight follow as you go.</li>
   <li>Press <b>Match the other fittings</b> to give the scabbard's other metal fittings the design that goes with it.</li>
@@ -17420,11 +17628,31 @@ ${fields([
   ['Solid tip', 'On a chape. The rounded end isn\'t pierced, as it takes the knocks and closes over the point. It can have overlapping leaves, flutes, a raised weave, scales, stepped cells, cut diamonds, peacock feathers, long leaves, hammer marks, zigzag, chain mail, ermine spots, a basket weave, eight-pointed stars, three balls and stripes, a net of pointed ovals, lotus petals or a smooth face.'],
   ['Spokes', 'Shown with wheels. How many spokes each has: 6 to 20 on a throat or chape, 5 to 12 on a band. A small wheel has fewer if they would leave no opening.'],
   ['Thinnest bar', 'How wide the thinnest bars are drawn, 0.6 to 2.5 mm. 1 mm looks fine and can usually be cast. Going from 1 to 1.2 mm makes a bar about a fifth stronger, or more. Ask your jeweller before going under 1 mm.'],
+  ['Bars in the collar', 'On a throat. A bar width for this part alone, 0.6 to 2.5 mm. Empty, it uses <b>Thinnest bar</b>, shown in grey. The frame between the parts always uses <b>Thinnest bar</b>. Solid shapes, such as petals and studs, keep their size, and a bar already wider than you ask for stays as it is. The part refits itself round thicker bars, so a small detail with no room left may go.'],
+  ['Bars in the centre', 'On a throat. The same, for the centre.'],
+  ['Bars in the sides', 'On a throat. The same, for the sides.'],
+  ['Bars in the lower edge', 'On a throat. The same, for the lower edge.'],
+  ['Bars in the upper edge', 'On a chape. The same, for the upper edge.'],
+  ['Bars in the body', 'On a chape. The same, for the body. A band has no box of its own, as its pattern is the only part with bars: use <b>Thinnest bar</b>.'],
   ['Height of the mouldings', 'How far the main mouldings stand up, 0.2 to 3 mm. The leather and the inside don\'t change.'],
   ['Depth of the lower edge', 'How far the lower edge reaches below the straight part, up to half the length. It stays the same share if you change the length.'],
   ['Depth of the upper edge', 'On a chape. How far its points reach towards the mouth, up to half the length.'],
-  ['Match the other fittings', 'Gives every other metal fitting on the scabbard openwork to match this one, with the same bars and mouldings. A drawing of your own isn\'t copied across. Undo brings back what was there.'],
+  ['Match the other fittings', 'Gives every other metal fitting on the scabbard openwork to match this one, with the same bars and mouldings. A width set for the centre goes to a band\'s pattern and a chape\'s body. A drawing of your own isn\'t copied across. Undo brings back what was there.'],
   ['Save this design', 'Keeps the parts, any drawing of your own and the sizes under a name, for any scabbard. Used on another kind of fitting, it becomes the design that goes with it. Your designs are in <b>Choose a design</b> and in the workshop file.'],
+])}
+<h4>Solid plate, for a fitting that carries weight</h4>
+<p>A throat or a band can be built the other way round: solid metal first, with the pattern as holes in it. On the card, set <b>How it is built</b> to
+<b>Solid plate</b>. The part choosers then show the solid plate parts. It is heavier than openwork and much stronger, so it suits a throat or band with belt loops on it.</p>
+${fig('platebuild', 'A plate, a raised frame on it, holes sawn right through, and wire and studs on top.')}
+<p>There are four ready-made designs so far, all <b>Gothic</b>: a wheel of petals, a great window, a large quatrefoil, and a boss with leaves:</p>
+${fig('platesets', 'The four solid plate designs on a throat, with the band that goes with each.')}
+<p>The metal down both edges of the scabbard is never cut, and a hole gets smaller or is left out before it comes too near another. A chape
+stays openwork, as nothing pulls on it: <b>Match the other fittings</b> gives it the Gothic design that goes with the set.</p>
+${fields([
+  ['How it is built', 'On a throat or a band. <b>Openwork</b> is fine bars with the metal between them cut away. <b>Solid plate</b> is a thick plate with holes sawn in it, a raised frame, and wire on top that holds nothing together. Changing it gives the nearest design of the other kind, and sets <b>Metal thickness</b> to 1.2 mm if it was thinner. The thickness stays if you change back.'],
+  ['Least metal between holes', 'On solid plate. No two holes come nearer than this, and no hole comes nearer the lower edge, 1.2 to 4 mm. It starts at 1.8 mm. More makes the holes smaller and the fitting stronger.'],
+  ['Height of the raised frame', 'On solid plate. How far the frame stands above the sunk panels, 0 to 1.5 mm. 0 leaves the plate flat, with no panels. The jeweller can solder a second pierced sheet on, or cast it all in one.'],
+  ['Height of the wire', 'On solid plate. How far the thickest wire stands above the frame, 0.2 to 3 mm. The rings, studs and bosses follow it, and it never stands more than 1.7 times half its own width.'],
 ])}
 <h4>Will thin parts bend?</h4>
 <p>A bar can be wide enough to cast and still be too weak. Length matters as much as width: a flower on one long stem bends easily, while the same bar held at
@@ -17432,12 +17660,13 @@ both ends takes about eight times the pull. Every ready-made design is drawn so 
 ${fig('strength', 'The same bar held at one end, and at both.')}
 <p>The app measures every bar of your fitting at its own size and gives the pull that would start to bend the weakest one, outwards or sideways, in soft cast sterling silver.
 Checks warns under about 0.5 kg and puts a red ring on the place. Up to about 0.7 kg it says to polish by hand, as a polishing wheel can catch a thin bar. To make it stronger, raise
-<b>Thinnest bar</b>, make the fitting shorter, or choose another part. Brass and bronze are stronger than silver.</p>
+<b>Thinnest bar</b>, or only the bars in the part Checks names. You can also make the fitting shorter, or choose another part. Brass and bronze are stronger than silver.</p>
+${fig('partbars', 'The same throat at 1 mm throughout, and with 1.6 mm bars in the centre only.')}
 <p>This is a calculation, not a test. It can't see a flaw in the casting or a knock against a door frame. Show your jeweller the weakest place, and ask what they can cast and polish safely.</p>
 <p>Checks also says when the metal between two openings is too thin, or the fitting too short. The weight is worked out for sterling silver at the
 metal's own thickness, before polishing. The front and the back are the same, apart from a drawing of your own. In knotwork the openings mirror left and right, but the strands that go over on one side go under on the other. While openwork is on, the fitting's engraving
-is left off, but kept. The jeweller's drawings show every opening in red, and once the final size check passes the pack adds an
-<b>Openwork STL</b> at metal thickness, for casting. The caster adds their own allowance for shrinkage. An openwork chape is one piece, closed at the tip and open at the top,
+is left off, but kept. The jeweller's drawings show every opening in red, and on solid plate the inner edge of the raised frame in magenta. Once the final size check passes the pack adds an
+<b>Openwork STL</b> or <b>Solid plate STL</b> at metal thickness, for casting. The caster adds their own allowance for shrinkage. An openwork chape is one piece, closed at the tip and open at the top,
 so ask them how they want to cast it.</p>
 <h4>Your own drawing as openwork</h4>
 <p>Press <b>Bring in a drawing</b> in the Openwork fold and pick a black-and-white picture (PNG, JPEG or SVG). Black becomes metal and
@@ -17598,7 +17827,7 @@ ${fields([
   ['Print draft fit', 'The first part of the core as an STL file, to 3D-print and try on the sword. See <a href="#g-draft">Print draft fit</a>.'],
   ['Test strip', 'A short slice of core and leather to wrap wet before you commit the hide. <b>Start, from mouth</b> and <b>Length</b> choose which slice.'],
   ['Section gauges', 'Cards with the core shape cut out, at the distances you list. Slide one on from the tip: it should stop at its mark.'],
-  ['Jeweller pack', 'Shown when there are metal fittings. Sizes, sections and flat sheets, plus a buck STL per fitting, all with the pack\'s number. An openwork fitting adds an <b>Openwork STL</b> to cast from, belt rings that aren\'t plain add an STL each, and a belt on rings adds its strap ends, as a sheet and STLs. For a piece from Adam CAD, send your own STL with the pack. Held until the <a href="#g-sizecheck">Final size check</a> passes; until then only the gauge rings can be saved.'],
+  ['Jeweller pack', 'Shown when there are metal fittings. Sizes, sections and flat sheets, plus a buck STL per fitting, all with the pack\'s number. An openwork fitting adds an <b>Openwork STL</b> to cast from, a solid plate one a <b>Solid plate STL</b>, belt rings that aren\'t plain add an STL each, and a belt on rings adds its strap ends, as a sheet and STLs. For a piece from Adam CAD, send your own STL with the pack. Held until the <a href="#g-sizecheck">Final size check</a> passes; until then only the gauge rings can be saved.'],
   ['Printed fittings', 'Shown when there are metal fittings. Each one as a hollow STL at the metal\'s inside size, to try on the scabbard or use as the finished piece. A piece from Adam CAD is printed from your own file instead. See <a href="#g-fittingstab">Fittings tab</a>.'],
   ['Suspension straps', 'Shown when a suspension is planned. Every band, strap, frog, slide or belt piece at full size. A slide or a metal strap end also has an STL to print.'],
   ['Hide layout', 'Shown once pieces are placed on the Hide layout tab. A one-page sheet to lay them out by, and every piece at full size in its place as an SVG or DXF.'],
@@ -18451,6 +18680,25 @@ ${fields([
     });
     return svg(680, 246, 'A bar held at one end bends where it joins. The same bar held at both ends takes about eight times the pull', b);
   };
+  FIG.platebuild = () => {
+    const W = 680, H = 250, b = [], S = root.SW, k = 26, x0 = 60, y0 = 150, D = S.draw(40, 20, { build: 'plate', kind: 'band', frieze: 'foils', rims: 'studs' }, 1.2), Y = (h) => y0 - h * k, X = (y) => x0 + y * 20, runs = []; // down the middle of a 20 mm band
+    let run = null; for (let y = 0; y <= 20.001; y += 0.02) { const [p, h] = D.at(0, y); if (p < 0) { if (!run) runs.push(run = []); run.push([y, h]); } else run = null; }
+    runs.forEach((r) => b.push(poly(r.map(([y, h]) => [X(y), Y(h)]).concat([[X(r[r.length - 1][0]), Y(0)], [X(r[0][0]), Y(0)]]), { fill: '#b9c0c6', stroke: '#48606e' }), line([[X(r[0][0]), Y(1.2)], [X(r[r.length - 1][0]), Y(1.2)]], { stroke: '#48606e' })));
+    b.push(rect(x0, y0, 400, 22, { fill: COL.leather, stroke: COL.leatherEdge }));
+    b.push(lead(X(19.4), Y(0.6), 500, Y(0.6) + 8, 'Plate, 1.2 mm', 'r'), lead(X(18), Y(1.5), 500, Y(1.5) - 12, 'Raised frame, 0.6 mm more', 'r'), lead(X(18.9), Y(2.4), 500, Y(2.4) - 28, 'Rope wire on top', 'r'), lead(X(10), Y(0.5), X(10), 40, 'Hole, sawn right through', 't'), text(x0 + 8, y0 + 15, 'Leather', { size: 11.5, fill: '#ffffff' }));
+    b.push(text(W / 2, H - 28, 'Section through a 20 mm band at its front, drawn by the app.', { a: 'middle', size: 10.5, fill: MUTED, italic: true }), text(W / 2, H - 12, 'Heights are shown larger than widths.', { a: 'middle', size: 10.5, fill: MUTED, italic: true }));
+    return svg(W, H, 'Section through solid plate: a plate 1.2 mm thick on the leather, a raised frame on it, a hole right through, and rope wire on top', b);
+  };
+  FIG.platesets = () => {
+    const S = root.SW, w = 156, b = [], T = S.readyFor('throat', 'plate'), B = S.readyFor('band', 'plate');
+    T.forEach((q, i) => { const x = 10 + i * 168; let y = 26; b.push(text(x + w / 2, 16, q.label, { a: 'middle', size: 12.5, bold: true })); [['throat', q.open], ['band', B[i].open]].forEach(([kind, o]) => { const p = S.show(kind, o, 312), h = (w * p.H) / p.W; b.push(`<image x="${x}" y="${y}" width="${w}" height="${h}" href="${S.toURL(p)}"/>`); y += h + 8; }); });
+    return svg(680, 236, `Solid plate designs, each on a throat and a band: ${T.map((q) => q.label.toLowerCase()).join(', ')}`, b);
+  };
+  FIG.partbars = () => {
+    const S = root.SW, w = 300, b = []; let y = 0;
+    [['1 mm bars throughout', null], ['1.6 mm in the centre only', { centre: 1.6 }]].forEach(([name, bars], i) => { const q = S.show('throat', Object.assign({}, S.READY.iris.open, bars ? { bars } : {}), 420), x = 20 + i * 340; y = 28 + (w * q.H) / q.W; b.push(text(x + w / 2, 18, name, { a: 'middle', size: 13, bold: true }), `<image x="${x}" y="28" width="${w}" height="${(w * q.H) / q.W}" href="${S.toURL(q)}"/>`); });
+    return svg(680, Math.round(y + 10), 'The Iris and boteh throat twice, laid flat: with 1 mm bars throughout, and with 1.6 mm bars in the centre only', b);
+  };
   FIG.adamlooks = () => {
     const W = 680, b = [], { SG: G, SCD: C } = root, m = G.compute(G.defaultProject()), f = m.fittings[0], keys = Object.keys(C.LOOKS).filter((k) => k !== 'own');
     keys.forEach((k, i) => { const q = C.sketch(m, f, k), x = 10 + (i % 3) * 224, y = 10 + Math.floor(i / 3) * 206, w = 212, h = (w * q.H) / q.W; b.push(q.svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" `), text(x + w / 2, y + h + 18, C.LOOKS[k].label, { a: 'middle', size: 12.5, bold: true })); });
@@ -18995,7 +19243,7 @@ ${fields([
   }
 
   // Figures slow enough to draw only when the guide scrolls near them, with their width and height.
-  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], nouveau: [680, 329], elven: [680, 329], crafts: [680, 329], romanesque: [680, 329], templar: [680, 329], heraldic: [680, 329], byzantine: [680, 329], moorish: [680, 329], ottoman: [680, 329], persian: [680, 329], indian: [680, 329], ringdesigns: [680, 306], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], ownwork: [680, 300],
+  const SLOW = { hide: [680, 330], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], nouveau: [680, 329], elven: [680, 329], crafts: [680, 329], romanesque: [680, 329], templar: [680, 329], heraldic: [680, 329], byzantine: [680, 329], moorish: [680, 329], ottoman: [680, 329], persian: [680, 329], indian: [680, 329], ringdesigns: [680, 306], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], partbars: [680, 338], platesets: [680, 236], ownwork: [680, 300],
     hangtwo: [700, 528], hangone: [700, 410], hangwrap: [700, 428], hangknot: [700, 539], hanglash: [700, 576], hangbuckled: [700, 601], hanglaced: [700, 526], hangwoven: [700, 526], hangslide: [700, 409], hangfrog: [700, 570] };
   const SI = { figure, IDS: Object.keys(FIG), SLOW };
   if (typeof module !== 'undefined' && module.exports) module.exports = SI;
@@ -21375,13 +21623,16 @@ ${fields([
     return det;
   }
   function openworkEditor(i, redrawCards) {
-    const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), on = () => SG.openworkOn(it), kind = it.type, K = SW.KINDS[kind];
+    const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), on = () => SG.openworkOn(it), kind = it.type, solid = () => SW.isPlate(it.open) && !!SW.KINDS[kind].plate, kit = () => SW.kitOf(kind, it.open), aside0 = {};
     const n = h('span', { class: 'n' }), body = h('div', { class: 'eng-body' });
     const det = h('details', { class: 'eng', open: !!(ui.owOpen || {})[i] }, h('summary', {}, 'Openwork ', n), body);
-    const use = (o) => { it.open = Object.assign({ on: true }, SW.strip(o, kind)); update(); build(); };
+    const thick = () => { if (!SW.thicken(it)) return ''; redrawCards(); return `Metal thickness set to ${SW.plateT} mm, as solid plate gets its strength from it`; };
+    const use = (o) => { it.open = Object.assign({ on: true }, SW.strip(o, kind)); const said = thick(); update(); build(); if (said) toast(said, 5000); };
+    // The other way of building it. What was there comes back if you change your mind while the card is open.
+    const make = (way) => { if ((way === 'plate') === solid()) return; const was = SW.strip(it.open, kind), next = aside0[way] || SW.rebuilt(it.open, kind, way); aside0[solid() ? 'plate' : 'openwork'] = was; use(next); };
     const turn = (yes) => {
       it.open = Object.assign(SW.strip(it.open, kind), { on: yes });
-      if (yes && !(it.length >= K.good)) { it.length = K.start; toast(`Length set to ${K.start} mm, so every part of the openwork has room`, 5000); }
+      const K = kit(); if (yes && !(it.length >= K.good)) { it.length = K.start; toast(`Length set to ${K.start} mm, so every part of the pattern has room`, 5000); }
       redrawCards(); update();
     };
     // Everything to start from: the ready-made ones, then your own.
@@ -21389,14 +21640,14 @@ ${fields([
       let dlg = null;
       const card = (label, o) => h('button', { type: 'button', class: 'pick-card tall', onclick: () => { dlg.close(null); use(o); } }, h('span', { class: 'pic', html: SW.thumb(o) }), h('span', { class: 'pick-name' }, label));
       const mine = h('div', {}), drawMine = () => {
-        const all = SW.designs(), from = (q) => { const k = SW.kindOf({ open: q.open }); return k === kind ? [q.name, q.open] : [`${q.name} (from a ${k})`, SW.match(q.open, kind, true)]; };
+        const all = SW.designs(), from = (q) => { const k = SW.kindOf({ open: q.open }); return k === kind ? [SW.isPlate(q.open) === solid() ? q.name : `${q.name} (${solid() ? 'openwork' : 'solid plate'})`, q.open] : [`${q.name} (from a ${k})`, SW.match(q.open, kind, true)]; };
         mine.replaceChildren(h('h3', {}, 'Your designs'), all.length ? h('div', { class: 'pick-grid' }, all.map((q) => h('div', { class: 'pick-mine' }, card(...from(q)),
           h('button', { type: 'button', class: 'linkish', 'aria-label': `Remove ${q.name}`, onclick: async () => { if (await ask(`Remove "${q.name}" from your openwork designs? Scabbards that use it keep it.`, 'Remove')) { SW.removeDesign(q.id); drawMine(); } } }, 'Remove'))))
           : h('p', { class: 'hint' }, 'None yet. Set one up on any metal fitting, then use Save this design.'));
       };
       drawMine();
-      dlg = modal('Choose an openwork design', h('div', { class: 'picker' }, h('p', {}, `Each is drawn on ${K.on} and refits itself to yours. The same names on a throat, a band and a chape make a set. Every part and size can be changed afterwards.`),
-        Object.entries(SW.STYLES).map(([k, label]) => h('div', { class: 'pick-group' }, h('h3', {}, label), h('div', { class: 'pick-grid' }, SW.readyFor(kind).filter((q) => q.style === k).map((q) => card(q.label, q.open))))), h('div', { class: 'pick-group' }, mine)), [{ label: 'Close', value: null }], { wide: true });
+      dlg = modal(solid() ? 'Choose a solid plate design' : 'Choose an openwork design', h('div', { class: 'picker' }, h('p', {}, `Each is drawn on ${kit().on} and refits itself to yours. The same names on a throat${solid() ? ' and a band' : ', a band and a chape'} make a set. Every part and size can be changed afterwards.`),
+        Object.entries(SW.STYLES).map(([k, label]) => { const l = SW.readyFor(kind, solid() ? 'plate' : '').filter((q) => q.style === k); return l.length ? h('div', { class: 'pick-group' }, h('h3', {}, label), h('div', { class: 'pick-grid' }, l.map((q) => card(q.label, q.open)))) : null; }), h('div', { class: 'pick-group' }, mine)), [{ label: 'Close', value: null }], { wide: true });
     };
     // A drawing of your own in place of the centre, the whole front, or everything. A new one keeps the old one's place.
     const bring = () => pickFile('image/*,.svg', (file) => { const f = fit(); drawingDialog(file, f ? 2 * SW.sizeOf(model, f, SW.baseOf(f)).E : 80, (d) => { it.open.own = Object.assign({}, it.open.own, d); update(); build(); }); });
@@ -21419,9 +21670,11 @@ ${fields([
       if (!det.open) return;
       const tick = h('input', { type: 'checkbox', onchange: (e) => turn(e.target.checked) }); tick.checked = on();
       body.append(h('label', { class: 'tog' }, tick, 'Cut the metal through in patterns'));
-      if (!on()) { body.append(h('div', { class: 'hint' }, `Windows and tracery with raised mouldings, so the leather shows through. You choose the parts from pictures and they refit to this ${kind}.`)); return; }
-      const cv = h('canvas', { class: `piece-pic${kind === 'chape' ? ' tall' : ''}`, role: 'img', 'aria-label': `The openwork on the ${it.name}, from the front to each edge, laid flat` }), say = h('div', { class: 'hint', 'aria-live': 'polite' });
-      body.append(h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: choose }, 'Choose a design'), h('button', { type: 'button', class: 'small', onclick: bring }, SW.settings(it).own ? 'Replace the drawing' : 'Bring in a drawing')), cv, say);
+      if (!on()) { body.append(h('div', { class: 'hint' }, `Windows and tracery, so the leather shows through.${SW.KINDS[kind].plate ? ' Build it as fine openwork, or as solid plate with holes sawn in it.' : ''} You choose the parts from pictures and they refit to this ${kind}.`)); return; }
+      const K = kit(), plate = solid(); const cv = h('canvas', { class: `piece-pic${kind === 'chape' ? ' tall' : ''}`, role: 'img', 'aria-label': `The openwork on the ${it.name}, from the front to each edge, laid flat` }), say = h('div', { class: 'hint', 'aria-live': 'polite' });
+      if (SW.KINDS[kind].plate) body.append(h('div', { class: 'sub-title' }, 'How it is built'), h('div', {}, h('div', { class: 'seg', role: 'group', 'aria-label': 'How it is built' }, [['openwork', 'Openwork'], ['plate', 'Solid plate']].map(([k, label]) => h('button', { type: 'button', 'aria-pressed': String((k === 'plate') === plate), onclick: () => make(k) }, label)))),
+        h('div', { class: 'hint' }, plate ? 'Solid metal first, with holes sawn in it, a raised frame and wire on top. Heavier and much stronger, and the better choice for a fitting that carries the belt.' : 'Fine bars with the metal between them cut away. Light and lacy, with more care needed in casting and polishing.'));
+      body.append(h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: choose }, 'Choose a design'), plate ? null : h('button', { type: 'button', class: 'small', onclick: bring }, SW.settings(it).own ? 'Replace the drawing' : 'Bring in a drawing')), cv, say);
       const own = SW.settings(it).own, gone = SW.goneFor(SW.settings(it));
       if (own) {
         const NAME = { where: 'Where it goes', fit: 'How it fits' }, flag = (key, label) => { const e = h('input', { type: 'checkbox', onchange: () => { it.open.own[key] = e.checked; update(); } }); e.checked = own[key]; return h('label', { class: 'tog' }, e, label); };
@@ -21431,33 +21684,45 @@ ${fields([
         body.append(flag('mirror', 'Mirror its left half'), flag('hold', 'Hold loose pieces with bars'), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: () => { delete it.open.own; update(); build(); toast('Drawing removed. Undo brings it back.'); } }, 'Remove the drawing')));
       }
       Object.entries(K.parts).filter(([k]) => !gone.includes(k)).forEach(([k, options]) => body.append(h('div', { class: 'mini' }, h('span', {}, K.names[k]),
-        pickField({ p: `fittings.items.${i}.open.${k}`, options, pic: (v) => SW.sample(k, v, 150, kind), title: `Choose the ${K.names[k].toLowerCase()}`, intro: `Each is drawn where it goes on ${K.on}. Its other half matches it, and it is the same on the back.`, pick: () => setTimeout(build, 0) }, `f-open-${i}-${k}`))));
+        pickField({ p: `fittings.items.${i}.open.${k}`, options, pic: (v) => SW.sample(k, v, 150, kind, plate ? 'plate' : ''), title: `Choose the ${K.names[k].toLowerCase()}`, intro: `Each is drawn where it goes on ${K.on}. Its other half matches it, and it is the same on the back.`, pick: () => setTimeout(build, 0) }, `f-open-${i}-${k}`))));
       const fresh = []; // a depth is a share of the length, so its box follows the length
       const box = (label, unit, min, max, step, get, put, fmt = f1) => { const lim = () => [min, max].map((q) => (typeof q === 'function' ? q() : q)), e = h('input', { type: 'number', step, value: fmt(get()), 'aria-label': `${label}, ${it.name}`,
         oninput: () => { const v = parseFloat(e.value), [a, b] = lim(); if (Number.isFinite(v) && v >= a && v <= b) { put(v); update(); } },
         onchange: () => { const v = parseFloat(e.value), [a, b] = lim(), q = Number.isFinite(v) ? SG.clamp(v, a, b) : get(); if (Number.isFinite(v) && v !== q) toast(`${label} goes from ${fmt(a)} to ${fmt(b)}${unit === '×' ? '' : ` ${unit}`}`); put(q); e.value = fmt(get()); update(); } });
         fresh.push(() => { if (document.activeElement !== e) e.value = fmt(get()); });
         return h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' }, e, h('span', { class: 'unit' }, unit))); };
+      // A part's own bar width: empty follows Thinnest bar, which shows in it in grey.
+      const barred = SW.barsIn(SW.settings(it)), partBar = (k) => {
+        const label = `Bars in the ${K.names[k].toLowerCase()}`, mine = () => (SW.settings(it).bars || {})[k], text = () => (mine() === undefined ? '' : f1(mine()));
+        const set = (v) => { const all = Object.assign({}, it.open.bars); if (v === null) delete all[k]; else all[k] = v; if (Object.keys(all).length) it.open.bars = all; else delete it.open.bars; update(); };
+        const e = h('input', { type: 'number', step: 0.1, min: 0.6, max: 2.5, value: text(), 'aria-label': `${label}, ${it.name}`,
+          oninput: () => { const v = parseFloat(e.value); if (e.value === '' && !e.validity.badInput) set(null); else if (v >= 0.6 && v <= 2.5) set(v); },
+          onchange: () => { const v = parseFloat(e.value); if (Number.isFinite(v) && (v < 0.6 || v > 2.5)) { toast(`${label} goes from 0.6 to 2.5 mm`); set(SG.clamp(v, 0.6, 2.5)); } e.value = text(); } });
+        fresh.push(() => { e.placeholder = f1(SW.settings(it).bar); if (document.activeElement !== e) e.value = text(); });
+        return h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' }, e, h('span', { class: 'unit' }, 'mm')));
+      };
       const now = () => SW.settings(it), long = () => { const f = fit(); return f ? SW.sizeOf(model, f, SW.baseOf(f)).L : 80; };
       body.append(h('div', { class: 'fit-grid' },
         now()[K.wheel[0]] === K.wheel[1] && !gone.includes(K.wheel[0]) ? box('Spokes', '×', ...K.spokes, 1, () => now().n, (v) => { it.open.n = Math.round(v); }, String) : null,
-        box('Thinnest bar', 'mm', 0.6, 2.5, 0.1, () => now().bar, (v) => { it.open.bar = v; }),
-        box('Height of the mouldings', 'mm', 0.2, 3, 0.1, () => now().rise, (v) => { it.open.rise = v; }),
+        plate ? box('Least metal between holes', 'mm', 1.2, 4, 0.1, () => now().bar, (v) => { it.open.bar = v; }) : box('Thinnest bar', 'mm', 0.6, 2.5, 0.1, () => now().bar, (v) => { it.open.bar = v; }),
+        plate ? box('Height of the raised frame', 'mm', 0, 1.5, 0.1, () => now().frame, (v) => { it.open.frame = v; }) : null,
+        box(plate ? 'Height of the wire' : 'Height of the mouldings', 'mm', 0.2, 3, 0.1, () => now().rise, (v) => { it.open.rise = v; }),
         !('drop' in K.def) || now().edge === 'straight' || gone.includes('edge') ? null : box(`Depth of the ${K.names.edge.toLowerCase()}`, 'mm', () => 0.1 * long(), () => 0.5 * long(), 1, () => now().drop * long(), (v) => { it.open.drop = Math.round((1e4 * v) / long()) / 1e4; })),
+      ...(barred.length ? [h('div', { class: 'sub-title' }, 'Bars in each part'), h('div', { class: 'fit-grid' }, barred.map(partBar)), h('div', { class: 'hint' }, 'Leave a part empty to use Thinnest bar. The frame between the parts always does.')] : []),
       h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: () => { ui.look3d = i; setView('3d'); } }, 'See it in 3D'), h('button', { type: 'button', class: 'small', onclick: keepIt }, 'Save this design'),
         project.fittings.items.some((q, j) => j !== i && q.material !== 'leather') ? h('button', { type: 'button', class: 'small', onclick: () => {
-          const { done, longer } = SW.matchAll(project.fittings.items, i); redrawCards(); update(); toast(`${done.join(', ')}: openwork to match this ${kind}.${longer.length ? ` ${longer.join('. ')}.` : ''} Undo brings back what was there.`, 7000);
+          const { done, longer } = SW.matchAll(project.fittings.items, i); redrawCards(); update(); toast(`${done.join(', ')}: ${plate ? 'patterns' : 'openwork'} to match this ${kind}.${longer.length ? ` ${longer.join('. ')}.` : ''} Undo brings back what was there.`, 7000);
         } }, 'Match the other fittings') : null));
       const show = () => {
         const f = fit(); if (!f || !on()) return;
         fresh.forEach((go) => go());
-        cv.hidden = !SW.has(model, f); if (cv.hidden) { say.textContent = 'There is no room for openwork at this length, so the metal is left plain. See Checks.'; return; }
+        cv.hidden = !SW.has(model, f); if (cv.hidden) { say.textContent = 'There is no room for a pattern at this length, so the metal is left plain. See Checks.'; return; }
         const q = SW.picture(model, f), a = SW.facts(model, f);
         if (show.last !== q) { show.last = q; cv.width = q.W; cv.height = q.H; }
         // Where it needs a look: the thinnest metal, if it is too thin, and any piece left out.
         const g = cv.getContext('2d'), k = q.W / (2 * SW.sizeOf(model, f, SW.baseOf(f)).E), bad = a.loose.concat(a.web < 0.75 && a.thin ? [a.thin] : [], a.weak.map((b) => b.at)); g.putImageData(new ImageData(q.px, q.W, q.H), 0, 0);
         g.lineWidth = 3; g.strokeStyle = '#ff5a4a'; bad.forEach(([s, y]) => { g.beginPath(); g.arc(q.W / 2 + s * k, y * k, 12, 0, 2 * Math.PI); g.stroke(); });
-        say.textContent = `${a.openings} openings. Thinnest metal between them ${f1(a.web)} mm. ${a.bends.length ? `Its weakest part takes a pull of about ${SW.pull(a.bends[0].force)} before it bends. ` : ''}About ${Math.round(a.grams)} g in sterling silver.${a.laid && a.laid.bars ? ` ${a.laid.bars} ${a.laid.bars === 1 ? 'bar' : 'bars'} added to hold loose pieces.` : ''}${bad.length ? ' Red rings show where to look: see Checks.' : ''}`;
+        say.textContent = `${a.openings} openings. ${plate ? 'Least' : 'Thinnest'} metal between them ${f1(a.web)} mm. ${a.bends.length ? `Its weakest part takes a pull of about ${SW.pull(a.bends[0].force)} before it bends. ` : ''}About ${Math.round(a.grams)} g in sterling silver.${a.laid && a.laid.bars ? ` ${a.laid.bars} ${a.laid.bars === 1 ? 'bar' : 'bars'} added to hold loose pieces.` : ''}${bad.length ? ' Red rings show where to look: see Checks.' : ''}`;
       };
       openSync.set(i, () => { if (body.isConnected) show(); else openSync.delete(i); });
       show();
@@ -21938,7 +22203,7 @@ ${fields([
         ? 'Top: how it hangs (screen only)  ·  Below: the belt where it crosses, full size. Red slits to cut  ·  Grey belt and scabbard edges'
         : 'Top: how it hangs (screen only)  ·  Below: strap and band patterns, full size. Red cut  ·  Black fold and stitch lines  ·  Green stitch holes') + (SE.describeBelt(project.belt).length ? '  ·  Magenta tooling' : '')
       : ui.view === 'fittings'
-      ? `Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline${model.fittings.some((f) => SE.has(model, f)) ? '  ·  Magenta engraved  ·  Red inside the art: cut right through' : ''}`
+      ? `Blue inside of fitting  ·  Grey dashed outside with metal  ·  Red flat sheet outline${model.fittings.some((f) => SE.has(model, f)) ? `  ·  Magenta engraved${model.fittings.some((f) => SW.has(model, f) && SW.isPlate(project.fittings.items[f.i].open)) ? ', or the inner edge of a raised frame' : ''}  ·  Red inside the art: cut right through` : ''}`
       : ui.view === 'leather' && leatherView() === 'fillers'
       ? 'Red cut  ·  Black marks and numbers  ·  Top: the fillers  ·  Below: the placing sheet, with a window for each filler'
       : ui.view === 'leather' && leatherView() === 'ridges'
@@ -22570,7 +22835,7 @@ ${fields([
         // A buck and its rings that will not fit your printer's bed together come as two files.
         const stl = (f) => (SM.setLayout(model, model.fittingData(f)).fits ? [['Buck STL', buck(f)]] : [['Buck STL', buck(f, 'buck')], ['Rings STL', buck(f, 'rings')]])
           // Openwork goes as a solid too, at the metal's own thickness, to cast from.
-          .concat(SW.has(model, f) ? [['Openwork STL', withPack((q) => fileSTL(SM.fittingShell(model, model.fittingData(f), { wall: f.t, gap: 0 }).tris, `${slug(f.name)}-openwork-pack-${q.no}`, `${f.name} openwork, pack ${q.no}`))]] : []);
+          .concat(SW.has(model, f) ? [[SW.isPlate(project.fittings.items[f.i].open) ? 'Solid plate STL' : 'Openwork STL', withPack((q) => fileSTL(SM.fittingShell(model, model.fittingData(f), { wall: f.t, gap: 0 }).tris, `${slug(f.name)}-${SW.isPlate(project.fittings.items[f.i].open) ? 'plate' : 'openwork'}-pack-${q.no}`, `${f.name} ${SW.isPlate(project.fittings.items[f.i].open) ? 'solid plate' : 'openwork'}, pack ${q.no}`))]] : []);
         // The whole-job zip can't stop to read out warnings, so a pack with some is saved here first.
         const ready = st.current || !st.notes.length;
         sets.push({ id: 'jeweller', title: st.current ? SZ.packName(st.last) : `Jeweller pack ${st.next}`, tabs: ['fittings'], held: !ready,
