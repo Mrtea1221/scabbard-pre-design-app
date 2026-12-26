@@ -2285,6 +2285,10 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         // Flat sheet width at x (mouth-relative), measured on the metal's mid-thickness.
         sheetAt: (x) => metalAt(f, Math.min(z0 + x, capStart)).sheet,
         innerAt: (x) => metalAt(f, Math.min(z0 + x, capStart)),
+        /* Seen from the front: half the width at x, and where the metal ends, `out` from its inside. A closed end is a round one
+         * that runs on past the core's own end by the leather, the clearance and `out`: never draw it from ho() or stop it at x1. */
+        halfAt: (x, out = 0) => { const d = z0 + x - capStart, e = metalAt(f, Math.min(z0 + x, capStart)).inW / 2 + out; return d <= 0 ? e : Math.sqrt(Math.max(0, e * e - d * d)); },
+        endAt: (out = 0) => (closesTip ? capStart - z0 + capR + addOf(f) + tipBy + out : f.x1),
       };
     };
 
@@ -2878,6 +2882,13 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   /* A fitting or leather piece seen from the front, with its shaped ends. xs run along it, half(x) is its half width
    * and frac(x, u) the share of the arc round to the edge at u = |y| / half, so the ends match the flat sheet and the
    * leather pattern, which are laid out by place round the scabbard. */
+  // A metal fitting seen from the front, `out` from its inside: where to sample it, right to the end of a closed tip.
+  function metalXs(m, fd, out, step = 2) {
+    const f = fd.f, xc = m.capStart - m.z0, end = fd.endAt(out);
+    if (!fd.closesTip) return sampleXs(m, f.x0, f.x1, step);
+    const a = Math.asin(Math.max(0, Math.min(1, (f.x0 - xc) / (end - xc)))), tip = Array.from({ length: 49 }, (_, i) => xc + (end - xc) * Math.sin(a + ((Math.PI / 2 - a) * i) / 48));
+    return (f.x0 < xc ? sampleXs(m, f.x0, xc, step) : []).concat(tip).filter((x, i, l) => i === 0 || x - l[i - 1] > 1e-6);
+  }
   function fittingOutline(m, f, xs, half, frac, rear) { // rear: seen from the back, where a mouth can be a different shape
     const x0 = xs[0], x1 = xs[xs.length - 1];
     const n = f.mouthTop ? 480 : 60, ys = (h) => Array.from({ length: n + 1 }, (_, i) => -h + (2 * h * i) / n);
@@ -2888,7 +2899,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const side = xs.filter((x) => x > topX(hA) + 1e-6 && x < botX(hB) - 1e-6);
     const top = ys(hA).map((y) => [topX(y), y]);
     return (f.mouthTop ? thinLine(top) : top)
-      .concat(side.map((x) => [x, half(x)]), ys(hB).reverse().map((y) => [botX(y), y]), side.slice().reverse().map((x) => [x, -half(x)]));
+      .concat(side.map((x) => [x, half(x)]), hB < 1e-3 ? [[x1, 0]] : ys(hB).reverse().map((y) => [botX(y), y]), side.slice().reverse().map((x) => [x, -half(x)]));
   }
   // The arc share for a front view of a fitting whose outside at x is half(x) wide and thick(x) thick.
   const frontFrac = (m, half, thick) => (x, u) => G.arcFrac(m.n, 2 * half(x), Math.min(2 * half(x), thick(x)))(u);
@@ -3414,8 +3425,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     d.text(bent ? Math.max(2, C.body(Math.max(10, G.num(m.p.sword.guardSpan, 200) / 2)) - m.z0 + 2) : 2, Math.max(m.ho(m.z0) + tl, ...(root.SLP ? root.SLP.all(m) : []).filter((q) => q.g < 0).map((q) => q.tip)) + ts * 1.5, `Mouth ${f1(2 * m.ho(m.z0))} x ${f1(m.to(m.z0))} core`, { layer: 'view', size: ts * 0.85, fill: '#222' });
     const fin = G.num(m.p.leather.finish);
     const outside = (f, extra) => {
-      const half = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra, thick = (x) => m.to(m.clampZ(x + m.z0)) + 2 * extra;
-      return fittingOutline(m, f, sampleXs(m, f.x0, f.x1, 2), half, frontFrac(m, half, thick));
+      const fd = f.leather ? null : m.fittingData(f), thick = (x) => m.to(m.clampZ(x + m.z0)) + 2 * extra;
+      const half = fd ? (x) => fd.halfAt(x, f.t) : (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra;
+      return fittingOutline(m, f, fd ? metalXs(m, fd, f.t) : sampleXs(m, f.x0, f.x1, 2), half, frontFrac(m, half, thick));
     };
     // The leather's own lip, over the cross.
     if (m.lipOn === 'main') {
@@ -3554,9 +3566,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   function fittingLines(m, fd) {
     const f = fd.f, t = fd.top, b = fd.bottom;
     const L = [
-      `Position: ${f1(f.x0)} to ${f1(f.x1)} mm below the mouth (length ${f1(f.len)} mm)`,
+      fd.closesTip ? `Position: from ${f1(f.x0)} mm below the mouth, closed over the end of the scabbard`
+        : `Position: ${f1(f.x0)} to ${f1(f.x1)} mm below the mouth (length ${f1(f.len)} mm)`,
       `Metal ${f.t} mm, ${root.SV && m.skive.fits.includes(f) ? root.SV.stands(m, f) + (f.flush ? ` (core sunk ${f.t} mm)` : '') : f.flush ? 'sits flush (core sunk ' + f.t + ' mm)' : 'sits proud of the leather'}. ${f.under ? `Leather runs under it${m.skive && m.skive.fits.includes(f) ? `, skived to ${m.skive.t} mm` : ''}` : 'Fits straight on the core'}; clearance ${m.fitClear} mm.`,
       `INSIDE at top edge: ${f2(t.inW)} x ${f2(t.inT)} mm, inside perimeter ${f2(t.inPer)} mm`,
+      ...(fd.closesTip ? [`LENGTH: inside ${f2(fd.endAt() - f.x0)} mm deep, from the top edge to the closed end; ${f2(fd.endAt(f.t) - f.x0)} mm over the metal`] : []),
       fd.closesTip ? `Closed tip: inside follows the scabbard tip, radius about ${f1(fd.tipR)} mm` : `INSIDE at bottom edge: ${f2(b.inW)} x ${f2(b.inT)} mm, inside perimeter ${f2(b.inPer)} mm`,
       `Outside with metal: top ${f1(t.outW)} x ${f1(t.outT)} mm${fd.closesTip ? '' : `, bottom ${f1(b.outW)} x ${f1(b.outT)} mm`}`,
       `Flat sheet width on the metal mid-line: top ${f1(t.sheet)} mm${fd.closesTip ? '' : `, bottom ${f1(b.sheet)} mm`}`,
@@ -3583,6 +3597,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   }
 
   /* Spec drawing: text, front view (scaled if long) and both edge sections at 1:1. */
+  const specScale = (m, f) => Math.min(1, 165 / (m.fittingData(f).endAt(f.t) - f.x0)); // the front view's, for a long one
   function fittingSpec(m, fd, o = {}) {
     const d = new Drawing();
     const f = fd.f, p = m.p;
@@ -3592,38 +3607,37 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // Which jeweller pack this belongs to and what was measured, or that these are only planned sizes (fitcheck.js).
     const from = root.SZ ? root.SZ.sheetLines(m, f, o.pack) : [];
     from.forEach((t, i) => breakLine(t, 165).forEach((l) => { d.text(0, y, l, { size: 2.7, bold: i === 0 }); y += 4.4; }));
-    fittingLines(m, fd).flatMap((l) => breakLine(l, 165)).forEach((l) => { d.text(0, y, l, { size: 2.7, bold: /^INSIDE/.test(l) }); y += 4.4; });
+    fittingLines(m, fd).flatMap((l) => breakLine(l, 165)).forEach((l) => { d.text(0, y, l, { size: 2.7, bold: /^(INSIDE|LENGTH)/.test(l) }); y += 4.4; });
     d.text(0, y + 1, 'Inside sizes = finished leather + clearance. Check on the printed buck and gauge rings before soldering.', { size: 2.5 });
     y += 12;
 
     // Front view.
-    const sc = Math.min(1, 165 / f.len);
-    const xs = sampleXs(m, f.x0, f.x1, 1).filter((x) => x <= m.capStart - m.z0 + 1e-6 || !fd.closesTip).concat(fd.closesTip ? sampleXs(m, m.capStart - m.z0, f.x1, 0.5) : []);
-    const xsU = [...new Set(xs.map((x) => +x.toFixed(4)))].sort((a, b) => a - b);
-    const inHalf = (x) => { const z = x + m.z0; return z > m.capStart ? m.ho(z) + fd.add : fd.innerAt(x).inW / 2; };
-    const outHalf = (x) => inHalf(x) + f.t;
-    const loops = root.SLP ? root.SLP.loopsOn(m, f) : [], maxOut = Math.max(...xsU.map(outHalf), ...loops.map((q) => q.tip));
+    const sc = specScale(m, f), deep = fd.endAt() - f.x0, full = fd.endAt(f.t) - f.x0;
+    const xsIn = metalXs(m, fd, 0, 1), xsOut = metalXs(m, fd, f.t, 1);
+    const inHalf = (x) => fd.halfAt(x), outHalf = (x) => fd.halfAt(x, f.t);
+    const loops = root.SLP ? root.SLP.loopsOn(m, f) : [], maxOut = Math.max(...xsOut.map(outHalf), ...loops.map((q) => q.tip));
     const cy = y + maxOut * sc + 6;
     const P = (x, hy) => [(x - f.x0) * sc, cy + hy * sc];
     d.text(0, y, `Front view${sc < 1 ? `, scale 1:${f1(1 / sc)} (dimensions are full size)` : ', full size'}`, { size: 3, bold: true });
     const thickIn = (x) => fd.innerAt(x).inT;
-    const outline = (half, thick) => fittingOutline(m, f, xsU, half, frontFrac(m, half, thick)).map(([x, hy]) => P(x, hy));
-    d.poly(outline(outHalf, (x) => thickIn(x) + 2 * f.t), { layer: 'guide', closed: true, dash: [2, 1] });
-    d.poly(outline(inHalf, thickIn), { layer: 'fit', closed: true });
+    const outline = (xs, half, thick) => fittingOutline(m, f, xs, half, frontFrac(m, half, thick)).map(([x, hy]) => P(x, hy));
+    d.poly(outline(xsOut, outHalf, (x) => thickIn(x) + 2 * f.t), { layer: 'guide', closed: true, dash: [2, 1] });
+    d.poly(outline(xsIn, inHalf, thickIn), { layer: 'fit', closed: true });
     const E = root.SE, art = E && E.has(m, f) ? E.onSpec(d, m, f, ([x, hy]) => P(x, hy), 'front', { sel: o.sel }) : null;
     loops.forEach((q) => root.SLP.one(d, q, (a, s) => P(a, -s), { lines: true }));
-    d.line(-3, cy, f.len * sc + 3, cy, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
-    dimH(d, 0, f.len * sc, cy + maxOut * sc + 6, `${f1(f.len)} mm`);
+    d.line(-3, cy, full * sc + 3, cy, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
+    dimH(d, 0, deep * sc, cy + maxOut * sc + 6, fd.closesTip ? `${f2(deep)} mm inside` : `${f1(f.len)} mm`);
+    if (fd.closesTip) dimH(d, 0, full * sc, cy + maxOut * sc + 12, `${f2(full)} mm over the metal`);
     dimV(d, -4, cy - inHalf(f.x0) * sc, cy + inHalf(f.x0) * sc, '');
     d.text(-4, cy - inHalf(f.x0) * sc - 2.5, `${f2(fd.top.inW)}`, { size: 2.6, anchor: 'start' });
     if (!fd.closesTip) dimV(d, f.len * sc + 6, cy - inHalf(f.x1) * sc, cy + inHalf(f.x1) * sc, f2(fd.bottom.inW));
     const top = y;
-    y = cy + maxOut * sc + 18;
+    y = cy + maxOut * sc + (fd.closesTip ? 24 : 18);
     /* The back, turned over about its length, when something is worked there. It goes beside the front view when there
      * is room, else below it. Where that would push the sheet past an A4 page, and so shrink the full-size drawings,
      * it goes beside at a smaller scale: the engraving template has the back at full size. */
     if (art && E.hasBack(art)) {
-      const len = f.len * sc, dx = Math.max(36, len + 26), room = 172 - dx, need = y + 2 * maxOut * sc + 18 + fd.top.outT + 30;
+      const len = full * sc, dx = Math.max(36, len + 26), room = 172 - dx, need = y + 2 * maxOut * sc + 18 + fd.top.outT + 30;
       const below = Math.max(len, 62) > room && need <= 245, sb = below || len <= room ? sc : (sc * room) / len;
       const bx = below ? 0 : dx, by = below ? y : top, cb = by + maxOut * sb + 6, Pb = ([x, hy]) => [bx + (x - f.x0) * sb, cb + hy * sb];
       if (!below && room < 45) {
@@ -3632,9 +3646,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       } else {
         (m.backScale = m.backScale || {})[f.i] = sb; // dragging art on the back view needs it
         d.text(bx, by, below || room >= 86 ? 'Back view, turned over: the seam runs down the middle' : `Back view, turned over${sb < sc - 1e-9 ? `, 1:${f1(1 / sb)}` : ''}`, { size: 3, bold: true });
-        d.poly(fittingOutline(m, f, xsU, outHalf, (x, u) => 2 - frontFrac(m, outHalf, (q) => thickIn(q) + 2 * f.t)(x, u)).map(Pb), { layer: 'guide', closed: true, dash: [2, 1] });
+        d.poly(fittingOutline(m, f, xsOut, outHalf, (x, u) => 2 - frontFrac(m, outHalf, (q) => thickIn(q) + 2 * f.t)(x, u)).map(Pb), { layer: 'guide', closed: true, dash: [2, 1] });
         E.onSpec(d, m, f, Pb, 'back', { sel: o.sel, art });
-        d.line(bx, cb, bx + f.len * sb, cb, { layer: 'mark', dash: [1, 1] });
+        d.line(bx, cb, bx + full * sb, cb, { layer: 'mark', dash: [1, 1] });
         if (below) y = cb + maxOut * sb + 12;
       }
     }
@@ -3764,7 +3778,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return lines;
   }
 
-  const D = { dimH, dimV, breakLine, sampleXs, thinLine, edgeRowOf, crossOutline, lipHoles, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, frontFrac, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, riserPlacing, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
+  const D = { dimH, dimV, breakLine, sampleXs, thinLine, edgeRowOf, crossOutline, lipHoles, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, metalXs, specScale, frontFrac, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, riserPlacing, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6323,8 +6337,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const t = mp.skin;
     // Shaped ends are placed by the share of the arc round to the edge, as the pattern and the panels are.
     const outline = (f, extra) => {
-      const fx = X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L));
-      const hm = (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra;
+      const fd = f.leather ? null : m.fittingData(f), fx = fd && fd.closesTip ? D.metalXs(m, fd, f.t) : X.filter((x) => x >= f.x0 && x <= Math.min(f.x1, L));
+      const hm = fd ? (x) => fd.halfAt(x, f.t) : (x) => m.ho(Math.min(x + m.z0, m.coreEnd)) + extra;
       return fx.length < 2 ? null : D.fittingOutline(m, f, fx, hm, (x, u) => mp.F(x, u), face === 'back');
     };
     m.fittings.forEach((f) => {
@@ -7181,12 +7195,12 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   /* ---------- a metal fitting's surfaces ---------- */
   function surface(m, f) {
     const fd = m.fittingData(f), mp = A.mapper(m), cap = m.capStart;
-    const half = (x) => (x + m.z0 > cap ? m.ho(Math.min(x + m.z0, m.coreEnd)) + fd.add : fd.innerAt(x).inW / 2) + f.t;
+    const half = (x) => fd.halfAt(x, f.t);
     const round = (x) => fd.innerAt(x).inPer + 2 * Math.PI * f.t; // round the outside of the metal
     return {
       fd, half, round, sheet: fd.sheetAt,
       // Front or back view -> place round, and back again.
-      toV: (x, y, face) => { const a = mp.F(x, Math.min(1, Math.abs(y) / half(x))), s = y < 0 ? -1 : 1; return face === 'back' ? -s * (2 - a) : s * a; },
+      toV: (x, y, face) => { const a = mp.F(x, Math.min(1, Math.abs(y) / Math.max(1e-6, half(x)))), s = y < 0 ? -1 : 1; return face === 'back' ? -s * (2 - a) : s * a; },
       toView: (x, v, back) => { const a = Math.abs(v), s = v < 0 ? -1 : 1; return a <= 1 && !back ? { face: 'front', y: s * mp.U(x, a) * half(x) } : { face: 'back', y: -s * mp.U(x, clamp(2 - a, 0, 1)) * half(x) }; },
       // The rounded tip of a closed chape can't be laid flat.
       flatTo: fd.closesTip ? cap - m.z0 : f.x1,
@@ -18002,6 +18016,9 @@ from the hide's furthest left and top edges. The SVG and DXF hold every piece at
 pieces aren't shown here; they are on the Leather pattern tab. This view is for looking, not for making. The <b>Jeweller pack</b>
 under this tab's Export is, once the <a href="#g-sizecheck">Final size check</a> passes: it puts it all in one numbered, dated PDF, and each fitting has a <b>Buck STL</b>: the exact finished shape to print and form the metal over, with gauge rings
 for its open edges, laid out to fit your printer\'s bed. If they can\'t fit together, there is a <b>Buck STL</b> and a <b>Rings STL</b>.</p>
+<p>A closed chape has two lengths on its sheet: how deep it is <b>inside</b>, from the top edge to the closed end, and its length
+<b>over the metal</b>. Both are more than the Length you set, which stops where the core does: the leather and the clearance carry on
+round the tip.</p>
 <p>An engraved fitting also has its art on the front view and flat sheet, a back view if something is worked there, and an <b>engraving
 template</b> to cut out and wrap round the finished metal. Magenta is engraved and red is cut right through.</p>
 <h4>Printed fittings</h4>
@@ -22258,7 +22275,7 @@ ${fields([
       if (w) {
         const p = toUser(e), f = w.item && model.fittings.find((q) => q.i === w.i);
         // The jeweller's front view of a long fitting is drawn smaller than life.
-        drag.work = w.el; drag.p0 = [p.x, p.y]; drag.o0 = [w.el.x, w.el.y || 0]; drag.k = !f ? 1 : w.el.face === 'back' && !w.el.run ? (model.backScale || {})[f.i] || 1 : Math.min(1, 165 / f.len);
+        drag.work = w.el; drag.p0 = [p.x, p.y]; drag.o0 = [w.el.x, w.el.y || 0]; drag.k = !f ? 1 : w.el.face === 'back' && !w.el.run ? (model.backScale || {})[f.i] || 1 : SD.specScale(model, f);
         drag.lock = [!w.item && w.el.run && !!w.el.tile, !!w.item && w.el.run && !!w.el.tile];
         if (ui.esel !== w.el.id) { ui.esel = w.el.id; draw(); workRedraw(); }
       }
