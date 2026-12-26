@@ -1973,8 +1973,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const tipBlock = Math.max(2, num(c.tipBlock, 20));
     const coreEnd = cavEnd + tipBlock;
     // The tip never flares wider than the core at the point.
-    const capR = Math.max(1, Math.min(num(c.endWidth, 14) / 2, tipBlock, rail));
-    const capStart = coreEnd - capR;
+    const capFull = Math.max(1, Math.min(num(c.endWidth, 14) / 2, tipBlock, rail));
     const coreLenRaw = coreEnd - z0;
 
     // Metal fittings are zones along the scabbard. A flush fitting sinks the
@@ -2012,6 +2011,12 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       : (f.botShaped ? f.x1 - f.depth * (1 - edgeG(f.edge)(v)) : f.x1));
     const fittings = allFittings.filter((f) => !f.leather);
     const pieces = allFittings.filter((f) => f.leather);
+    /* The rounded tip. Under a flush chape it is sunk like the rest: its radius is smaller by the metal's thickness and it
+     * starts that much further down, so the core keeps its length and the metal runs into its closed end without a step. */
+    const overTip = (f) => f.x1 >= coreLenRaw - 0.5 && f.r0 <= coreLenRaw - capFull;
+    const tipSink = fittings.reduce((d, f) => (f.flush && overTip(f) ? Math.max(d, f.t) : d), 0);
+    const capR = tipSink ? Math.max(1, capFull - tipSink) : capFull;
+    const capStart = coreEnd - capR;
 
     /* The mouth end of whatever is outermost there. A lip is the front (or both faces) carried on up over the cross; it
      * belongs to the outermost layer at the mouth: a metal throat, else a leather one, else the main leather. */
@@ -2055,7 +2060,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const recess = (z) => {
       const x = z - z0;
       let d = 0;
-      for (const f of fittings) if (f.flush && x >= f.r0 - 1e-9 && x <= f.r1 + 1e-9) d = Math.max(d, f.t);
+      for (const f of fittings) if (f.flush && x >= f.r0 - 1e-9 && (x <= f.r1 + 1e-9 || overTip(f))) d = Math.max(d, f.t);
       return d;
     };
 
@@ -2063,12 +2068,12 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if (z <= cavEnd) return hc(z) + rail;
       if (z <= capStart) {
         const k = (z - cavEnd) / Math.max(capStart - cavEnd, 1e-6);
-        return rail + (capR - rail) * k;
+        return rail + (capR + tipSink - rail) * k;
       }
       const d = z - capStart;
       return Math.sqrt(Math.max(0, capR * capR - d * d));
     };
-    const ho = (z) => Math.max(0, hoRaw(z) - recess(z));
+    const ho = (z) => Math.max(0, hoRaw(z) - (tipSink && z > capStart ? 0 : recess(z))); // past capStart, capR is sunk already
     const faceT = num(c.faceT, 3), faceMin = num(c.faceMin, faceT);
     const toRaw = (z) => {
       if (laminate) {
@@ -2355,6 +2360,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const faceLeft = laminate ? (toRaw(zm) - S) / 2 - f.t : num(c.shellWall, 2.5) - f.t;
       if (faceLeft < 1) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves ${faceLeft.toFixed(1)} mm of wall over the blade. Use thinner metal, or let the fitting sit proud.`, 'fittings');
       if (rail - f.t < 2) warn('warn', `Sinking the core under the ${f.name.toLowerCase()} leaves edge walls of ${(rail - f.t).toFixed(1)} mm.`, 'fittings');
+      if (f.x1 >= coreLenRaw - 0.5 && !overTip(f)) hold(`The ${f.name.toLowerCase()} sits flush but covers only part of the rounded tip, so the core can't be sunk evenly under it. Make it at least ${Math.ceil(capFull + f.depth + 1)} mm long, or let it sit proud.`, 'fittings');
+      else if (overTip(f) && capFull - f.t < 2) warn('warn', `Sinking the core ${f.t} mm under the ${f.name.toLowerCase()} leaves a tip only ${(2 * capR).toFixed(1)} mm wide, which breaks easily. Use thinner metal, a wider tip, or let it sit proud.`, 'fittings');
       if (f.depth > 0) warn('info', `The ${f.name.toLowerCase()} sits flush and has a shaped end, so the core is sunk only between the shoulders of the shape, ${f.r0.toFixed(0)} to ${f.r1.toFixed(0)} mm from the mouth. Pare the shaped part of the recess by hand, following the metal.`, 'fittings');
     });
     fittings.forEach((f) => {
@@ -17366,7 +17373,7 @@ ${fields([
   ['Bottom end, Top end or Ends', 'The shape of the end that shows: a throat\'s bottom end, a chape\'s top end, or both ends of a band. Straight, pointed, rounded, ogee or cusped, for metal and leather alike. A shaped end reaches its full length at the front and back centres and is set back at the edges. The jeweller\'s flat sheet, the spec drawing, the leather pattern marks and the 3D preview all follow it, and a panel next to it follows the edge. A flush metal fitting with a shaped end has its core sunk only between the shoulders of the shape; pare the rest by hand to the metal.'],
   ['Shape depth', 'How far a shaped end is set back at the edges, from its tip at the centre. On a band shaped at both ends it is held to under half the length, so the shoulders stay apart.'],
   ['Fold over the mouth', 'Leather throats. Leather left above the mouth to fold over into it. The top stitches move to just below the mouth, through both layers.'],
-  ['Sink core so it sits flush', 'Metal. The core is made thinner under the fitting by the metal\'s thickness, so the metal sits level with the leather. The core files and leather pattern follow.'],
+  ['Sink core so it sits flush', 'Metal. The core is made thinner under the fitting by the metal\'s thickness, so the metal sits level with the leather. Under a chape the rounded tip is sunk by the same amount, and the core keeps its length. The core files and leather pattern follow.'],
   ['Leather runs under it', 'Metal. Untick when the fitting goes straight on the core with no leather beneath.'],
   ['Add band and Add leather band', 'Adds a metal or leather band.'],
   ['×', 'Removes that fitting.'],
