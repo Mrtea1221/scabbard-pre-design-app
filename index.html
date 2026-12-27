@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-U0wCc4c+3/Q0KR8p2+CAgz07P4B+nwknWxNjFul6COk=' 'sha256-ljxBmz3GMnMcZZUcW45ThwuLuc1onNXt7pnrh5p6rXQ=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-0m54472Vd+XJYjPCyY5wYnCIvGyQSxK+OHuYiYQ+X58=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-+bjmIsqxaizpBRzty9ML08kWzeBkop77+slFAIXDOE0=' 'sha256-rvl27217LjUQBn9rntYfNWIWhPV9UqEpX/3AVaspkSI=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-CtMOll83wbf7pCvIxXx9mnSREwqkA3g5k5UesWSUvCU=' 'sha256-iYxSrBFIR2+Uma8xHtTahO0kZ08Gfmn/U1XaNoAZDBQ=' 'sha256-xg4t6vGvpqy/qLkKwthKOAl81UyWO0AIfABiTZsT/Lw=' 'sha256-wLnaMhOSWnaCxIasD9PosCtVJ5nDkrHH5sm6VxM68LQ=' 'sha256-W25RrhinZi+z69MxjQEO70oz7Cx1fY0V5NM1n0XRQPw=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-1VX/DnioQhDEwcRnQ3pBDCzfq9577nYVrOVkrzDVNL4=' 'sha256-IK54AHL8R3UmLpUjJCz8zCEZdaavQWpSWtl6MvziOfQ=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-DaMemfVg5szktlJLicwCneJZ5rbsfs1DzJg5t9jxpvQ=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-GbLlqIP/9gW0DxqyBEitSOBk1dSMO1MONANgL6t6XI8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-L4vuv8qwE174Yl9+hpNiMaPAUhoD8Y5sBOXxf9fhrV4=' 'sha256-s4PWh7A6BU9dukBvTB4GsmOpDMXtm6Qgo9KihNRFPrw=' 'sha256-NoUo9sLiJ0v4L9Qr97sSoWfr693qtOun1BbUto0Nd/A=' 'sha256-AoU6nMEFvGFMb+mL9JQmbSTs5K47WqXWuEDAtOVUG2E=' 'sha256-4EbgNukzwz/JvBBDxja7f3b314ZJaJN3sSakeomFOoo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-w9ayIFlD5HoTYQq4/dRte7ueT43ItK1kShxCCdnbiX4=' 'sha256-qdlIeflCBcJe96u2dRy746ihjVsDmxspdlIN0c4r5fI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-0m54472Vd+XJYjPCyY5wYnCIvGyQSxK+OHuYiYQ+X58=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-+bjmIsqxaizpBRzty9ML08kWzeBkop77+slFAIXDOE0=' 'sha256-TlOAf4olmwxV+WliP25GwZXvUP3iTqqpQhty9RD89R8=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-yAMPj9zYISmgwBN4l6jSKOxxKThjt/HClxuk5MQPpAI=' 'sha256-L1WfxVwIYu7JGmUb883KjEW8QQNq8fIgnlxGDZyPZv4=' 'sha256-/8uuVL3GcLoVPgu9l4N6+7z9hcXCplRpyJTVmvUaPDk=' 'sha256-wLnaMhOSWnaCxIasD9PosCtVJ5nDkrHH5sm6VxM68LQ=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-o8jaRD3tQwlgyU7koMnJ04keTrFxG8LaWofBv9Eit+w=' 'sha256-CegnKiGh/nJ3L1mp0lSwqmDHWBcGP9L026KGVPNrWAY=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-DaMemfVg5szktlJLicwCneJZ5rbsfs1DzJg5t9jxpvQ=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-GbLlqIP/9gW0DxqyBEitSOBk1dSMO1MONANgL6t6XI8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-FnRoVxv/Z3kMXnYAqheYc3akg3xx5x8MK48dMoXLZq0=' 'sha256-AoU6nMEFvGFMb+mL9JQmbSTs5K47WqXWuEDAtOVUG2E=' 'sha256-vMNdqT7beLUnheABwyNXktwXTFAR2tx37B/Fz6UYUDE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -1730,8 +1730,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       // place holds where each piece lies, in mm: { key: { x, y, rot } }; use says which pieces come from this hide.
       hide: { more: [], at: 0, source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
       // proofs: each client proof saved from this project and its approval; stamps: which of your stamps it uses (records.js).
+      // quotes: each quote saved for the customer, with its price and look (quote.js).
       // cost: what is special to this scabbard's price (price.js), an open list, empty until used.
-      job: { id: '', stage: '', customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], packs: [], stamps: [], cost: {} },
+      job: { id: '', stage: '', customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], packs: [], quotes: [], stamps: [], cost: {} },
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', join: 'front', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120,
         // Tooling on the belt (engrave.js): art as on the scabbard, with on: belt, straps or bands; border: lines along the edges.
         art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' },
@@ -2112,7 +2113,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         i, type: it.type, name: it.name || FITTING_TYPES[it.type] || 'Fitting', x0, x1, len: x1 - x0,
         material: leather ? 'leather' : 'metal', leather,
         t: Math.max(leather ? 0.5 : 0, num(it.t, leather ? 2 : 1)),
-        flush: !leather && !!it.flush, under: leather || it.type === 'chape' || it.leatherUnder !== false, // a chape always goes over the leather, whose end it covers
+        flush: !leather && !!it.flush, under: leather || it.type === 'chape' || (it.type === 'throat' && !!(f.lip || {}).on) || it.leatherUnder !== false, // a chape always goes over the leather, whose end it covers; a lip is leather that comes up through the throat
         edge, depth, topShaped: top && depth > 0, botShaped: bot && depth > 0,
         // Between the shoulders of the shaped ends: the full width all round (where a flush fitting's core is sunk).
         r0: x0 + (top ? depth : 0), r1: x1 - (bot ? depth : 0),
@@ -2133,11 +2134,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const capR = tipSink ? Math.max(1, capFull - tipSink) : capFull;
     const capStart = coreEnd - capR;
 
-    /* The mouth end of whatever is outermost there. A lip is the front (or both faces) carried on up over the cross; it
-     * belongs to the outermost layer at the mouth: a metal throat, else a leather one, else the main leather. */
+    /* The mouth end of whatever is outermost there. A lip is the front (or both faces) carried on up over the cross. It is
+     * always leather: a leather throat's, else the main leather's. A metal throat stops at the mouth and the lip comes up out of it. */
     const lp = Object.assign(X.lipDefaults(), f.lip), throats = allFittings.filter((q) => q.type === 'throat' && q.x0 < 0.01);
     const lip = { on: !!lp.on, both: lp.faces === 'both', h: Math.max(0, num(lp.h, 25)), shape: X.LIPS[lp.shape] ? lp.shape : 'point', w: clamp(num(lp.w, 100), 10, 100) / 100, tip: Math.max(0, num(lp.tip)), stitch: !!lp.stitch };
-    const lipOn = lip.on ? throats.find((q) => !q.leather) || throats[0] || 'main' : null;
+    const lipOn = lip.on ? throats.find((q) => q.leather) || 'main' : null;
     throats.forEach((q) => { if (mouth.shaped || lipOn === q) { q.mouthTop = true; q.topShaped = true; } });
     // How far out from the centre line a place v round the section is (0 front centre, 1 the edge), `add` mm out from the core.
     const places = new Map();
@@ -2233,7 +2234,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const tAt = (x, v) => {
       let t = tl;
       for (const q of sk.fits) {
-        const d = Math.max(opens(q) ? -Infinity : fitEdge(q, 'top', v) - x, closes(q) ? -Infinity : x - fitEdge(q, 'bottom', v), 0);
+        const d = Math.max(opens(q) && !(lipOn === 'main' && inLip(v)) ? -Infinity : fitEdge(q, 'top', v) - x, // up a lip it is full again
+          closes(q) ? -Infinity : x - fitEdge(q, 'bottom', v), 0);
         if (d < sk.taper) t = Math.min(t, sk.t + ((tl - sk.t) * d) / sk.taper);
       }
       return t;
@@ -2532,8 +2534,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if (lipOn) {
         const out = bt(0) / 2 + C.stand, under = to(z0) / 2 + (lipOn === 'main' ? 0 : addOf(lipOn)), over = lipStep(lipOn), what = lipOn === 'main' ? 'The lip' : `The lip on the ${lipOn.name.toLowerCase()}`;
         if (follow && C.has && out > under + 0.05) warn('warn', `The point stands ${one(out - under)} higher than the ${lipOn === 'main' ? 'core\'s face' : 'inside of the throat'}, so it will push the lip out. Make the ${laminate ? 'face skin' : 'wall over the blade faces'} at least ${one(Math.ceil(10 * ((laminate ? faceT : num(c.shellWall, 2.5)) + out - under)) / 10)} thick, or let the lip bulge there.`, laminate ? 'core.faceT' : 'core.shellWall');
-        if (over > 0.05 && lip.h > gap) warn('info', `${what} has to step out ${one(over)} to pass over the cross. ${lipOn === 'main' || lipOn.leather ? `The pattern is ${one(climbAt(lipOn, lip.h))} longer there for it.` : `The flat sheet is ${one(climbAt(lipOn, lip.h))} longer there for it: ask the jeweller to set the lip forward by that step.`}`, 'fit.lip.h');
-        if (lipOn !== 'main') warn('info', `The lip is part of the ${lipOn.name.toLowerCase()}, because that is the outermost layer at the mouth.`, 'fit.lip.on');
+        if (over > 0.05 && lip.h > gap) warn('info', `${what} has to step out ${one(over)} to pass over the cross. The pattern is ${one(climbAt(lipOn, lip.h))} longer there for it.`, 'fit.lip.h');
+        if (lipOn !== 'main') warn('info', `The lip is part of the ${lipOn.name.toLowerCase()}, because that is the outermost leather at the mouth.`, 'fit.lip.on');
+        throats.filter((q) => !q.leather).forEach((q) => { if (((fc.items || [])[q.i] || {}).leatherUnder === false) warn('info', `The lip is leather and comes up through the ${q.name.toLowerCase()}, so the leather runs under that fitting although Leather runs under it is off.`, 'fittings'); });
       }
     }
     // How the outside comes in to the tip: pinched past the point, or straight but blunt.
@@ -2662,7 +2665,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   /* A project or a part of one from a file or from storage may be damaged: a list that isn't a list, an empty entry, a name
    * that isn't text. This puts right what would stop the app from drawing it, by leaving out what can't be used, and returns
    * words for the parts it had to touch, so the user can be told. A sound project is never changed. */
-  const PART_WORDS = { sword: 'the sword', 'sword.stations': 'blade readings', 'sword.cross': 'the cross', fit: 'the fit', core: 'the core', leather: 'the leather', fittings: 'fittings', risers: 'risers', belt: 'the suspension', design: 'the design', 'design.art': 'art', measure: 'photo measuring', hide: 'the hide layout', job: 'the job details', 'job.proofs': 'client proofs', 'job.packs': 'jeweller packs' };
+  const PART_WORDS = { sword: 'the sword', 'sword.stations': 'blade readings', 'sword.cross': 'the cross', fit: 'the fit', core: 'the core', leather: 'the leather', fittings: 'fittings', risers: 'risers', belt: 'the suspension', design: 'the design', 'design.art': 'art', measure: 'photo measuring', hide: 'the hide layout', job: 'the job details', 'job.proofs': 'client proofs', 'job.packs': 'jeweller packs', 'job.quotes': 'customer quotes' };
   const LIST_OF_POINTS = /^(?:calibPts|axis|edge|back|pts)$/;
   const ENTRY_TEXT = /^(?:id|name|type|kind|material|text|label|ref|note|notes|date|font)$/;
   const ENTRY_LISTS = /^(?:art|pts|pics|loose)$/;
@@ -3763,7 +3766,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     ];
     if (f.mouthTop) {
       if (m.mouth.shaped) L.push(`Top edge cut to the shape of the cross, ${f1(m.gap)} mm clear of it all the way: ${f1(m.mouth.deep)} mm from its highest to its lowest part${m.mouth.cross.has && !m.mouth.cross.both ? ', with the notch for the point on the front only' : ''}. Sizes at the top edge are where the full section starts.`);
-      if (m.lipOn === f) { const q = m.summary.mouth.lip; L.push(`Lip on the ${m.lip.both ? 'front and back' : 'front'}: ${G.EDGE_SHAPES[m.lip.shape].toLowerCase()}, ${f1(m.lip.h)} mm above the mouth at the centre${q.step > 0.05 ? `, set forward ${f1(q.step)} mm to clear a cross ${f1(m.mouth.cross.thick)} mm thick` : ''}.`); }
+      if (m.lipOn) L.push('The leather comes up through it as a lip over the cross. The metal stops at the mouth.');
     }
     if (f.depth > 0) {
       const tops = f.topShaped && !f.mouthTop, ends = tops && f.botShaped ? 'Both ends' : tops ? 'Top end' : 'Bottom end';
@@ -3911,16 +3914,15 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const P = (x, hx) => [hx, x - f.x0];
     // Shaped ends: v is the place round the scabbard, a quarter of the sheet from the front centre to each edge.
     const endY = (end, x) => (hx) => m.fitEdge(f, end, Math.abs(hx) / (half(x) / 2));
-    const up = m.lipOn === f ? (x, hx) => m.climb(f, x, Math.min(2, Math.abs(hx) / (half(f.x0) / 2))) : () => 0;
     const topY = endY('top', f.x0), botY = fd.closesTip ? () => xEnd : endY('bottom', f.x1);
     const across = (h) => Array.from({ length: 161 }, (_, i) => -h + (2 * h * i) / 160);
     const side = ys.filter((x) => x > topY(half(f.x0)) + 1e-6 && x < botY(half(xEnd)) - 1e-6);
-    const topRow = f.mouthTop ? edgeRowOf((hx) => topY(hx) - up(topY(hx), hx), -half(f.x0), half(f.x0)).map(([x, hx]) => P(x, hx)) : across(half(f.x0)).map((hx) => P(topY(hx), hx));
-    const high = Math.min(0, ...topRow.map((q) => q[1])), low = f.mouthTop ? m.mouth.deep : 0; // the lip's top and the notch's bottom
+    const topRow = f.mouthTop ? edgeRowOf(topY, -half(f.x0), half(f.x0)).map(([x, hx]) => P(x, hx)) : across(half(f.x0)).map((hx) => P(topY(hx), hx));
+    const high = Math.min(0, ...topRow.map((q) => q[1])), low = f.mouthTop ? m.mouth.deep : 0; // the notch's bottom
     d.poly(topRow
       .concat(side.map((x) => P(x, half(x))), across(half(xEnd)).reverse().map((hx) => P(botY(hx), hx)), side.slice().reverse().map((x) => P(x, -half(x)))), { layer: 'cut', closed: true });
     const E = root.SE;
-    if (E && E.has(m, f)) E.onFlat(d, m, f, fd.sheetAt, (x, hx) => P(x - up(x, hx), hx));
+    if (E && E.has(m, f)) E.onFlat(d, m, f, fd.sheetAt, P);
     d.line(0, high - 4, 0, len + 4, { layer: 'mark', dash: [6, 1.5, 1, 1.5] });
     d.poly(ys.map((x) => P(x, -half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
     d.poly(ys.map((x) => P(x, half(x) / 2)), { layer: 'mark', dash: [2, 1.5] });
@@ -8278,7 +8280,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const top = f.x0 > 0.01, bot = f.x1 < m.coreLen - 0.5;
       const full = top && bot ? `${mm(Math.max(0, f.x0 - k.taper))} and ${mm(f.x1 + k.taper)}` : mm(top ? Math.max(0, f.x0 - k.taper) : f.x1 + k.taper);
       const shaped = (f.topShaped && !f.mouthTop) || f.botShaped;
-      add('metal', f.name, `Leave ${mm(k.t)} under the metal, ${r1(f.x0)} to ${mm(f.x1)} from the mouth${bot ? '' : ' and on over the tip'}, full ${mm(tl)} again at ${full}. ${shaped ? 'Follow the shaped end. ' : ''}The metal then ${stands(m, f)}.`, { f, t: k.t });
+      add('metal', f.name, `Leave ${mm(k.t)} under the metal, ${r1(f.x0)} to ${mm(f.x1)} from the mouth${bot ? '' : ' and on over the tip'}, full ${mm(tl)} again at ${full}. ${!top && m.lipOn === 'main' ? `On the lip, full again ${mm(k.taper)} above the mouth. ` : ''}${shaped ? 'Follow the shaped end. ' : ''}The metal then ${stands(m, f)}.`, { f, t: k.t });
     });
     if (k.fold && foldLen(m) > 0 && k.edgeT < tl - 0.01) add('fold', 'Fold-over at the mouth', `Thin it from the mouth line down to ${mm(k.edgeT)} over ${mm(Math.min(k.taper, foldLen(m)))}, and leave it ${mm(k.edgeT)} to its edge.`, { t: k.edgeT });
     if (k.seam && k.edgeT < tl - 0.01) add('seam', 'Back seam edges', `Bevel both long edges from ${mm(k.edgeW)} in down to ${mm(k.edgeT)} at the ${m.seamSide > 0 ? 'edge of the flange' : 'exact fit line'}.`, { t: k.edgeT });
@@ -8323,8 +8325,15 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     plan(m).forEach((z) => {
       if (z.kind === 'metal') {
         const f = z.f, top = f.x0 > 0.01, bot = f.x1 < m.coreLen - 0.5;
-        const p = top ? across(m, f, 'top', 0, F.q, H) : mouthRow(m, m.leatherCut, F.q, H) || straight(F.a, H), q = bot ? across(m, f, 'bottom', 0, F.q, H) : straight(F.b, H), tapers = [];
+        // A lip comes up out of the metal, so there the thin part ends at the mouth and tapers back up.
+        const lip = !top && m.lipOn === 'main', from = (v) => (lip && m.inLip(v) ? m.fitEdge(f, 'top', v) : m.leatherCut(v));
+        const p = top ? across(m, f, 'top', 0, F.q, H) : mouthRow(m, from, F.q, H) || straight(F.a, H), q = bot ? across(m, f, 'bottom', 0, F.q, H) : straight(F.b, H), tapers = [];
         if (top) { const e = across(m, f, 'top', -k.taper, F.q, H); tapers.push({ edge: p, full: e, loop: between(e, p, H) }); }
+        if (lip) {
+          const w = m.lip.w, at = (y) => Math.min(2, Math.abs(y) / F.q(0)), up = (y) => { const v = at(y), x = Math.max(m.leatherTop(v), m.fitEdge(f, 'top', v) - k.taper); return x - m.climb('main', x, v); };
+          const runs = m.lip.both && w > 0.99 ? [[-H(0), H(0)]] : [[-w * F.q(0), w * F.q(0)]].concat(m.lip.both ? [[-H(0), -(2 - w) * F.q(0)], [(2 - w) * F.q(0), H(0)]] : []);
+          runs.forEach(([a, b]) => { const edge = D.edgeRowOf((y) => m.fitEdge(f, 'top', at(y)), a, b), full = D.edgeRowOf(up, a, b); tapers.push({ edge, full, loop: edge.concat(full.slice().reverse()) }); });
+        }
         if (bot) { const e = across(m, f, 'bottom', k.taper, F.q, H); tapers.push({ edge: q, full: e, loop: between(q, e, H) }); }
         out.push({ no: z.no, t: z.t, at: [(Math.max(f.x0, 0) + Math.min(f.x1, m.coreLen)) / 2, -F.q((f.x0 + f.x1) / 2)], thin: between(p, q, H), tapers });
       } else if (z.kind === 'fold') {
@@ -12473,7 +12482,7 @@ ${groups}
     { key: 'holeD', path: 'leather.holeD', label: 'Stitch hole size', unit: 'mm', step: 0.1, hint: 'Your iron or punch', section: 'Stitching' },
     { key: 'minGap', path: 'design.minGap', label: 'Closest cut lines', unit: 'mm', step: 0.1, hint: 'The least space your bevellers need between two cuts', section: 'Tooling' },
     // No path: this one is the workshop's own and is not copied into projects. It may be left empty.
-    { key: 'maker', label: 'Your name or workshop', type: 'name', hint: 'Printed on the client proof sheet', section: 'Proof sheet' },
+    { key: 'maker', label: 'Your name or workshop', type: 'name', hint: 'Printed on the client proof and the quote', section: 'Proof sheet' },
   ];
   const getPath = (o, path) => path.split('.').reduce((a, k) => (a ? a[k] : undefined), o);
   const setPath = (o, path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
@@ -13414,15 +13423,24 @@ ${groups}
   }
 
   /* ---------- the proof in the customer's words ---------- */
-  function proofLines(m, p) {
+  /* brief: for the quote, where the fittings and the designs are named without their sizes and places. */
+  const several = (names) => { const n = new Map(); names.forEach((t) => n.set(t, (n.get(t) || 0) + 1)); return list([...n].map(([t, c]) => (c > 1 ? `${c} x ${t}` : t))); };
+  const lower = (t) => String(t).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), upper = (t) => t.replace(/^./, (c) => c.toUpperCase());
+  function proofLines(m, p, brief) {
     const ds = p.design, s = m.summary, art = shownArt(p), out = [];
     const faceOf = (a) => (a.face === 'back' ? 'back' : 'front');
     out.push(['Sword', p.sword.name || '-']);
     out.push(['Scabbard', `${Math.round(m.coreLen)} mm from mouth to tip, ${mm(s.mouthFinished[0])} wide and ${mm(s.mouthFinished[1])} thick at the mouth`]);
     if (s.mouth) out.push(['Mouth', L.mouthWords(m, true)]);
     out.push(['Leather', (A.LEATHER[ds.color] || A.LEATHER.tan).label]);
-    m.fittings.forEach((f) => out.push([f.name, `${root.SMT && root.SMT.keyOf(p) ? root.SMT.of(p).label : 'Metal'}, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}${root.SE && root.SE.has(m, f) ? `, with ${root.SE.describe(m, f, true).join('; ')}` : ''}${root.SFN && root.SFN.has(m, f) ? `, ending in a ${root.SFN.spec(m, f).label.toLowerCase()}` : ''}${root.SCD && root.SCD.has(m, f) ? ', with openwork or mouldings as in the 3D picture' : ''}${root.SLP && root.SLP.loopsOn(m, f).length ? `, ${root.SLP.loopsOn(m, f).length > 1 ? 'a ring on each edge' : `a ring on the ${root.SLP.loopsOn(m, f)[0].side} edge`}${root.SLP.fancy(root.SLP.loopsOn(m, f)[0]) ? ` (${root.SLP.fancy(root.SLP.loopsOn(m, f)[0])})` : ''}` : ''}`]));
-    (m.pieces || []).forEach((f) => out.push([f.name, `Leather, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
+    const metal = root.SMT && root.SMT.keyOf(p) ? root.SMT.of(p).label : 'Metal', extras = (f) => `${root.SE && root.SE.has(m, f) ? `, with ${root.SE.describe(m, f, true).join('; ')}` : ''}${root.SFN && root.SFN.has(m, f) ? `, ending in a ${root.SFN.spec(m, f).label.toLowerCase()}` : ''}${root.SCD && root.SCD.has(m, f) ? ', with openwork or mouldings as in the 3D picture' : ''}${root.SLP && root.SLP.loopsOn(m, f).length ? `, ${root.SLP.loopsOn(m, f).length > 1 ? 'a ring on each edge' : `a ring on the ${root.SLP.loopsOn(m, f)[0].side} edge`}${root.SLP.fancy(root.SLP.loopsOn(m, f)[0]) ? ` (${root.SLP.fancy(root.SLP.loopsOn(m, f)[0])})` : ''}` : ''}`;
+    if (brief) {
+      if (m.fittings.length) out.push(['Metal fittings', [`${upper(several(m.fittings.map((f) => lower(f.name))))} in ${lower(metal)}`].concat([...new Set(m.fittings.filter((f) => extras(f)).map((f) => `${f.name} ${extras(f).replace(/^, (?=with |ending )/, '').replace(/^, /, 'with ')}`))]).join('. ')]);
+      if ((m.pieces || []).length) out.push(['Leather fittings', upper(several(m.pieces.map((f) => lower(f.name))))]);
+    } else {
+      m.fittings.forEach((f) => out.push([f.name, `${metal}, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}${extras(f)}`]));
+      (m.pieces || []).forEach((f) => out.push([f.name, `Leather, ${mm(f.x1 - f.x0)} long, ${f.x0 > 0.5 ? `${mm(f.x0)} from the mouth` : 'at the mouth'}`]));
+    }
     const lines = ((m.risers || []).length ? [`${m.risers.length} round the scabbard, ${list(m.risers.map((r) => String(Math.round(r.at))))} mm from the mouth`] : []).concat(m.ridges ? m.ridges.items.map((q) => root.SN.plain(q.name)) : []);
     if (lines.length) out.push(['Raised lines', lines.join('; ').replace(/^./, (c) => c.toUpperCase())]);
     const n = A.panels(m, ds).length;
@@ -13431,7 +13449,7 @@ ${groups}
     if (ds.bg && ds.bg.on) out.push(['Background', `${A.BG_STYLES[ds.bg.style] || 'Pebble'} texture round the design`]);
     art.filter((a) => a.kind === 'text').forEach((a) => out.push(['Lettering', `"${String(a.text || '').replace(/\s*\n\s*/g, ' / ')}" on the ${faceOf(a)}`]));
     const other = art.filter((a) => a.kind !== 'text');
-    if (other.length) out.push(['Design', other.map((a) => { const b = A.bboxOf(A.elementPaths(a, m)); return `${a.name}, ${Math.round(b.w)} x ${Math.round(b.h)} mm, ${faceOf(a)}`; }).join('; ')]);
+    if (other.length) out.push(['Design', brief ? upper(['front', 'back'].map((f) => [f, other.filter((a) => faceOf(a) === f).map((a) => lower(a.name))]).filter((q) => q[1].length).map(([f, l]) => `${several(l)} on the ${f}`).join('; ')) : other.map((a) => { const b = A.bboxOf(A.elementPaths(a, m)); return `${a.name}, ${Math.round(b.w)} x ${Math.round(b.h)} mm, ${faceOf(a)}`; }).join('; ')]);
     const up = m.relief ? m.relief.items.filter((q) => q.fillers.length) : [];
     if (up.length) out.push(['Raised', `${list(up.map((q) => q.name))}: ${up.length > 1 ? 'stand' : 'stands'} proud of the leather by ${list([...new Set(up.map((q) => mm(q.h)))])}`]);
     if (p.belt.on) out.push(['Suspension', `${Y.has(p.belt.style) ? Y.describe(p.belt) : L.BELT_STYLES[p.belt.style] || L.BELT_STYLES.two}${p.belt.style === 'wrap' || Y.has(p.belt.style) ? '' : ` ${L.joinWords(p.belt)}`}, for a ${mm(num(p.belt.beltW, 40))} belt${root.SBU ? root.SBU.brief(p.belt) : ''}${root.SBT ? root.SBT.brief(p.belt) : ''}${root.SE && root.SE.describeBelt(p.belt, true).length ? `, with ${root.SE.describeBelt(p.belt, true).join('; ')}` : ''}`]);
@@ -13699,7 +13717,7 @@ ${groups}
   }
   const stampLines = (p) => jobStamps(p).map((s) => [(STAMP_KINDS[s.kind] || STAMP_KINDS.other).label, [s.name, stampSize(s), s.ref].filter(Boolean).join(', ')]);
 
-  const K = { PARTS, hash, shownFit, proofKey, changedParts, changedText, proofStatus, recordProof, warnings, proofLines, proofPaints, proofSheet, STAMP_KINDS, STAMP_PICS, stamps, stampEntry, saveStamp, removeStamp, findStamps, stampSize, jobStamps, usesStamp, setJobStamp, canGround, groundWith, stampLines };
+  const K = { PARTS, hash, shownFit, proofKey, changedParts, changedText, proofStatus, recordProof, warnings, proofLines, proofPaints, faceDrawing, drawFace, shadeGround, proofSheet, STAMP_KINDS, STAMP_PICS, stamps, stampEntry, saveStamp, removeStamp, findStamps, stampSize, jobStamps, usesStamp, setJobStamp, canGround, groundWith, stampLines };
   if (typeof module !== 'undefined' && module.exports) module.exports = K;
   else root.SK = K;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -13800,7 +13818,7 @@ ${groups}
     const k = root.SMT ? root.SMT.keyOf(m.p) : '', metal = k ? [['metal', k]] : [];
     return m.fittings.map((f) => {
       const d = m.fittingData(f), it = m.p.fittings.items[f.i] || {}, size = (e) => [r(e.inW), r(e.inT), r(e.inPer)];
-      const top = f.mouthTop ? [m.gap, m.lipOn === f ? [m.lip, r(m.summary.mouth.lip.step)] : 0, [0, 0.25, 0.5, 0.75, 1, 1.5, 2].map((v) => r(m.fitEdge(f, 'top', v)))] : 0;
+      const top = f.mouthTop ? [m.gap, 0, [0, 0.25, 0.5, 0.75, 1, 1.5, 2].map((v) => r(m.fitEdge(f, 'top', v)))] : 0;
       const art = K.shownFit(it).map((a) => { const c = Object.assign({}, a); ['name', 'src', 'id'].forEach((k) => delete c[k]); return c; });
       return { name: f.name, key: K.hash([f.type, r(f.x0), r(f.x1), f.t, f.edge, r(f.depth), f.flush, f.under, r(d.tipR), d.slot ? [r(d.slot.w), r(d.slot.t)] : 0,
         size(d.top), size(d.bottom), d.final.rows.map((q) => size(d.innerAt(q.x))), top, art, it.rim && it.rim.on ? it.rim : 0].concat(root.SW && G.patternOn(it) && root.SW.has(m, f) ? [root.SW.strip(it.open, it.type)].concat(((q) => (q.length ? [['drawn', q]] : []))(root.SW.redrawn(it.open, it.type))) : [], root.SCD && root.SCD.has(m, f) ? [['cad', it.cad.mark]] : [], root.SLG && G.logoOn(it) && root.SW.has(m, f) ? [['logo', root.SLG.mark(it)]] : [], root.SFN && root.SFN.has(m, f) ? [['finial', root.SFN.mark(it)]] : [], metal, d.closesTip ? [['sheet', r(d.sheetLen)]] : [], S && S.loopsOn(m, f).length ? [S.loopsOn(m, f).map((q) => [q.side, r(q.a), r(q.edge), q.ring, q.wire, q.hole, q.len, q.wall].concat(q.eye !== 'plain' || q.style !== 'plain' ? [q.eye, q.style] : []))] : [])) };
@@ -14184,9 +14202,9 @@ ${groups}
   function copyOf(p, name) {
     const c = JSON.parse(JSON.stringify(p));
     c.name = name || `${words(p.name) || 'Scabbard'} copy`;
-    Object.assign(c.job, { id: newId(), proofs: [], packs: [], stage: '', due: '', ref: '' });
-    // The jeweller's quote and the price agreed were for that one. The hours and the maker's own amounts are a fair start for the next.
-    if (c.job.cost && typeof c.job.cost === 'object') { delete c.job.cost.quote; delete c.job.cost.agreed; }
+    Object.assign(c.job, { id: newId(), proofs: [], packs: [], quotes: [], stage: '', due: '', ref: '' });
+    // The jeweller's quote, the price agreed and what the customer's quote said were for that one. The hours and the maker's own amounts are a fair start for the next.
+    if (c.job.cost && typeof c.job.cost === 'object') { delete c.job.cost.quote; delete c.job.cost.agreed; delete c.job.cost.offer; }
     // What was measured on the finished scabbard belongs to that one.
     ((c.fittings || {}).items || []).forEach((it) => { if (it) delete it.made; });
     return c;
@@ -15260,14 +15278,13 @@ ${groups}
     return [W, T, G.sectionFor(m.n, W, T, m.per(z) + Math.PI * (a(1) + a(0)) + by.p)];
   }
 
-  // It carries on above the mouth under a throat's lip.
-  const buckTop = (m, f) => (m.lipOn === f ? -Math.ceil(m.summary.mouth.lip.h + 5) : Math.max(0, f.x0 - 10));
+  const buckTop = (m, f) => Math.max(0, f.x0 - 10);
   // Where a buck starts and ends. `tip`: it carries on from there round a closed chape's end, by the places it lists.
   function buckSpan(m, fd) {
     const f = fd.f, xc = m.capStart - m.z0, a = buckTop(m, f), b = Math.min(xc, f.x1 + 10);
     if (!fd.closesTip) return { a, b, end: b, tip: [] };
     const end = fd.endAt();
-    return { a: m.lipOn === f ? a : Math.max(0, Math.min(a, xc - 10)), b, end, tip: Array.from({ length: 41 }, (_, i) => xc + (end - xc) * Math.sin((Math.PI / 80) * i)).slice(f.x0 > xc ? 0 : 1) };
+    return { a: Math.max(0, Math.min(a, xc - 10)), b, end, tip: Array.from({ length: 41 }, (_, i) => xc + (end - xc) * Math.sin((Math.PI / 80) * i)).slice(f.x0 > xc ? 0 : 1) };
   }
   /* A solid former the jeweller can shape and check the fitting on.
    * It runs 10 mm past each open end of the fitting, mouth end at Z = 0. A closed chape's ends in the round tip, exactly the
@@ -15277,10 +15294,10 @@ ${groups}
     const rings = [];
     const push = (x, inZone) => { const [W, T, n] = finishedSize(m, fd, x, inZone); rings.push({ z: x - a, outer: outerLoop(n, W, T), inner: null }); };
     zSamples(m, a, b, 1.5).forEach((x) => {
-      const atTop = Math.abs(x - f.x0) < 1e-6 && m.lipOn !== f, atBottom = Math.abs(x - f.x1) < 1e-6;
+      const atTop = Math.abs(x - f.x0) < 1e-6, atBottom = Math.abs(x - f.x1) < 1e-6;
       if (atTop && f.x0 > a + 1e-6) { push(x, false); push(x, true); }
       else if (atBottom && f.x1 < b - 1e-6) { push(x, true); push(x, false); }
-      else push(x, (x >= f.x0 - 1e-6 || m.lipOn === f) && x <= f.x1 + 1e-6);
+      else push(x, x >= f.x0 - 1e-6 && x <= f.x1 + 1e-6);
     });
     tip.forEach((x) => { const s = shellSection(m, fd, x, 0); rings.push({ z: x - a, outer: outerLoop(s.n, s.W, s.T), inner: null }); });
     return sweep(rings, [], offset);
@@ -15334,7 +15351,6 @@ ${groups}
     const P0 = shellSection(m, fd, Math.max(0, f.x0), o.gap + o.wall).P, fine = o.cell || (art ? 0.3 : 0), K = cut ? 4 * cut.Nq : fine ? Math.min(1200, Math.max(240, 8 * Math.ceil(P0 / fine / 8))) : 240;
     const V = Array.from({ length: K }, (_, i) => -2 + (4 * i) / K), at = (i) => Math.abs(V[i]);
     const topOf = V.map((v) => m.fitEdge(f, 'top', Math.abs(v)));
-    const lipStep = m.lipOn === f ? m.summary.mouth.lip.step : 0;
     // One face of the shell, `add` out from the metal's inside: rows of K points, mouth to tip.
     const face = (add, step) => {
       const end = closed ? xc + fd.tipR + add : f.x1, x0 = Math.min(f.x0, ...topOf), bot = V.map((v) => (closed ? end : m.fitEdge(f, 'bottom', Math.abs(v))));
@@ -15352,7 +15368,6 @@ ${groups}
       };
       const rows = (cut ? root.SW.rowsOf(cut) : list(step, [])).map((x) => V.map((_, i) => {
         const X = cut ? x(topOf[i], add) : topOf[i] + ((x - x0) / (end - x0)) * (bot[i] - topOf[i]), p = point(i, X);
-        if (lipStep && m.inLip(V[i])) { const up = m.mouth.body(Math.abs(p[0])) - X; if (up > 0) p[1] += (at(i) > 1 ? 1 : -1) * lipStep * Math.min(1, up / Math.max(0.5, m.gap)); }
         return [p[0], p[1], X];
       }));
       return rows;
@@ -15424,7 +15439,7 @@ ${groups}
   function shellSize(m, fd, opts) {
     const o = shellOpts(m, opts, fd.f), add = o.gap + o.wall + (o.open ? root.SW.standsUp(m, fd.f) : 0), f = fd.f, V = Array.from({ length: 33 }, (_, i) => i / 16), tops = V.map((v) => m.fitEdge(f, 'top', v));
     const x1 = fd.closesTip ? m.capStart - m.z0 : f.x1, all = Array.from({ length: 41 }, (_, i) => f.x0 + ((x1 - f.x0) * i) / 40).concat([f.r0, f.r1].flatMap((x) => [x - 0.02, x + 0.02])).filter((x) => x >= f.x0 && x <= x1).map((x) => shellSection(m, fd, x, add));
-    const W = Math.max(...all.map((s) => s.W)), T = Math.max(...all.map((s) => s.T)) + (m.lipOn === f ? 2 * m.summary.mouth.lip.step : 0);
+    const W = Math.max(...all.map((s) => s.W)), T = Math.max(...all.map((s) => s.T));
     const H = (fd.closesTip ? m.capStart - m.z0 + fd.tipR + (root.SFN && root.SFN.has(m, f) ? root.SFN.spec(m, f).len + o.gap + o.wall : o.open ? add : o.gap + o.wall) : f.x1) - Math.min(...tops), bed = bedOf(m), loops = root.SLP ? root.SLP.loopsOn(m, f) : [], wider = loops.reduce((t, q) => t + q.reach, 0);
     const whole = o.open ? root.SW.fullEnd(m, f) : { top: true, bottom: true }, flat = (l) => Math.max(...l) - Math.min(...l) < 0.01, stands = (whole.top && flat(tops)) || (!fd.closesTip && whole.bottom && flat(V.map((v) => m.fitEdge(f, 'bottom', v))));
     return { W, T, H, bed, wall: o.wall, gap: o.gap, tall: H > bed.Z, wide: !fitsBed(W + wider, T, bed), support: !stands || loops.length > 0, stands, loops: loops.length, across: W + wider };
@@ -15771,10 +15786,9 @@ ${groups}
     say(zs.map(size).join(zs.length > 3 ? '\n' : ' '), `Straight taper between ${zs.length > 2 ? 'each of these and the next' : 'them'} (a ruled loft). Extend the cavity past ${F.tip === null ? 'both ends so they are' : 'the mouth end so it is'} open.`);
     if (F.tip !== null) say(`Below Z=${f3(F.cap)} the cavity closes smoothly over the tip, keeping the same kind of shape: ${[0.2, 0.4, 0.6, 0.75, 0.87, 0.95, 0.99].map((q) => { const z = F.cap + q * F.fd.tipR, s = F.sec(z); return `${f3(s.W)} x ${f3(s.T)} at Z=${f3(z)}`; }).join(', ')}, and nothing at Z=${f3(F.tip)}.`);
     head('SLEEVE'); say(`Offset the cavity outward by "wall" all round. Uniform wall thickness.${F.tip !== null ? ` It closes over the tip at Z=${f3(F.tip + w)}.` : ''}`);
-    if (!ends(F.top) || !ends(F.bot) && F.tip === null || L.edge || m.lipOn === f) {
+    if (!ends(F.top) || !ends(F.bot) && F.tip === null || L.edge) {
       head('SHAPED ENDS (seen from the front)');
       if (!ends(F.top)) say(`The mouth end follows the sword's cross. Cut it straight through in Y along a smooth line through these points (x, Z), and mirror it to -x: ${cut(F.top)}.${backSame(F.top) ? ' The same on the back.' : ` The back is different: ${cut(F.top.slice().reverse())}.`}`);
-      if (m.lipOn === f) say(`The parts that stand above the rest of the mouth end are a lip that lies on the outside of the cross. Move the lip, inside and outside, ${f3(m.summary.mouth.lip.step)} further out in Y so it clears the cross.`);
       const e = L.edge; if (e) { const z = (v) => f3(v), body = r1(e.D - 2), along = e.up ? `(${z(e.sides)}-Z)` : `(Z-${z(e.sides)})`; say(`${e.up ? 'Upper' : 'Lower'} edge, the same on front and back: the sides ${e.up ? 'start' : 'end'} at Z=${z(e.sides)}. In the middle, where |x|<${f3(e.half)}, a pointed drop continues to Z=${z(e.tip)}. Its half-width is 2 + ${f3(e.half - 2)}*(1-${along}/${f3(body)})^1.6 from Z=${z(e.sides)} to ${z(e.up ? e.sides - body : e.sides + body)}, then 2 to the tip. Cut the silhouette straight through in Y.`); }
       else if (F.tip === null && !ends(F.bot)) say(`The other end is cut the same way, front and back: ${cut(F.bot)}.`);
     }
@@ -21691,7 +21705,7 @@ void main() {
   function metalTexture(m, design, o = {}) {
     const E = root.SE, fits = E ? m.fittings.filter((f) => E.has(m, f) && !(root.SW && root.SW.has(m, f))) : [];
     if (!fits.length) return null;
-    const PAD = 2, rise = (f) => (m.lipOn === f ? Math.ceil(m.lip.h) : 0), all = fits.reduce((t, f) => t + rise(f) + f.len + 2 * PAD, PAD), round = Math.max(...fits.map((f) => m.fittingData(f).top.outW * 2 + m.fittingData(f).top.outT * 2));
+    const PAD = 2, all = fits.reduce((t, f) => t + f.len + 2 * PAD, PAD), round = Math.max(...fits.map((f) => m.fittingData(f).top.outW * 2 + m.fittingData(f).top.outT * 2));
     const maxTex = o.maxTex || 4096, k = Math.min(12, maxTex / all, maxTex / round);
     const c = document.createElement('canvas');
     c.width = Math.round(all * k); c.height = Math.round(round * k);
@@ -21700,10 +21714,9 @@ void main() {
     g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = Math.max(1.5, 0.45 * k);
     let x0 = 2 * PAD;
     fits.forEach((f) => {
-      x0 += rise(f);
       const px = (x) => (x0 + x - f.x0) * k, py = (v) => ((v + 2) / 4) * c.height;
       slots.set(f.i, { u0: px(f.x0) / c.width, u1: px(f.x1) / c.width });
-      g.save(); g.beginPath(); g.rect(px(f.x0 - rise(f)) - k, 0, (rise(f) + f.len + 2) * k, c.height); g.clip();
+      g.save(); g.beginPath(); g.rect(px(f.x0) - k, 0, (f.len + 2) * k, c.height); g.clip();
       E.metalArt(m, f).lines.forEach((l) => {
         g.beginPath();
         l.pts.forEach(([x, v], i) => { if (i) g.lineTo(px(x), py(v)); else g.moveTo(px(x), py(v)); });
@@ -21731,7 +21744,7 @@ void main() {
  * special to one scabbard is on its job (project.job.cost, empty until used): qty and each hold amounts and prices changed for
  * it alone, hours its work, quote the jeweller's price, extra its other costs, markup its own profit, agreed the price settled.
  * No price is ever guessed: a line without one counts as nothing and is named in `missing`, and the total says so.
- * None of it goes on a proof, a job sheet or a jeweller's file.
+ * None of it goes on a proof, a job sheet or a jeweller's file. Only the price itself goes on the customer's quote (quote.js).
  */
 (function (root) {
   'use strict';
@@ -21744,8 +21757,10 @@ void main() {
   /* ---------- the workshop's prices and rates ---------- */
   // Areas are kept in square decimetres, whatever they are bought by.
   const AREAS = { sqft: { label: 'Square foot', unit: 'sq ft', dm2: 9.290304 }, dm2: { label: 'Square decimetre', unit: 'dm²', dm2: 1 }, m2: { label: 'Square metre', unit: 'm²', dm2: 100 } };
-  const DEFAULTS = { currency: '$', area: 'sqft', waste: 20, rate: '', markup: '', round: '', tax: '' };
-  const NUMBERS = ['waste', 'rate', 'markup', 'round', 'tax'];
+  // The last six are for the customer's quote (quote.js) and are the only ones a customer sees.
+  const DEFAULTS = { currency: '$', area: 'sqft', waste: 20, rate: '', markup: '', round: '', tax: '', deposit: '', valid: 30, ready: '', contact: '', terms: '', logo: '' };
+  const NUMBERS = ['waste', 'rate', 'markup', 'round', 'tax', 'deposit', 'valid'], TOP = { deposit: 100, valid: 3650 }, TEXTS = { ready: 120, contact: 300, terms: 1500, logo: 40 };
+  const kept = (k, v) => Math.min(+v, TOP[k] || Infinity);
   let memory = {};
   function costs() {
     let s = {};
@@ -21754,7 +21769,8 @@ void main() {
     const o = Object.assign({}, DEFAULTS, { prices: {} });
     if (typeof s.currency === 'string') o.currency = s.currency.trim().slice(0, 4);
     if (Object.prototype.hasOwnProperty.call(AREAS, s.area)) o.area = s.area;
-    NUMBERS.forEach((k) => { if (has(s[k])) o[k] = +s[k]; });
+    NUMBERS.forEach((k) => { if (has(s[k])) o[k] = kept(k, s[k]); });
+    Object.keys(TEXTS).forEach((k) => { if (typeof s[k] === 'string') o[k] = s[k].trim().slice(0, TEXTS[k]); });
     Object.keys(obj(s.prices)).forEach((k) => { if (has(s.prices[k]) && known(k)) o.prices[k] = +s.prices[k]; });
     return o;
   }
@@ -21765,7 +21781,8 @@ void main() {
     const o = costs(), c = obj(ch);
     if (typeof c.currency === 'string') o.currency = c.currency.trim().slice(0, 4);
     if (Object.prototype.hasOwnProperty.call(AREAS, c.area)) o.area = c.area;
-    NUMBERS.forEach((k) => { if (!(k in c)) return; if (has(c[k])) o[k] = +c[k]; else if (c[k] === '' || c[k] === null) o[k] = DEFAULTS[k]; });
+    NUMBERS.forEach((k) => { if (!(k in c)) return; if (has(c[k])) o[k] = kept(k, c[k]); else if (c[k] === '' || c[k] === null) o[k] = DEFAULTS[k]; });
+    Object.keys(TEXTS).forEach((k) => { if (typeof c[k] === 'string') o[k] = c[k].trim().slice(0, TEXTS[k]); });
     Object.keys(obj(c.prices)).forEach((k) => { if (!known(k)) return; const v = c.prices[k]; if (has(v)) o.prices[k] = trim(v); else if (v === '' || v === null) delete o.prices[k]; });
     if (typeof localStorage === 'undefined') { memory = JSON.parse(JSON.stringify(o)); return o; }
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { return null; }
@@ -21956,8 +21973,156 @@ void main() {
     return { pdf: X.buildPDF(pages), pages: pages.length };
   }
 
-  const API = { KEY, AREAS, DEFAULTS, GOODS, WORK, has, trim, known, saved, costs, setCosts, nameOf, unitOf, materials, reckon, money, amount, totals, missingText, csv, sheet };
+  const API = { KEY, AREAS, DEFAULTS, GOODS, WORK, has, trim, known, saved, costs, setCosts, nameOf, unitOf, materials, reckon, money, amount, totals, missingText, csv, sheet, right };
   if (node) module.exports = API; else root.SPC = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Scabbard Pre-Design — the quote for the customer: one page with a picture, what is included, the price, the deposit and how long
+ * it holds.
+ *
+ * The price is the one agreed, or else the maker's own for the quote (job.cost.offer.price), or else what price.js works out, and
+ * never one with something still to fill in. No cost, hour or profit is ever put on the page. What is the same on every quote
+ * (deposit, days, contact, terms, logo) is kept with the workshop's prices, in price.js. Each quote saved is numbered and kept in
+ * job.quotes, which outlasts undo like the proofs, with the price and the look it had, so a later change shows.
+ */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const P = () => root.SPC, K = () => root.SK;
+  const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+  const text = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const cents = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+  const NOTE = 600;
+
+  /* ---------- dates ---------- */
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const dateParts = (d) => { const q = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return q && MONTHS[q[2] - 1] ? [+q[1], +q[2], +q[3]] : null; };
+  // In words, as 3/4 is a different day in different countries.
+  const dateText = (d) => { const q = dateParts(d); return q ? `${q[2]} ${MONTHS[q[1] - 1]} ${q[0]}` : ''; };
+  function later(d, days) { const q = dateParts(d); if (!q) return ''; const e = new Date(Date.UTC(q[0], q[1] - 1, q[2] + days)); return e.toISOString().slice(0, 10); }
+
+  /* ---------- the figures ---------- */
+  /* Everything the quote says about money and time. `why` is what stops it, in words, or ''. */
+  function terms(m, p, o = {}) {
+    const S = P(), C = o.costs || S.costs(), R = o.reckoned || S.reckon(m, p, C), f = obj(obj((p.job || {}).cost).offer), date = o.date || root.SL.today();
+    const from = R.agreed !== null ? 'agreed' : S.has(f.price) ? 'own' : 'worked', price = cents(from === 'agreed' ? R.agreed : from === 'own' ? +f.price : R.price);
+    // Rounded one by one, so what is printed adds up.
+    const tax = cents((price * R.taxRate) / 100), total = cents(price + tax), ownDeposit = S.has(f.deposit), share = Math.min(100, ownDeposit ? +f.deposit : S.has(C.deposit) ? +C.deposit : 0), deposit = cents((total * share) / 100);
+    const days = Math.round(+C.valid) || 0;
+    return { C, from, price, taxRate: R.taxRate, tax, total, share, ownDeposit, deposit, balance: cents(total - deposit), days, date, until: days > 0 ? later(date, days) : '',
+      ready: text(f.ready, 120) || C.ready, note: text(f.note, NOTE), below: price < R.cost - 0.004 ? cents(R.cost - price) : 0,
+      why: from === 'worked' && R.missing.length ? `The price isn't complete. ${S.missingText(R).replace(/^.*?Still/, 'Still')} Or type your own price for the quote.` : price > 0 ? '' : 'The price is 0. Type a price for the quote.' };
+  }
+
+  /* ---------- the quotes saved ---------- */
+  const quotes = (p) => { const q = (p.job || {}).quotes; return (Array.isArray(q) ? q : []).filter((e) => e && e.no > 0 && Array.isArray(obj(e.look).size) && Number.isFinite(e.total)); };
+  // Everything on the page apart from the drawing, as a short mark.
+  const said = (m, p, T) => K().hash([T.date, T.until, T.price, T.tax, T.deposit, T.ready, T.note, T.C.currency, T.C.contact, T.C.terms, T.C.logo, root.SL.prefs().maker, p.name, (p.job || {}).customer, (p.job || {}).ref, K().proofLines(m, p, true)]);
+  /* The last one, whether it is still what a quote would say, and the number the next one gets. */
+  function status(m, p, T = terms(m, p)) {
+    const all = quotes(p), last = all[all.length - 1] || null, look = K().proofKey(m, p), changed = last ? K().changedParts(last.look, look) : [];
+    const same = !!last && last.said === said(m, p, T) && !changed.length;
+    return { all, last, changed, same, next: last ? (same ? last.no : last.no + 1) : 1, moved: !!last && !T.why && (Math.abs(last.total - T.total) > 0.004 || last.currency !== T.C.currency), over: !!last && !!last.until && last.until < root.SL.today() };
+  }
+  function record(m, p, T) {
+    const st = status(m, p, T); if (st.same) return st.last;
+    const q = { no: st.next, date: T.date, until: T.until, price: T.price, total: T.total, currency: T.C.currency, look: K().proofKey(m, p), said: said(m, p, T) };
+    p.job.quotes = st.all.concat([q]); return q;
+  }
+  /* Where the last quote stands, for the screen: { level, text }, or null before the first. */
+  function lastText(m, p, T = terms(m, p)) {
+    const st = status(m, p, T), q = st.last; if (!q) return null;
+    const M = (v, c) => P().money(v, { currency: typeof c === 'string' ? c : '' }), out = [`Quote ${q.no}, saved ${dateText(q.date)}, was for ${M(q.total, q.currency)}${T.taxRate ? ' with tax' : ''}${q.until ? `, valid until ${dateText(q.until)}` : ''}.`];
+    if (st.moved) out.push(`A new one would say ${M(T.total, T.C.currency)}.`);
+    if (st.changed.length) out.push(`Since then ${K().changedText(st.changed)} changed.`);
+    if (st.over) out.push('It has run out.');
+    return { level: st.changed.length || st.moved || st.over ? 'warn' : 'ok', text: out.join(' ') };
+  }
+
+  /* ---------- the page ---------- */
+  // Lines no wider than w; a word that is too long on its own (a web address) is cut.
+  function wrap(t, size, w) {
+    const D = root.SD, fits = (q) => D.textWidth(q, size) * 0.93 <= w;
+    return String(t || '').split(/\r?\n/).flatMap((line) => {
+      const ws = line.split(/\s+/).filter(Boolean).flatMap((q) => { const out = []; let c = ''; for (const ch of q) { if (c && !fits(c + ch)) { out.push(c); c = ch; } else c += ch; } return out.concat(c); });
+      return ws.length ? D.wrapText(ws.join(' '), size, w) : [];
+    });
+  }
+  /* o: { no, date, paper, maker, view3d: { jpeg, pw, ph }, pictures: { front, back }, costs, logo }. One page of the desk paper;
+   * the pictures and then the words get smaller to keep it to one, and only very long terms run on to a second. */
+  function sheet(m, p, o = {}) {
+    const X = root.SX, S = P(), T = o.terms || terms(m, p, o), C = T.C, job = p.job || {}, [a, b] = X.PAPERS[X.deskPaper(o.paper)], PW = Math.min(a, b), PH = Math.max(a, b), M = 15, CW = PW - 2 * M;
+    const INK = '#1f1b17', SOFT = '#5c554c', RULE = '#b9b1a4', no = o.no || 1, maker = text(o.maker, 80), pics = o.pictures || {}, F = {}, face = (f) => (F[f] = F[f] || K().shadeGround(K().faceDrawing(m, p, f)));
+    const logo = o.logo !== undefined ? o.logo : C.logo && root.SLG ? root.SLG.list().find((q) => q.id === C.logo) || null : null;
+    const lines = K().proofLines(m, p, true), paints = K().proofPaints(m, p);
+    const lay = (k, tall) => {
+      const pages = [], FOOT = PH - 17, s = 3.5 * k, LH = 4.9 * k; let pg, y;
+      const newPage = () => { pg = new X.Page(PW, PH); pages.push(pg); y = M + 4; }, room = (h) => { if (y + h > FOOT) newPage(); };
+      const para = (t, size, col, w = CW) => wrap(t, size, w).forEach((l) => { room(size * 1.4); pg.fill(col).text(M, y, l, size); y += size * 1.4; });
+      const head = (t) => { room(12); pg.fill(INK).text(M, y, t, 4.3 * k, { bold: true }); y += 6 * k; };
+      newPage();
+      // Who it is from, and which quote it is.
+      let x = M, side = M + 3;
+      if (logo) {
+        const pts = root.SQ.points(logo.loops), w = Math.min(36, 19 / logo.ar);
+        pg.fill(INK).fillLoops(pts.map((l) => l.map(([px, py]) => [M + px * w, M + py * w]))); x = M + w + 6; side = M + w * logo.ar;
+      }
+      let ly = M + 4; const LW = PW - M - 62 - x;
+      if (maker) wrap(maker, 6, LW / 1.07).slice(0, 2).forEach((l) => { pg.fill(INK).text(x, ly, l, 6, { bold: true }); ly += 6.6; });
+      wrap(C.contact, 3.1, LW).slice(0, 5).forEach((l) => { pg.fill(SOFT).text(x, ly, l, 3.1); ly += 4.3; });
+      let ry = M + 4; const mine = [dateText(T.date), T.until ? `Valid until ${dateText(T.until)}` : '', job.ref ? `Order ${text(job.ref, 30)}` : ''].filter(Boolean);
+      pg.fill(INK).text(PW - M - 6 * (3.167 + 0.556 * String(no).length), ry, `Quote ${no}`, 6, { bold: true }); // as wide as it prints in bold ry += 6.6; mine.forEach((t) => { S.right(pg.fill(SOFT), PW - M, ry, t, 3.3); ry += 4.5; });
+      y = Math.max(ly - 2.5, ry - 2.5, side + 2); pg.stroke(INK).lw(0.35).dash(null).line(M, y, PW - M, y); y += 8 * k;
+      wrap(p.name || 'Scabbard', 5.4 * k, CW / 1.07).slice(0, 2).forEach((l) => { pg.fill(INK).text(M, y, l, 5.4 * k, { bold: true }); y += 6.4 * k; });
+      if (job.customer) para(`For ${text(job.customer, 100)}`, s, SOFT);
+      y += 5 * k;
+
+      // The scabbard: in 3D and flat from the front, or both faces where there is no 3D picture.
+      if (o.view3d) { const h = Math.min(tall, (CW * o.view3d.ph) / o.view3d.pw), w = (h * o.view3d.pw) / o.view3d.ph; pg.image(o.view3d, M + (CW - w) / 2, y, w, h); y += h + 2; }
+      (o.view3d ? ['front'] : ['front', 'back']).forEach((f) => {
+        const D = face(f); let H = 0, X0 = 0, X1 = m.coreLen; D.items.forEach((it) => { if (it.type === 'poly' && it.layer === 'mark') it.pts.forEach(([px, py]) => { H = Math.max(H, Math.abs(py)); X0 = Math.min(X0, px); X1 = Math.max(X1, px); }); });
+        const sc = Math.min(CW / (X1 - X0), tall / 1.6 / (2 * H)), x0 = M + (CW - (X1 - X0) * sc) / 2 - X0 * sc, cy = y + H * sc; K().drawFace(pg, D, (px, py) => [x0 + px * sc, cy + py * sc], sc, { picture: pics[f] }); y = cy + H * sc + 4;
+      });
+      y += 7 * k;
+
+      head('What is included');
+      const LAB = 31 * k;
+      lines.forEach(([t, v]) => { const ks = wrap(t, s, LAB - 2), vs = wrap(v, s, CW - LAB), n = Math.max(ks.length, vs.length); room(n * LH); ks.forEach((l, i) => pg.fill(SOFT).text(M, y + i * LH, l, s)); vs.forEach((l, i) => pg.fill(INK).text(M + LAB, y + i * LH, l, s)); y += n * LH + 0.6; });
+      if (paints.length) {
+        room(LH); pg.fill(SOFT).text(M, y, 'Colours', s); let at = M + LAB;
+        paints.forEach((q) => { const t = text(q.name, 40), w = 6 + root.SD.textWidth(t, s) + 5; if (at + w > PW - M && at > M + LAB) { at = M + LAB; y += LH; room(LH); } pg.fill(q.color).stroke(SOFT).lw(0.15).rect(at, y - 3 * k, 3.7 * k, 3.7 * k, 'B'); pg.fill(INK).text(at + 5.5, y, t, s); at += w; });
+        y += LH + 0.6;
+      }
+      if (T.ready) { const vs = wrap(T.ready, s, CW - LAB); room(vs.length * LH); pg.fill(SOFT).text(M, y, 'Time to make', s); vs.forEach((l, i) => pg.fill(INK).text(M + LAB, y + i * LH, l, s)); y += vs.length * LH + 0.6; }
+      if (T.note) { y += 1.5; para(T.note, s, INK); }
+
+      // The price, kept in one piece.
+      const sums = [...(T.taxRate ? [['Price', T.price], [`Tax, ${+(+T.taxRate).toFixed(3)}%`, T.tax]] : []), ['Total', T.total, true], ...(T.deposit > 0 ? [[T.share >= 100 ? 'To pay before work starts' : `Deposit to start, ${+(+T.share).toFixed(2)}%`, T.deposit]] : []), ...(T.deposit > 0 && T.balance > 0 ? [['Balance when it is finished', T.balance]] : [])];
+      const high = sums.reduce((t, q) => t + (q[2] ? 8 : 5.4) * k, 0) + 5 * k; y += 2; room(high + 4);
+      pg.fill('#f3efe7').rect(M, y, CW, high, 'f'); y += 1.5 * k;
+      sums.forEach(([t, v, big]) => { const z = (big ? 5.2 : 3.5) * k; y += (big ? 7 : 5) * k; pg.fill(big ? INK : SOFT).text(M + 5, y, t, z, { bold: !!big }); S.right(pg.fill(INK), PW - M - 5, y, S.money(v, C), z, { bold: !!big }); y += (big ? 1 : 0.4) * k; });
+      y += 9.5 * k;
+      para(`The price is for the scabbard as shown and described here.${T.until ? ` It holds until ${dateText(T.until)}.` : ''} Colours on a screen or on paper are a guide, and leather varies a little from piece to piece.`, 3 * k, SOFT);
+      if (C.terms) { y += 4.5 * k; head('Terms'); para(C.terms, 3.1 * k, INK); }
+
+      // Never split, and at the foot of the page where there is room.
+      const block = 25; room(block); y = Math.max(y + 3, FOOT - block + 5);
+      pg.fill(INK).text(M, y, `To go ahead, sign and return this page${T.deposit > 0 ? (T.share >= 100 ? ' with your payment' : ' with the deposit') : ''}.`, s); const W3 = (CW - 16) / 3, line = y + 13;
+      ['Name', 'Signature', 'Date'].forEach((t, i) => { const at = M + i * (W3 + 8); pg.stroke(INK).lw(0.3).dash(null).line(at, line, at + W3, line); pg.fill(SOFT).text(at, line + 4, t, 3); });
+      if (pages.length > 1) pages.forEach((q, i) => q.fill(SOFT).text(PW - M, PH - 8, `Quote ${no}, page ${i + 1} of ${pages.length}`, 2.7, { anchor: 'end' }));
+      return pages;
+    };
+    let pages = null;
+    for (const [k, tall] of [[1, 60], [1, 44], [0.94, 36], [0.88, 30], [0.82, 24]]) { pages = lay(k, tall); if (pages.length === 1) break; }
+    // If it takes a second page anyway, there is no reason to squeeze it.
+    if (pages.length > 1) pages = lay(1, 60);
+    return { pdf: X.buildPDF(pages), pages: pages.length, terms: T };
+  }
+
+  const API = { NOTE, dateText, later, terms, quotes, status, record, lastText, sheet };
+  if (node) module.exports = API; else root.SQU = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -22122,7 +22287,7 @@ ${fields([
   ['Faces with the point', 'Both faces, or the front only. The back of the scabbard is then cut without it.'],
   ['Point stands off the blade', 'How thick the point is, over the middle of the blade. Checks uses it to see whether the point would push a lip out.'],
   ['Mouth of the scabbard', '<b>Shaped to the cross</b> follows it with your <b>Gap below the cross</b> all the way round. <b>Straight, below the point</b> is a plain straight mouth, set just clear of the lowest part of the cross: simpler to make, but some of the blade shows. Use it for a cross that is different on its two sides.'],
-  ['Lip over the cross', 'The front carries on up over the middle of the cross and covers the joint, so the notch under it doesn\'t have to be a perfect fit. It is part of the main leather, or of the throat if there is one. The blade still slides in under it.'],
+  ['Lip over the cross', 'The front carries on up over the middle of the cross and covers the joint, so the notch under it doesn\'t have to be a perfect fit. It is always leather: part of the main leather, or of a leather throat if there is one. A metal throat stops at the mouth, and the lip comes up out of it. The blade still slides in under it.'],
   ['Shape of the lip', 'Pointed, rounded, ogee, cusped or square, chosen from pictures.'],
   ['Height of the lip', 'How far it reaches above the mouth at its highest. Make it higher than the cross is deep if you want the cross covered in the middle.'],
   ['Flat top of the lip', 'Cuts the top off square at this width. A pointed lip with a flat top is the shield shape often seen on tooled scabbards.'],
@@ -22802,7 +22967,7 @@ ${fields([
   ['Shape depth', 'How far a shaped end is set back at the edges, from its tip at the centre. On a band shaped at both ends it is held to under half the length, so the shoulders stay apart.'],
   ['Fold over the mouth', 'Leather throats. Leather left above the mouth to fold over into it. The top stitches move to just below the mouth, through both layers.'],
   ['Sink core so it sits flush', 'Metal. The core is made thinner under the fitting by the metal\'s thickness, so the metal sits level with the leather. Under a chape the rounded tip is sunk by the same amount, and the core keeps its length. The core files and leather pattern follow.'],
-  ['Leather runs under it', 'Metal throats and bands. Untick when the fitting goes straight on the core with no leather beneath. A chape has no box, as it always goes on over the leather.'],
+  ['Leather runs under it', 'Metal throats and bands. Untick when the fitting goes straight on the core with no leather beneath. A chape has no box, as it always goes on over the leather. With a <b>Lip over the cross</b> the leather always runs under a metal throat, as the lip is part of it.'],
   ['Add band and Add leather band', 'Adds a metal or leather band.'],
   ['×', 'Removes that fitting.'],
 ])}
@@ -23239,7 +23404,7 @@ ${fields([
   ['3D printer: bed width, depth, build height, rod diameter and extra room', 'The size your printer can make, for the printed core, fittings and bucks, and the metal rods you join printed core pieces with. <b>Extra room in printed fittings</b> makes up for holes that come out small; 0 is the exact size.'],
   ['Stitching: spacing and hole size', 'Your usual distance between stitch holes, and the size your iron or punch makes.'],
   ['Tooling: closest cut lines', 'The least space your bevellers need between two cuts. Checks flags design lines closer than this.'],
-  ['Your name or workshop', 'Printed on the client proof. Leave it empty to print no name.'],
+  ['Your name or workshop', 'Printed on the client proof and the quote. Leave it empty to print no name.'],
   ['Use my workshop settings here', 'Shown when the open project differs from your workshop, for example one made before you set them. It copies yours into this project. Undo takes it back.'],
 ])}
 <h4>This job</h4>
@@ -23309,7 +23474,7 @@ keeps what is already here, and sets your workshop settings and prices from the 
 <p>What this scabbard costs you to make, and what to charge for it. The app counts the materials from the patterns, so you
 only add prices and hours. The app never guesses a price: anything you haven't filled in counts as nothing, and the line at the top says
 what is missing until the price is complete.</p>
-<p>Only you see this tab. None of it is on the client proof, the job sheet or anything for the jeweller.</p>
+<p>Only you see this tab. The one thing made from it for the customer is the quote, which shows the price and never your costs. None of it is on the client proof, the job sheet or anything for the jeweller.</p>
 <h4>Materials</h4>
 ${fields([
   ['Scabbard leather', 'The area of the main piece, any leather throat, bands, chape and riser strips, the relief fillers and the test strip, from their cut outlines, with your <b>Leather waste</b> added.'],
@@ -23343,6 +23508,25 @@ ${fields([
 ])}
 <p>Both files show what you pay, so they are left out of <b>Everything for this job</b>. A project file from <b>Save project</b>, or the
 copy in that zip, does hold this scabbard\'s hours, quote and agreed price: send customers and jewellers the PDFs instead.</p>
+<h4>Quote for the customer</h4>
+<p>One page to send before the work is agreed: a picture of the scabbard, what is included, the price, the deposit, how long it holds and
+a place to sign. Your materials, hours, costs and profit are never on it. It can\'t be saved while the price is incomplete, unless you type a price yourself.</p>
+${fields([
+  ['Customer', 'Who it is for. The same name as on the Workshop tab.'],
+  ['Price on the quote', 'Before tax. It starts at <b>Price to quote</b>, and you can type your own. Once there is a <b>Price agreed</b>, the quote shows that.'],
+  ['Deposit on this quote', 'A share of the total, tax included. The page shows the amount and the balance. It starts at your usual deposit; 0 asks for none.'],
+  ['Time to make', 'In your own words, for example 10 to 12 weeks from the deposit.'],
+  ['Note to the customer', 'Anything for this quote only, such as what the postage covers.'],
+  ['Quote PDF', 'Saves the page and gives it a number. The app remembers the price, the date and the look of each one, and says when the price or the design has changed since, or when it has run out. Undo doesn\'t take that back.'],
+  ['Logo on the quote', 'One of the logos you have saved for the fittings, printed at the top. Save one under the logo settings of any metal fitting.'],
+  ['Usual deposit', 'What each quote starts with. Empty asks for none.'],
+  ['Quotes are valid for', 'Days from the day you save it. It starts at 30; 0 prints no end date.'],
+  ['Usual time to make', 'What each quote starts with.'],
+  ['Contact details', 'Printed under your name, up to five lines.'],
+  ['Your terms', 'Printed as you type them, on every quote. The app writes no terms for you. The rules on deposits, returns and made-to-order work differ from place to place, so check yours.'],
+])}
+<p>The page also says that the price is for the scabbard as shown, that colours are a guide and that leather varies. Long terms make the pictures and words
+smaller to keep it to one page, and only very long ones run on to a second.</p>
 <h4>Your prices and rates</h4>
 <p>The same for every scabbard, kept in this browser and in the workshop file. When you change one, the cost of every scabbard that uses it changes too, so save the
 <b>Costing PDF</b> when you quote.</p>
@@ -23356,7 +23540,7 @@ ${fields([
   ['Tax added to the price', 'If you charge sales tax or VAT, its rate. It is shown on its own line after the price.'],
   ['Usual prices', 'Every price you have given so far, and room for the rest.'],
 ])}
-<p>A copy of a scabbard keeps its hours and its own amounts, but not the jeweller\'s quote or the price agreed.</p>`,
+<p>A copy of a scabbard keeps its hours and its own amounts, but not the jeweller\'s quote, the price agreed or anything on the customer\'s quote.</p>`,
     },
     {
       id: 'checks', title: 'Key numbers and Checks',
@@ -23400,6 +23584,7 @@ ${fields([
   ['Suspension straps', 'Shown when a suspension is planned. Every band, strap, frog, slide or belt piece at full size. A slide, a metal strap end, a connector and a belt mount also have STLs to print.'],
   ['Hide layout', 'Shown once pieces are placed on the Hide layout tab. A one-page sheet to lay them out by, and every piece at full size in its place as an SVG or DXF.'],
   ['Numbers', 'Every size as a CSV file.'],
+  ['Quote for the customer', 'On the Price tab: one page with the picture and the price, as a PDF. It is left out of <b>Everything for this job</b>, as that zip often goes to someone else.'],
   ['Materials and price', 'On the Price tab: the costing as a PDF and the materials list as a CSV. They show what you pay, so <b>Everything for this job</b> leaves them out.'],
 ])}
 <p><b>Printing at full size:</b> always print at 100% or "Actual size", never "Fit to page". Every page has a 100 mm
@@ -25075,12 +25260,12 @@ ${fields([
     hist.restoring = true;
     // A proof that has gone to the customer can't be taken back, so its record and approval outlast undo.
     // Nor does undo touch how far along a job is, even when it steps back into another scabbard.
-    // Nor can a jeweller pack.
-    const sent = project.job.proofs, gone = project.job.packs, doc = parseInt(str, 10);
-    jobsUi.kept.set(project.job.id, { proofs: sent, packs: gone, stage: project.job.stage });
+    // Nor can a jeweller pack or a quote.
+    const sent = project.job.proofs, gone = project.job.packs, told = project.job.quotes, doc = parseInt(str, 10);
+    jobsUi.kept.set(project.job.id, { proofs: sent, packs: gone, quotes: told, stage: project.job.stage });
     project = unsnap(str);
     const mine = jobsUi.kept.get(project.job.id);
-    if (mine) { project.job.stage = mine.stage; project.job.proofs = doc === hist.doc ? sent : SJ.fuller(mine.proofs, project.job.proofs); project.job.packs = doc === hist.doc ? gone : SJ.fuller(mine.packs, project.job.packs); }
+    if (mine) { project.job.stage = mine.stage; project.job.proofs = doc === hist.doc ? sent : SJ.fuller(mine.proofs, project.job.proofs); project.job.packs = doc === hist.doc ? gone : SJ.fuller(mine.packs, project.job.packs); project.job.quotes = doc === hist.doc ? told : SJ.fuller(mine.quotes, project.job.quotes); }
     hist.doc = doc;
     if (ui.sel && !project.design.art.some((a) => a.id === ui.sel)) ui.sel = null;
     if (ui.esel && !workOn(ui.esel)) ui.esel = null;
@@ -28134,6 +28319,13 @@ ${fields([
   function draw() {
     const numbersView = $('#numbersView');
     const glc = $('#gl');
+    $('#canvasWrap').classList.toggle('with-panel', (ui.view === 'photo' && !ui.measHide) || (ui.view === 'hide' && !ui.hidePanelOff && model.measured));
+    if (ui.view !== 'photo') $('#measPanel').hidden = true;
+    if (ui.view !== 'hide') $('#hidePanel').hidden = true;
+    const shopView = $('#shopView'), priceView = $('#priceView');
+    // Before the 3D returns below, or the page left behind stays on top of it.
+    priceView.hidden = true;
+    if (ui.view !== 'shop') shopView.hidden = true;
     if (in3D()) {
       svg.style.display = 'none';
       numbersView.hidden = true;
@@ -28145,11 +28337,6 @@ ${fields([
     }
     if ($('#cursor').textContent === TURN) $('#cursor').textContent = 'Scroll to zoom, drag to pan';
     glc.hidden = true;
-    $('#canvasWrap').classList.toggle('with-panel', (ui.view === 'photo' && !ui.measHide) || (ui.view === 'hide' && !ui.hidePanelOff && model.measured));
-    if (ui.view !== 'photo') $('#measPanel').hidden = true;
-    if (ui.view !== 'hide') $('#hidePanel').hidden = true;
-    const shopView = $('#shopView'), priceView = $('#priceView');
-    priceView.hidden = true;
     if (ui.view === 'shop') {
       svg.style.display = 'none';
       numbersView.hidden = true;
@@ -28158,12 +28345,11 @@ ${fields([
       renderShop();
       return;
     }
-    shopView.hidden = true;
     if (ui.view === 'price') {
       svg.style.display = 'none';
       numbersView.hidden = true;
       priceView.hidden = false;
-      $('#legend').textContent = 'Only for you: nothing here is shown to the customer or the jeweller';
+      $('#legend').textContent = 'Only for you. The quote shows the customer the price, never your costs';
       renderPrice();
       return;
     }
@@ -28861,8 +29047,10 @@ ${fields([
     sets.push({ id: 'numbers', title: 'Numbers', tabs: ['numbers', 'elevation'], note: 'Every size at every station, as a spreadsheet file.',
       buttons: [['Download CSV', exportCSV]], bundle: [['', exportCSV]] });
     // Left out of Everything for this job, which often goes on to someone else.
+    sets.push({ id: 'quote', title: 'Quote for the customer', tabs: ['price'], note: 'One page with a picture, what is included and the price, without your costs. It has the price on it, so it is left out of Everything for this job.',
+      buttons: [['Quote PDF', quotePDF, true]], bundle: [] });
     sets.push({ id: 'price', title: 'Materials and price', tabs: ['price'], note: 'The costing is for your own records. The materials list opens in a spreadsheet. Both show what you pay, so they are left out of Everything for this job.',
-      buttons: [['Costing PDF', costingPDF, true], ['Materials list CSV', materialsCSV]], bundle: [] });
+      buttons: [['Costing PDF', costingPDF], ['Materials list CSV', materialsCSV]], bundle: [] });
     return sets;
   }
 
@@ -29265,11 +29453,28 @@ ${fields([
     SX.download(`${name()}-materials-and-cost.csv`, '\ufeff' + SPC.csv(model, project), 'text/csv');
     toast('Materials list saved');
   }
+  /* The customer's page. It is numbered and kept once it is saved, like a proof. */
+  async function quotePDF() {
+    if (!model.measured) { toast('Measure the blade first: the quote has a picture drawn from its sizes.'); return; }
+    if (proofBusy) return;
+    const m = model, p = project, T = SQU.terms(m, p);
+    if (T.why) { toast(T.why, 6000); return; }
+    proofBusy = true;
+    try {
+      const [view3d, front, back] = [await proof3D(), await proofPictures('front'), await proofPictures('back')];
+      if (project !== p || model !== m) { toast('The design changed while the quote was being drawn. Save it again.'); return; }
+      const now = SQU.terms(m, p), no = SQU.status(m, p, now).next, r = SQU.sheet(m, p, { no, terms: now, paper: p.output.paper, maker: SL.prefs().maker, view3d, pictures: { front, back } });
+      SX.download(`${name()}-quote-${no}.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf)));
+      SQU.record(m, p, now); persistRecord();
+      toast(`Quote ${no} saved${r.pages > 1 ? `, ${r.pages} pages. Shorten the note or your terms to keep it to one` : ''}`, r.pages > 1 ? 5000 : undefined);
+      if (ui.view === 'price') renderPrice();
+    } finally { proofBusy = false; }
+  }
   function renderPrice() {
     const box = $('#priceView');
     if (!model.measured) { box.innerHTML = ''; priceSync = null; return; }
     let R = SPC.reckon(model, project), C = R.C;
-    const keyOf = () => JSON.stringify([project.job.id, R.rows.map((r) => r.key), (project.job.cost.extra || []).length, C.area, C.currency]);
+    const keyOf = () => JSON.stringify([project.job.id, R.rows.map((r) => r.key), (project.job.cost.extra || []).length, C.area, C.currency, SLG.list().map((q) => [q.id, q.name])]);
     const ae = document.activeElement, busy = ae && box.contains(ae) && /input|select/i.test(ae.tagName);
     if (busy && priceSync && priceSync.key === keyOf()) { priceSync(R); return; }
     const top = box.scrollTop, syncs = [], M = (v) => SPC.money(v, C);
@@ -29358,8 +29563,48 @@ ${fields([
     box.append(h('section', { id: 'priceBox' }, h('h3', {}, 'The price'), sums,
       h('div', { class: 'sgrid' }, field('Profit on this scabbard', numBox('Profit on this scabbard', () => short(R.markup, 2), (v) => own(null, 'markup', v !== '' && SPC.has(C.markup) && v === +C.markup ? '' : v), { unit: '%' }), 'Added to the whole cost. Starts at your usual profit; empty goes back to it'),
         field('Price agreed', numBox('Price agreed', () => short(project.job.cost.agreed, 2), (v) => own(null, 'agreed', v), { pre: cur }), 'Before tax. What you and the customer settled on')), left,
-      h('div', { class: 'row' }, sbtn('Costing PDF', costingPDF, true), sbtn('Materials list CSV', materialsCSV)),
+      h('div', { class: 'row' }, sbtn('Costing PDF', costingPDF), sbtn('Materials list CSV', materialsCSV)),
       h('p', {}, 'Both show your own costs, so they are left out of the proof, the job sheet, the jeweller pack and Everything for this job. A saved project file does hold this scabbard\'s hours, quote and agreed price.')));
+
+    // The customer's quote
+    const offer = () => (project.job.cost.offer && typeof project.job.cost.offer === 'object' ? project.job.cost.offer : {});
+    const words = (label, get, put, o = {}) => {
+      const e = h(o.rows ? 'textarea' : 'input', Object.assign({ 'aria-label': label, maxlength: o.max || 100, placeholder: o.eg || '', onchange: () => put(e.value.trim()) }, o.rows ? { rows: o.rows } : { type: 'text' }));
+      on(() => { if (document.activeElement !== e) e.value = get(); });
+      return e;
+    };
+    const terms = () => SQU.terms(model, project, { reckoned: R, costs: C });
+    const priceIn = numBox('Price on the quote', () => { const T = terms(); return T.from === 'worked' && T.why ? '' : short(T.price, 2); }, (v) => own('offer', 'price', v !== '' && !R.missing.length && +v === +R.price.toFixed(2) ? '' : v), { pre: cur }), from = h('small');
+    const says = h('p'), sent = h('p');
+    on(() => {
+      const T = terms(), last = SQU.lastText(model, project, T);
+      priceIn.querySelector('input').disabled = T.from === 'agreed';
+      from.textContent = T.from === 'agreed' ? 'The price agreed. Empty Price agreed to quote another' : T.from === 'own' ? `Your own, before tax. Empty goes back to the price worked out${R.missing.length ? ' once it is complete' : `, ${M(R.price)}`}` : 'Before tax. Starts at the price to quote; type your own to change it';
+      says.className = T.why || T.below ? 'warn-note' : 'ok-note';
+      says.textContent = T.why || `It will say ${M(T.total)}${T.taxRate ? ', tax included' : ''}${T.deposit ? `, with ${M(T.deposit)} as a deposit` : ''}${T.until ? `, valid until ${SQU.dateText(T.until)}` : ''}.${T.below ? ` That is ${M(T.below)} less than it costs you.` : ''}`;
+      sent.hidden = !last; sent.className = last && last.level === 'warn' ? 'warn-note' : 'ok-note'; sent.textContent = last ? last.text : '';
+    });
+    const pref = (k, v) => { if (!SL.setPrefs({ [k]: v })) toast('The browser is full. Save a workshop file, then remove old entries.'); else renderPrice(); };
+    const logos = SLG.list(), logoSel = h('select', { 'aria-label': 'Logo on the quote', onchange: (e) => { const v = e.target.value; e.target.blur(); usual({ logo: v }); } }, [h('option', { value: '' }, 'None')].concat(logos.map((q) => h('option', { value: q.id }, q.name))));
+    logoSel.value = logos.some((q) => q.id === C.logo) ? C.logo : '';
+    box.append(h('section', { id: 'quoteBox' }, h('h3', {}, 'Quote for the customer'),
+      h('p', {}, 'One page to send: a picture of the scabbard, what is included, the price, the deposit and how long it holds. Your costs, hours and profit are never on it.'),
+      h('div', { class: 'sgrid' },
+        field('Customer', words('Customer', () => project.job.customer || '', (v) => { project.job.customer = v; update(); }), 'Printed as “For …”'),
+        h('label', { class: 'sf' }, h('span', {}, 'Price on the quote'), priceIn, from),
+        field('Deposit on this quote', numBox('Deposit on this quote', () => { const T = terms(); return T.share ? short(T.share, 2) : ''; }, (v) => own('offer', 'deposit', SPC.has(C.deposit) && v === +C.deposit ? '' : v), { unit: '%' }), 'Of the total. Starts at your usual deposit; empty goes back to it, and 0 asks for none'),
+        field('Time to make', words('Time to make', () => terms().ready, (v) => own('offer', 'ready', v === SPC.costs().ready ? '' : v), { max: 120, eg: 'e.g. 10 to 12 weeks from the deposit' }), 'Starts at your usual time')),
+      field('Note to the customer', words('Note to the customer', () => offer().note || '', (v) => own('offer', 'note', v), { max: SQU.NOTE, rows: 2, eg: 'e.g. Postage is included. The sword comes back in the same case.' }), 'For this quote only'),
+      says, sent, h('div', { class: 'row' }, sbtn('Quote PDF', quotePDF, true)),
+      h('h4', {}, 'On every quote'),
+      h('div', { class: 'sgrid' },
+        field('Your name or workshop', words('Your name or workshop', () => SL.prefs().maker || '', (v) => pref('maker', v)), 'Also on the client proof'),
+        field('Logo on the quote', logoSel, logos.length ? 'One of your saved logos' : 'Save a logo on the Fittings tab and it can be chosen here'),
+        field('Usual deposit', numBox('Usual deposit', () => short(SPC.costs().deposit, 2), (v) => usual({ deposit: v }), { unit: '%' }), 'Empty asks for none'),
+        field('Quotes are valid for', numBox('Quotes are valid for', () => short(SPC.costs().valid, 0), (v) => usual({ valid: v }), { unit: 'days' }), '30 is a start. 0 prints no end date'),
+        field('Usual time to make', words('Usual time to make', () => SPC.costs().ready, (v) => usual({ ready: v }), { max: 120 }), 'Leave it empty to give one each time')),
+      field('Contact details', words('Contact details', () => SPC.costs().contact, (v) => usual({ contact: v }), { max: 300, rows: 3, eg: 'Address, email, phone or website, one to a line' }), 'Under your name. The first five lines are printed'),
+      field('Your terms', words('Your terms', () => SPC.costs().terms, (v) => usual({ terms: v }), { max: 1500, rows: 4, eg: 'e.g. How to pay, what happens if the design changes, returns' }), 'Printed as you type them. The app adds none of its own, so check them for where you sell')));
 
     // The workshop's own
     const set = (k, label, o, hint) => field(label, numBox(label, () => short(SPC.costs()[k], 4), (v) => usual({ [k]: v }), o), hint);
@@ -30020,7 +30265,7 @@ ${fields([
   const replaceProject = (p, msg, ms) => {
     if (hist.timer) commitChange();
     keepJob(); // the scabbard being left, before it goes
-    jobsUi.kept.set(project.job.id, { proofs: project.job.proofs, packs: project.job.packs, stage: project.job.stage });
+    jobsUi.kept.set(project.job.id, { proofs: project.job.proofs, packs: project.job.packs, quotes: project.job.quotes, stage: project.job.stage });
     if (!SJ.goodId(p.job.id)) p.job.id = SJ.newId();
     project = p; jobsUi.json = null; hist.doc = ++hist.docs; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.', ms); };
   $('#btnJobs').addEventListener('click', openJobs);
