@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
+  const rule = document.createElement('meta');
+  rule.httpEquiv = 'Content-Security-Policy';
+  rule.content = "default-src 'none'; script-src 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-akn5FYA3UlgztEogpBGnIhqoLoD2GjtATLKxH3vJTUE=' 'sha256-3AO963bTQT8Tvwac/ei2Twwvk1C8bnASF5ycCn9ivVo=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-brWwoJ6xy0hmf4OSuFKSiwLfwYKbrugx+xd243+js9g=' 'sha256-ZKAB7BXbHzJhequvXVMhzRD0odav47A7Jq9/72guunQ=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-biJWobl/snW2VrlG0RLTCe0WkxRAqk7YcZHIXSxa3Dg=' 'sha256-rvl27217LjUQBn9rntYfNWIWhPV9UqEpX/3AVaspkSI=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-wVsvofIaVT1sQj3MSS4aE2+urLdTkuBcwcgQ1WGYZCk=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-xes+EyefzbnE0MtLD8h87i+qcdaAxd72pg/Fk44kuo8=' 'sha256-5XRYZBKleYc3jgDxGxZGe5P6eP98Z2akW/bmEG9xJE4=' 'sha256-xg4t6vGvpqy/qLkKwthKOAl81UyWO0AIfABiTZsT/Lw=' 'sha256-kRIBD0EqpXoGPAjI+uRq+ldTAvzFdAmIWnJMi+XbZXk=' 'sha256-W25RrhinZi+z69MxjQEO70oz7Cx1fY0V5NM1n0XRQPw=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-1VX/DnioQhDEwcRnQ3pBDCzfq9577nYVrOVkrzDVNL4=' 'sha256-IK54AHL8R3UmLpUjJCz8zCEZdaavQWpSWtl6MvziOfQ=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-Xi/TnhjBSzY9ddYmxHkdYfttcgewx1tMDmzylH09aU0=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-nnblxsALfW/hwSuEkV9zLhoaCadUUn9jI7GB4md2rvQ=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-XBsoCQrZrsfCok+JVqKYHJaPhMfNUKp7eTPCoLf9ba4=' 'sha256-s4PWh7A6BU9dukBvTB4GsmOpDMXtm6Qgo9KihNRFPrw=' 'sha256-8RW4WEX2kbPMrmjqR6AEJrxhY11Pv0gc3FgRrUFrliI=' 'sha256-hhMfCDDv/VnxOJFnQbQtezyzVUHx6TlEFAll6Qetxok=' 'sha256-HDvcK5aMrb9AzHCtR+EV7/Y7dCZco9TYOwdVRi7OmQ8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  document.head.append(rule);
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scabbard Pre-Design</title>
 <meta name="claude:search" content="A design tool for wet-formed leather sword scabbards. From one measured blade profile it draws the inner core, the leather wrap pattern, fitting specs and a tooling design, and exports print, laser and 3D-print files. A CAD-style workbench with a sidebar of settings, tabbed drawings and a built-in guide.">
@@ -1691,6 +1699,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   /* ---------- small helpers ---------- */
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
+  // How far apart stitch holes go, never under 1 mm: 0 would mean holes without end. Always ask this, not leather.stitchPitch.
+  const STITCH_MIN = 1;
+  const stitchPitch = (le) => Math.max(STITCH_MIN, num(le.stitchPitch, 4));
 
   function parseList(s) {
     return String(s || '')
@@ -1965,7 +1976,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const hold = (text, fix) => warnings.push({ level: 'warn', text, fix, hold: true });
 
     const st = sortStations(sw.stations);
-    const L = num(sw.bladeLength, 0);
+    const L = Math.max(0, num(sw.bladeLength, 0));
     const lin = Math.max(0, num(f.lining));
     const clearW = num(f.clearW), clearT = num(f.clearT);
     const tipClear = Math.max(0.5, num(f.tipClear, 5));
@@ -1974,7 +1985,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const rail = Math.max(1, num(c.rail, 6));
     const n = shapeN(c);
 
-    if (!(L > 0)) warn('error', 'Enter the blade length.', 'sword.bladeLength');
+    if (!(L > 0)) warn('error', num(sw.bladeLength) < 0 ? 'The blade length must be more than 0 mm.' : 'Enter the blade length.', 'sword.bladeLength');
     if (st.length < 2) warn('error', 'Enter at least two blade stations: one at the cross and one at the point.', 'stations');
     // Until the blade is measured every size is meaningless, so the app shows a first step instead.
     const measured = L > 0 && st.length >= 2 && st.some((s) => s.w > 0);
@@ -2379,6 +2390,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     }
     if (clearW < 0.3) warn('warn', 'Width clearance under 0.3 mm per side will likely bind once the leather is wet-formed.', 'fit.clearW');
     if (clearT < 0.2) warn('warn', 'Thickness clearance under 0.2 mm per side will likely bind.', 'fit.clearT');
+    if (num(le.stitchPitch, 4) < STITCH_MIN) warn('warn', `Stitch spacing is set to ${le.stitchPitch} mm. The holes are drawn ${STITCH_MIN} mm apart, the closest they can go.`, 'leather.stitchPitch');
     if (stretch < 0 || stretch > 8) warn('warn', `Wet stretch of ${stretch}% is outside the usual 1 to 6% range for veg-tan.`, 'leather.stretch');
     if (trim < 2) warn('warn', 'A trim margin under 2 mm leaves no room for error when wrapping.', 'leather.trim');
     if (laminate) {
@@ -2537,7 +2549,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       areaSqft: area / 92903.04,
       rectNeed: [patLen, maxCut],
       seamLen,
-      holesPerSide: Math.floor(seamLen / Math.max(0.5, num(le.stitchPitch, 4))) + 1,
+      holesPerSide: Math.floor(seamLen / stitchPitch(le)) + 1,
       threadM: (seamLen * 4) / 1000,
       mouthCore: [mouthRow.coreW, mouthRow.coreT],
       mouthFinished: [mouthRow.coreW + 2 * (tAt(0, 1) + fin), mouthRow.coreT + 2 * (tAt(0, 0) + fin)],
@@ -2584,8 +2596,55 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return o;
   }
 
+  /* A project or a part of one from a file or from storage may be damaged: a list that isn't a list, an empty entry, a name
+   * that isn't text. This puts right what would stop the app from drawing it, by leaving out what can't be used, and returns
+   * words for the parts it had to touch, so the user can be told. A sound project is never changed. */
+  const PART_WORDS = { sword: 'the sword', 'sword.stations': 'blade readings', 'sword.cross': 'the cross', fit: 'the fit', core: 'the core', leather: 'the leather', fittings: 'fittings', risers: 'risers', belt: 'the suspension', design: 'the design', 'design.art': 'art', measure: 'photo measuring', hide: 'the hide layout', job: 'the job details', 'job.proofs': 'client proofs', 'job.packs': 'jeweller packs' };
+  const LIST_OF_POINTS = /^(?:calibPts|axis|edge|back|pts)$/;
+  const ENTRY_TEXT = /^(?:id|name|type|kind|material|text|label|ref|note|notes|date|font)$/;
+  const ENTRY_LISTS = /^(?:art|pts|pics|loose)$/;
+  const ENTRY_PARTS = /^(?:open|logo|cad|made|finial|rim|loops|parts|keys)$/;
+  const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  function mend(raw, def = defaultProject()) {
+    const hit = new Set();
+    const say = (at) => { const ks = at.split('.'); hit.add(PART_WORDS[ks.slice(0, 2).join('.')] || PART_WORDS[ks[0]] || 'some settings'); };
+    const list = (own, k, at) => {
+      const was = own[k];
+      const point = (q) => Array.isArray(q) && q.length >= 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]);
+      const ok = LIST_OF_POINTS.test(k) ? was.filter(point) : was.filter(isPlain);
+      if (k === 'art') { // outlines with nothing left to draw go altogether
+        const line = (q) => isPlain(q) && Array.isArray(q.pts) && q.pts.length && q.pts.every(point);
+        ok.forEach((q) => { if (q.paths !== undefined && !(Array.isArray(q.paths) && q.paths.every(line))) { q.paths = (Array.isArray(q.paths) ? q.paths : []).filter(line); say(at); if (!q.paths.length) ok.splice(ok.indexOf(q), 1, null); } });
+      }
+      const left = ok.filter((q) => q !== null);
+      if (left.length !== was.length) { own[k] = left; say(at); }
+      if (LIST_OF_POINTS.test(k)) return;
+      const photo = k === 'more' ? defaultProject()[at.split('.')[0]] : null;
+      own[k].forEach((q) => { if (photo) walk(photo, q, `${at}.`); else entry(q, at, k); });
+    };
+    // One entry in a list: a fitting, a piece of art, a reading, a saved proof.
+    const entry = (q, at, of) => Object.keys(q).forEach((k) => {
+      const v = q[k];
+      if (v === undefined) return;
+      if (ENTRY_TEXT.test(k) && ((v && typeof v === 'object') || (v === null && of === 'items'))) { q[k] = ''; say(at); }
+      else if (k === 'name' && v !== null && typeof v !== 'string') q[k] = String(v);
+      else if (of === 'items' && ENTRY_LISTS.test(k)) { if (!Array.isArray(v)) { delete q[k]; say(at); } else if (k === 'art') list(q, k, at); }
+      else if (of === 'items' && ENTRY_PARTS.test(k) && v !== null && !isPlain(v)) { delete q[k]; say(at); }
+    });
+    const walk = (d, o, at) => Object.keys(d).forEach((k) => {
+      const a = d[k], b = o[k], here = at + k;
+      if (b === undefined) return;
+      if (Array.isArray(a)) { if (!Array.isArray(b)) { if (here === 'design.paints') delete o[k]; else o[k] = []; say(here); } else list(o, k, here); }
+      else if (isPlain(a)) { if (isPlain(b)) walk(a, b, `${here}.`); else { delete o[k]; say(here); } }
+      else if (b && typeof b === 'object') { if (a !== null) { delete o[k]; say(here); } }
+      else if (typeof a === 'string' && b === null) o[k] = a;
+    });
+    if (isPlain(raw)) walk(def, raw, '');
+    return [...hit];
+  }
+
   const G = {
-    safeData,
+    safeData, mend, stitchPitch, STITCH_MIN,
     reliefHook: null, // set by relief.js: works out the fillers from a model's sections
     SHAPES, BLADE_SECTIONS, METHODS, FITTING_TYPES, FITTING_MATERIALS, PIECE_EDGES, EDGE_SHAPES, openworkOn, patternOn, logoOn, broughtIn, EDGE_G, edgeG, arcFrac, RISER_KINDS, SKIVE_UNDER, defaultProject, compute, riserProfile,
     perimeter, perimeterSum, shapePoints, sectionFor, bladeSectionPoints, channelPoints, chooseStock,
@@ -2735,7 +2794,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   const topEdgeAt = (m, fn) => { const v = (x, y) => Math.min(2, (4 * Math.abs(y)) / m.fitW(m.clampZ(x + m.z0))); return (y) => fn(v(fn(v(0, y)), y)); };
   /* Holes along the edge of the main leather's own lip, to lace or whip it: whole stitches, the same from both ends. */
   function lipHoles(m) {
-    const le = m.p.leather, q = (m.fitW(m.clampZ(m.z0)) / 4) * m.lip.w, pitch = Math.max(1, G.num(le.stitchPitch, 4)), out = [];
+    const le = m.p.leather, q = (m.fitW(m.clampZ(m.z0)) / 4) * m.lip.w, pitch = G.stitchPitch(le), out = [];
     const row = insetRow(edgeRowOf(topEdgeAt(m, m.leatherTop), -q + 0.02, q - 0.02), G.num(le.stitchOffset, 3)), s = [0];
     for (let i = 1; i < row.length; i++) s.push(s[i - 1] + Math.hypot(row[i][0] - row[i - 1][0], row[i][1] - row[i - 1][1]));
     const all = s[s.length - 1], n = Math.max(1, Math.round(all / pitch));
@@ -2823,7 +2882,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     }
 
     // Stitch holes, spaced along the curved edge.
-    const pitch = Math.max(1, G.num(le.stitchPitch, 4));
+    const pitch = G.stitchPitch(le);
     const off = G.num(le.stitchOffset, 3);
     const stitchY = (x) => (m.seamSide > 0 ? fitHalf(x) + off : fitHalf(x) - off);
     const s0 = Math.max(a, (top ? Math.max(0, m.leatherTop(2)) : 0) + G.num(le.stitchStart, 5));
@@ -2999,7 +3058,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     d.poly(inner.map((x) => [x, fitHalf(x) / 2]), { layer: 'mark', dash: [2, 2] });
 
     // Stitching: along each visible end, and down the back seam.
-    const pitch = Math.max(1, G.num(le.stitchPitch, 4)), off = G.num(le.stitchOffset, 3);
+    const pitch = G.stitchPitch(le), off = G.num(le.stitchOffset, 3);
     const r = Math.max(0.2, G.num(le.holeD, 1.2) / 2);
     const walk = (pts) => {
       if (pts.length < 2) return 0;
@@ -6702,6 +6761,36 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
 
   const UNIT_MM = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72, pc: 25.4 / 6, px: 25.4 / 96, '': 25.4 / 96 };
 
+  /* A fresh drawing holding only the shapes in someone else's SVG. The file itself must never go in the page: a picture or a
+   * piece of web page inside it could run code there, or load something from an address. `src` is parsed but not shown,
+   * which is safe, and only these shapes and measurements are copied out of it. */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SVG_HOLDS = new Set(['svg', 'g', 'a', 'switch']);
+  const SVG_SHAPES = new Set(['path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse']);
+  const SVG_KEEPS = ['viewBox', 'preserveAspectRatio', 'width', 'height', 'transform', 'd', 'points', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry'];
+  function shapesOnly(src) {
+    const make = (el, name) => {
+      const out = document.createElementNS(SVG_NS, name);
+      SVG_KEEPS.forEach((k) => { const v = el.getAttribute(k); if (v !== null && /^[\w\s.,()%+-]*$/.test(v)) out.setAttribute(k, v); });
+      const t = /(?:^|;)\s*transform\s*:\s*([\w\s.,()%+-]+)/i.exec(el.getAttribute('style') || '');
+      if (t) out.style.transform = t[1].trim();
+      return out;
+    };
+    const top = make(src, 'svg'), todo = [[src, top]];
+    while (todo.length) {
+      const [from, to] = todo.pop();
+      Array.from(from.children).forEach((el) => {
+        if (el.namespaceURI && el.namespaceURI !== SVG_NS) return;
+        const name = el.localName, holds = SVG_HOLDS.has(name);
+        if (!holds && !SVG_SHAPES.has(name)) return;
+        const out = make(el, name === 'svg' ? 'svg' : holds ? 'g' : name);
+        to.append(out);
+        if (holds) todo.push([el, out]);
+      });
+    }
+    return top;
+  }
+
   /* Read an SVG file's outlines as polylines in mm, centred on 0,0. */
   function importSVG(text) {
     const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
@@ -6709,7 +6798,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     if (!root0 || root0.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('not an SVG file');
     const host = document.createElement('div');
     host.style.cssText = 'position:absolute;left:-20000px;top:0;width:400px;height:400px;overflow:hidden;visibility:hidden;pointer-events:none';
-    const s = document.importNode(root0, true);
+    const s = shapesOnly(root0);
     host.append(s);
     document.body.append(host);
     const notes = [];
@@ -6723,10 +6812,9 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if (!rootCTM) throw new Error('could not lay out the SVG');
       const rootInv = rootCTM.inverse();
       const paths = [];
-      if (s.querySelector('text')) notes.push('text was skipped: convert text to paths in your drawing program first');
-      if (s.querySelector('use')) notes.push('clones (<use>) were skipped: unlink them first');
+      if (root0.querySelector('text')) notes.push('text was skipped: convert text to paths in your drawing program first');
+      if (root0.querySelector('use')) notes.push('clones (<use>) were skipped: unlink them first');
       s.querySelectorAll('path, line, polyline, polygon, rect, circle, ellipse').forEach((el) => {
-        if (el.closest('defs, clipPath, mask, symbol, marker, pattern')) return;
         let total = 0;
         try { total = el.getTotalLength(); } catch (e) { return; }
         if (!(total > 0)) return;
@@ -10808,7 +10896,7 @@ ${groups}
 
   /* The whole belt in one piece. at: [x, words] marks measured from where the scabbard's middle (or first strap) comes; slits as in wrapPlan. */
   function wholeBelt(m, b, o = {}) {
-    const W = wearer(b), w = beltW(b), pt = part('belt', 'Belt', 'belt', beltT(b), { say: '' }), stitch = num(m.p.leather.stitchPitch, 4);
+    const W = wearer(b), w = beltW(b), pt = part('belt', 'Belt', 'belt', beltT(b), { say: '' }), stitch = G.stitchPitch(m.p.leather);
     buckled(pt, w, { fold: W.fold, reach: W.round, n: W.n, pitch: W.pitch, tail: W.tail, stitch, belt: metalOn(b) ? b : null, of: b });
     const at = W.fold + W.front;
     pt.region = { x0: W.keep, x1: W.fold + W.round - ((W.n - 1) / 2) * W.pitch - 10, w, mid: at + num(o.mid), open: true, xa: num(o.over) - at };
@@ -10867,7 +10955,7 @@ ${groups}
 
   /* ---------- wide bands on buckled straps ---------- */
   function planBuckled(m, b, o) {
-    const th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), drop = Math.max(0, num(b.drop, 60)), bW = beltW(b), bT = beltT(b), t = strapT(b), stitch = num(m.p.leather.stitchPitch, 4);
+    const th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), drop = Math.max(0, num(b.drop, 60)), bW = beltW(b), bT = beltT(b), t = strapT(b), stitch = G.stitchPitch(m.p.leather);
     const at = (a, s) => [a * sn + s * cs, drop + a * cs - s * sn], w = Math.max(15, num(b.wideW, 50)), sw = Math.max(8, num(b.strapW, 20)), sew = Math.max(8, num(b.sew, 18)), ring = Math.max(6, num(b.ring, 25));
     const warnings = [], parts = [], two = String(b.points) !== '1';
     const spots = (two ? [['Upper', num(b.upper, 80)], ['Lower', num(b.lower, 300)]] : [['', num(b.upper, 80)]]).map(([n, a]) => [n, clamp(a, 5, m.coreLen - 20)]);
@@ -10941,7 +11029,7 @@ ${groups}
     ].map(([on, words, len]) => ({ on, words, len }));
   }
   function planKnot(m, b, o) {
-    const th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), drop = Math.max(0, num(b.drop, 60)), bW = beltW(b), bT = beltT(b), t = strapT(b), w = Math.max(8, num(b.strapW, 20)), stitch = num(m.p.leather.stitchPitch, 4);
+    const th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), drop = Math.max(0, num(b.drop, 60)), bW = beltW(b), bT = beltT(b), t = strapT(b), w = Math.max(8, num(b.strapW, 20)), stitch = G.stitchPitch(m.p.leather);
     const at = (a, s) => [a * sn + s * cs, drop + a * cs - s * sn], toBelt = b.knotEnd === 'belt', two = String(b.points) !== '1', att = Math.max(10, num(b.attach, 25));
     const span = 3 * w + 2 * TURN_GAP, out = COLLAR * w, neck = Math.max(25, num(b.neck, 45)), spare = Math.max(0, num(b.spare, 80)), fold = clamp(neck - 5, 20, 35), loop = 2 * bW + bT + 2 * t;
     const HOLES = 3, PITCH = 15, Q = toBelt ? null : strapSet(b, 25, fold), TAIL = Q ? Q.tail : 25, warnings = [], parts = [];
@@ -11030,7 +11118,7 @@ ${groups}
     return { th, tn, cs, sn, t, bW, A, a1, a2, h1, h2, e, at, xL: at(a1, -h1)[0], xR: at(a2, h2)[0], a0: a1 - e - 10, a9: a2 + e + 10 };
   }
   function twoPart(m, b, o) {
-    const K = crossing(m, b), W = wearer(b), { bW, tn, cs, sn, t } = K, wov = b.style === 'woven', stitch = num(m.p.leather.stitchPitch, 4), warnings = measureFirst(W), parts = [];
+    const K = crossing(m, b), W = wearer(b), { bW, tn, cs, sn, t } = K, wov = b.style === 'woven', stitch = G.stitchPitch(m.p.leather), warnings = measureFirst(W), parts = [];
     const across = K.xR - K.xL, backLen = W.round - W.front - across - 2 * CLEAR;
     // The band.
     const nT = clamp(Math.round(num(b.tails, 2)), 1, 4), nS = [2, 4, 6].includes(Math.round(num(b.slits, 4))) ? Math.round(num(b.slits, 4)) : 4;
@@ -11142,7 +11230,7 @@ ${groups}
     return cut.size ? [{ level: 'warn', text: `Suspension: ${cut.size} of the belt's ${flat.length} slits ${cut.size > 1 ? 'cut' : 'cuts'} through the tooling, between ${Math.round(S.first)} and ${Math.round(S.last)} mm from the mouth. Keep that stretch plain, or move the belt.`, fix: 'belt' }] : [];
   }
   function planLash(m, b, o) {
-    const K = lashAt(m, b), W = wearer(b), { bW, bT, T, tc, w, w2, a0, aL, aF, aB, aR, low, inn, below, knot, q, Q, vx, ax, turn, th, h1, h2 } = K, stitch = num(m.p.leather.stitchPitch, 4), warnings = measureFirst(W), parts = [];
+    const K = lashAt(m, b), W = wearer(b), { bW, bT, T, tc, w, w2, a0, aL, aF, aB, aR, low, inn, below, knot, q, Q, vx, ax, turn, th, h1, h2 } = K, stitch = G.stitchPitch(m.p.leather), warnings = measureFirst(W), parts = [];
     const tn = Math.tan(th), cs = Math.cos(th), sn = Math.sin(th), A = aF + h1 * tn, at = (a, s) => [(a - A) * sn + s * cs, -bW / 2 + (a - A) * cs - s * sn], xL = at(aF, -h1)[0], xR = at(aL, h2)[0];
     const across = xR - xL, backLen = W.round - W.front - across, tie = Math.max(40, num(b.tie, 120));
     const mid = (p, r) => (Q(p) + Q(r)) / 2, slant = (p, r, dv) => Math.hypot(dv * mid(p, r), r - p), under = slant(aL - inn, aL + inn, 4 - 2 * BACK_V) + 2 * (bT + tc);
@@ -11280,7 +11368,7 @@ ${groups}
   /* ---------- the frog ---------- */
   function planFrog(m, b, o) {
     const th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), bW = beltW(b), bT = beltT(b), t = strapT(b), drop = Math.max(0, num(b.drop, 60)), H = Math.max(30, num(b.frogH, 110)), lw = Math.max(15, num(b.loopW, 60)), att = Math.max(10, num(b.attach, 25));
-    const at = (a, s) => [a * sn + s * cs, drop + a * cs - s * sn], a = clamp(num(b.upper, 80), 5, m.coreLen - 20), a0 = a - H / 2, a1 = a + H / 2, warnings = [], parts = [], stitch = num(m.p.leather.stitchPitch, 4);
+    const at = (a, s) => [a * sn + s * cs, drop + a * cs - s * sn], a = clamp(num(b.upper, 80), 5, m.coreLen - 20), a0 = a - H / 2, a1 = a + H / 2, warnings = [], parts = [], stitch = G.stitchPitch(m.p.leather);
     const hang = drop + a0 * cs, loop = 2 * bW + bT + 2 * t, L = hang + loop + att, pt = part('frog', 'Frog', 'bands', t);
     // Seen from outside, the back is a mirror of the front: straight up leans towards the upper edge, on the left here.
     const up = [-sn, -cs], across = [cs, -sn], q = (along, k) => [up[0] * along + (across[0] * k * lw) / 2, up[1] * along + (across[1] * k * lw) / 2], foot = lw / 2 / cs;
@@ -11389,7 +11477,7 @@ ${groups}
   }
   function planRings(m, b, o) {
     if (hubbed(b)) return planHub(m, b, o);
-    const S = root.SLP, bW = beltW(b), bT = beltT(b), t = strapT(b), W = wearer(b), stitch = num(m.p.leather.stitchPitch, 4), warnings = measureFirst(W), parts = [], lost = [], k = ringsOf(b);
+    const S = root.SLP, bW = beltW(b), bT = beltT(b), t = strapT(b), W = wearer(b), stitch = G.stitchPitch(m.p.leather), warnings = measureFirst(W), parts = [], lost = [], k = ringsOf(b);
     const { front: qF, back: qB, third: qT } = hungOn(m, b, k, warnings, lost);
     // Level rings set the lean, unless a third strap does.
     const level = Math.atan2(qB.a - qF.a, qF.mid + qB.mid), th = k === 'three' ? leaning(b) : level, sn = Math.sin(th), cs = Math.cos(th), A = (qF.a + qB.a) / 2, S0 = (qB.mid - qF.mid) / 2;
@@ -11457,7 +11545,7 @@ ${groups}
   }
   const pullOf = (m, b0) => { const b = Object.assign({}, DEFAULTS, b0); if (!under(b.ringsOn) || b.style !== 'rings' || !m.measured) return 1; const H = planHub(m, b, { quick: true }); return H.ok ? Math.max(1, H.t1, H.t2) : 1; };
   function planHub(m, b, o) {
-    const S = root.SLP, N = root.SCN, k = ringsOf(b), L = N.spec(b), { q } = L, mount = k === 'mount', three = k === 'hub3', bW = beltW(b), bT = beltT(b), t = strapT(b), w = Math.max(10, num(b.strapW, 20)), W = wearer(b), stitch = num(m.p.leather.stitchPitch, 4), warnings = mount ? [] : measureFirst(W), parts = [], lost = [], ends = [], runs = [];
+    const S = root.SLP, N = root.SCN, k = ringsOf(b), L = N.spec(b), { q } = L, mount = k === 'mount', three = k === 'hub3', bW = beltW(b), bT = beltT(b), t = strapT(b), w = Math.max(10, num(b.strapW, 20)), W = wearer(b), stitch = G.stitchPitch(m.p.leather), warnings = mount ? [] : measureFirst(W), parts = [], lost = [], ends = [], runs = [];
     const { front: qF, back: qB, third: qT } = hungOn(m, b, k, warnings, lost), th = leaning(b), sn = Math.sin(th), cs = Math.cos(th), eye = (r) => L.eyes.find((e) => e.role === r);
     const beltEnd = (l) => Object.assign({}, b, l ? { plateL: Math.min(num(b.plateL, 45), l) } : {}), strapEnd = Object.assign({}, b, { plateL: Math.min(num(b.plateL, 45), Math.max(28, 1.6 * w)), beltT: t }), used = (P, where) => { ends.push({ P, where }); return P; };
     let at, C, A, S0 = 0, F = null, B = null, xS, bal = null;
@@ -11916,8 +12004,27 @@ ${groups}
     try {
       if (typeof localStorage === 'undefined') return memory[kind] || [];
       const v = JSON.parse(localStorage.getItem(KEYS[kind]));
-      return Array.isArray(v) ? G.safeData(v) : [];
+      return Array.isArray(v) ? sound(kind, G.safeData(v)) : [];
     } catch (e) { return []; }
+  }
+  /* The entries of a store that can be used. A damaged or half-empty one must not stop the Workshop tab from opening: text that
+   * isn't text is emptied, a number that isn't one is left out, and an entry with nothing in it to use is dropped. */
+  const TEXTS = { library: ['notes', 'source', 'saved'], log: ['date', 'project', 'sword', 'leatherName', 'swordFit', 'notes'], stamps: ['kind', 'ref', 'notes'], styles: ['saved'], openwork: ['saved'], logos: ['saved'] };
+  const NUMBERS = { library: ['bladeLength', 'crossW', 'crossT'], log: ['t', 'x', 'wrap', 'cut', 'gap', 'stretch', 'stretchUsed', 'clearW', 'clearT'], stamps: ['w', 'h', 'grain'], styles: ['coreLen'], openwork: [], logos: [] };
+  const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const INSIDE = { library: 'sword', styles: 'parts', openwork: 'open' };
+  function sound(kind, arr) {
+    return arr.filter((e) => {
+      if (!isPlain(e) || typeof e.id !== 'string' || !e.id) return false;
+      const part = INSIDE[kind];
+      if (part && !isPlain(e[part])) return false;
+      if (kind === 'library') { const p = { sword: e.sword }; G.mend(p); if (!G.sortStations(p.sword.stations).length) return false; }
+      if (kind === 'styles') G.mend(e.parts);
+      if (kind !== 'log' && typeof e.name !== 'string') e.name = 'No name';
+      TEXTS[kind].forEach((k) => { if (e[k] !== undefined && typeof e[k] !== 'string') e[k] = ''; });
+      NUMBERS[kind].forEach((k) => { if (e[k] !== undefined && e[k] !== null && typeof e[k] !== 'number') e[k] = String(e[k]).trim() !== '' && Number.isFinite(+e[k]) ? +e[k] : null; });
+      return true;
+    });
   }
   function write(kind, arr) {
     if (typeof localStorage === 'undefined') { memory[kind] = arr; return true; }
@@ -12436,7 +12543,7 @@ ${groups}
         d.text(x + mx + 1, y + W + (label === 'fold' ? 7.5 : 4), label, { size: 2.5, layer: 'guide' });
       });
       [[0, P.attach], [L - P.attach, L]].forEach(([s0, s1]) => {
-        for (let sx = s0 + 3; sx <= s1 - 3; sx += num(m.p.leather.stitchPitch, 4)) { d.circle(x + sx, y + 3, 0.6, { layer: 'stitch' }); d.circle(x + sx, y + W - 3, 0.6, { layer: 'stitch' }); }
+        for (let sx = s0 + 3; sx <= s1 - 3; sx += G.stitchPitch(m.p.leather)) { d.circle(x + sx, y + 3, 0.6, { layer: 'stitch' }); d.circle(x + sx, y + W - 3, 0.6, { layer: 'stitch' }); }
       });
       d.text(x, y - 3, `${it.name}: ${f1(L)} x ${f1(W)} mm (hangs ${f1(it.hang)} mm)`, { size: ls, layer: 'mark' });
       x += Math.max(it.bandLen, L) + 30;
@@ -12647,7 +12754,7 @@ ${groups}
       ['Leather piece', `${f1(s.rectNeed[0])} x ${f1(s.maxCut)} mm`],
       ['Leather', `${p.leather.name ? `${p.leather.name}, ` : ''}${f1(num(p.leather.t))} mm`],
       ['Wet stretch', `${f1(num(p.leather.stretch))}%${o.suggest && o.suggest.n ? ` (log suggests ${f1(o.suggest.stretch)}% from ${o.suggest.n})` : ''}`],
-      ['Back seam', `${p.leather.seam === 'flange' ? 'flange' : 'butted'}, ${s.holesPerSide} holes a side at ${f1(num(p.leather.stitchPitch))} mm`],
+      ['Back seam', `${p.leather.seam === 'flange' ? 'flange' : 'butted'}, ${s.holesPerSide} holes a side at ${f1(G.stitchPitch(p.leather))} mm`],
     ]);
     if (m.fittings.length) {
       head('Fittings (jeweller)');
@@ -12772,9 +12879,11 @@ ${groups}
     const o = JSON.parse(text);
     if (!o || o.kind !== 'scabbard-workshop') throw new Error('this is not a workshop file');
     G.safeData(o);
+    let damaged = 0; // entries that could not be used
     const add = (kind, incoming) => {
       const cur = read(kind), ids = new Set(cur.map((e) => e.id));
-      const fresh = (incoming || []).filter((e) => e && e.id && !ids.has(e.id));
+      const all = Array.isArray(incoming) ? incoming : [], good = sound(kind, all), fresh = good.filter((e) => !ids.has(e.id));
+      damaged += all.length - good.length;
       write(kind, cur.concat(fresh));
       return fresh.length;
     };
@@ -12782,7 +12891,9 @@ ${groups}
     const hadPrefs = !!(o.prefs && typeof o.prefs === 'object');
     if (hadPrefs) setPrefs(o.prefs);
     if (root.SPC && o.costs && typeof o.costs === 'object') root.SPC.setCosts(o.costs);
-    return { swords: add('library', o.library), results: add('log', o.log), stamps: add('stamps', o.stamps), styles: add('styles', o.styles), openwork: add('openwork', o.openwork), logos: add('logos', o.logos), prefs: hadPrefs };
+    const out = { swords: add('library', o.library), results: add('log', o.log), stamps: add('stamps', o.stamps), styles: add('styles', o.styles), openwork: add('openwork', o.openwork), logos: add('logos', o.logos), prefs: hadPrefs };
+    out.damaged = damaged;
+    return out;
   }
 
   const L = { JOINS, joinWords, today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, BELT_BLURBS, beltDefaults, beltPlan, beltDrawing, mouthWords, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
@@ -13119,7 +13230,7 @@ ${groups}
   };
   const STAMP_PICS = 6; // pictures kept for one stamp
   const kindOrder = Object.keys(STAMP_KINDS);
-  const stamps = () => L.read('stamps').filter((s) => s && s.id);
+  const stamps = () => L.read('stamps').filter((s) => s && s.id).map((s) => (STAMP_KINDS[s.kind] ? s : Object.assign(s, { kind: 'other' })));
   const pos = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
   /* Tidy what was typed. Returns { stamp } or { error }. */
   function stampEntry(o) {
@@ -20961,7 +21072,7 @@ void main() {
       g.stroke();
     });
     // Seam and stitch holes along the back.
-    const le = m.p.leather, off = G.num(le.stitchOffset, 3), pitch = Math.max(1, G.num(le.stitchPitch, 4));
+    const le = m.p.leather, off = G.num(le.stitchOffset, 3), pitch = G.stitchPitch(le);
     g.strokeStyle = 'rgba(30,20,12,0.9)'; g.lineWidth = Math.max(1, 0.5 * k);
     [-1, 1].forEach((s) => { g.beginPath(); for (let x = 0; x <= m.coreLen; x += 2) { const [px, py] = P(x, s * 2 * mp.quarter(x)); if (x) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke(); });
     if (m.seamSide <= 0) {
@@ -21505,7 +21616,7 @@ ${fields([
   ['Trim margin, each edge', 'Extra leather outside the exact fit line, to trim off after forming.'],
   ['Back seam', '<b>Butted:</b> the edges meet at the back and are closed with a stitch. <b>Flange:</b> the edges stand out and are stitched together.'],
   ['Flange width, each side', 'Flange seam only. How far each edge stands out from the back.'],
-  ['Stitch spacing', 'The distance between stitch holes. New projects start with your own spacing from the Workshop tab; change it here for this project only.'],
+  ['Stitch spacing', 'The distance between stitch holes. New projects start with your own spacing from the Workshop tab; change it here for this project only. Holes are never drawn closer than 1 mm.'],
   ['Stitch line from the seam', 'How far the line of holes sits in from the seam edge.'],
   ['Stitch hole size', 'The diameter of the holes for the laser to cut or for you to punch. New projects start with yours from Your workshop on the Workshop tab.'],
   ['First stitch below the mouth', 'Where the back stitching starts.'],
@@ -21626,7 +21737,7 @@ ${fields([
 <p>While you drag art, the background and lattice are hidden so the drawing keeps up; they come back when you let go.</p>
 <h4>Adding art</h4>
 ${fields([
-  ['Import SVG', 'Outline art from a drawing program. Only outlines come in: convert text to paths first. It comes in at its own size if a panel has room, otherwise it is scaled to fit one.'],
+  ['Import SVG', 'Outline art from a drawing program. Only outlines come in: convert text to paths first. Anything else in the file, such as pictures, links or code, is left out. It comes in at its own size if a panel has room, otherwise it is scaled to fit one.'],
   ['Import images', 'One or more pictures, to engrave as pictures or to trace over. Each goes in an empty panel, or the one with the least in it.'],
   ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
   ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
@@ -22775,6 +22886,7 @@ ${fields([
 ${fields([
   ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included, to send to someone or keep with the job. Pictures and fonts have to be inside a file you open: a link to one on the internet is dropped.'],
   ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes you back after starting or opening another scabbard, but never takes back a saved proof, its approval or the progress. It can\'t bring back a scabbard you removed. The history lasts until you close or reload the page.'],
+  ['Damaged files', 'If part of a project can\'t be read, the rest still opens and a message names what was left out. Check those parts against your own notes before you cut or order anything. If the project kept in this browser is damaged, you can save the damaged copy from the message before you carry on.'],
   ['Workshop file', 'The sword library, build styles, openwork designs, stamp log, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
 ])}`,
     },
@@ -24244,10 +24356,42 @@ ${fields([
   }
   // New projects and the example start from your workshop's own bed size and stitch spacing (Workshop tab).
   const exampleProject = () => SA.addExampleArt(SL.applyPrefs(SG.defaultProject()));
+  // A project from a file or from storage, with anything damaged left out. `mended` names those parts. Throws when it can't be used.
+  function soundProject(raw) {
+    const mended = SG.mend(SG.safeData(raw)), p = merge(SG.defaultProject(), raw);
+    SG.compute(p);
+    return { p, mended };
+  }
   let startBare = false; // the copy in localStorage had to leave its pictures out
+  let startDamage = null; // what was wrong with it: { text, mended }, with mended null when it could not be opened at all
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.sword) { startBare = !!s.bare; return merge(SG.defaultProject(), SG.safeData(s)); } } catch (e) { /* fresh start */ }
+    let text = null;
+    try { text = localStorage.getItem(STORE); } catch (e) { /* private window */ }
+    if (!text) return exampleProject();
+    try {
+      const s = JSON.parse(text);
+      if (s && s.sword) {
+        const { p, mended } = soundProject(s);
+        startBare = !!s.bare;
+        if (mended.length) startDamage = { text, mended };
+        return p;
+      }
+    } catch (e) { startDamage = { text, mended: null }; }
     return exampleProject();
+  }
+  const listed = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+  // Said wherever a damaged project is opened, as a size that was left out matters more than anything else in it.
+  const mendedNote = (name, mended) => modal('Part of this project was damaged', h('p', {}, `Some of ${name} could not be read and was left out: ${listed(mended)}. Check those parts against your own notes before you cut or order anything.`), [{ label: 'Carry on', value: true, primary: true }]);
+  function tellDamage() {
+    const D = startDamage;
+    if (!D) return;
+    startDamage = null;
+    const keep = h('button', { type: 'button', onclick: () => { SX.download('damaged-scabbard.json', D.text, 'application/json'); toast('Damaged copy saved'); } }, 'Save the damaged copy');
+    modal(D.mended ? 'Part of this project was damaged' : 'Your last project could not be opened',
+      h('p', {}, D.mended
+        ? `Some of ${project.name || 'this project'} could not be read and was left out: ${listed(D.mended)}. Check those parts against your own notes before you cut or order anything.`
+        : 'What this browser had kept of it is damaged, so the example is shown instead. My scabbards may still have a good copy. If not, open a project file or a backup.'),
+      [keep, { label: 'Carry on', value: true, primary: true }]);
   }
   let project = load();
   if (!SJ.goodId(project.job.id)) project.job.id = SJ.newId();
@@ -27365,7 +27509,7 @@ ${fields([
       ['Face play near point', `${f2(s.clearTip)} mm each side`],
       ['Leather piece', `${f1(s.rectNeed[0])} × ${f1(s.rectNeed[1])} mm`, true],
       ['Leather area', s.pieces.length ? `${f1(s.totalDm2)} dm² (${f2(s.totalSqft)} sq ft) with the leather pieces` : `${f1(s.areaDm2)} dm² (${f2(s.areaSqft)} sq ft)`],
-      ['Stitch holes', `${s.holesPerSide} per side at ${p.leather.stitchPitch} mm`],
+      ['Stitch holes', `${s.holesPerSide} per side at ${SG.stitchPitch(p.leather)} mm`],
       ['Thread', `about ${f1(s.threadM)} m`],
     );
     if (model.laminate) { const L = SD.laminateSheets(model); items.push(['Core parts', `${L.pieceCount} pieces on ${L.sheets.length} sheets`]); }
@@ -28371,7 +28515,7 @@ ${fields([
     box.append(h('section', {}, h('h3', {}, 'Workshop file'),
       h('p', {}, 'The sword library, build styles, openwork designs, logos, stamp log, calibration log and your prices are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
       h('div', { class: 'row' }, sbtn('Save workshop file', () => { SX.download(`workshop-${SL.today()}.json`, SL.exportWorkshop(), 'application/json'); toast('Workshop file saved'); }),
-        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'}, ${r.styles} build style${r.styles === 1 ? '' : 's'}, ${r.openwork ? `${r.openwork} openwork design${r.openwork === 1 ? '' : 's'}, ` : ''}${r.logos ? `${r.logos} logo${r.logos === 1 ? '' : 's'}, ` : ''}${r.stamps} stamp${r.stamps === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
+        sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'}, ${r.styles} build style${r.styles === 1 ? '' : 's'}, ${r.openwork ? `${r.openwork} openwork design${r.openwork === 1 ? '' : 's'}, ` : ''}${r.logos ? `${r.logos} logo${r.logos === 1 ? '' : 's'}, ` : ''}${r.stamps} stamp${r.stamps === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}${r.damaged ? `. ${r.damaged} damaged ${r.damaged === 1 ? 'entry was' : 'entries were'} left out` : ''}`, r.damaged ? 6000 : 2200); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
     box.scrollTop = top;
   }
 
@@ -28871,17 +29015,28 @@ ${fields([
     // The background and lattice stop at a see-through picture's outline, once it has been read.
     SA.learnShapes(project.design).then((n) => { if (n) render(); });
     $('#projName').value === project.name || ($('#projName').value = project.name);
-    toolbar();
-    draw();
-    firstStep();
-    setupReminder();
-    renderMeasPanel();
-    renderHidePanel();
-    keyNumbers();
-    checks();
-    if (ui.sizesSync) ui.sizesSync();
-    openSync.forEach((fn) => fn());
-    exportsPanel();
+    // Each part on its own, so one that can't be drawn never takes the rest of the app, Undo and Save project with it.
+    part(toolbar);
+    part(draw, cantDraw);
+    part(firstStep);
+    part(setupReminder);
+    part(renderMeasPanel);
+    part(renderHidePanel);
+    part(keyNumbers);
+    part(checks);
+    part(() => { if (ui.sizesSync) ui.sizesSync(); });
+    openSync.forEach((fn) => part(fn));
+    part(exportsPanel);
+  }
+  function part(fn, failed) {
+    try { fn(); return; } catch (e) { if (self.reportError) reportError(e); else console.error(e); }
+    if (failed) failed();
+  }
+  function cantDraw() {
+    svg.style.display = 'none'; $('#gl').hidden = true; $('#shopView').hidden = true; $('#priceView').hidden = true;
+    const box = $('#numbersView');
+    box.hidden = false; box.innerHTML = '';
+    box.append(h('p', {}, 'This view can\'t be drawn with the present settings. Undo the last change, or look at Checks for a size that needs putting right. The other tabs still work.'));
   }
 
   /* ---------- My scabbards ----------
@@ -28910,10 +29065,12 @@ ${fields([
       if (!jobsUi.fullSaid) { jobsUi.fullSaid = true; toast('There is no room left in this browser to keep this scabbard. Use Save project to keep it in a file.', 8000); }
     });
   }
+  const damagedJobs = new Map(); // what had to be left out of a kept scabbard when it was last read
   async function readJob(id) {
     const raw = JSON.parse((await jobs.json(id)) || 'null');
     if (!raw || !raw.sword) throw new Error('missing');
-    const p = merge(SG.defaultProject(), SG.safeData(raw));
+    const { p, mended } = soundProject(raw);
+    if (mended.length) damagedJobs.set(id, mended); else damagedJobs.delete(id);
     p.job.id = id;
     return p;
   }
@@ -28926,6 +29083,7 @@ ${fields([
       jobsUi.seen.set(id, inf ? inf.saved : 0);
       // Opening is not a change, so it keeps its date.
       jobsUi.json = JSON.stringify(project);
+      if (damagedJobs.has(id)) mendedNote(p.name || 'it', damagedJobs.get(id));
       return true;
     } catch (e) { toast('That scabbard could not be read. If you have a project file or a backup of it, open that.', 6000); return false; }
   }
@@ -29059,8 +29217,8 @@ ${fields([
     if (SJ.isBackup(o)) return restoreBackup(o, file.name);
     if (o && o.kind === 'scabbard-workshop') { toast(`${file.name} is a workshop file. Open it on the Workshop tab, under Workshop file.`, 6000); return false; }
     if (!o || typeof o !== 'object' || !o.sword || typeof o.sword !== 'object') { toast(`${file.name} is not a scabbard project file`); return false; }
-    let p;
-    try { p = merge(SG.defaultProject(), SG.safeData(o)); SG.compute(p); } catch (e) { toast(`${file.name} is damaged and can't be opened`); return false; }
+    let p, mended;
+    try { ({ p, mended } = soundProject(o)); } catch (e) { toast(`${file.name} is damaged and can't be opened`); return false; }
     if (!SJ.goodId(p.job.id)) p.job.id = SJ.newId();
     await keepJob();
     const here = await jobs.info(p.job.id).catch(() => null);
@@ -29075,6 +29233,7 @@ ${fields([
     ui.sel = null; ui.esel = null;
     jobsUi.known.add(p.job.id);
     replaceProject(p, `Opened ${file.name}`);
+    if (mended.length) mendedNote(file.name, mended);
     return true;
   }
   async function restoreBackup(o, from) {
@@ -29084,9 +29243,11 @@ ${fields([
     const says = [todo.add.length ? `${todo.add.length} to add` : '', todo.replace.length ? `${todo.replace.length} newer than the one here` : '', todo.same ? `${todo.same} already here and left alone` : '', todo.bad ? `${todo.bad} damaged and left out` : ''].filter(Boolean).join(', ');
     if (!(await ask(`${from} holds ${plural(o.jobs.length, 'scabbard')}${says ? `: ${says}` : ''}. Your sword library, build styles, stamps and calibration results are added to what is here.`, 'Put it back'))) return false;
     let put = 0, bad = 0;
+    const harmed = [];
     for (const q of todo.add.concat(todo.replace)) {
       try {
-        const p = merge(SG.defaultProject(), SG.safeData(q.project));
+        const { p, mended } = soundProject(q.project);
+        if (mended.length) harmed.push(p.name || 'one with no name');
         await jobs.put(SJ.info(SG.compute(p), p, Math.min(q.saved || Date.now(), Date.now())), JSON.stringify(p));
         jobsUi.known.add(p.job.id); put++;
         // The open scabbard is one of them: show the newer version.
@@ -29098,6 +29259,7 @@ ${fields([
       if (w) { if (localStorage.getItem('scabbard-workshop-v1')) delete w.prefs; if (SPC.saved()) delete w.costs; SL.importWorkshop(JSON.stringify(w)); }
     } catch (e) { bad++; }
     toast(`${plural(put, 'scabbard')} put back${bad ? `. ${plural(bad, 'part')} could not be read or did not fit` : ''}`, bad ? 6000 : 2200);
+    if (harmed.length) toast(`Parts of ${listed(harmed)} were damaged and left out. Check them before you cut or order anything.`, 10000);
     render();
     return false; // stay on the list, to pick one
   }
@@ -29277,6 +29439,7 @@ ${fields([
   let seen = true;
   try { seen = !!localStorage.getItem(GUIDE_SEEN); } catch (e) { /* private window */ }
   if (!seen) openGuide('start');
+  tellDamage();
 })();
 
 </script>
