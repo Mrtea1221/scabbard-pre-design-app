@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-U0wCc4c+3/Q0KR8p2+CAgz07P4B+nwknWxNjFul6COk=' 'sha256-ljxBmz3GMnMcZZUcW45ThwuLuc1onNXt7pnrh5p6rXQ=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-brWwoJ6xy0hmf4OSuFKSiwLfwYKbrugx+xd243+js9g=' 'sha256-ZKAB7BXbHzJhequvXVMhzRD0odav47A7Jq9/72guunQ=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-5/G/RJl2lq+UOnrF4YUhhgGnKtEulJ5NWiPPT/hTo5M=' 'sha256-rvl27217LjUQBn9rntYfNWIWhPV9UqEpX/3AVaspkSI=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-CtMOll83wbf7pCvIxXx9mnSREwqkA3g5k5UesWSUvCU=' 'sha256-5XRYZBKleYc3jgDxGxZGe5P6eP98Z2akW/bmEG9xJE4=' 'sha256-xg4t6vGvpqy/qLkKwthKOAl81UyWO0AIfABiTZsT/Lw=' 'sha256-wLnaMhOSWnaCxIasD9PosCtVJ5nDkrHH5sm6VxM68LQ=' 'sha256-W25RrhinZi+z69MxjQEO70oz7Cx1fY0V5NM1n0XRQPw=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-1VX/DnioQhDEwcRnQ3pBDCzfq9577nYVrOVkrzDVNL4=' 'sha256-IK54AHL8R3UmLpUjJCz8zCEZdaavQWpSWtl6MvziOfQ=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-DaMemfVg5szktlJLicwCneJZ5rbsfs1DzJg5t9jxpvQ=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-GbLlqIP/9gW0DxqyBEitSOBk1dSMO1MONANgL6t6XI8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-L4vuv8qwE174Yl9+hpNiMaPAUhoD8Y5sBOXxf9fhrV4=' 'sha256-s4PWh7A6BU9dukBvTB4GsmOpDMXtm6Qgo9KihNRFPrw=' 'sha256-HUlZxtTfti2/YljyTkhqFlponICBNT/nSUTgbArtWC0=' 'sha256-AoU6nMEFvGFMb+mL9JQmbSTs5K47WqXWuEDAtOVUG2E=' 'sha256-w1s+pe5KeeSVF9PIzrNP0G/XFjySiTaDQKGIVzMLBBA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-U0wCc4c+3/Q0KR8p2+CAgz07P4B+nwknWxNjFul6COk=' 'sha256-ljxBmz3GMnMcZZUcW45ThwuLuc1onNXt7pnrh5p6rXQ=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-brWwoJ6xy0hmf4OSuFKSiwLfwYKbrugx+xd243+js9g=' 'sha256-cgcjrEJPZAZAseo2prH0Kh6vDddcPSC/qX6UfEvjW+8=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-+bjmIsqxaizpBRzty9ML08kWzeBkop77+slFAIXDOE0=' 'sha256-rvl27217LjUQBn9rntYfNWIWhPV9UqEpX/3AVaspkSI=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-CtMOll83wbf7pCvIxXx9mnSREwqkA3g5k5UesWSUvCU=' 'sha256-iYxSrBFIR2+Uma8xHtTahO0kZ08Gfmn/U1XaNoAZDBQ=' 'sha256-xg4t6vGvpqy/qLkKwthKOAl81UyWO0AIfABiTZsT/Lw=' 'sha256-wLnaMhOSWnaCxIasD9PosCtVJ5nDkrHH5sm6VxM68LQ=' 'sha256-W25RrhinZi+z69MxjQEO70oz7Cx1fY0V5NM1n0XRQPw=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-1VX/DnioQhDEwcRnQ3pBDCzfq9577nYVrOVkrzDVNL4=' 'sha256-IK54AHL8R3UmLpUjJCz8zCEZdaavQWpSWtl6MvziOfQ=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-DaMemfVg5szktlJLicwCneJZ5rbsfs1DzJg5t9jxpvQ=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-GbLlqIP/9gW0DxqyBEitSOBk1dSMO1MONANgL6t6XI8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-L4vuv8qwE174Yl9+hpNiMaPAUhoD8Y5sBOXxf9fhrV4=' 'sha256-s4PWh7A6BU9dukBvTB4GsmOpDMXtm6Qgo9KihNRFPrw=' 'sha256-cRoLdkmkL2j4CuQNtFmk/9ZRVYBI6uiXRk+2uoJIDgU=' 'sha256-AoU6nMEFvGFMb+mL9JQmbSTs5K47WqXWuEDAtOVUG2E=' 'sha256-rHcgZhCeKZFAxm05cU96CcjZ5wNKtiDUVOftLv63Qto='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -5477,6 +5477,102 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     for (let c = 0; c < v.length; c++) if (!out[c] && v[c] <= 127.5) v[c] = 255;
     return traceOutlines(v, W, H, { invert: true, threshold: 127.5, tol: 0.25, maxLoops: 400 }).loops.map((l) => l.pts.map(([x, y]) => [x / W, y / H]));
   }
+  /* A picture with its plain background made see-through, wherever that colour shows, the middle of a ring too. The colour is the
+   * one round the frame. Gives { data } or { why }: 'busy' when the frame isn't one plain colour, 'clear' when it is see-through
+   * already, 'empty' when nothing would be left. */
+  const PLAIN_AT = 20; // how far from the background's colour, out of 255, still counts as background: JPEG speckle and off-white paper
+  function plainOff(rgba, w, h) {
+    const rim = [], n = w * h;
+    for (let x = 0; x < w; x++) rim.push(x, (h - 1) * w + x);
+    for (let y = 1; y < h - 1; y++) rim.push(y * w, y * w + w - 1);
+    const seen = rim.filter((i) => rgba[i * 4 + 3] > 127);
+    if (seen.length < rim.length / 2) return { why: 'clear' };
+    const mid = (c) => { const v = seen.map((i) => rgba[i * 4 + c]).sort((a, b) => a - b); return v[v.length >> 1]; }, B = [mid(0), mid(1), mid(2)];
+    const far = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { const o = i * 4; far[i] = rgba[o + 3] < 128 ? 0 : Math.max(Math.abs(rgba[o] - B[0]), Math.abs(rgba[o + 1] - B[1]), Math.abs(rgba[o + 2] - B[2])); }
+    if (seen.filter((i) => far[i] <= PLAIN_AT).length < 0.7 * seen.length) return { why: 'busy' };
+    const data = new Uint8ClampedArray(rgba); let left = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, o = i * 4;
+      if (far[i] <= PLAIN_AT) { data[o + 3] = 0; continue; }
+      left++;
+      // Next to the background a pixel is part of each: take the full colour from beside it, and show only its own share of that.
+      let edge = false, best = i;
+      for (let v = Math.max(0, y - 2); v <= Math.min(h - 1, y + 2); v++) for (let u = Math.max(0, x - 2); u <= Math.min(w - 1, x + 2); u++) { const j = v * w + u; if (far[j] <= PLAIN_AT) edge = true; if (far[j] > far[best]) best = j; }
+      if (!edge || best === i) continue;
+      const q = best * 4; let dot = 0, all = 0;
+      for (let c = 0; c < 3; c++) { const f = rgba[q + c] - B[c]; dot += f * (rgba[o + c] - B[c]); all += f * f; data[o + c] = rgba[q + c]; }
+      data[o + 3] = Math.round(rgba[o + 3] * clamp(dot / all, 0, 1));
+    }
+    return left < n * 0.0002 ? { why: 'empty' } : { data };
+  }
+  /* The same for a picture kept as a data URL: { src } as a PNG, or { why }. */
+  async function hidePlain(src) {
+    const im = await imageData(src), r = plainOff(im.data, im.w, im.h);
+    if (!r.data) return r;
+    const c = document.createElement('canvas'); c.width = im.w; c.height = im.h;
+    c.getContext('2d').putImageData(new ImageData(r.data, im.w, im.h), 0, 0);
+    return { src: c.toDataURL('image/png') };
+  }
+  // The picture as it was brought in, whether or not its background is hidden now.
+  const wholeSrc = (el) => (el.whole && el.whole.src) || el.src;
+
+  /* ---------- a traced picture, to trace again ----------
+   * Traced lines keep how they were traced in `trace`: the picture (`pic`, its id, and `src` once that picture is removed), its
+   * name and frame, and the settings (`set`). */
+  const TRACE = { thr: [1, 254], blur: [0, 3], speck: [0, 6], detail: [0.05, 0.6] };
+  /* What drawn lines were traced from: { pic, src, name, wmm, pw, ph, set } or null when they weren't traced. pic is the picture
+   * still in the design, or null; src is null when it can't be found; set is null for lines traced before it was kept. */
+  function tracedFrom(design, el) {
+    if (!el || el.kind !== 'drawn') return null;
+    const pics = (design.art || []).filter((a) => a.kind === 'image' && a.src), t = el.trace && typeof el.trace === 'object' ? el.trace : null;
+    let pic;
+    if (t) pic = pics.find((a) => a.id === t.pic) || (t.src ? null : pics.find((a) => a.name === t.name)) || null;
+    else {
+      const near = (a, b) => Math.abs(num(a) - num(b)) < 1e-6, closed = (el.paths || []).length && el.paths.every((p) => p.closed);
+      pic = pics.find((a) => el.name === `${a.name} lines`)
+        || (closed && pics.find((a) => (a.face || 'front') === (el.face || 'front') && near(a.x, el.x) && near(a.y, el.y) && near(a.scale, el.scale) && near(a.rot, el.rot)));
+      if (!pic) return null;
+    }
+    const own = t && num(t.wmm) > 0 && num(t.pw) > 0 && num(t.ph) > 0 ? t : pic || {}, s = t && t.set && typeof t.set === 'object' ? t.set : null;
+    const set = s ? Object.assign({ invert: !!s.invert }, Object.fromEntries(Object.entries(TRACE).map(([k, [lo, hi]]) => [k, clamp(num(s[k], lo), lo, hi)]))) : null;
+    return { pic, src: pic ? wholeSrc(pic) : (t && t.src) || null, name: String((t && t.name) || (pic && pic.name) || 'picture'), wmm: num(own.wmm, 60), pw: num(own.pw, 1), ph: num(own.ph, 1), set };
+  }
+  /* Call before a picture leaves the design: lines traced from it take it along, so they can still be traced again. */
+  function keepTraced(design, pic) {
+    (design.art || []).forEach((el) => {
+      const t = tracedFrom(design, el);
+      if (!t || t.pic !== pic) return;
+      el.trace = Object.assign({ name: t.name, wmm: t.wmm, pw: t.pw, ph: t.ph }, el.trace, { pic: pic.id, src: t.src });
+      if (t.set) el.trace.set = t.set;
+    });
+  }
+  /* Which new outline is which old one, by place and size: a list with the new number for each old outline, or -1. */
+  function sameOutlines(was, now) {
+    const box = (p) => { const b = bboxOf([p]); return { x: b.x + b.w / 2, y: b.y + b.h / 2, r: Math.hypot(b.w, b.h) || 1e-6, a: Math.abs(loopArea(p.pts)) || 1e-6 }; };
+    const A = was.map(box), B = now.map(box), out = was.map(() => -1), taken = new Set(), pairs = [];
+    A.forEach((a, i) => B.forEach((b, j) => {
+      const off = Math.hypot(a.x - b.x, a.y - b.y) / Math.max(a.r, b.r), size = Math.abs(Math.log(a.r / b.r)), area = Math.abs(Math.log(a.a / b.a));
+      if (off < 0.15 && size < 0.3 && area < 0.6) pairs.push([off + size + area, i, j]);
+    }));
+    pairs.sort((p, q) => p[0] - q[0]).forEach(([, i, j]) => { if (out[i] < 0 && !taken.has(j)) { out[i] = j; taken.add(j); } });
+    return out;
+  }
+  /* Give traced lines new outlines in the same place. Painted shapes keep their colour where the shape is still there; returns
+   * how many lost theirs. */
+  function retrace(design, el, paths) {
+    const was = el.paths || [], n = was.length || 1, to = sameOutlines(was, paths);
+    let lost = 0;
+    el.paths = paths;
+    design.fills = (design.fills || []).map((f) => {
+      if (f.el !== el.id || f.path === undefined) return f;
+      const j = to[f.path % n];
+      if (j === undefined || j < 0) { lost++; return null; }
+      return Object.assign({}, f, { path: Math.floor(f.path / n) * paths.length + j }); // repeats run one after another
+    }).filter(Boolean);
+    return lost;
+  }
+
   /* The closed outlines where a picture ends, on the front or back view. */
   function pictureEdge(el, m) {
     const shape = shapeReg.get(el.src);
@@ -6498,7 +6594,13 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if ((design.art || []).some((el) => !el.hidden && el.face !== 'back') && num(La.clear, 2) < lim) w.push({ level: 'warn', text: `Design: the lattice comes within ${mm(num(La.clear, 2))} of the art, too close to bevel between them (your limit is ${mm(lim)}). Give it more space.`, fix: 'design.lattice.clear' });
     }
     const Bf = borderInfo(design);
-    if (Bf.fill !== 'none' && Bf.gap < O.stripNeed(Bf.fill, lim) - 1e-9) w.push({ level: 'warn', text: `Design: the ${O.FILLS[Bf.fill].label.toLowerCase()} border closes to ${mm(dn(Bf.gap * O.FILLS[Bf.fill].room))} in a ${mm(Bf.gap)} gap, too close to bevel (your limit is ${mm(lim)}). Set the gap between the lines to ${mm(O.stripNeed(Bf.fill, lim))} or more.`, fix: 'design.border.gap' });
+    if (Bf.fill !== 'none' && Bf.gap < O.stripNeed(Bf.fill, lim) - 1e-9) w.push({ level: 'warn', text: `Design: the ${O.FILLS[Bf.fill].label.toLowerCase()} border closes to ${mm(dn(Bf.gap * O.FILLS[Bf.fill].room))} in a ${mm(Bf.gap)} gap, too close to bevel (your limit is ${mm(lim)}). Set the border pattern size to ${mm(O.stripNeed(Bf.fill, lim))} or more.`, fix: 'design.border.gap' });
+    if (Bf.on && Bf.second) {
+      // A wide border uses up the narrow end: a panel stops where nothing would be left inside it.
+      const one = panels(m, Object.assign({}, design, { border: Object.assign({}, design.border, { second: false }) })), now = panels(m, design), all = (P) => P.reduce((a, q) => a + q.len, 0);
+      if (one.length > now.length) w.push({ level: 'warn', text: `Design: with a border pattern ${mm(Bf.gap)} across there is no room for ${now.length ? `${one.length - now.length} of the ${one.length} panels` : 'any panel'}. Make the border pattern size smaller.`, fix: 'design.border.gap' });
+      else if (all(one) - all(now) > 10) w.push({ level: 'info', text: `Design: with a border pattern ${mm(Bf.gap)} across, the borders stop ${mm(Math.round(all(one) - all(now)))} sooner towards the tip, where the scabbard gets too narrow for them.`, fix: 'design.border.gap' });
+    }
     if (borderInfo(design).on) {
       const have = panels(m, design).length, bad = missingPanels(design.border.panels, have);
       if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the border. The panels are numbered 1 to ${have} on the Design tab.`, fix: 'design.border.panels' });
@@ -7079,7 +7181,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   const A = {
     LEATHER, MOTIFS, MOTIF_GROUPS, STARTERS, applyStarter, PAINT_KINDS, paintAreas, paintTarget, setFill, shapeLoops, raisedLoops, panelField, targetFront, sectionField, sectionAt, sectionName, insidePoint, loopArea, mapper, panels, panelLines, borderFill, lattice, frames, parsePanels, freeSpans, borderInfo,
     makeElement, motifElement, textElement, useFonts, elementPaths, naturalRepeats, naturalRepeatsExact, cutChecks, warpFrontImage, alongMap, imageInv, faceHalf, background, BG_STYLES, localPaths, shapeBox, bboxOf, transformOf, fitToPanel, newId,
-    densify, offsetLine, patternArt, faceOutline, paperSections, paperWrap, warnings, frontDrawing, warpImages, pictureShape, pictureEdge, learnShapes, knowShape: (src, s) => shapeReg.set(src, s), importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
+    densify, offsetLine, patternArt, faceOutline, paperSections, paperWrap, warnings, frontDrawing, warpImages, pictureShape, pictureEdge, plainOff, hidePlain, wholeSrc, tracedFrom, keepTraced, sameOutlines, retrace, learnShapes, knowShape: (src, s) => shapeReg.set(src, s), importSVG, addExampleArt, catmull, otsu, traceOutlines, cleanSVG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.SA = A;
@@ -7881,7 +7983,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         });
       });
       const nd = O.stripNeed(B.fill, limit);
-      if (B.on && B.second && B.fill !== 'none' && num(B.gap, 4) < nd - 1e-9 && kinds.some((k) => borderOnPiece(b, k))) push('warn', `Suspension: the ${O.FILLS[B.fill].label.toLowerCase()} border is too tight to bevel in a ${mm(num(B.gap, 4))} gap (your limit is ${mm(limit)}). Set the gap to ${mm(nd)} or more.`, 'belt.border.gap');
+      if (B.on && B.second && B.fill !== 'none' && num(B.gap, 4) < nd - 1e-9 && kinds.some((k) => borderOnPiece(b, k))) push('warn', `Suspension: the ${O.FILLS[B.fill].label.toLowerCase()} border is too tight to bevel in a ${mm(num(B.gap, 4))} gap (your limit is ${mm(limit)}). Set the belt border pattern size to ${mm(nd)} or more.`, 'belt.border.gap');
     }
     return w;
   }
@@ -13008,7 +13110,8 @@ ${groups}
     const ds = p.design, art = shownArt(p), s = m.summary;
     const without = (o, ...ks) => { const c = Object.assign({}, o); ks.forEach((k) => delete c[k]); return c; };
     // Where a part is tooled, its name in the list, the picture's data and the words themselves are not "the design".
-    const el = (a) => without(a, 'name', 'tooled', 'src', 'text');
+    // Hiding a picture's background shows, so it counts; the picture kept to put it back doesn't. Nor does how lines were traced.
+    const el = (a) => Object.assign(without(a, 'name', 'tooled', 'src', 'text', 'whole', 'trace'), a.whole ? { plainOff: 1 } : {});
     const paints = new Map((ds.paints || []).map((q) => [q.id, q]));
     const fills = (ds.fills || []).filter((f) => paints.has(f.paint) && (f.el === undefined || art.some((a) => a.id === f.el)))
       .map((f) => { const q = paints.get(f.paint); return [without(f, 'paint'), q.color, q.kind]; });
@@ -21937,8 +22040,8 @@ ${fields([
   ['Border lines along the edges', 'Tooled lines running along both edges of the face.'],
   ['Border in from the edge', 'How far the border sits from the scabbard edge, measured on the leather round the curve.'],
   ['Second border line', 'Adds a second line inside the first.'],
-  ['Gap between the lines', 'The distance between the two border lines.'],
-  ['Border pattern', 'Fills the strip between the two border lines: <b>Rope</b>, <b>Pellets</b>, <b>Zigzag</b>, <b>Lozenges</b>, <b>Scallops</b> or <b>Leaves</b>. <b>Change</b> opens them as pictures. A pellet sits in every corner and the repeats between are stretched or closed up slightly, so a whole number always fits. Leaves point towards the tip on both long sides. Picking a pattern widens <b>Gap between the lines</b> if it is too tight to bevel by your <b>Closest cut lines</b>: at 1.5 mm, rope needs 4 mm and pellets 5.5 mm. It goes between two lines, so picking one ticks <b>Second border line</b> if it is off.'],
+  ['Border pattern', 'Fills the strip between the two border lines: <b>Rope</b>, <b>Pellets</b>, <b>Zigzag</b>, <b>Lozenges</b>, <b>Scallops</b> or <b>Leaves</b>. <b>Change</b> opens them as pictures. A pellet sits in every corner and the repeats between are stretched or closed up slightly, so a whole number always fits. Leaves point towards the tip on both long sides. Picking a pattern widens <b>Border pattern size</b> if it is too tight to bevel by your <b>Closest cut lines</b>: at 1.5 mm, rope needs 4 mm and pellets 5.5 mm. It goes between two lines, so picking one ticks <b>Second border line</b> if it is off.'],
+  ['Border pattern size', 'How wide the border pattern is, from one line to the other. It works for <b>Plain</b> too: set it to the width of your stamp, trace the two lines onto the leather, then stamp between them. For a little room, add about 0.5 mm. A pattern grows and shrinks with it. 0 leaves one line, and any other size brings in the second. A wide border stops sooner towards the tip, where the scabbard gets narrow, and Checks says so.'],
   ['Panels with a border', 'Which panels get a border, by the numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Panels without a border are still there for placing art; they just have no tooled frame.'],
   ['Border round', '<b>Each panel on its own</b> frames every bordered panel separately, with a line across each end. <b>Neighbouring panels as one</b> joins bordered panels that sit next to each other into one long frame, with no line across where a panel divider is. With every panel bordered and joined, one frame runs the length of the scabbard. A fitting or riser always ends a frame, because it covers the leather there.'],
   ['Panel ends', 'The shape of each panel\'s ends: straight, pointed, rounded, ogee (a fine point that flares out and rounds over into the corners) or cusped (a round middle lobe and a smaller lobe either side). Each reaches furthest on the centre line. With every end shaped and pointed, the panels become pointed ovals. Next to a fitting or leather piece with a shaped end, the panel follows that edge instead, keeping the border inset from it all the way across, so the design stops neatly at the metal. Art fitted to a panel stays in the stretch where it has its full height.'],
@@ -21972,7 +22075,8 @@ line and leaves closed shapes such as leaves and letters raised. Inside a ring o
 It is worked out on the flat leather, so the texture is even where you tool it.</p>
 <p>It also stops at the edge of an engraved picture. If the picture has see-through parts (some PNGs do), that edge is
 the outline of what shows, and any holes inside it stay plain. Otherwise it is the picture's frame, so a drawing on white
-paper keeps a plain box round it: use <b>Trace into lines</b> to have the background follow the drawing instead. A picture
+paper keeps a plain box round it: tick <b>Hide the plain background</b> on the picture, or use <b>Trace into lines</b>, to have
+the background follow the drawing instead. A picture
 used as a tracing reference is ignored.</p>
 ${fig('background', 'Part of the Design tab with a running vine and a pebbled background, drawn by the app.')}
 ${fields([
@@ -22007,7 +22111,9 @@ ${fields([
   ['Tooled', 'Shown when <b>Where the design is tooled</b> is set to <b>Choose for each part</b>. Flat puts this piece on the leather pattern; on the scabbard puts it on the paper wrap.'],
   ['Smooth into curves', 'Drawn lines only. Turns the corners into smooth curves.'],
   ['Tracing reference only', 'Pictures only. Shows the picture to draw over but leaves it out of every file.'],
+  ['Hide the plain background', 'Pictures only. Takes away the one plain colour round a logo or drawing, such as white, so it shows without a square, on screen and in your files. The same colour inside the logo goes too. Untick it to bring the background back. It needs a plain background: for a photo or a shaded one, use <b>Trace into lines</b>.'],
   ['Trace into lines', 'Pictures only. Turns the dark parts of the picture into outlines you can tool or carve, on this computer. See <b>Tracing a picture</b> below.'],
+  ['Edit trace', 'Lines traced from a picture, and the picture they came from. Opens the trace again as you left it, so you can change its settings. See <b>Tracing a picture</b> below.'],
   ['Draw with Claude from this', 'Pictures only, inside Claude. Opens Draw with Claude with this picture as the reference.'],
   ['Fit to panels', 'Choose the first and last panel, then press the button. The art is scaled and centred to fill that panel or run of panels. Art spread along the scabbard is stretched from the start of the first panel to the end of the last, inside the border.'],
   ['Duplicate and Remove', 'Copies it a little way along, or deletes it.'],
@@ -22064,6 +22170,10 @@ impression. A photo of a tooled scabbard traces roughly, because shadows and lea
 over it by hand with Draw lines instead, or ask Claude for a clean version. A thick inked line traces as both of its
 edges, which is how a swivel knife cuts it. A picture spread along the scabbard can't be traced: turn off Spread along
 first, trace it, then spread the traced lines.</p>
+<p>To change a trace later, select the lines or their picture and press <b>Edit trace</b>. It opens with the settings you
+used; move them until the red lines are right and press <b>Update lines</b>. The lines change where they are and keep their
+size, turn, name and filler. A coloured shape keeps its colour unless it has changed a lot, and the app says so if any
+need painting again. You can remove the picture once it is traced: the lines keep a copy, so <b>Edit trace</b> still works.</p>
 ${fields([
   ['Darkness cut-off', 'How dark a part has to be to count as ink. Raise it to pick up fainter pencil, lower it to drop shadows and smudges.'],
   ['Auto cut-off', 'Sets the cut-off midway between the picture\'s ink and paper. It is where the dialog starts.'],
@@ -22363,8 +22473,8 @@ ${fields([
   ['Belt border goes on', 'All the pieces, only the belt, or only the straps and bands.'],
   ['Belt border in from the edge', 'From the cut edge to the first line. Keep it clear of any edge stitching.'],
   ['Second belt border line', 'A second line further in, with room for a pattern.'],
-  ['Gap between the belt lines', 'Between the two lines.'],
-  ['Belt border pattern', 'The pattern between the two lines. If it needs more room to bevel, the gap opens up for you. Picking one adds the second line if it is off.'],
+  ['Belt border pattern', 'The pattern between the two lines. If it needs more room to bevel, its size goes up for you. Picking one adds the second line if it is off.'],
+  ['Belt border pattern size', 'How wide the belt\'s border pattern is, from one line to the other. Set it to the width of your stamp, with <b>Plain</b> too, and stamp between the lines. 0 leaves one line.'],
 ])}
 <h4>Art on the belt</h4>
 <p>Add a motif, lettering or an SVG under <b>Art on the belt</b>, then choose under <b>Goes on</b> whether it is for the belt, the
@@ -25024,8 +25134,8 @@ ${fields([
       { p: 'belt.border.where', key: true, label: 'Belt border goes on', type: 'select', options: SE.BORDER_ON, when: (p) => p.belt.on && SE.beltKinds(p.belt).length > 1 && p.belt.border.on },
       { p: 'belt.border.inset', key: true, label: 'Belt border in from the edge', unit: 'mm', step: 0.5, when: (p) => p.belt.on && p.belt.border.on },
       { p: 'belt.border.second', key: true, label: 'Second belt border line', type: 'check', when: (p) => p.belt.on && p.belt.border.on },
-      { p: 'belt.border.gap', key: true, label: 'Gap between the belt lines', unit: 'mm', step: 0.5, when: (p) => p.belt.on && p.belt.border.on && p.belt.border.second },
       { p: 'belt.border.fill', key: true, label: 'Belt border pattern', type: 'pick', wide: true, options: SO.FILLS, pic: SO.fillSample, title: 'Choose a belt border pattern', intro: 'Runs between two border lines. Choosing one adds the second line if it is off.', ...fillOf('belt.border'), pick: (k) => widenGap(project.belt.border, k, project.design.minGap, '#f-belt-border-gap', 'bevelled'), when: (p) => p.belt.on && p.belt.border.on },
+      { p: 'belt.border.gap', key: true, label: 'Belt border pattern size', unit: 'mm', step: 0.5, hint: 'Across, from line to line. Match it to your stamp. 0 leaves one line.', ...sizeOf('belt.border'), when: (p) => p.belt.on && p.belt.border.on },
       { beltArt: true },
     ] },
     { title: 'Risers', views: ['leather', '3d'], note: 'raised lines under the leather', fields: [
@@ -25063,8 +25173,8 @@ ${fields([
       { p: 'design.border.on', key: true, label: 'Border lines along the edges', type: 'check' },
       { p: 'design.border.inset', label: 'Border in from the edge', unit: 'mm', step: 0.5, hint: 'Measured on the leather, round the curve', when: (p) => p.design.border.on },
       { p: 'design.border.second', label: 'Second border line', type: 'check', when: (p) => p.design.border.on },
-      { p: 'design.border.gap', label: 'Gap between the lines', unit: 'mm', step: 0.5, when: (p) => p.design.border.on && p.design.border.second },
       { p: 'design.border.fill', key: true, label: 'Border pattern', type: 'pick', wide: true, options: SO.FILLS, pic: SO.fillSample, title: 'Choose a border pattern', intro: 'Runs round every bordered panel, between two lines, with a pellet in each corner. The repeats are fitted so they always meet. Choosing one adds the second line if it is off.', ...fillOf('design.border'), pick: pickFill, when: (p) => p.design.border.on },
+      { p: 'design.border.gap', key: true, label: 'Border pattern size', unit: 'mm', step: 0.5, hint: 'Across, from line to line. Match it to your stamp. 0 leaves one line.', ...sizeOf('design.border'), when: (p) => p.design.border.on },
       { p: 'design.border.panels', label: 'Panels with a border', type: 'text', hint: 'Panel numbers, e.g. 1, 3-5. Leave empty for every panel.', when: (p) => p.design.border.on },
       { p: 'design.border.frame', label: 'Border round', type: 'select', options: SG.BORDER_FRAMES, when: (p) => p.design.border.on },
       { p: 'design.border.ends', label: 'Panel ends', type: 'select', options: SG.EDGE_SHAPES, hint: 'Next to a shaped fitting a panel follows the metal instead.' },
@@ -25245,15 +25355,26 @@ ${fields([
       if (box) box.checked = true;
     } };
   }
+  // The size of a border's pattern is the space between its two lines, so it reads as 0 while there is one line, and typing a size brings the second line in.
+  function sizeOf(path) {
+    return { fresh: true, get: () => (getPath(`${path}.second`) ? getPath(`${path}.gap`) : 0), set: (v) => {
+      if (v < 0) return;
+      if (v > 0) setPath(`${path}.gap`, v);
+      setPath(`${path}.second`, v > 0);
+      const box = $(`#f-${path.replace(/\./g, '-')}-second`);
+      if (box) box.checked = v > 0;
+      syncVisibility();
+    } };
+  }
   // A border pattern needs room between the lines: widen the gap if it is too tight to bevel.
   function pickFill(k) { widenGap(project.design.border, k, project.design.minGap, '#f-design-border-gap', 'bevelled'); }
   function widenGap(B, k, least, box, work) {
     const need = SO.stripNeed(k, least);
-    if (!(need > B.gap)) return;
-    B.gap = need;
     const el = $(box);
+    if (!(need > B.gap)) { if (el && el.show) el.show(); return; }
+    B.gap = need;
     if (el) el.value = need;
-    toast(`Gap between the lines set to ${need} mm, so the ${SO.FILLS[k].label.toLowerCase()} can be ${work}`);
+    toast(`${box.includes('belt') ? 'Belt border' : 'Border'} pattern size set to ${need} mm, so the ${SO.FILLS[k].label.toLowerCase()} can be ${work}`);
   }
 
   function fieldEl(f) {
@@ -25274,8 +25395,10 @@ ${fields([
       } else if (f.type === 'text') {
         input = h('input', { id, type: 'text', value: getPath(f.p), oninput: (e) => { setPath(f.p, e.target.value); update(); } });
       } else {
-        input = h('input', { id, type: 'number', step: f.step || 1, value: getPath(f.p), inputmode: 'decimal', 'data-limit': f.p,
-          oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { setPath(f.p, v); update(); } } });
+        const now = () => (f.get ? f.get() : getPath(f.p));
+        input = h('input', { id, type: 'number', step: f.step || 1, value: now(), inputmode: 'decimal', 'data-limit': f.p,
+          oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { if (f.set) f.set(v); else setPath(f.p, v); update(); } } });
+        input.show = () => { if (document.activeElement !== input) input.value = now(); }; // never while it is being typed in
       }
       el = h('div', { class: 'field' + (f.wide ? ' wide' : '') },
         h('div', { class: 'lab' }, h('label', { for: id }, f.label), suggestEl(f, input)),
@@ -25364,10 +25487,10 @@ ${fields([
   }
   // The same setting has a different name on some styles, so every box is filled again when the style changes.
   function syncBelt() {
-    fieldEls.forEach(({ f, el }) => { const box = f.p && f.p.startsWith('belt.') && !['check', 'pick'].includes(f.type) && el.querySelector('input, select'); if (box) box.value = getPath(f.p); });
+    fieldEls.forEach(({ f, el }) => { const box = f.p && f.p.startsWith('belt.') && !['check', 'pick'].includes(f.type) && el.querySelector('input, select'); if (box) box.value = f.get ? f.get() : getPath(f.p); });
   }
   function syncVisibility() {
-    fieldEls.forEach(({ f, el }) => { el.hidden = f.when ? !f.when(project) : false; if (f.fresh) el.querySelector('.pick-now').show(); });
+    fieldEls.forEach(({ f, el }) => { el.hidden = f.when ? !f.when(project) : false; if (f.fresh) el.querySelector('.pick-now, input').show(); });
     // Each More settings fold counts the fields it holds that apply now, and hides when there are none.
     document.querySelectorAll('#inputs details.more').forEach((d) => {
       const n = [...d.querySelectorAll(':scope > .fields > .field')].filter((e) => !e.hidden).length;
@@ -26256,7 +26379,11 @@ ${fields([
   }
 
   /* ---------- Trace a picture into tooling lines (on this computer) ---------- */
-  function traceDialog(img) {
+  /* With `lines`, art traced before, it opens as it was left and changes those lines where they are. */
+  function traceDialog(img, lines) {
+    const from = lines && SA.tracedFrom(project.design, lines);
+    if (from) img = Object.assign({ src: from.src }, from);
+    const pic = from ? from.pic : img;
     const im = new Image();
     im.onerror = () => toast('This picture could not be opened for tracing');
     im.onload = () => {
@@ -26269,6 +26396,7 @@ ${fields([
       const wmm = Number(img.wmm) || 60, hmm = (wmm * (Number(img.ph) || ph)) / Math.max(1, Number(img.pw) || pw);
       const mmPx = wmm / pw;
       const st = { thr: Math.round(SA.otsu(gray)), invert: false, speck: 1.5, blur: 1, detail: 0.15, ref: true, loops: [] };
+      if (from) Object.assign(st, from.set, { ref: !!(pic && pic.ref) });
       const view = h('canvas', { class: 'trace-view', width: Math.min(620, pw), height: Math.round((Math.min(620, pw) * ph) / pw) });
       const status = h('div', { class: 'hint' });
       const run = () => {
@@ -26292,11 +26420,19 @@ ${fields([
       const tick = (label, key, after) => { const cb = h('input', { type: 'checkbox', onchange: (e) => { st[key] = e.target.checked; if (after) later(); } }); cb.checked = st[key]; return h('label', { class: 'tog' }, cb, label); };
       const addBtn = h('button', { type: 'button', class: 'primary', onclick: () => {
         const paths = st.loops.map((l) => ({ closed: true, pts: l.pts.map(([x, y]) => [Math.round((x / pw - 0.5) * wmm * 100) / 100, Math.round((y / ph - 0.5) * hmm * 100) / 100]) }));
-        if (st.ref) img.ref = true;
-        const el = SA.makeElement('drawn', { name: `${img.name} lines`, face: img.face || 'front', x: img.x, y: img.y, scale: img.scale, rot: img.rot || 0, mirror: !!img.mirror, smooth: false, paths });
+        if (pic && (st.ref || from)) pic.ref = st.ref;
+        const how = Object.assign({ name: img.name, wmm, pw: Number(img.pw) || pw, ph: Number(img.ph) || ph, set: { thr: st.thr, invert: st.invert, speck: st.speck, blur: st.blur, detail: st.detail } }, pic ? { pic: pic.id } : { src: img.src });
+        if (from) {
+          const lost = SA.retrace(project.design, lines, paths);
+          lines.trace = how;
+          dlg.close(); update(); selectArt(lines.id, { show: true });
+          toast(`${lines.name} updated: ${many(paths.length, 'outline')}${lost ? `. ${many(lost, 'coloured shape')} changed too much to keep ${lost > 1 ? 'their colours' : 'its colour'}, so paint ${lost > 1 ? 'them' : 'it'} again` : ''}`, lost ? 6000 : undefined);
+          return;
+        }
+        const el = SA.makeElement('drawn', { name: `${img.name} lines`, face: img.face || 'front', x: img.x, y: img.y, scale: img.scale, rot: img.rot || 0, mirror: !!img.mirror, smooth: false, paths, trace: how });
         dlg.close();
         addArt(el, `Traced ${paths.length} outline${paths.length > 1 ? 's' : ''} over ${img.name}${st.ref ? ', now a tracing reference' : ''}`);
-      } }, 'Add tooling lines');
+      } }, from ? 'Update lines' : 'Add tooling lines');
       const body = h('div', { class: 'trace' }, view,
         h('div', { class: 'trace-ctl' },
           slider('Darkness cut-off', 'thr', 1, 254, 1, ''),
@@ -26305,13 +26441,13 @@ ${fields([
           slider('Ignore specks under', 'speck', 0, 6, 0.5, ' mm'),
           slider('Allowed wander', 'detail', 0.05, 0.6, 0.05, ' mm'),
           tick('Trace the light parts instead', 'invert', true),
-          tick('Make the picture a tracing reference', 'ref', false),
+          pic ? tick('Make the picture a tracing reference', 'ref', false) : null,
           status,
-          h('p', { class: 'hint' }, 'Red lines are what will be added. A thick inked line traces as both of its edges, which is how a swivel knife cuts it.')));
-      const dlg = modal(`Trace ${img.name}`, body, [{ label: 'Cancel', value: null }, addBtn], { wide: true });
+          h('p', { class: 'hint' }, `${from ? `Red lines are what yours will become. They keep their place, size and turn.${from.set ? '' : ' These were traced before the app kept the settings, so set them again here.'}` : 'Red lines are what will be added.'} A thick inked line traces as both of its edges, which is how a swivel knife cuts it.`)));
+      const dlg = modal(from ? `Edit trace: ${lines.name}` : `Trace ${img.name}`, body, [{ label: 'Cancel', value: null }, addBtn], { wide: true });
       run();
     };
-    im.src = img.src;
+    im.src = from ? from.src : SA.wholeSrc(img); // as it was brought in: a light drawing would be lost on the white it is traced on
   }
 
   /* ---------- Draw with Claude ---------- */
@@ -26370,7 +26506,7 @@ ${fields([
       }) }, 'Add reference pictures'));
       if (!st.refs.length) thumb.append(h('span', { class: 'hint' }, host.images ? `Optional: up to ${REFS} scabbards or motifs you like.` : 'Pictures can\'t be sent to Claude from here.'));
     };
-    if (fromImg && fromImg.src && host.images) st.refs.push({ src: fromImg.src, name: fromImg.name });
+    if (fromImg && fromImg.src && host.images) st.refs.push({ src: SA.wholeSrc(fromImg), name: fromImg.name });
     showRefs();
     const prev = h('div', { class: 'ai-out' }, h('p', { class: 'hint' }, 'The drawing appears here. Nothing is added to your design until you press Add to design.'));
     const status = h('div', { class: 'status' });
@@ -26654,6 +26790,7 @@ ${fields([
   function removeArt(id) {
     const i = project.design.art.findIndex((a) => a.id === id);
     if (i < 0) return;
+    if (project.design.art[i].kind === 'image') SA.keepTraced(project.design, project.design.art[i]);
     const [gone] = project.design.art.splice(i, 1);
     if (gone.kind === 'text') pruneFonts();
     project.design.fills = (project.design.fills || []).filter((f) => f.el !== id);
@@ -26769,6 +26906,21 @@ ${fields([
     return wrap;
   }
 
+  /* Hides the plain colour round a logo or drawing. The picture as it was brought in stays in `whole`, so the tick can come off. */
+  function plainTick(el) {
+    const WHY = { busy: 'The background isn\'t one plain colour, so it can\'t be hidden. Use Trace into lines instead.', clear: 'This picture\'s background is see-through already.', empty: 'Nothing would be left: the whole picture is one colour.' };
+    const c = h('input', { type: 'checkbox', onchange: async () => {
+      if (!c.checked) { if (el.whole && el.whole.src) el.src = el.whole.src; delete el.whole; update(); artRedraw(); return; }
+      c.disabled = true;
+      const was = el.src;
+      let r; try { r = await SA.hidePlain(was); } catch (e) { r = { why: 'busy' }; }
+      const now = project.design.art.find((a) => a.id === el.id); // it may have been undone or removed meanwhile
+      if (now && now.src === was && r.src) { now.whole = { src: was }; now.src = r.src; update(); } else if (r.why) toast(WHY[r.why], 6000);
+      artRedraw();
+    } });
+    c.checked = !!el.whole;
+    return h('label', { class: 'tog' }, c, 'Hide the plain background');
+  }
   function artProps(el) {
     const set = (k, v) => { el[k] = v; update(); };
     const num = (label, unit, get, put, step = 0.5, fmt = f1) => h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' },
@@ -26782,6 +26934,8 @@ ${fields([
     if (tooled) tooled.value = el.tooled === 'scabbard' ? 'scabbard' : 'flat';
     const raise = el.kind === 'image' ? null : h('input', { type: 'checkbox', onchange: (e) => { el.raise = e.target.checked; if (el.raise && !(+el.raiseT > 0)) el.raiseT = 2; update(); artRedraw(); } });
     if (raise) raise.checked = !!el.raise;
+    const traced = SA.tracedFrom(project.design, el); // lines traced from a picture
+    const lines = el.kind === 'image' && el.src ? project.design.art.filter((a) => { const t = SA.tracedFrom(project.design, a); return t && t.pic === el; }).pop() : null; // the last ones traced from this picture
     const P = SA.panels(model, project.design);
     const b0 = SA.bboxOf(SA.elementPaths(el, model));
     const inP = (x) => Math.max(0, P.findIndex((pp) => x <= pp.x1 + 2));
@@ -26823,10 +26977,14 @@ ${fields([
       tooled && !el.raise ? h('div', { class: 'row2' }, h('span', { class: 'hint' }, 'Tooled'), tooled) : null,
       el.kind === 'text' ? textProps(el, num) : null,
       el.kind === 'drawn' ? h('div', { class: 'fit-checks' }, chk('smooth', 'Smooth into curves')) : null,
+      traced ? h('div', { class: 'row2' }, h('button', { type: 'button', class: 'small', disabled: !traced.src, onclick: () => traceDialog(null, el) }, 'Edit trace')) : null,
+      traced && !traced.src ? h('div', { class: 'status warn' }, `To edit this trace, import the picture again and name it ${traced.name}.`) : null,
       el.kind === 'image' && !el.src ? h('div', { class: 'status warn' }, 'This picture isn\'t in the project any more. Add it again, then delete this one.') : null,
       el.kind === 'image' ? h('div', { class: 'fit-checks' }, chk('ref', 'Tracing reference only (not exported)')) : null,
+      el.kind === 'image' && el.src ? h('div', { class: 'fit-checks' }, plainTick(el)) : null,
       el.kind === 'image' ? h('div', { class: 'row2' },
         h('button', { type: 'button', class: 'small', disabled: !!el.along || !el.src, title: el.along ? 'Turn off Spread along to trace this picture' : undefined, onclick: () => traceDialog(el) }, 'Trace into lines'),
+        lines ? h('button', { type: 'button', class: 'small', onclick: () => traceDialog(null, lines) }, 'Edit trace') : null,
         host.sample && host.images && el.src ? h('button', { type: 'button', class: 'small claude', onclick: () => claudeDialog(el) }, 'Draw with Claude from this') : null) : null,
       h('div', { class: 'fit-checks' }, h('label', { class: 'tog' }, along, 'Spread along the scabbard, following its taper')),
       alongBox,
