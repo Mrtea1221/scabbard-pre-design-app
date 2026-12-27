@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-U0wCc4c+3/Q0KR8p2+CAgz07P4B+nwknWxNjFul6COk=' 'sha256-ljxBmz3GMnMcZZUcW45ThwuLuc1onNXt7pnrh5p6rXQ=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-brWwoJ6xy0hmf4OSuFKSiwLfwYKbrugx+xd243+js9g=' 'sha256-cgcjrEJPZAZAseo2prH0Kh6vDddcPSC/qX6UfEvjW+8=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-+bjmIsqxaizpBRzty9ML08kWzeBkop77+slFAIXDOE0=' 'sha256-rvl27217LjUQBn9rntYfNWIWhPV9UqEpX/3AVaspkSI=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-CtMOll83wbf7pCvIxXx9mnSREwqkA3g5k5UesWSUvCU=' 'sha256-iYxSrBFIR2+Uma8xHtTahO0kZ08Gfmn/U1XaNoAZDBQ=' 'sha256-xg4t6vGvpqy/qLkKwthKOAl81UyWO0AIfABiTZsT/Lw=' 'sha256-wLnaMhOSWnaCxIasD9PosCtVJ5nDkrHH5sm6VxM68LQ=' 'sha256-W25RrhinZi+z69MxjQEO70oz7Cx1fY0V5NM1n0XRQPw=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-1VX/DnioQhDEwcRnQ3pBDCzfq9577nYVrOVkrzDVNL4=' 'sha256-IK54AHL8R3UmLpUjJCz8zCEZdaavQWpSWtl6MvziOfQ=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-DaMemfVg5szktlJLicwCneJZ5rbsfs1DzJg5t9jxpvQ=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-GbLlqIP/9gW0DxqyBEitSOBk1dSMO1MONANgL6t6XI8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-L4vuv8qwE174Yl9+hpNiMaPAUhoD8Y5sBOXxf9fhrV4=' 'sha256-s4PWh7A6BU9dukBvTB4GsmOpDMXtm6Qgo9KihNRFPrw=' 'sha256-cRoLdkmkL2j4CuQNtFmk/9ZRVYBI6uiXRk+2uoJIDgU=' 'sha256-AoU6nMEFvGFMb+mL9JQmbSTs5K47WqXWuEDAtOVUG2E=' 'sha256-rHcgZhCeKZFAxm05cU96CcjZ5wNKtiDUVOftLv63Qto='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-U0wCc4c+3/Q0KR8p2+CAgz07P4B+nwknWxNjFul6COk=' 'sha256-ljxBmz3GMnMcZZUcW45ThwuLuc1onNXt7pnrh5p6rXQ=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-0m54472Vd+XJYjPCyY5wYnCIvGyQSxK+OHuYiYQ+X58=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-+bjmIsqxaizpBRzty9ML08kWzeBkop77+slFAIXDOE0=' 'sha256-rvl27217LjUQBn9rntYfNWIWhPV9UqEpX/3AVaspkSI=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-CtMOll83wbf7pCvIxXx9mnSREwqkA3g5k5UesWSUvCU=' 'sha256-iYxSrBFIR2+Uma8xHtTahO0kZ08Gfmn/U1XaNoAZDBQ=' 'sha256-xg4t6vGvpqy/qLkKwthKOAl81UyWO0AIfABiTZsT/Lw=' 'sha256-wLnaMhOSWnaCxIasD9PosCtVJ5nDkrHH5sm6VxM68LQ=' 'sha256-W25RrhinZi+z69MxjQEO70oz7Cx1fY0V5NM1n0XRQPw=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-1VX/DnioQhDEwcRnQ3pBDCzfq9577nYVrOVkrzDVNL4=' 'sha256-IK54AHL8R3UmLpUjJCz8zCEZdaavQWpSWtl6MvziOfQ=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-DaMemfVg5szktlJLicwCneJZ5rbsfs1DzJg5t9jxpvQ=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-GbLlqIP/9gW0DxqyBEitSOBk1dSMO1MONANgL6t6XI8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-L4vuv8qwE174Yl9+hpNiMaPAUhoD8Y5sBOXxf9fhrV4=' 'sha256-s4PWh7A6BU9dukBvTB4GsmOpDMXtm6Qgo9KihNRFPrw=' 'sha256-NoUo9sLiJ0v4L9Qr97sSoWfr693qtOun1BbUto0Nd/A=' 'sha256-AoU6nMEFvGFMb+mL9JQmbSTs5K47WqXWuEDAtOVUG2E=' 'sha256-4EbgNukzwz/JvBBDxja7f3b314ZJaJN3sSakeomFOoo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -601,6 +601,8 @@ details.more > .fields { padding-top: 4px; }
 
 /* Motif and design starter pickers */
 .picker > p { color: var(--ink-3); }
+.pick-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.pick-group { scroll-margin-top: 8px; }
 .pick-group h3 { margin: 14px 0 8px; font-size: var(--fs-head); font-weight: 600; color: var(--ink-2); }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 dialog.pop button.pick-card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border-radius: 8px; font-size: var(--fs-ui); text-align: center; }
@@ -4451,6 +4453,27 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return out;
   }
 
+  // A smooth line through points.
+  const through = (P, closed, n = 6) => {
+    const m = P.length, at = (i) => (closed ? P[(i + m) % m] : P[clamp(i, 0, m - 1)]), out = [];
+    for (let i = 0; i < (closed ? m : m - 1); i++) for (let k = 0; k < n; k++) {
+      const t = k / n, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+      out.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)));
+    }
+    if (!closed) out.push(P[m - 1].slice());
+    return out;
+  };
+  const SCROLL = 1.9, stem = (u) => 0.28 * Math.sin((2 * PI * u) / SCROLL);
+  /* Small shapes for the middle of a diamond, drawn with their top towards the mouth. neck: the narrowest part, as a share of the
+   * shape's length from its middle to its top. */
+  const SEEDS = {
+    fleur: { neck: 0.2, make: () => {
+      const R = through([[1, 0], [0.62, 0.2], [0.3, 0.21], [0.06, 0.13], [0.3, 0.36], [0.42, 0.58], [0.3, 0.8], [0.04, 0.84], [-0.12, 0.7], [0.04, 0.62], [0.08, 0.5], [-0.08, 0.34], [-0.16, 0.24], [-0.3, 0.22], [-0.44, 0.34], [-0.5, 0.2], [-0.82, 0]]);
+      return R.concat(R.slice(1, -1).reverse().map(([x, y]) => [x, -y])).map(([x, y]) => [-x, y]);
+    } },
+    cross: { neck: 0.24, make: () => [0, 1, 2, 3].flatMap((k) => [[0.12, -0.12], [1, -0.42], [0.86, 0], [1, 0.42]].map((p) => { let q = p; for (let j = 0; j < k; j++) q = [-q[1], q[0]]; return q; })) },
+  };
+
   /* ---------- patterns round a border ----------
    * One repeat, in strip widths: u runs along from 0 to tile, v across from -0.5 (the outer line) to 0.5 (the inner).
    * room: the narrowest space to bevel, as a share of the strip's width. bars: a line across at each end of a run.
@@ -4466,6 +4489,13 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     leaves: { label: 'Leaves', tile: 1.5, room: 0.23, dir: true, make: () => {
       const half = (sg) => Array.from({ length: 19 }, (_, i) => { const t = i / 18; return [1.5 * t, sg * 0.27 * Math.sin(PI * Math.pow(t, 0.72))]; });
       return [{ closed: true, pts: half(-1).concat(half(1).slice(1, -1).reverse()) }, { closed: false, pts: [[0.18, 0], [1.02, 0]] }];
+    } },
+    // A stem in waves with a curl in every bend, as on medieval borders. The second half of a repeat is the first turned over.
+    scroll: { label: 'Vine scroll', tile: SCROLL, room: 0.2, make: () => {
+      const q = SCROLL / 4, half = Array.from({ length: 25 }, (_, i) => [(2 * q * i) / 24, stem((2 * q * i) / 24)]);
+      const curl = through([[0.05, stem(0.05)], [0.16, -0.06], [0.24, -0.2], [0.4, -0.295], [0.59, -0.26], [0.7, -0.12], [0.62, 0.005], [0.48, 0.03], [0.4, -0.06]]);
+      const one = [{ closed: false, pts: half }, { closed: false, pts: curl }];
+      return one.concat(one.map((l) => ({ closed: false, pts: l.pts.map(([u, v]) => [u + 2 * q, -v]) })));
     } },
   };
   const BOSS = 0.22; // radius of the pellet at each corner, in strip widths
@@ -4576,6 +4606,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     diamond: { label: 'Diamonds' },
     pellet: { label: 'Diamonds with pellets', seed: 'pellet' },
     flower: { label: 'Diamonds with quatrefoils', seed: 'flower' },
+    fleur: { label: 'Diamonds with fleurs-de-lis', seed: 'fleur' },
+    cross: { label: 'Diamonds with crosses', seed: 'cross' },
     strap: { label: 'Straps', strap: true },
     woven: { label: 'Woven straps', strap: true, woven: true },
   };
@@ -4678,14 +4710,18 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     let least = apart - 2 * hw;
     // A pellet or quatrefoil in the middle of every whole diamond that is clear of the art.
     if (T.seed) {
-      const share = T.seed === 'pellet' ? 0.3 : 0.5;
-      least = Math.min(least, (apart / 2) * (1 - share));
+      const share = T.seed === 'pellet' ? 0.3 : 0.5, own = SEEDS[T.seed] && SEEDS[T.seed].make(), FILL = 0.68;
+      // A fleur-de-lis or cross is sized to its diamond: it reaches FILL of the way from the middle to the sides at its nearest.
+      const fitOf = (ln, wd) => FILL / Math.max(...own.map(([x, y]) => (2 * Math.abs(x)) / ln + (2 * Math.abs(y)) / wd));
+      if (own) least = Math.min(least, (apart / 2) * (1 - FILL), 2 * SEEDS[T.seed].neck * fitOf(l, w));
+      else least = Math.min(least, (apart / 2) * (1 - share));
       for (let c = 1; c < 2 * M; c++) for (let j = -N; j <= N; j++) {
         if (!((c + j + N) % 2)) continue; // crossings and centres alternate
         const s = (c * a * dv) / 2, v = (j * dv) / 2;
         if (Math.abs(v) + dv / 2 > 1 + 1e-9) continue;
         const p = pt(s, v), wd = dv * look(hh, p[0]), r = ((wd * a * wd) / Math.hypot(wd, a * wd) / 2) * share;
-        const shape = T.seed === 'pellet' ? ring(p[0], p[1], r) : fourLobes(p[0], p[1], r);
+        const g = own ? fitOf(a * wd, wd) : 0;
+        const shape = own ? own.map(([x, y]) => [p[0] + g * x, p[1] + g * y]) : T.seed === 'pellet' ? ring(p[0], p[1], r) : fourLobes(p[0], p[1], r);
         const tips = [[s - (a * dv) / 2, v], [s + (a * dv) / 2, v], [s, v - dv / 2], [s, v + dv / 2]].map(([q, u]) => pt(q, u * (1 - 1e-6)));
         if (tips.every(([x, y]) => inField(clamp(x, F.x0 + 1e-3, F.x1 - 1e-3), y * 0.999)) && offArt(p[0], p[1]) && shape.every(([x, y]) => inField(x, y) && offArt(x, y))) lines.push({ closed: true, pts: shape });
       }
@@ -4718,9 +4754,214 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return { box: [-2, -h - 2, W + 4, H + 4], lines: [{ closed: true, pts: loop }].concat(g.lines) };
   }
 
-  const O = { FILLS, LATTICES, BOSS, strip, stripNeed, lattice, fillSample, latticeSample };
+  const O = { FILLS, LATTICES, SEEDS, BOSS, strip, stripNeed, lattice, fillSample, latticeSample };
   if (typeof module !== 'undefined' && module.exports) module.exports = O;
   else root.SO = O;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Heraldic motifs, about 40 mm across, centred on 0,0. Two kinds:
+ * - DRAWN, taken from the line drawings in A. C. Fox-Davies, A Complete Guide to Heraldry (1909), most of them by Graham Johnston
+ *   (1869-1927) and all in the public domain. Each was cut down to one clean outline and its main inside lines, at least 0.75 mm
+ *   apart at 40 mm. Points are kept as text: steps of 0.05 mm, one word for each line, an open line starting with a full stop.
+ * - EXACT, worked out here: knots, whose cords go over and under in turn, the rose, the shell and the like.
+ * design.js adds both to its MOTIFS. Pure geometry, no DOM. */
+(function (root) {
+  'use strict';
+  const PI = Math.PI;
+  const spline = (P, closed, n = 14) => {
+    const m = P.length, at = (i) => (closed ? P[(i + m) % m] : P[Math.max(0, Math.min(m - 1, i))]), out = [];
+    for (let i = 0; i < (closed ? m : m - 1); i++) for (let k = 0; k < n; k++) {
+      const t = k / n, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+      out.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)));
+    }
+    if (!closed) out.push(P[m - 1].slice());
+    return out;
+  };
+  /* Cords of width 2h drawn as their two edges, over and under in turn at every crossing. The one underneath stops gap short of the
+   * one on top. Each strand is { pts, closed }. */
+  function cords(S, h, gap) {
+    const X = [], runs = S.map(() => []);
+    const hit = (a, b, c, d) => {
+      const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], q = r[0] * s[1] - r[1] * s[0];
+      if (Math.abs(q) < 1e-12) return null;
+      const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / q, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / q;
+      return t >= 0 && t < 1 && u >= 0 && u < 1 ? [t, u] : null;
+    };
+    const segs = S.flatMap((s, k) => s.pts.slice(0, s.closed ? undefined : -1).map((p, i) => ({ k, i, a: p, b: s.pts[(i + 1) % s.pts.length] })));
+    segs.forEach((p, m) => segs.slice(m + 1).forEach((q) => {
+      if (p.k === q.k && (Math.abs(p.i - q.i) < 2 || Math.abs(p.i - q.i) > S[p.k].pts.length - 2)) return;
+      const g = hit(p.a, p.b, q.a, q.b);
+      if (!g) return;
+      const x = { ends: [[p.k, p.i + g[0]], [q.k, q.i + g[1]]], over: null };
+      X.push(x); runs[p.k].push([p.i + g[0], x, 0]); runs[q.k].push([q.i + g[1], x, 1]);
+    }));
+    runs.forEach((r) => r.sort((a, b) => a[0] - b[0]));
+    // Walk each strand, turning about at every crossing; a strand met half way starts from what is already settled.
+    const todo = S.map((_, k) => k), done = new Set();
+    while (done.size < S.length) {
+      const k = todo.find((i) => !done.has(i) && runs[i].some((r) => r[1].over !== null)) ?? todo.find((i) => !done.has(i));
+      const R = runs[k], f = R.findIndex((r) => r[1].over !== null), top = f < 0 ? true : R[f][1].over === R[f][2];
+      R.forEach((r, i) => { const on = ((i - Math.max(0, f)) % 2 === 0) === top; if (r[1].over === null) r[1].over = on ? r[2] : 1 - r[2]; });
+      done.add(k);
+    }
+    // Where a strand crosses itself, look no further along it than most of the way to its other pass.
+    const reach = (x) => { const [[a, s], [b, t]] = x.ends; if (a !== b) return Infinity; const m = S[a].pts.length, d = Math.abs(s - t); return 0.45 * (S[a].closed ? Math.min(d, m - d) : d); };
+    const out = [];
+    S.forEach((s, k) => {
+      const P = s.pts, n = P.length, near = (p, x) => { // is p under the strand on top at crossing x?
+        const [j, at] = x.ends[x.over], Q = S[j].pts, m = Q.length, r = Math.min(Math.ceil(m / 5), Math.floor(reach(x)));
+        let d = Infinity;
+        for (let i = Math.floor(at) - r; i <= at + r; i++) {
+          if (!S[j].closed && (i < 0 || i >= m - 1)) continue;
+          const a = Q[((i % m) + m) % m], b = Q[(((i + 1) % m) + m) % m], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / (ux * ux + uy * uy || 1)));
+          d = Math.min(d, Math.hypot(a[0] + t * ux - p[0], a[1] + t * uy - p[1]));
+        }
+        return d < h + gap;
+      };
+      const under = runs[k].filter((r) => r[1].over !== r[2]);
+      const side = (e) => P.map((p, i) => { const a = P[s.closed ? (i - 1 + n) % n : Math.max(0, i - 1)], b = P[s.closed ? (i + 1) % n : Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (e * h * (b[1] - a[1])) / l, p[1] + (e * h * (b[0] - a[0])) / l]; });
+      const ends = [];
+      [1, -1].forEach((e) => {
+        const L = side(e), hid = L.map((p, i) => under.some(([at, x]) => { const d = Math.abs(i - at); return (s.closed ? Math.min(d, n - d) : d) < Math.min(n / 6, reach(x)) && near(p, x); }));
+        let from = 0;
+        if (s.closed) { from = hid.indexOf(true); if (from < 0) { out.push({ closed: true, pts: L }); return; } }
+        let run = [];
+        for (let i = 0; i <= (s.closed ? n : n - 1); i++) { const q = (i + from) % n; if (hid[q]) { if (run.length > 1) out.push({ closed: false, pts: run }); run = []; } else run.push(L[q]); }
+        if (run.length > 1) out.push({ closed: false, pts: run });
+        ends.push(L);
+      });
+      if (!s.closed) [0, n - 1].forEach((i) => out.push({ closed: false, pts: [ends[0][i], ends[1][i]] }));
+    });
+    return out;
+  }
+  const sized = (P, mm = 40) => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; P.forEach((l) => l.pts.forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); })); const k = mm / Math.max(b - a, d - c); return P.map((l) => ({ closed: l.closed, pts: l.pts.map(([x, y]) => [(x - (a + b) / 2) * k, (y - (c + d) / 2) * k]) })); };
+  const back = (P, fx, fy) => P.concat(P.slice(0, -1).reverse().map(([x, y]) => [fx * x, fy * y]));
+
+  const stafford = () => sized(cords([{ closed: false, pts: spline(back([[-60, -30], [-28, -13], [-4, 10], [14, 33], [38, 40], [54, 20], [46, -8], [24, -21], [0, -25]], -1, 1)) }], 5.6, 2.4));
+  const bourchier = () => { const R = back([[-92, -40], [-58, -20], [-24, -13], [8, -27], [40, -38], [68, -28], [78, 0]], 1, -1); return sized(cords([{ closed: false, pts: spline(R) }, { closed: false, pts: spline(R.map(([x, y]) => [-x, y])) }], 5.4, 2.4), 46); };
+  const bowen = () => sized(cords([{ closed: true, pts: Array.from({ length: 160 }, (_, i) => { const t = (2 * PI * i) / 160 + PI / 4, k = 0.85; return [Math.cos(t) + k * Math.cos(3 * t), Math.sin(t) - k * Math.sin(3 * t)]; }) }], 0.115, 0.05), 38);
+  function rose() {
+    // Five round petals with a dip in each, a smaller rose turned between them, and a leaf point showing in every notch.
+    const ringOf = (R, off, n = 24) => Array.from({ length: 5 * n }, (_, i) => { const u = (i % n) / n, a = off + ((Math.floor(i / n) + u) * 2 * PI) / 5, r = R * (0.76 + 0.24 * Math.pow(Math.sin(PI * u), 0.42) - 0.05 * Math.exp(-Math.pow((u - 0.5) / 0.1, 2))); return [r * Math.cos(a), r * Math.sin(a)]; });
+    const out = [{ closed: true, pts: ringOf(18, PI / 2) }, { closed: true, pts: ringOf(10.4, PI / 2 + PI / 5) }, { closed: true, pts: Array.from({ length: 40 }, (_, i) => [4.2 * Math.cos((2 * PI * i) / 40), 4.2 * Math.sin((2 * PI * i) / 40)]) }];
+    for (let k = 0; k < 5; k++) {
+      const a = PI / 2 + (2 * PI * k) / 5, at = (r, t) => [r * Math.cos(a + t), r * Math.sin(a + t)];
+      out.push({ closed: false, pts: [at(16.4, -0.19), at(18, -0.1), at(20.6, 0), at(18, 0.1), at(16.4, 0.19)] }, { closed: false, pts: [at(13.6, 0), at(10.5, 0)] });
+      const b = a + PI / 5; out.push({ closed: false, pts: [[7.9 * Math.cos(b), 7.9 * Math.sin(b)], [4.2 * Math.cos(b), 4.2 * Math.sin(b)]] });
+      out.push({ closed: true, pts: Array.from({ length: 14 }, (_, i) => [2.4 * Math.cos(a) + 0.75 * Math.cos((2 * PI * i) / 14), 2.4 * Math.sin(a) + 0.75 * Math.sin((2 * PI * i) / 14)]) });
+    }
+    return out;
+  }
+  function portcullis() {
+    // Five uprights with points below, four crossbars, and a ring at each top corner.
+    const w = 3, p = 7.5, X = [-15, -7.5, 0, 7.5, 15], Y = [-14, -6.5, 1, 8.5], top = -17.5, foot = 13.5, tip = 18.5, L = [], O = [[X[0] - w / 2, top]];
+    const lower = []; X.forEach((x, i) => { lower.push([x - w / 2, foot], [x, tip], [x + w / 2, foot]); if (i < 4) lower.push([x + w / 2, Y[3] + w / 2], [x + p - w / 2, Y[3] + w / 2]); });
+    const upper = []; X.forEach((x, i) => { upper.push([x - w / 2, top], [x + w / 2, top]); if (i < 4) upper.push([x + w / 2, Y[0] - w / 2], [x + p - w / 2, Y[0] - w / 2]); });
+    const e = 1.6, right = Y.flatMap((y) => [[X[4] + w / 2, y - w / 2], [X[4] + w / 2 + e, y - w / 2], [X[4] + w / 2 + e, y + w / 2], [X[4] + w / 2, y + w / 2]]);
+    L.push({ closed: true, pts: upper.concat(right, lower.slice().reverse(), right.slice().reverse().map(([x, y]) => [-x, y])) });
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) L.push({ closed: true, pts: [[X[i] + w / 2, Y[j] + w / 2], [X[i + 1] - w / 2, Y[j] + w / 2], [X[i + 1] - w / 2, Y[j + 1] - w / 2], [X[i] + w / 2, Y[j + 1] - w / 2]] });
+    return L;
+  }
+  const wovencross = () => { const q = 5.4, R = 20, bar = (a, b) => ({ closed: false, pts: Array.from({ length: 41 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 40, a[1] + ((b[1] - a[1]) * i) / 40]) }); return cords([bar([-q, -R], [-q, R]), bar([q, -R], [q, R]), bar([-R, -q], [R, -q]), bar([-R, q], [R, q])], 2.4, 1); };
+
+  const maltese = () => { const q = [[1.6, 1.6], [20, 8.6], [15.4, 0], [20, -8.6]]; return [{ closed: true, pts: [0, 1, 2, 3].flatMap((k) => q.map(([x, y]) => { let p = [x, -y]; for (let j = 0; j < k; j++) p = [-p[1], p[0]]; return p; }).slice(1).concat([[0, 1, 2, 3].map((j) => [[1.6, 1.6], [-1.6, 1.6], [-1.6, -1.6], [1.6, -1.6]][j])[k]])) }]; };
+  const crosslet = () => { const w = 2.6, a = 12.5, b = 8.2, c = 5, r = [[w, -w], [b - w / 2, -w], [b - w / 2, -c], [b + w * 1.1, -c], [b + w * 1.1, -w], [a + 1.5, -w], [a + 1.5, w], [b + w * 1.1, w], [b + w * 1.1, c], [b - w / 2, c], [b - w / 2, w], [w, w]], up = [[-w, -w], [-w, -(b - w / 2)], [-c, -(b - w / 2)], [-c, -(b + w * 1.1)], [-w, -(b + w * 1.1)], [-w, -(a + 1.5)]], half = up.concat(up.slice().reverse().map(([x, y]) => [-x, y])); return sized([{ closed: true, pts: half.concat(r.slice(1), [[1.9, 16], [0, 27], [-1.9, 16]], r.slice(1).reverse().map(([x, y]) => [-x, y])) }]); };
+  function shell() {
+    // Ribs fan out from the hinge, each ending in the dip between two scallops.
+    const n = 9, A = 1.16, H = [0, -15], at = (r, t) => [H[0] + r * Math.sin(t), H[1] + r * Math.cos(t)], edge = [], out = [];
+    for (let i = 0; i < n; i++) for (let k = 0; k < 10; k++) { const u = k / 10, t = -A + (2 * A * (i + u)) / n; edge.push(at((30 - 4.5 * (t / A) ** 2) * (1 + 0.07 * Math.sin(PI * u)), t)); }
+    edge.push(at(25.5, A));
+    const right = [at(9, A), [10.5, -14.6], [10.5, -18.2], [4, -18.8]];
+    out.push({ closed: true, pts: edge.concat(right, [[0, -20]], right.slice().reverse().map(([x, y]) => [-x, y])) });
+    for (let i = 1; i < n; i++) { const t = -A + (2 * A * i) / n; out.push({ closed: false, pts: [at(30 - 4.5 * (t / A) ** 2, t), at(i % 2 ? 9 : 14.5, t)] }); }
+    out.push({ closed: false, pts: Array.from({ length: 13 }, (_, i) => at(6, -A + (2 * A * i) / 12)) });
+    return out;
+  }
+  function thistle() {
+    // A scaled bulb on a stalk, with a spiky tuft above and a jagged leaf each side.
+    const out = [], B = [0, -4], rx = 7.2, ry = 7.6, on = (t) => [B[0] + rx * Math.cos(t), B[1] + ry * Math.sin(t)];
+    out.push({ closed: true, pts: Array.from({ length: 48 }, (_, i) => on((2 * PI * i) / 48)) });
+    [-1, 1].forEach((s) => [-3.6, 0, 3.6].forEach((c) => { // slanting lines inside the bulb
+      const L = []; for (let i = 0; i <= 60; i++) { const u = -8 + (16 * i) / 60, x = s * (u * 0.75 + c * 0.8), y = u - c * 0.6; if ((x / (rx - 0.05)) ** 2 + (y / (ry - 0.05)) ** 2 <= 1) L.push([B[0] + x, B[1] + y]); }
+      if (L.length > 1) out.push({ closed: false, pts: [L[0], L[L.length - 1]] });
+    }));
+    const tuft = [on(PI * 1.12)]; for (let i = 0; i < 7; i++) { const a = -0.62 + (1.24 * i) / 6; if (i) { const b = a - 0.103; tuft.push([15.4 * Math.sin(b), -1 - 13.6 * Math.cos(b)]); } tuft.push([20.5 * Math.sin(a), -1 - 19 * Math.cos(a)]); } tuft.push(on(PI * 1.88));
+    out.push({ closed: false, pts: tuft });
+    out.push({ closed: false, pts: [on(PI / 2 + 0.16), [-1.2, 20], [1.2, 20], on(PI / 2 - 0.16)] });
+    const R = [[1.2, 17.4], [6, 14], [8.2, 15.4], [10.2, 10], [14, 10.6], [14, 5], [18, 3.6], [15.6, -0.6], [18.6, -6.4], [13, -4.2], [10.4, 0.4], [9.9, 3.6], [7.6, 6.4], [6.4, 9.2], [1.2, 12.4]], vein = [[4, 13.2], [9, 9.2], [12.6, 3], [15, -2]];
+    [1, -1].forEach((s) => { out.push({ closed: false, pts: R.map(([x, y]) => [s * x, y]) }, { closed: false, pts: spline(vein.map(([x, y]) => [s * x, y]), false, 5) }); });
+    return out;
+  }
+
+  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function unpack(text) {
+    return text.split(' ').map((w) => {
+      const closed = w[0] !== '.', pts = [];
+      let i = closed ? 0 : 1, x = 0, y = 0;
+      const next = () => { let n = 0, s = 0, q; do { q = ABC.indexOf(w[i++]); n |= (q & 31) << s; s += 5; } while (q & 32); return n & 1 ? -(n + 1) / 2 : n / 2; };
+      while (i < w.length) { x += next(); y += next(); pts.push([x / 20, y / 20]); }
+      return { closed, pts };
+    });
+  }
+
+  const DRAWN = {
+    lionpassant: { label: 'Lion passant', group: 'Beasts', art: '6IrURSEqBHO1CGdItBeZgBPmBD0BKwBQmBmBwByCsB2BO2CAIQLoBCUISOIODSV6BZMEWUSGkBIkBFOJCPJNdNFLELOJUDqBMsBwBKgBAedsBdUjBOrDL3FnBnEBzDLdRXCNFPTAfELUVEXFHXHJNL9BvBjFNNjBRXDnBXNlBpBU1BPTWnBIPYNM3BKNOFiBRkBNKNDThBPLRAdOxBrBbDXOJUASaUU6BLQ3BOXaBcIUMIaBMQPqBfOBQce4BQSaK2BbgCBcISMMSEgBDQSEURwBOwBUWYBEJLVCNMPSA2BiCYUMcFYlCyDREZLRBrBQXUHQEgBPcDYEaKSQEOXKFoBGqBDMMI2BUOMHAZMVgBFiBZYCUiBWAOPITF7BJbGRgBVkCzCQDoCMQFGRDTfJJLCRGLSFqBIYBaRSfWJQGEMDOXaCeeiByBYccEOJUXaPARLNB1BWRMR0BVaHWGgBSYSBSbkBEgBFWOMsBSKMDUnBqBrBcEUcWBUVAnBGLYHqBGQDGTNdIVOLmBBkBRGJBdOJkBOOSHSdMSkBhBkBFSSkBEwBSaMCKDEXKJiBCkBFaQSwBSIMJStBelBUAYgBMBKFMbAXPpBZTBRMPmBFcRCNJhBUZGTJHbCLLARWhBJXLBRQNEVFZRLZDbgBjBETRLdINDRPHXITwBVqBlBYnBQpBAjCJnB9B_CENaXAXJRPJRDVGpBUPWJaTK9DAzDO1BFxBNXNXTNXBfKRMBKIIgBMQOGQAUJwBvBmDDwBPiCnBalBGtBLZNNbDLICKUMIMBOJOfQpBAhCXFLCjBJTVZ 4EiE_C0BvBMDSQYLcESYGmBFwB_B2BlBGPHXJJ .nN_DaOSaYWiBQMkBOQKcMKSCGdYlBOfSZYRGJARPpBETErDOb .nOzEbOpBwBDWDiDWuBKgBOWBuBImBiBeaqBWO .iHgFSQyBSQMaIQKegBmBoC .lL2DMoBL4BIeKK-BcGIGiB .K6EFJlBLNJf9BBxBM3B .3T_MCcHkBQ6BiB6BqBiB .wKiDvCDpBEhCRbEHK .7Q3DOXsBhBQFYAYNWAYFSC .vMjJGSQQMEaCoBPuBSgBB .hDjHZ4BCUOoBMQUOMAWH .kTkKTYjBQ3BNbBJFJT .zOrODkBhBuBLeDaGkB .xJtKSDaRsBPGFGTJTPDRE .7KpFMKgBMgBAcZCpB .lM-BAYTcBmBToBDW .tHiDGYHgBXUtB2B .sF4GqCOiBOqBa .4OyPiBCePMdA5B .gIwESDsCMWYGa .0P-BsBmBuBgBkBK .zElCEcQQIWA-BHM .zL_NUEKIAMLOXKXAdK .3EmFYJ6BW4BB .5U-QqBHKHGPHZOjB .5RfFYVUvCK .gBoRhEC .mDiMORDpBHDTCTH' },
+    lionrampant: { label: 'Lion rampant', group: 'Beasts', art: 'kG7YHELWRKvBJ1BQbVXEXqBfmBpBORQNabGKeRWFgBRQjBGIeTcLFrB1BlClCZjBDPELiBZIPDlBNZbPXCDGEYTW5BdTARILMBKgBKCgBceCcHMpBITMLYCaGIKAMVMDgBYWIEKHUTSAMQMoBBOIEONeEQIKcECeWSciBDaiBMIYDKJExDGPREhBDJXTXDPGLIBKKODKlBHlBKVQJYGOQPKASemBIOOHMfIbkBHgBQcKBIbwBCeZYMQSAORQCIKEiBHefUJWEaWqBLqCaUBcPcQwFwBmDiCBMbCXMlBF3BZpBJ9CaXJJPKTWFAJLHXAXMLQCYSoBAKXEbXHESkBuBQIKAOduBPAxBZFLCfbfPHTCZOjCKTQHUGUaDQQaGGIBGPKJWZaBQEMKAcVkBGeJGIGqBHgBEKMBqBhBYFGKHaEOKCSRKBEIBYEKMEONKCemBQKMJFXEHsBgBQCOHDNVNDTGVcDKHBJTVERIJSFuBQIDIXaBMGGMDkCHgBJKNBNXHDJGFOCUMSUOeEGKLYjBOBKKKWBgCjBsBaGM7B8CLATVRFfAdQNUGgBjBkBFcESKESTqBImBTWBEKTaIWBgBIKKDYdgBTGNAbMLYAiBYCaSDUbM7BsBlBStBMDiBGiBTAHRCHFEpBGLmBZIPARHFVQTBTLXbNnBLpCCVMDmBeeMiCDcJwBzBQvCL1CrBpEPhDIrBUbOFMGCKJSIISDMVGVDRXlBZRDJ4BjDQhCF7B_BzCFPAXOXaHUMJaSCQNAXnBhBVDVC5BSTQNmBEwBHKXCXTBTUPJLbIVeCaKUyBoBLoBMecMmBFEJLLDJGJMBUKIcH0BrBkDVmCFyCM6CJEXHfXBXWJGFDJNHRAROLoBEaQaoCuBSSDKfOTUDeIWcSYAEJPPBLKLSFgBIQWK-BJqBjBsBdIhBNXVR3BVvB5CzDvBpCLdSZBPdLFJBZIlBcTGJDJPLBJIZalBUrCATJtBebe1BBJVTJbdTAlBTLFlB .0E5KZKLWIeSUGQAuBDSJUAgBFcXErBlBJRClBVrBBbEHKHWDUL .BvUBMLKTcCMW0BCWFOROLcDmBKQUOOEOFUPQdItBDTHHvBB .uIyJIUiBeGeUiBBqBJQBOEYKU .7BzBLVFbOhBuBlCCPFvB .zC3HJWzByBJyBNWRGnBJ .1I5GQL4BFoBNUNoBRaC .tJ_IeE4BdQ5BAxB .wE5OZkBJYXeJkBNOTK .sF0BUiBAqBUiBXyB .sG1MNVCnBHnCCLMR .uB0HRNHdJPpBZRVPH .rC7QNSlBiBJOEsBUI .zEyFaCUKMOIQGmBKc .8B8DEiBuBiD .tLrMUGwBFgCC .wPvWFeEiBMSkBa' },
+    lionstatant: { label: 'Lion standing', group: 'Beasts', art: 'hNvSXMbIZiBhBUXWfGLIXgCEqBbgBV4BD2COwBJOTMDKYkBG0BcsBGYHchBUFSQMwBFOEeqBEQlBsDf0DPKlBD3CgCTmBBUGMMCQRKDqCgBeGkBJ6BHSOIgBMKiClBOjBOLUEWWMAQPIRDlCkB5BoCtBGTAfelBkBXuBLSOGiBSeEcMIaDaOKSKkBHMpBgBrBB5Bc1B0BFeIQMAaTqBIwBLSSEiBOIoC1BOESYaDOLOhBKHMBiBKQFGfML6BGIPRXDLcfCPHHhBENLFNavBOHyBWYiBqBFkBbUDWGaS0BUWUGaFaJIdBrBYRcbWNUDWIQOAaN0CGMMCkBMMMFYZcNcbWGMiBICOHUnBFpCMNqBLQZDLZZN9BS5BCZFJLAdcRIjBNhBVFPOjBJJdFNPCRUPCHhBlBV5BMP2BN4BbgBfUhBiBHOHKrBHlBNXXNtBBvBjBvCdpCJnDCNLMfHZ_BzBfBlBKhChBlBGpBBhBSRqBEOQSKoBWaUAMXQFaKkCgCwBWoCE0DLOQDiBGUMOUK0BBIHFZGNSFaCUSOcDgBLclBe5CIxFlBpDD1IMlDPZLPNBxBbHLLF7CfxBDxBJfJHjBHlCjCLlB YsD3BWdYBMKqBIKMEOHiCtCGLDJJF .3G9FZHJPHhCA1BlBjCHhBrCxBbLTDbShBElBQTBRELOL0B .4CKSCWOWESKwBIeYkBuCN0BKkBGKqBMqBHiBAiBO .1LqCXFTXtBTLlBdhBTNLPTJJTNPFXKdBhBKnB .5NnIyBkBGMCWDYPYJYbMPBJLJdTdDXLVFX .lJtIREHIGYBmBQgBWQOaB8BQgCoBiB .4GqNdnBhB_BN_BHTlBLnBEfM .9H0GFQVONYdgBZmBHYNMJgBEW .iFBwBAYIKIWcwBOWiB .7LDSEQMYuBIeuBkC .pRoHiBRcCuBVoBFMFQT .Z-BVA3BYpCRJCPO .5S0OsBbKNMlBRtBQT .kEuFYKoBoBMsBHsB .xFKbnBFhBWvBaR .1H0FgCLcViCJ .sVkNErBQjBEfOZAT .xQ0FHRF9CETOR .qOpCgCG6CP .iSmCZRLZPRFTCT .tCkHSSiBEMGKOKiB' },
+    demilion: { label: 'Half lion', group: 'Beasts', art: 'tSnXJGBKWWCMVcHYO2BHEbHZQnBORUHcOMYPOAoB2BGWFQNCNXLBPSAYQceQQWaQIMFyBgBcmB4Df8BAgBOQcJkBkBHmCGSQYJQtD4C1B0BPCdNTA7BcTQLeAWMGSNKAUeZmBAWLoBKiBUYUCGHFbELsBHcbKBsBaWsBKIIBIJKrBUjBCPJZIHeSgBKGQDkBIIOBQNOlBDzCEPMJgCjBUBiBQQkBeeAMPWEQWImBNyB0BQkB0CmEMqBAyBIMQGyDG0DAaFKLKpBE7BDpClB1EpB_DML4BBcdBZPPPBhBMJDDVCfWpCqBFcNKLALFHXIPLJVEbchCG7BIFqBHMLENNVPDXINRAVQvBC5BcZGRHLXHJJHxBNlBBpCdbCbPVDlBHFJCVgBhBSbIrDKlBS1Cc1BeHSOcEkBkBoBOsBNITAVHZXPIHYMaiBccOEKVsBJIJFDXHHPANIRcIoBDMVSdGPDJLCJURHNlBCfePJ5B9EpBjDGRoBXKPBjBMpBFZLLPBNqBPIbAFHIhBhB7BhBX mTjVnBWb2B9BC7BgBTeLwBEiBUa0BiBiBIcJKVLLZKLDFRGXiBZmBGsB2BS0CDkCX6CrBkD9DqHf0CbqDN2DMiBFeG2BsB2EOOYGiBFMLEPFdfnCHnBA9BI7BYnBUNWFaIOSFKfMAQKMQGUAcHOLOpBFxCHRbbGHsBZUhBFZNJJEPcZKfCbHJJALgB5B6BvCkB9BelDKDgBUeDadOvBD3BfhBDLUvBKlCaVEJTNpBFPlBFhBLFfErBzBHRCPmBfEPPL .gH9GLwBIyBPaFsBRSRiBMkCDeToBFYAcM4B .zCzKCeMQMIqBKSBKHStBE5CHTLLNFrBCVG ._KlGYWIiBRuBLQT6BAQQoBAKPUTMPchBe .zD2NNbRPVhBRjCB9CH3BOlB .9D7HcEUMsBM8BAoBTQPgBtBErB .-BsGnBIlBBzBoBbEVaTqBLM .tC-IPWLgBFe-BkDOqB .zHkJLtBIdE_Ba_BWhB .VoNBUKOMoBAmBMaIoBCiBJU .uCnNciBiBKKIGMBWIkBgBESO .tI6DBtBLrBLXCPILOHwBB .uCoHKIOUgBMWiBIwBBqB .gEKPEtBeNQHaDGNBHFBRGR .iIvQTFNbFdArC .tUgKPqBXWbuBLI .hSzRGMSWAaLG1BA .9EvErBSFQVMJaLM .iE_QzBNtCF .hQvFGRHpBZfVT .2H1MOMIUEgBKYAU' },
+    leopardlis: { label: 'Leopard’s face and lily', group: 'Beasts', art: 'X9YLCZa3BoBXaN-BG6CFSLIPEND1BpBhBTtBNrBF5CM5BqBZuBH8BOiDkBoDEwBPexBKJaQqBQMWGWAiBLwBdOAOIKaD6BROlBEHGScDgBQaDgBMYEYgBOSScIWUqBNUEoBYMYFkBVWVDhBXrBR5BKvBcfsBJmBE-BSsBmBwB6BiB8BG6BDsBLWEMSM4Bc4BmC6BYekBEQFWboC7Ba1BM3BORWDsBM4BEgCF6BjBkBzBQpBE7BJnBfpBvBZ3BJrBShBYVEVVFjBMXmBXWDoBOWTcHUReNEXMXBfOZBfQbFFnBDPNF5BKZOHQAuBeiBMWAWFSLOrBDPLJfDNFNbEvBkBnDQhDJ7BZtB3BpB7CLrBGtBOhBU1BqBdCLJFPGhDHrBJTnDzC oGwKdOJWIaYYcOWWgBOsBHWPIbNZbJlBONBHHPpBLH zGwKTQRsBNClBNfMLeMaWOuBEeNSTqBZQZBXRR .xE2REdsB1CWlCOtCCrCDTnBxBXLNCBMGgBOcBiBOWCQJmBLGPB .jNxEW7BEtDGnBOdaXWASMUEwCKmCoB0BUcCSM .wE2RBff3BVzBXxDFjCGlBsB1BWHKCEKFc .6M2BxBHNJFLEhCKVApBVrBLpBVdBvBLTDZQdaF .kNxERrBHlBB9CFlBJVTXLDPBbQ5CKtBaRQ .nJ5GXaNsBRgBFUCcKYImCYqBgBWOqBUQEW .BqDULMbYXaLGJAnBHPBdFTAvCSbWNeHKH .X0CLXVVVHFJAnBGNCZKvBDTCjBTdVNfJHH .0EsKLCLBLTBfObBhBJLrDjBxBK .jF9JPMpBGxBRdfRBPODcMScS .4I6CdZHZJHpBXpCT .oDlEORQHqCAYROTYF .jGvPgBiCQyBYe .4D9KabOxBiBhC .tIrGYGOUcWUoBcI .hD5LLPX9D .mEnQXgELO .mCjMrEA .6GnDdYjBOrBB .5GnDgBYiBOsBB .xGSSLsCT .0HqFTIpByB .4H1JfKtBF .zJWMFgBFaU .nDlEVXTDXC' },
+    griffin: { label: 'Griffin rearing', group: 'Beasts', art: 'gO_YVOhBiBdUXCXJNE3CyCvBmBTGZHLVA9BUlBALJFrBEhBd5DqBTQTgBLIpDBjBKlBcZKTBLHT1BfZVBxBKpBVVBTETSASYSIOA4BVW_BKLMEMiBSmBuBGQHiBzB6BAaIUOM4BISOESBgBgBmBBqBOcCSFQLK1BIZQLaD0BpBeLQDSEaMUgBeC4BUccKSDIJGfYjBUJYAOKMSC6BIKQI8BEkBgB6BWQaDcPWtCQTBNHHNFjBRLpCBXMPSHwBnByBAeYYsBNWCQIIOW0CaeaGuBPyBKqBfSFkBImBAoBQOBGJCfMPWHoBEIFHTnBTLZAjBITOPSFYG0BmBgBoB4BSQUCWJiB9BmBReCQQgBB6BOQMAeXuCHiBUUqBMEQnBQRaBiBOgBTQXBtBMVQH6BHQJAJFDZCPFPVCZQT2BNMLDHfDNLHREVchBOtBMNkBDeYQCULQZDTVjBA9CdjDDZMZyBXSZARR7BS1BK_CFvBPfRLzBHLLFPETkBnCAPNbCTkBvBStBARTXDNAbMpBBTNNRCVQzBwBbGRHJLB1BHF gP1CRGLMBuBLSXKtBINKZ2BBUES2B-CeoBqBcyBIeNKbHThBVHPCZcdGZN_BAjDNT lM_S9BSPWDWCuBUyCgBqBaKUDaVuBJMPETFbdhBFvBjBxB 0RjJXKXwBfYJOCkBkBiBYASJoBzBYtBCbJTPJ .-H_QPalBQRQVMxB4BTyBBWFQAmBJoBXaNiBPGtBFdMlBYlB2BEK0BeuBmBgCWGcgBa-BaaB .6D2EbD7BX1CFXLvCPhCiBLBRNHDtEBVEVS .-ExFKJDXIfMNCVINOD2BJMLiBPUZkBJ8BhBmDnCgBH .0SpVzB0CxDkDtC2BjBQxBLhCIZM .uD2FXKXApCTVElBJjBC9CkBPOXKTWXM .P1WFMVMLiBLMHYVgBfB9BTfDdJNN .-BhMRJfDhBLXhB1BLfAZJtBEXOHM .yHuOGYUYEIfiDTaJGRAzBF .-OzVLe3B8BnD0CfI .oGjGYFoBMqBDuCE-BT .4DlBKWyBiC6BWoBIQB .6P9IZJpCBlDQPD .0DsOQPERHjBZ7BGtBKX .wN9CrBChCNpCVPP .1EsODQNQPcHIhCCbTJN ._MlHQBYPWnBMtBWXWP .5BzMSqBEQB0BRsBFkB .nLrBIPEZKfBzCId .rJtRcEiBSiCBkBGQK .pT2BIOiBAiBMGIHSnBOLU .2O7StEsD .wPuKrBF_Bd3BQ .qC_TJQlBiBnBYPYDU .0KFlBFlClBXNHR .gJoESmBCaF6BCWGK .-DnSVUjBUtByBPG .uHnHuBNaCyCJ .6B0KJTRTZ7BXd .cxXDcLaAkBfuB .kM8OKMDUI4CFW .iJtMjBSXaxBSPC .8NhXtBiCbeHU .5HCPMdCVOlBIZA .lFmHWEwBBsBaIK .tD1GHbWPAVMXFZ .hM-MVGpBALDZTVB .qQqFeBYSGcJiB .2MzE7DN .3L7EbPzCR' },
+    griffinstatant: { label: 'Griffin standing', group: 'Beasts', art: 'sM9YbGjC-B_BqBdGbTLAtCiCvBe1F4CdAPPBVK7BpBHVdLD3ByBnCqBxB-BTC1CFvCgBXSVkBBgBIQcKOOEUHeCOWU2BMOUL8BhBgBAoBjBmDM0BDaNemBaMoCoBKYmBCyDVwBQeG-BJiBVQnBAzBV7BejBmBLUAiBMaICeVcISQOyBaUMBKVOJoBRYCOKMcUSScMIIHGbUXOlBMLeBoCWSDUfBVHPjBTzBIRDLNBXMtBOZOJeBIHGXOTEnBmBfAjBENQL-FxC6CRYMEa3B2CNGNCfVNBZQLaUsBAoBMGWCqBNYEOUDoBvB6BPKTCfRnBCZGTOPUDgBRoBEUQcOESVOH0BLeASKKyBIIKEKFKdMJuBFgBWSAaVIpBKLyCJOEIKIsBUgBKAYVkBBgBNQAeaOoBUUMHGfOPyBZSAcKcNKfJlBCTMLiBPKNDLTTBNCNYXCLbPJVGPYjBCXHVLDHGFYJMPGXBVNXVLRDRGbKNgCNaTSbKfBjBXhCvBrCdfFTKbiBNQNOpBBjBTjBBREPWfIdCzBP_BS5BNT3BBPPBRMpBFJdTFVmBtCETFLLDzBIdbNDTClBO kQ3LRKbkBXWnDqCDWEQuBeKYPWxBaHYESQQiCekD6CUGaLabETjC9DJjBAlBU_ByB9BGRFTjBjBLF sN4OhBSdGrBgBLUIYYIiCHkBISHKVFzBNT qSxQTIhCgCCeMaOKQCmBNQPStBClBHT .7GvBUBaEODOZadIjBNvBLXEzBQzCWXMXaRuBpByClBkBhBiBJGjBIJaBiBQ .kRvUjBoBnBgBbsBjEwC9CmB1BC1CedD .RsCyByCKI-BSsBESFWRWHsBpBEZFPRLlCPzCnB .2OhNjBEjF6CpCcNEXLVB7BURSJGVEpBA .5GvQHgBPgBPKRYFYa0BKsBBQLWBuBJoCAqBKOiBM .nP6MKSmBaKUNiCT0BPQLYPKZGpCLhBK .mMlOrF0ClBGpBU_CU .qJnDnCMpDLnBaXCvCR .uLiB0BUMQYSeekBqCAoBGSMYOM .I8FLLnBVLBPIPBTJdX_BNfVvBJ .qQ2DgBwBaUWEkBLOXCdHVZfHV .8BjB8E-B2CJSHMP .D1E2CIuBLgFA .wCoD_B9BLD1BIPIdAPIbCHIAQ .wFkJYA0BIkBWkCYMMIQBsB .6K1TRkBJIlBapBOHITkBAgBJQ .5FzCARJbIhCNZHdIbMJ .nMiCZIXeAmCJaNYBc .hR9IgBP0BGOFCPJNZJpBD .uSmMYkBEcDWHWDcZ0B .cBWekC2B2B0B .mUtGdDTCPGNMBKGWHoBOgB .6J5FrCH_CI .4IkLbsBAgBSmBgBa .uMrVwBCwBP0BpB .zSnOoBMyBuBkBGQB .1P1GoBhB0BPaGaB .wBtQKVURQdiBZOZ .hJ5RDULUhCkBlBC .Y9GuCFoCf .wFlPtCeTUVK .zJwLPERQzBcdC .jD2GPOnBIbElBB .lFnPVcrBuC .uDlC6DY .hB_BPKLYZMXSNE .6U0RFtBKXCNTb .kJgJlBhCnBV' },
+    dragonrampant: { label: 'Dragon rearing', group: 'Beasts', art: 'oN_YXMpE-CpD6CTKPJFXILcNT3BINYTCHPD9BEJHFVHF7CoBdyBPOvBA9BNdOnDIrBNRMFiBVMTHRxBZRREIiBFMLGXJrBnBbENKCKaSFoBUeIUFQ1BmBJWCaKQmBDSOF0BRaAQOSUGQDYTUE8BgEA6BIQKIGBOZOFWGISLYpBsBrDyCVCbbPDfMbSPkBcoBH2BCUQSUEqBpBQDMGyB8BDMZiBAgBMGYFSESIGKBOd6BIgBMKSCUfoBbQAWaU4BEcUMWBQLGRBpBQPOE2BiBqBSmBIMDCLhB_BB5CMXYVWBYMKYDiBIkBCqBWeMgBUeGWBOpC8CZQfCtBjBpBAPGbcHmBVuBCOOIgBRiBKeHMEKOIwBOQUKSDBhBSXMbKHSDkCQgBSUJITDZNRlBXDNIPwCrCuBHeZMDOGkBgBkBQyBImBFiBNoBZkBxBOdGlBA1CPjDKNgBPILffHXAbIhBmBvCGZBLPBxDqDdwBLgBHyBAoBOKgBDMKY4CA6BTqCLMbINaNKbChBLTTTfFfKhBVlBF7CblDGbXXHZAPILYAuBqBMkBKEIFEPDpCiBlD0B9BSBYQMJDPXnBFlBW1CsBpCebcJGHDJdTPTFZEvBQ3BiBjCqBzBcTCFNFbGvF8CTERJFTOnBejBBH 3HjCpCgBjBaBMGKcSMOCSHSNGtBH9BIJOBcJeGQSK2BPmBOcaCqBIQyBUOFGNFlBRpBI7COTqBlBiCVOJELLV3Bf uGsJRKViBHuBIagB0BUMWJIRNjCF7BHP .4CtCXDrBRxBJRTtBbLAjBKhBmBLGJB5BdNVLdBXOXUPORChBMnBMNiBXGNBR .wMxUvCgCAwBtC2CNyBEiBwB4BQKWe8CkCUK .yB3LhBEPIdsBBaSSgBM0BAUDIXHvBYpBEfcrBGX .9K9FLzBDZEbPjBNRXpCpBnCPVFVEpBchB .-F2DOxBAfFjBlBb9BDDFC3CPzBANINIDYCUK .jDYWOmBHMAsBeQkBCQHULKREtCRNFhBBJJHXDjB .2CvWfA9BkBXEnB-B3BJVGfR1BFJH .yP1UlBIrCyBZYxCIdUXYxBS .9DpRHmBXQVCtBTrDPPVBb .4BkBcMSeCiBIYDWRkBTOrBFbR .iKRjBpDlBtCBRCXVpB .uCtNEbQbmBdgBxBkClC .yQrOlCGvCUrCgBVW .rG7MrBJfSFOCMeY .3EkTIcWUQCgCP .W4IkBEGGGgBFcKQCM .3KsIjBFbXLFtBC .D7PbEDUFGvBFVH .9BCBVSbDVFHdH' },
+    dragonpassant: { label: 'Dragon passant', group: 'Beasts', art: '2I9YjBUnDwC9DqDVBbbzBQPANJNVLDxBcnC0CrBehBOZA9BTnBWjCDvBGZJLfHHNCLODSEqBjBqBDOGSaY0BYiBqBoDsBKMEQDOfqBHoBjBuBRKdFdCRIHORyCH2CLuBPWjBUReC4BQeCgBOyBaaiBGWLShBOJQBiBGaHKJCLXfBrBORuBRWGqBmBKOCcGIUFcnBUFYQSuBE-BFkBE-CPmCRORExBdXD5BgBXcCQcSKOBgCKWOBef6BLiBUYkBQCKJkBnCYL8BScOiBLOAkBeKDYfoBNSAUQMyBQKMJUpBoBlBUDuBQaUeDOEOMMgBMGKDMVOLoBFcNSCgBcWuBUKMJElBWbKfKNaFmCYQHMTEVLZdTrBFLNDTQtCmBnEKRgBhBGXNJfSXB9CzBNZGPQLoCBkCTafMZGrCX9CTrB3B1CLrBERONQBeGKFRhBDZuB7DEXFZJNJAToBbe_CuBzBsBTEZHXXNhBAtCQhCiB5B4B3ByBbGRJFTC7DuBjDyB1DmCXENHJPGtBYvB2C9CBJ uC-E3CUfUlBIlBSNMLeZiBjB0HEwBKaQOkBGgBSSCOJYnBWTSHkBFWEgBeaAuBxBkC9CQdAXRpB7B9BRjCF9BTR -NsLnBkBrBW9D2EDSGQ4BsBQEOFevBaT2BP-BWSHKNUzDDrBRR3BV .oN_KNPPDzGUjCSnBDLCrBmBRaFQBmCIMOIyBCWGSO .-S9LJKDKFyBCqBMsBY4ByByCWyBCUNaKsBPgBjBWbDbTNCTO .gGnRpBqB7BoB7CyCjBSdeLmBAiBPcGyCZgB .2DlU9BmC3BWtBqBRcHiBnBoBJoBpByCCOQOWA .yCzLUnBgCzBmCnC2DvC6BTiBTaH .7KxKOJUCKQASLInBQhBILDjBlBLXXdlBHhCZlBVTT .sN9JReHWFuBGuBQ6BaiBMiDIMUOQYYM .tI8TM9BAnBKNERApBFxBGXBjBQnBFtB .7DlFHNVKRWBcLYZURkBxCoBrB8B .iMpDPVvCfvDhBVNpBBdF .sJyKIZAXHTFpBTdfRbFbTdBNF .yG-DEjBRhCnBvBNf_BjC .lTsFInBCtBKRKlBMPIfHV .hMkHxBdLTdPnBHTETBVK .nE6EPgBLIpCOvCH .jS-INFDJFlBEJ8BRgCC .zCrDMOGQBUHWJGvCYPK ._DlRNkCJQZSTmBTM .7GxKfZdb9BDRRFN .kG_JpBOZSpBQXYHS .jWmLgBCOHQvBA_B .jNgFiBPcf0BjBMR .jPdIMIGSAOFQbGrBBb .xFxSKuBDQfSbWZK .qQ8SPMrBOhCHZA .MjEFaIWaWwByB .rL9HQiBBOHIzBMPBPL .7L0CjBPrDM .nTtLsBWcCSKaBMH .HyEDTJLLDZAJCFQbW .2K-HWgBgBOOCWDSP .6MrCzBMjBSRiB .qF0BxCDdMJQ .uJuCkBYWcQgBMK .nVoGFkBJWDgBLc .-BrPfY7B6B .sUtMJSFoBLYAgB' },
+    wyvern: { label: 'Wyvern', group: 'Beasts', art: 'xH7Y1CeLQLiBJK3BMxBDDICSHK_CgBfSXcLkBEYOOIDIdUNOEyBgBFInBWXWTaCS2BjBUODkBQOSDUZ4BLMGBQbmBDkBRkBBiBPmBCcOeJcAeIUUYJeAQMUecAoBQeoBaWeqBOSUmB8DAgBIgBN6BIgBVqCNKZCxBZjBOjC2BJYASEIKAWXwBOEIPqBEMIEYVeHaZMBCgBIWPiBIaKGIBIXKHeEkBHGMA2BIOMGMDKfgBPc5BMHgCIUUKCSHQdIBkBoBoBS0BM4BFuBTgBT6BlCaFILI9EUhBFNbhBNnBEP-BrBIGSoBUUeISLAPTpBFnBmB_HLRREbgCd2B3B6BTKjBBNGDWaeJIXFtB1BDROXFLPDZGLBzBtBEbFJLBlBEFFKHsBNwCJ4CEmBOYWKAKHIXNxBC3BiB_D0B3CQJYDIJHTjBZJbAtBQtCW7BWnBSRqBVETNLrBBxFuBFDAJWTuBT2BLGHFJhBFhCMvK4DjFmCZSfgBDQKeLILFHLD7BGNaJEHJLdJFHMRBbGRMFaBKHLxBOrBJDnBO5BKLFDV .hF3F2BXYnBQ9CF7CSbmBd-DjCgBN2BRsBVURuBNIJCVILuBT .nCvDCjBEHULO5BSbQJGJATNXKXDbgBhBW3BMJcFiBG2BD .b0GUMGWP4CR4IEMGIYAcK .zDuSvBVhBEHJU7CKTGtBDLVjBCjDHXKV .uQ9UnBCvEuBvCkBzBevCcHO .qClN2DAqFWmCQeKYOAO .iB9J2BY-BkBwEmD6B6BWmB .xN9CSEsBAuBNKFGnBNxBEjBFjBKxBDhBMVQJ .8BiUNxBAtBKlBc5BUXwBnBuBFSCOI .uBCNLXDjBGjBMbTRZJFvBNZOdENDPT .uGgNtB0CJ-BU4BUSaKmBR .dtQsBdkCfeZoDpB .nJ9PITBLDFNDZG1BN1BIfOXA .0B4HEWKK8BQQSMGcEWFYLcZ .UpHSmBayCGsBBsB .vMpOeHkBEyBBWLWEQMWB .nDkMeBIJN3DGXON .iIySMlBF9BJnBAf .oKwTCRKTGrBMZBXFL .zHiBJYTMrCKXF .zDhOCmBFkCHMVO .hJlTMGkBBQGEKAWUoB .7EgTBaJO9BMdU .7MNSA-BMcHYP .vQ9OoBG8CV .tGvCBJLRPLEjBBLLFNE .xHnXVkBZeJEjBB .yB1LsBIqCiB .vFhXRWlCiC .3OxSWJiBGWNMCUK' },
+    wyvernerect: { label: 'Wyvern rearing', group: 'Beasts', art: 'kR9YjBE3CajGiCVDbbfNVjBLFjCEjBOpBeTGdFrBftBUzCNxBEfMZUN2BZiBTM7BHxBtBdHTCDQSkBDmBTUpBQTYBMEKsBMekBBefyBESWSyBKUWe6CE-CS8BIIgBESIUcEYBUReHgBX6B7B6DRMVCnBZRBnBUVWFWMuBNsBCaMQQKSEeLWASKkBkBWGQBYZLnBDlBGVORSJWBsCcUJOXEPFTvBpBHTEdYlBaTeDoCsBmBmB0BeWgBgBeIWDUNQxCmBvBmBfoBV0BLsCGiCoBmCoBe8CYkDFyBVgCjBuBHMPEtBoB7CQ1BMPcTMrBaVmBFaMMSM0BQaWQgBEWPCZddFZoB5DSvCC9BFTRbBVazBKjBAzDI_BanCOPcLGNDVXnBHZHpDI3CSxCMlBQVaPEJJPpBZXdRF iNoC7DkBbQLYEYaqBUOgBEQkBaQmBBeRenBSzBBbXZNbPN zM5RTQlB2BFcIegB8BMmBSQWESHQNOtBgBfmB3BEZJXdVxBBjBP .6JpPrBAZLPAlBaLUMgBGyBDWJQBMQ6CQ-FBwCR4CA2BcqBQiBM2CKaCgBJYF6B .pCnGeToB_BQjBiBxDEhBBxBHHVFnCDjBEHHDTJPNLrCvBbFxBX .9EtCIRIHWDeXeNcFSNWZU7BebwBnEGdBdRdAnC .-E4FBbJlBZnBdXpBThCLFDDpBJTHjBAHSHORYJSNaJUNSD .lGuSCaKY2B6BgBK2CHcROD4BWQCsBZMVQNKd .sPoCXhCtBjDlC_C_C1DLJZL .3NzHcRERPbxBbZ3CGnBBjBR5BERKHQAiBM .wEyNxBGVAXFfAnBWPQRGVOXYVqBFoBKoB .-G1N4COyDoBiCcmDiC .uEvQiBJ6BZ2CpBUTuBTMLKXqB1BEL .rLnIJcRmBCYKMQGcESDQNgBNORKZBfUzBBZ .pLvUoBMMOKciBUgBI-BGKDKH .wExIKOIkBG8BCoE .tCrHSnDkB7BMHUF .6EyOESDcRYXKTDRPJXAb .sJ3VhEmCVQPY .xBpPzBBbLXRlBBpBL .3FnPUIIIAcHQTMrBMTBTJ .0SlXxCiBpCmB .lHhBCUZmCCqBIQ .zB-EPDRLbtBnBlB .iJiLkBDgBPmBFWR .byLWCuCPeP .9JwBBuBHMFBTTdJ .mJpQKVIJgBP0BP .InViBJYdGbKN .pQoJHKRIRU7BK .2E4RDiBFKbIrBH .wB0HDSNSLITEnBJ .MuGVPPDdQVILK' },
+    cockatrice: { label: 'Cockatrice', group: 'Beasts', art: 'uL9YjDI9EetFyBrE8BbJJNGRmBRKPDPjBbVHhBEdJtBKfJhBYfGRMPYHsBxBiBPSDSGOsBH6BUMSVkBJeXmBBSOsBJyBbqBDWGeTqBCcYiBFsBOaccAoBQoBsBaWgBqBUKMMgCwB-DImBBuBP2CfuCJINCxBX5BYJKHaXcDYOKWFcBgBLMCMOAsBMQKDYdWBKSRuBKOQAYVgBFaTSBMKciCQGOHiBzBGtBYPOAeMkBFiBMIHKZOH8CoBiCBmBJ2BhBwB3BWnCSXGPATTjBATINgCzBMAYQUCYFONALTLJTHjDQtBiBdDLjBAzBUhBaZkBXILFFZJFNETURBLVKdBJzBBhBhBHNCVDdYRiBHuBAWGaSUHGxBZ_CIzCY3BWjBQHgBDMRBTfnBJhBDzBInCOnCUzBSPqBNIRJLPH9BHVd xB2GNKBUgBgDCeb4CLmDN0BGKOEcPUBkBaWEONHnCEdOhBiBnB6C7BIVLVjBRZXlBNXdzBLhBd .4NpXLMNGnH6BhCiBnBObkBAoBHWCSMSUOesBIgBmBkCwBoD .pGgBbBLIHaC2BOWMsBegB2B0DMyBAkBDkCVgDLSDOfmBVSxBMRW .9D5RWHQEIGSYBoCLoCZyBZYhB0BBKMiBAIRKPWjBIjBQ .2C1QEQYYOe4BoC-B6CwCuEMK .d7JLVETIJIVYCQMaIKMU2BS-CEkCD2B .2C3LayCkBkFC4CD-BMgB .7GsHCmBKsBAWbgDlBuDBeIa .jKrSLKFOM0BHQBaZuBFkBPYIkBHyBLQ .hJIDJTNRxBZdPzBPPXJdIjBARK .TxINGDQAUKWGoBNiDT6BHEPC .hG1KCRgBzCKhCLtCNpB .sFpSQW0CmBkCsBoC-B .sMzXbJzBApDQ_BO .gF4TElBBdQ5BWdaTMjB .5B9SSBaTaHqDtBkBH .8DqCddzBRhCFpBOPB ._G1NJjBIpCb7C .4B9V_BIrBMhCcNA .1G4CmBEuBSYBOOOyB .2M2KRBLHDTPTFnBfrB .azKSuF .yGwSYdGdQXM3B .9E9BNLHBHMGIMCSHSAYGSQ .xKhWLGhBHrBEpBa .-G8HLJZHvBlBfL .gG8TSAQJiBJYXGd .rMhVYEIMCITIVFDJMP .3OpCQGiBAgCX .vCrFRKbGdWPa' },
+    unicorn: { label: 'Unicorn', group: 'Beasts', art: 'uN9YpBYLmBG4BmBwBXoBCgBqB4BeKSDIHdRDTEPaNaIOOMYG4BP0CrBoEFsCGgChBiBDWMaeYLiBIWaOYEQDQVSCgBoBW-BDmBNgBVWdQpBBtBbjC3Cf7B5C9C7BxCEXoBZSbiBASLBJbHHPcnBInBYPKVANFHbMJRMjCabKVHLLFTCVOJHJXDzBPfUXARLLZCNHXbDhBFJJCNSNCzBffFZdVQPCnCHlBAXGXNdKZgBtBEFcPKVDJJCLSJBLPHPEXWDUGWJKrHvBRBNIBQYOuJ4CiBQCKF8Bd-DQsBOIcAQcAOVKRBRLtDrE_E3DzEtBJCDIOcCccaaKsBJQeuBOuC6B0BqCuCmFamBLOrDUZOhDiElB-BNgBA2BIgBJuBEeKCUNYBKJMtBVtBCVYZkBpC0BjCMJsBPwDKsC6BSagBFuBcaD-BWsDyBccJKZBrDjBxBAxBQpCwBXGVHHVKLYCCNVLXGXSJMAWSmBhBiBDcIKIAIZILWFQCCKFaUmBAWQGUPKAgBgCBWNI1BArCJ3BAvBYtDUHGAKgBSOWcGoBFYXcHeW-BN6BCsFgBIJR_BIhBOVSLWFmDBUUGmBFIXCNKHUCSQSiBSKiBUagBMMDEHdVDREJIAoBaUBKHBJVJFLCPMZ8BF0BPIQH4BX2CTW1BclCkCEKYEUOgCdkBpBMBWCOJMZsBvFe5CcvBBLHDpBSXCrBTJNAPM9BMDeaiBO8BGcFcNqBrBSlBIjBDrBNvB3BtDEROLKGCSQBKTBTPTVHVCbQNBRZJ1BIlCazBULWAGQRQEGKCSHUZCzBHdahBCzBNRTAJOUIBYdQTDBJKlCF5Bb1BxB1BLREbaPSCMKBKPOCIMCQHOVJbrBhBdBjBYNWJeNEbTJXCRILcAGFDN .nHtEGNEZWnBGjBgB5BeXaNWFgBEGHELFPdXjBDbRTBVELMR4B .mG5EnBdzBALCFKCMKMMMUIeEUJSPuBXEHBRVbfNxBNfG .wCpVNKCQ8B-BWqBSqCC0B .sC7JXadKROhBIVBRIdChCW .mFgMFfOlDgBlCEjB .2F-DJJVFZdXLVAZHNLbHHHFP .jCzCZoBZaPERHbARF .8JnNTJPnBPPtBNXE .3ClUgBQUqBESBgBDGNG .jB0HrBOtBYTBVN .7FnWHWIgBDmBHKPG .RnXLMRiBvBGRD' },
+    seahorse: { label: 'Sea-horse', group: 'Beasts', art: 'T9YPGNWLIPFddHELUJINBRNJCLyBSiCDQrDgDxBWdsBAQaeFmBIKcHmBIgBDeNcdUHWCMOHSrBc5B4BjByBbgCLKLBHJjBtC3BxBbrBFhBEdObmBzBIfLdXDJHb1CJJLCE6BHOPENHrB5BdbfJVIAOiBaSeEeDmBJcLSNEfFPCVSBQIIaCQGyBuBQwBBMPYIWYKsBJiBmBsByCamEcoCFStBmBnBQPQhCsGN-BLWtBsBJoBMQgBBQQCYJmBAgBEWMMMCIJDfIPQPSHgBAkCoBWACJTZIxBDhBMNmBHKPfPTjBjBnBTjBFXKhCMViBd-BD6BRUA0C6BgCYkEeuBSEUtB0CRyBNgCC8CSiCuBuCkBmBsBgBiBQ8BMyCAsCVoBTwCjCgBLWPuB5BcXETArBepBChBH3BGftBnCCLQRDNXNxBBPDPVFjB1BLlBnBHPIPaLgBHaEoBS0C8BqBKYMQJAZdNRPHRBXEnBMdMLeBKLCNVTrBFRNNbDpBGnCBjDGjBOdiBbELLHdI7BuBPDTRVfT5BAlBgBjCDTFDHEtB2BTiCJyDA0ERiD7B8ChC6BPIPDLHFNMhBAPbbBVUrBIvBKJqBLSRCPDPLLlBIPJT7BEhBDfGRuBnBEdNRfCPLThBVnCZhBCjBLXZJdQTBTJblB .wIiUgBGcHwB9BObGlBFzBVbjB7BpBtB_BnBvBHRNdHREFSRWlBiDDuBJgBAcMuBOkBQe .4E9CVHTVDbRnBGrELnBMvBC1BDxCjBhClBpBnBTfD .4PsHmBmEG4CLiDfwC .8EiKZ4BBkCIsBUqBYegBW8BSsBA .1JnBEfQdUbaTkChBkBFmBC2BL .6R1LVyCjBwCbwBRKPC .jIiD2BHUHGHOlBSLMPmBXkBB .wFkLCSIYBuBeUGgBaMB0B .rRxTCQUkCC6BMqBAcDM .mPrDJuBESII2CDqBPKH .W_RAcbyBLMjBU5BG .5LNMXFzBGVarBIX .sO_MEIGkBBsD .8D_GgBQSUCmBHa' },
+    wolf: { label: 'Wolf rearing', group: 'Beasts', art: 'gH7YxDadOnBiBjCGnBOlDM9BQBUqB-BvBWJQAMOEkBJEGDSGG-BCmBSRc9BoBHYTWJcVeJGXDRLtE_ElBhBTxBrBhBbNDIAarBCAKYuBPcBiBOIyBBMIoC6DckBImBKGYGMKNesBKGIAQDUJKtEmCnBanBqBtBSfuBHUUQEcgBHMYIEkBnBUjBiC3BwDpBQAWMYVWOQRULUK6BAwCqBsE-CQSESHMTIdAjCXvBHlBGlBYbaboBJcH4BRkB7DxBPLLZJHrBFdIHGEYRUcKEITcIGoBBGiBcAiCc8EmDccgBKMHLZEVINSJG3BcnBYPgBOYNaAOiBgBQSiBsCkDoBegBOsCAUOESNwCnBQRafUJSIMaAWKUFWYoBXsBtBwBtEEjBLlBUTLNZITBhBXLfRFlBlBDTIVMJYHmCkBiDMacICMfgBZe1BUVNXG5BFpCfjCBXJLCJSLEHFHZFNbCLQLBFPDfGJFAZSZbDHJERQTHPEJOPaJB3BObHRPDRSpBJ3BSVaVkBP-BM-CwB-CgCmDOoBA2CTiBXOZEVH9B3BtB5CpBzBvB5DjC_DJ1CU5COVMvDBrC6B7BanBgBdKRDJLD7BQhBCFJCJiBnBBJ .qBzPDVJJVExBZpBCdVvBN .4CmLBdSfOPKfDrBVxB .9E3CFhBLJNXAhBRdFjB .jC1PqDqBSOYE .qJmFSaMiBAoBSe .4H5VXS5Bafa' },
+    wolfpassant: { label: 'Wolf passant', group: 'Beasts', art: '1IjX_CsB5CyC5BU3CqB9EsBTUCOQOuCiBOOHO9BEhBQNMAMKGyBHWGAWPWEIYGsBFoEQOEGKNSnBaPsBEWDcGSCwBbsBGGWAKGG4BDONS1CiClCuBXkBBgDGmCLoCUsBUYaCcQOJBfGJKBWOOFDnBP7BNfHzBEZOR2EjC6BDOGGMDwBXuCvB2GRWpCc1BsBDMSQCWQG8BbMAIMHmBMI4BpBgBHOJcnBKzBsBnEmBpCuBxEkBhByCPgFvCmDZYECMjC2BPeLyBK6BBgCSmCDafuBtCyCPGrBDlBUf4BKqBOCeVMGIWKC-BlBiBGQF2BfiBjB0C1B2BpCiBFQHGJBJZHJNBrBOvBWbDbIlBMRKFMG2BoCqBmBmDgCqBwBQmBA4BP2BVSvBDVMdyBLoBEMKEWHWIaNcOcVmBDqBXONYtBKnCKbA1CQdFLzBdXnBJrCTtBAZjBlBP5CMNsBCgBHkCzBalBKfBzCJfjB9B9CjDlBZ5BbZdJAXYZTHbKVSNYEKDUxCDLNFXKvBLnBClBSdWTWVsBCwCSwBqB0BgCmBoCauBYsBemBkBkBsBAgBJMTIVD9CvBzCN3BVlCNtHTpFS7BAbPTrBJrBEfJjCVxC0B3CcnCO1BHHLBlBe3BUFHB9B .7GnHRDLFXpBRNXBvBJjBIfqBJcZgBHgBAyBFUNUXWRE .vVlLwBBmBM0CKaBMJGNDLbNPRLFjBH1BBLENK .iGiCUIoBJoBUemCF2B .iSAePyBAcHWVgBRYjB .wM1EuBiByBW2BKoBoB .WyBcCUHaBSJ0CHWH .zCuEhDWVCXHhBGNI .7O0FENDtCEfQbeF .9N5MUWEkBLWdSDgB .lGVCmBNWFeLaDgB .kFqEsBOkBESOWa .7F2CiBKkDH' },
+    boar: { label: 'Boar', group: 'Beasts', art: 'nM3PfcvBWjBqBlB4DbiBnBc9BYvBMfHTCNKJWKuBkBmBPUJiBEUMKSCeLiBMsDUsDR0BUuBaDQxBYVUTgChC4DHyBP0BCQKCUHgBGeZINBbcVMlCWrBMNkCZwCVMSD4CE6DNYhBYhBmBFUEImBW8BLeZYLoBpBCXHrBI_CYdHfYpCwBR4DPsBOqBTsBHQGOSgBgCGwBHoBlC6DRSpBWbWPYGQsBWkBBcLmBfkBFWN0B5DqBhCW1BPzBCJIF-BkBmBc2BkCWsBKoBCwB9B6CHQEMwBGWDkBTWbuBZIjBPjCL_ClBzBRjBZvCH3BCJKFsBIoBBEKPcBUGaYiBPYAQMIMCkBXKRSpCd9COlBDjBHZNRrBNPENOLeOkCFIHAVNbff_BblB3ElDnBJ5CnB5FxBjGb7DELNIjBHJtC4BnBOJRH5BJH .9VjBcP0BLiBIgCD4BgB8BCWH .nCxMhBGxDKpBRJCzBwBVwB .mGqBpBCVO_BAtCVnBAjBF .1LKOFIPAXKZB5BIXMPQJoBDOD .9P9GCODYKSsBqBaKaWcG .0SXDVPbXlCjBpBFX .lQvJYZmBT2BNOhBCV .4FvCUauBqBOkBGmB ._J7HSFqBKSBWRchB .mMgGVNJddjBVPRF .hUrFyBKKSCkBOISB .rJkEFVMhBJlBRhB .lEiDCyBFoBImB' },
+    boarhead: { label: 'Boar’s head', group: 'Beasts', art: '8I9YTIvB6BrBWVQpB0BpBqCdgBPMjCYfIpCA5BL3CffFrDOLHXjBdLlBKnBkBPeLuBEUMa0B2BwCuBIQTsB5CC5BYLOLcAUGQYMmBLSCGIAcMUWSqCuB-FuB0BGUOKWFO7BsBRaJaJOfQBIKSBKXqBjBSCiBLenBgB1BMjBJnBfTdCbWdUHgBOMFCJLZSZEZFRNLPBNICKOMBMbGpCezBqBRcLmBAmDQkBPiBUoBQMOGQDGJDRMFkF6BmBGkBDIIGaKQWOUGaNQZAJHHPWPDARQV-DxBQBKKIcG8BSgBS6BamBkBcsBU2DAaJQPERHZLPNFHEFWJINENFdpBHzBGfUnBkC7CSLqByB6BuB6DmB8BKWKSYEcJQVRPIDYSSWGYFYPSXiB3CJlBbtBMjBATLHrBINFTfJtBGVoBjCKDeGOHGNnB7BWrCQvDHtFL5BCZhBtCqCrDc_B-BxCIbPdVFhGoBhCqBNELDPJFJMxBJlDLRXTJb .sQgQjBFTPd9BFrBbjBDLa7EB7B-BtCFjBElBLlB .yIzReKOeFWTYtBMtBD_BqBxCPnBChBQJQ .jOvHkBEeOuCOmCEsBDIJCZehCH5BNR .zQ7EKIuBMkDSmBAaMYEkCCiBImBEODKJ .uEwGAdLNPdHhBNN_BLjEtBdKPY .-J7L4BRYZKXOVmBXafmCnBmBD .iI-HClBsBpBMxBahBOxCYTKlB .mBjEQ-BasBgCkBgBAoBQ0BiBUQ .8D1KNVZDRJpCFTIFODgBEOwBwBkBE .mJ4PN5BHvBU_BQpCSrBCV .uP5CN_BbnBFTClBSrBUb .wN8BERJnBCrBLdE1CIP .uGqOeSQgBUWsBKWMcGQM .nIpJcEyBN0BImBMYe .nIvMJRXHVChBQpDC .jIxLvBOTefWRCXLdD .8BnQ8BFwCRYAUT .kHoIKgBLiCRoBRQJW .AsKRIlBiBhBkBNedS .pB-QMOHoCKWMmC .zB5CCdJftBdRTfF .wMqPMgBYqBkCoB .gBqDGmCN8BEIKI .pPzLH5BGXYlBSJ .WpHMKiCkBSEYH .uDwPLIrB4BNwB .uJxJUSuBI0BQ .kQwEbkBAaKaDa .kIgD3BKPSRGJS .jLoPhCgBdSHK .mD9JTQhBBTLLf .LwXYBgCSSA .jBmOrBsBVmB .xUsNasBqBgB .2J3WEWBUrBiB .pFwPPLRAdYDU .7JtHKTEZOvB .wRwSNILQDsB' },
+    stag: { label: 'Stag', group: 'Beasts', art: 'kG7YjBUvBsB9BOTFFRKNgBTEJLDhBKfShBmBrBA_BoCtBULDHPclDDRLF9BuDFwBMuBHQRK9BQnEcZWCcgBgBYGuCD6BaMSFQlBKxBsBZiBnBcGcJeAgBHiBNiBVaaSUsBIqBBaMcFqBTsB_DmCLOFWMoBoD0G0C6BaiBOAIVKJQAMMAYTuBRQlBQvB2BAMYOUCkBNeVelBeFKLU9D8BlIOlB2Cb4EpCyBLeCQImCsCe-BE2BL-BTkClC-EXalBMpCsBFKCImBMqCPYLgBlBoBXgElJCdJ9BGLMHWK8C-CauBKoBD4DNqDJShBcbmBBOmBO0BZYhBKfWbDjDKjGtC9EBVOpCIPWFgBQeCSJKXFJVJJLf5CdlBRPdLlDLjDD9FGlGBvBGxBUTJJTChBqBtCuB_BWxBQlCIJkCJ-BVaTSb8BlBgBAgBWyBMqCAsBLOJALNF_BALNKR2BT0BE4BHoBPSNCPJH7BSvBELPMdBNLDhBCRVDPIL-CRMLJLvBHvBGvBK9BaPLAb 5L6H5BWzCQPODYS0BgB4BgBoBMqBQKsBOgBkBQEUPOjCM3DAhCDVJLxBZ 4H7V3DMhEW3CmBZWDSIKQEyDH-BC8BtBqBXWFMECIbUFSMOSBgCZgBVORBLHJ .e1PRFNXRFlBCRIfC1BMhBBLFFHGZ .hLqBR4BASMYNcBQGaQK .zFsFgBKgCHUFmBCOD .qKuHTDdVNVEhBQVEN .jH9OPJRVLCLGNQBKOgBMO .xE5O-BJoCO .3IpMsCB0BR .yF8DffzCV' },
+    staghead: { label: 'Stag’s head', group: 'Beasts', art: 'wE9YlBgBlCoBpBmBdoBJBDLS9BDLJBPMhBqBH-BOmBcqBC6DHINDT9BJFRCHDF9BNBLOJeA8BOeagBV4CM4BHGjBLTOHkBS0BDKlDiBtCWzBIZOLaMoBmBiBSEwDBgCoBmBMKOFQRQtBQAWhBiBJoBtBMCMUIGMVgCK2CXyBVSRInBFRLHNELOLCJHFLAPGNQHYCUmBgB4BeMgBWMODcZiDTqBZCQX4BCeSaMuBcsBYUmBOiBDMRJJbDNNFdGdiB5BoBZYdKBiBSgBKyBD4BG8BHSJMNKjCHVRFPKCGQGEMDSPMbIpBNlBdVhBCLWRCNdDRLRVDXK_BAnBGFcHMRFRbFFTO_BQlBG3CIFgBA4BPqC7BSzBFHRFzBI3CHHHiBbgBReDkBG2BHiBRwBvBazBBNJFNGlByBZQ1BKTDHLwB1BuB1CuBRsBdehBUtBBRND9B8BXKJJU7BoB1BSjBOtCHZLBLItBiDbiBFBHHXnCJFNELWBee-CF8BRyBrBsC_BqC7B4BTKPDLTB_BKlBcpCEhBLHNILgBpBkCV-BHEFJC1BJpEOvCatBSJsBCaDiBbCLHJrBKNHGJqBhBMTEbHH ._ClMiBoBEwBFgBFKPBPPHjBElBGNOJ .uBwKNTDTIpCHlBhB1BXd .GiRKvDH9C .pE3DBiBCOIMWOQFGJDtB .hB7EQfFnBMtBBX .1L8RSJuCVSPKT .lFwQJVAPI3BUlB .0DkRdjBPhBDXIX .7ElBKgBSSeQgBH .e7ICaO2BLSTE .B7DkBGYB4BhB .lEqDPaRuBLKZI .6GhDNJNCXSvBaBB' },
+    stagface: { label: 'Stag’s face', group: 'Beasts', art: '9S9YLEFMA4CqB0DwByCLCvBrBnBTNAVIHIAIsB0BmBgCUSgCW4DMkBUBsBLaHIxCF1BbVDRKDcGWWcyBoB8BIoBDMGO2CgBqCJKvCGxCwBpBKNSAa0BoC4CoBqBG6DbKCCKJcEiBUmD-B8CqBuBMcC6BPmBHmBWmBKoBcgBmBQ0BAgBJmBhBOtBUfFlBPtBBpBGXKRoBrBgCjDW7DHnBMD4DcqBF4CnB2BnCAZPRpBJvCvBxCFJJgBpCO1COFmBE-BHyBnBUbGVDbRJTE3BcxCGHHLZArBiBT4DLgCVURmB_BuBzBBHHHTHPAnBUtBsBLBwBxCmBtDGhBFhCFHNBdQRsBRiBNiCLIRJdftB_CNFJGJWCcaqCgBgCCUHStC2C1FwEhBsB3CgGdSrBATHTRzC3FjBvBzFrEtC3CFPATiB_BapCAbHVLFNGtBiDfgBRIJHLhCThBPrBNL .hPwCqCMwBBsBasBmBaKqBCwBUkBGcQQWa4BJIpBMZLTFLCJIHSBSYwC .sJOZNpBO7CMTIHIBWR4BnBWPWlBIhBHRXnBVP1BBTHJTH7CL1BP .nKnKMoBFwBUqBMqCIUUWWMcAWJQXCrBV5BPXLBjCInCPzBAXF .yJ7G7CLHGLUTwBB2BMSMKSGYAYLWZUjDORkBN4BAcF .iPwCpCMvBBtBcpBiBXKpBEzBUnBGTOTY .VsJOMSBuBtBYBOGcYyBcGGBUVqC .iCyLGaU6BLkBFoBD4C .hCyLHeT2BS-BEmD .oE6CSOIKKYIqBAsCRiB .lE8CZQLeJgCE-B .iLkGiBFcNiCR .hP-EiCScOiBG .-BuX7BK_BJ .jBfKcYMaJMd .oRlSGhBBnBKrB .1R7VIiBByBEc .rB4TuBBmBC' },
+    serpent: { label: 'Knotted serpent', group: 'Beasts', art: 'xSvQ9CMPKDWMiBWcFK9BAhBdPCFMMSmBQGGDMdeBOGIODMZOLwBVYDOKQoBaWDMlBWAQMMSIiBAyDVQEGMHwBPqB5CoBxC4BzB0BvB4CJsDKkCKeasB2B-BgCqB-Ba0CWiEA2DvByCqBoCaoGkByCEsCJ6CR6CpBkCnBmBhBmCvCkBpCY1CE7BJpC2BlDW9CAzBNxBZ1BnBpBtBPrBCpBWXkBEWQMSDWdQDiBIeeOsBB0BJuBPkBNMNFhCtC_BvB9CnBdF1BBpCOnDuB3BoBnCuCHE5D1B9BRzENFPClDJtCVzBbfdXtBV uEoCROzEmGIOyBWiCUkBG6CC8CJwBLsCd4BLepBDdgB_BMpBDLNF7CU9DArCJ lPCxBgBlB0BV-BC0BsB2BkCmBmCU4BHIHBLhCzDxB9EHH vI1BJGBQc8CqB6CWeMCaVuC9CiBtBCPXNnCZvCR 6LlE7BQzBmBZgBCQkCQ6CI2CAyBLAPTbpBlBtBZ .9T9MYKgDOsBQIMS4BqBiBOkCF4BAgDSiDO0BkB4C4BuC .1C-HPe1BwB5BoBZIROnBMhBA .gC5CeOiBGSBaVkB_BYReJ .pDyNaNUBmBYcGUUyBM .2MjFTB1BA9BOTOVI .6XhGJwBPwBPWZM .-BgCPYJYrB4BFY .JKkBEUMwCW ._J_FGgBGgD .3OlPRC7BQnBN' },
+    eagle: { label: 'Eagle displayed', group: 'Birds', art: 'wS5Y3DsDLCFfNAvB8BzCmCzC2CbyBJ4BGwBayBCYLcXKNFTXXRjBNLRCLWVRZBTaXBfI9BadTRFNBTIZFLfJ_C5B_BZfBpBGlBQTOLaEYIGeHOOLkBPWGcaYwCgBOWFOJGfJLkBJQLKZGBOUcLiBNWbOBcbEZNLZGVmBxBIfBxBZzB9CvDnD7CbxBNEAiBJGfX7B5BLDLELuBdQBeS6BkBgCFIfHDIAM8BuDHGlBHHIBIMeqBwBEMvBKHMBQc0BoCyBGKFK7BYRSHSGeoBiBDMhBiBLcEQMMuBWTuBAYQQiBGwCfOACMbsCGUQKmBF2CxBKCWcwBFKIXiBzBqBZc_BkBZEXDnCpBZATKPUBUMKWHKSHKfSLOFcKYOCGZMLKCSWMESDePOCIMEkCQQUAKJHbeVKlBgBDyBSgBNQSKAMTDbRVbJBJMDUMMCgBR6BvBSAQOES1B4IEwCQauBYqBBeWWGQDyBdsBLSNIRDHRDFPB_ChB_EJlCEPUAuBT6CcsBgBGOLEvBJdIVeAUIQOCSZaWQE8CVMe4B8BOFAbENcVQAgBUiBBaOaNKPERFTJNlBRtBALDGJkBBqBXKXPZXLXAXKdaVKdIhBBrBTFLCftBPJLDRM3BMLQGmC2BcKODMLCxBGJ8BcsBKWFOTAVNrBXtBITtDhCvB3BEFUFOXUDgBImBW2BQURuBVQXATNT9BbHHGLqC5BMTEVHTfPWlBEZFlBbPDHYzBInBBdZHDHS5BGnBFLVPBvB .uStWDULStC6C3ByBhCwBFyBHMpBcZBdIBMOiBHe .pR8B2EnDkCCcVWbWHqCIcDOLMb .sBqXKzBB9DExBX_DRxBOV .-JnKf8CNOTmBTIpBBPULIVAZTVlBBrB .f2KHeN8CCmBHmDGuE .2J5EUDKJCvBORULiBF-ChBgD1B .wExDkBKMWUMY2BIgB-CmDakB ._K9NTFXEzBNdMLMBMGWqBcMMwBGkBS .wFEdIPMPYASsBwCagB4B0B .xC4NTiDH4CMwD .uSnOfkBrDoCrD2B .5JsFwBnCiBhCoBhBMZQPEV .vSzMeYkBUmCUcaaKcCUK .0SrShB0B5B4B_ByBlBS .wBNMgBOYDkBEoBBSX0BViB .oRhW_E4EPMPG .3ThWQOuB-B6B2BuBiBKO .3BgKLZE_BKXSPIhCQjB .zExSUE8BaUMIMCOHExBRXE .sKNYEwCuCiC0B .xELO0Bcaa6CKM .1DlVeMSOYIoBckBQSa .iJSaEMI0BgCeuBGQ .zMvHPVhCVtCpB .4LvGQOOEiDHaAOE .lSvWcgBsBsB2BoB .1KHCYFMlCoCTK .jMN3CqCbc .vEuCd-BVSbuB .wI8EJd1B9CHH .zR5BqBD-BNsBA .3JwB5CuD .jH7BjBgCdMNA' },
+    eagle2: { label: 'Double-headed eagle', group: 'Birds', art: 'jU_YLQAiCPiBC4DQ0BRiBAYUsBuBqBGQJQpBUPSDOMciC0BGQFOlBYZWJiBISMKaIgCGKIEKDOnC0CHcCWWUuBEqCbOBMSHyBQaWEuBHqCpBOKWwBFSjBQGeDQjCuBTCRDdTZbRHlBCjBSJODQGWWgBR0BEcOQaGaVcFURQBKIQkBEkBKSOKWBKLHZALgBZMlBYFmBE4BOMDiBhBRhBbVCXMLWJyBIIKCOT4BPSEgBf6DHoCAgCO4BSQsBFWcSIsBXiBCaSOCOFaduBGONKjBExCJpCf9DEbNRV3BIXyBHWIQOAYbWPiBgBiBOE4BNmBDWGOmBeaCMJaMOYAMLMzBYpBSAUScGcWaFOTCZRxBWfGXPdjBPlBBNIbcbSRGVBhCtBFPGdjBPFRWvBQJqCqBuBIUDQZHxBMRQCqCcuBDUTEVJblCzCDNEJKHgCFYHOJGRJhBXVlBXHNIPgCzBObDNRRpBTHPGPsBpBWrBBXRfQ1BE1CBlBNdChBFnBPHtBI1BqB3BkBNAPRJAjBwBrD8CTcJGRBHLCRWVGXJXVPvBJjBEjBSxC4BvBGhBH9C9BxBN5BMVSFSCSaaEOHSNGPHRZtD9CjBvBJANSRA1BjBzBnB .0CiXGPEzBKdF_DnBvGf9B .vBuIEKOKEMBkBJYHqBF8CIqBCqDQ6CAQ .sB8IPIBeQ8BKwDHsBBqDPyCAW .zCiXFNDzBJdE1DqB9GOR .xRvGUCmDHeRUDoBUQuBMMkCDuBEkBO .0H0GJfvBvBlBhCDlBSfC3CHRXX .qFvESHWFsBD-BGUH2CHsDkB .3E1DLYEiBDoBCWQYDoBnBoCrBsBJc .iLhPQGqBPkBGwCT2BZ8BxB .rL5OtBRjBG3CV_BjBrBlB .jItPEyCP6CCiBMWUQUGeB .iIrPDqCO2CAuBJUTQTGdB .lEvKSXERTrC1BpBrBPPNRD .kEvKRZBPSrC4BpBsBPQPSB .yG5DOWAgBWqBQY8CsD .0LhLMNiBFaR0BFwCfmBT .2TxPhBMzBczBShBEjBHRERK .BqLAkI .6T5VXkB3BwBjCkBnBSNM .5T3VWgB6ByBkCkBoBSQM .nMzNdHjBIhBDzBRtBZjBN .uKvG6BbSEeSmDIUD .hSzW6BwBqCqBsBSMKOG .iSzW5BwBpCqBtBSXQ .zL7EbwB5BYfIboB .0L7EeyBkDkBgBA .vN_LPJlBBlBL5CpB .wOwCjBFJF_CtCLP .vOwCkBFKFgDtCKP .kGLMKIkBSSoBiCEY .1HdRgB5CoD .xGFHmB3B2CDW .hGxUoBgBUIMOmBSOS .iGxUpBgBTKbYVILQ .hHjD5BHxBanBD .hC-FUDIJQvCApB .W2BAsBO2BAWKKQE .6FxRhBGhBaHQEMOCSF .5FxRiBGiBaGQDKLERF .2L1ClBGtBZdE' },
+    eaglerising: { label: 'Eagle rising', group: 'Birds', art: '_Q9YtBGtBoBjBgCb6CLgEAwDHmCKyBBoIH-BXoDScEWFiBd0CCUIGMDgCrBUAYOQFWZSvB2BZuBhDYlBwBxBmBvCMJUBsBKuBaMQEkBgBOkBmBawDe4CE6BSoBHmBTqBdoBTQTGTDhCnBxBKbURkBGqBLsBGYQSaEgBfeDQKQqBSQOCYNUBMISYYKmBPgBDgBbUBgBWa2BQMKAGJHZCT0BzBSDmBEiBHmBOWRGpBVfhBLrBOTARLFRKV0BbYbgBxBHhBERMLODSEOK8B8CwDgEkBKWCOHYbgBXmB9BEXTlCjBxBHZhBFTNJPEVSNWBYUMgBqBL2BaQDIT1BtEZ1DEjBYVCJRzBRvCrB9HH7BHlBPZnBxDvBnCVZZRhCXlCO_BmBVWNgBX2DpB4DbuBjBsBdUXGRDNNDNCRyBvCmBRINDPbRFTAvBJpBOhBFPzCTxD5BtCRtCOfaZiBZGPH1B3BhCd 4KXhCgBJSEUakBgCkC2BwBYKcHENBXZvBlB1BdjCNN 9KhUTKHaM0CU2BOMQEmCXQTFXpBfNrBZfNJ .hSwHqBzFI_BC3DFlDbhFIlBCvBMtBPnBCXQfIb .vPvQBkCVwBH6BLMhBQPcMgGXuHJuBPsBHyBMoB .uR2FtBnEd3ELzGXpBRXTPJPLlBE3C .uUoICVpB1Dd3BNzDR5BLrDAhBWxBetBFlBNtB .hT_QMUB0BEgBhBuBC4CZ0BAyEHkDNWBcJI .wS6R3BpB9B_BnC_Cbd5B1CzBpBjBRbHbS .tP8DMzCG3CApEHxBDzBe1CAhBGR .qMrCIPGvBVnBLnBL7BEzBpBlCXzCFdGhBJnB .6N7KFMB0BHYM2EQoDS8BiBsCEc .lLvLbWtBsDD6BKyDLkDCU .hInBJRDXLTb9BP3DAjBOlCeZKV .gUoQ1BhC9ClDxCtCV_B .0KzBhBNTbfvCEhBDNdrBRxBTNHN .kF0QTlBRNfJTbJjBPVNhBRrCDlB .mITPHZdLRX7BHrBTpBLtBTd .zDgWIPQNUFuBFWTaNMRebGTOXGhB .vT_VFSCaPqBCkBNeEwBJgBIyB .tD0FIKUmBU4BSwCa0B .zIjXsCYMOKagBWeDSR .lG4VMbcJQNIbQTUH0BL .sQ2KyDwDYgB .8O_QPDNJfvBFTBbLXBZ .gBjIM4BWsBaO2BI .iKjIDWJYIsBUsBckB .iDbASISwBMIHOfBb .nMhGDqCKgCFW .2P1KOpBClBRzBRJ .4BkJkB2CM2B .1E5PINGRWTAJDPJJRFTE .8U7BNbRxD .LnEPBHJV7BAvB .8GrMGMaWUuBWoB .zDoEcMQMYaQiBMI .hKnVcLUCYgBMe' },
+    raven: { label: 'Raven', group: 'Birds', art: 'pM9YtCQhDyBzDkBrBadcXuBGO0BWoCBmCPqDFSEUQGOAeR2BPyCGyBc6Ce0BuCsDsEkE6BsBoBwB8B2DBkBTuBZkBJiBvBkCnBkBTIxBD7BdxBIbQPYBSUkBMqBaM4BPWCKOBeEQOSQEKHIdeZCdQdQJeCOOASpBmBDQKciBWIsBKUWCUXeLedgBRQBQISiBK2BIIMAIJEnBQhBRvBGXeNmCAyBJKLAjBVVZAlBYRGRDHTIZoBvC2B9BGdDrCILOFcIgBcuCqD0B8B-B6B4BoBkBScKUBa_BUTiBTKfDd5B9CCRQXDTxChDETSJWGeUQBARVrBjBb5CjB3BjBpChB1CvBlDtBhClBpBjB_CjD7CxCvC3CfrB3BhErBvCZfXRhBP mDgJrBoBZQ1C6DGYcMsBeIYHoBGMOGeHebazBoBxDApBFVjB1BLH .jF9KvBNxBbjBFTGPMHSBYKwBewBgCkCqC2BYMuBGsBW2BQUQ4BgBoG-C4E4BwEqBsBG .uVgQ7BxBvD1D1CpDHZ .uG3CISYO2BWsBEkCkBoBoBeQoCa .4L2GLCRDxBhB1CJ9BnCDLAN .1NhTANFJvBRvDMjBBbFpBI .0VqIjBLbGlBNVPzBP .wSuJsDmDWK .WvEGSiBgBuBK2BD .9M7VGVMLOBKGGSBOPGZFVE .sBoFEdDPdnBdX .vE7EUF0BQuBc .XZkBaoCkB' },
+    martlet: { label: 'Martlet', group: 'Birds', art: 'lU1NlBE5BcrBIJIAKoC8B0BuCemCmB-B-CgDkEwCiEyBGeHgBPIbJHIEaOOeKaBmCrBMBKGEMJaCMiBcgBCkBZ0BYmBBiBISFYPavBWBkJiDuCgB6FmDWIMFAPJT9BjC1BvB5BfHNGLOHwDHkCRSLI_BFH1CR5CZRPAPMHwBCsCHMLDLrBH5CB3ENlHlB_EflGtCpIjE1BbnD3CjCP .qVyDpCAhBLlBM9DJhBCzBFlBJ5BApHb1BHXJxCBRJ3BPlDP7BdVbRJTRlB7BBVQhBiBJQPCJ .8R-BjBA3CNbNbBZJhBBZLpCJxBPbBVHlBGvBHNHDJaV .uBuEOSwBOqBDYF2I6BQBQNcJyBE .-Q0EkBI0BCcDqDG .qO6F5DpBzBFfP .wNgIcCYOaAgBGaC .0EYjDHRETM .3FoFAfJVTJTVXD .iSInBG1CA' },
+    pelican: { label: 'Pelican in her piety', group: 'Birds', art: 'gQ9Y5BgBzDwBTARTLDlBUvE2B9C0BTsBFsBLMTFjC_ClCdfH3DKjBO9BmBZabsBZSHUJiFMkCUcYUISM2DXuBAgBEQaYEOzB4BpB2CZgBTEpBVRENOX2BA6CHMbSJSAYS6BYwB4BoC8DuC6CsB-BU2BK8BE0BQyDEyBFiBEuEB2FxB2BV0BboBfuC9CUboB3CAhBLZCNQPiBHSJYfIdPpCVnBnBhBjCfLNANYXEdLbfhBARQJiCESNITNhBZf9BlBHXINOFsBI8BHqBhBCVJTpCXJRKRyBLoBdCRFNjCRLJBLefSbgBbcnBGTDNXVGlBJPNDfSPCLNKjBHNRAtBWLHHf 1M-BRGJMIoBzBiDAQKIiBDeIOLH5COdAhBHN BlMLMFqBZwCESKIOBKJgBtDFfJF .sR0MbRnBBPOJgBJOvBShBYXItBYNBfRxBHREfUtDwBPQnBGVK5BCfOxCHbA1BZ5BpBzDXpCbrBAdH .-S2KfQXDhCjB9BzBRHjBAZL7BCdJnBERDRNNZxB5BbpBPNrBnC .3L1HSFaZ6BnByBNYPalBCVDPVvBfVpBErBFLCVeAcT4BF0BLyB .xH8NkBCqBSmBBiBGkCBgBJmBC8BPmCEoBJ-BdeBUIcBKDKJ .mE7PFSXQFMP2CEoBR6BHenB-BjBSbBTFdGPKnBGrBPTA .9UwQ4BSYe0CiCyBEUSiBIWMuCBqBFqBAYJiBX .iGxBqB-BmBaoBwBC-BHMNGTBzBrBlBJPJxB5CLtB .wQ4BTD_BfnBN9DjDfNtBrBZRfpBAVQfDJNF .jJuDBUEWQUoBWsCcOMISBcDGJBFHAHULkBnBgBGcQqBEMGQU .iV_UlCyBhCFpEwBZCxCYlBGhBHhBG .oR7W9G-CjBEpBTtCkBdDnBG .2D-XqCdyBJWRsBNYTahBmBLYXkCXMHKT .jI6KGeJqBROfUNAxBL3BR5CE9BBdIJM .oSlMzBalCI_DBVFRP_BCdebM .0BqPXKhBArBKbATFbGvCFJCNOJCpCH .6VhUXUpBYzCkBvBGjBMlDa .iHkRMOKCeCeHaImCTSL4BFuBRmBF .zKsWqBOeFiBIcAoDXyBG4BA .mKzNOXWRmBFwEpBeJkBTaF .nSwQWGYSsBQcA4BMWMoBEwBScB .iE0FlBAjBNZAnCdVbRrCJb .wGuUnDBVDZJ_BMpBTjBA .3JsKMFEHBrBETOHSIoB-BQuCBS .iM_B7CnC7BffdDHAVUd .1KvGLcvBYHKDOIekBcQYGaFgB .uLsFcMmBCqBoB4C-BoBW .6N8DyCcwBgBmCaWY .2DiHiBmBCYEKMCiBFcWOUGsB .4JkUhBP_BF7DZ .kD4MN1BZlBhBNbFhBAPJ .0LrTeD4CfuBFMLGV .lOlNBkBSmBB8BHkBNS .0JpHkDW6Ca .iBmEVbT9BDdKlBFV .wOjXhBWnBKxBaxBQ .vB-QzBKZI7BFVCLI .2ElB8CmE .4LvEMWgBSgDU .tLoFMQQgDAQHS .iEsVbW9BSdkB' },
+    crown: { label: 'Open crown', group: 'Badges', art: 'BtNhBkBjB8C_BOhBSfiBTuBBUIOQCoBJcCgBYQYGoBBmBfyBVWrCajBDpBfCtBJVVPbATKJWBaWoBXoBbQvBM3BLhBVJPBTGPKLyBRCPHRVThBL3BApBzB3BXNKNiBCwClBaXmBDYIsBUKcTUBaMUUmBsC6BwGKSOIgGXgEFuHE6HDmGOoDQQDOPQtBuBpFiBnCUTaNWCeUMDILGnBFdXfjBZE_BRvBJJTEnBWnByB3BAhBMTSJSCSyBSKMGQBUJQhBW5BMtBLbPPRHVWnBBbLVTHbCTOJWCsBhBepBK7BTdRnB3BFZExBQdiBZeBoBKQBIPDZTnBfhBfP_BNlB9CXd' },
+    coronet: { label: 'Coronet', group: 'Badges', art: 'FhMlBWfqBfQRWHYGiBBMZanBeNWHmBIoBDQLGZFLEbuBbYNCLDFLCNITcNYVC7BJdPZZVXJTAjBO1BJhBK5BbxBSvBRxBCzBabeFaOuBeaYCYLOhBSDqBScYYsCUSgBOMSEeVoBGOeQKOIyCJsBSagBQsBK4EW0IO4GNkDLqCN0BTQPGPJpBIxCKNcLILBNVfKlB4BjBMZMzB4BlBUFOCQiBSOWCQJURIPIlBHXVVfRpBNlBCpBQjBRPA1BcfJZAdKpBPbGVOVWV2BE4ByBiBKSDaJGNBdVdvBJDZGNHBNInBJnBNVlBbZZDLIjBLdRPbNRbTTZN .mP-CLFbEfApCLjBBfFhBR1CK_DLXIXH9DM3CJjBQdIjBCpCMhBAbDHE .hKyHOFQEiBDaEcFiDF0GAiDGcGaDiBEQDwBWuBKKMBahCKjDB .0G6JZfVDnKAVEfgB9DC7BFNRTnBAvBPXBXKRKHiBB .lIqD8CFcDuEDuEEcE2CEwFaMGMUBYNOBKBoBCKSS .4FpBTO3BAPKtBKRJ1B1BAlBQb4BfcdcH .pFuKQL8BDYEKFSAiDAQGWD6BESM .qW7DNZVHVBlBKxBHFGBSIgBIOBS .rW7DQXWJWBmBKyBFGYFeJK .3FnBUM2BASKcEOGUHcb .sJgGeAMNALHPXDLSAoB .9PWS9BiBRYFaR .4MxCaSYGgBSU-B .xCQlCErBJdR .iHHdSrBKlCD ._JhClBhBDhBFNdP .uMjFdSLuBlBiB .uONBeFIvBONKXA .vLwBXANJvBLFLBb .tMoGIFiBDKJAPTTDL .HgElBYHOEKeU .UkGeTCLFLlBX .xFlEaOOOCSJc .yFlEbQLOBSKa .oBlKvBDfE .tIsGENFlBLX' },
+    trefoil: { label: 'Trefoil on a stalk', group: 'Badges', art: 'K9YzBQTUTmBhCkBxBuBpBoCVkDWuCkB6BsByBwCuBMOGiBNefSdBXVzBzCtBnBfRnBP1BJjBCrBIlBM5BoBxB2BjB-BrBgBLuBKgB0BkBcgC0B-BkCuBkCQuCH4BV-BrBsClDeHcQOeAmB5B8EDqCEuCsB0DmB8BekCGmBAgCVmBMWSIcJkBjBczBKhBDhDpBhER5CI3BuBpEEtBDhDIVcNgBMYY4B0CgBauBe2BSgCE0CTqCzBsB5BY5BuBZMTCVHhBvBjB5BhDhBf9BjBrCR1COlCgBzBuB1B4CRQPERAbPRfEbUboBV0BnBmBxBiBrCCvCJxBlBrCzBxB_BlBXpBTVRL .xB1JUKOCaN2BFWXuBZgBzBQhCDtBLnBNRLZRJLLNB .gM2CeOQCYNqBJ0BzBYnBMxBBtBFvBXvBVH .hOmDqBGeLqBDUVYN0B3BM7BDxBLrBTbPL' },
+    sun: { label: 'Sun in splendour', group: 'Badges', art: 'D9YNQR0CX4FFQJI1BnBrBTbZPfB1BHfPpBXVZTfLpBBPKCQcOSSSuBJ6DO4BYkBgC6BIcHSnBNtIvFPDJMGUgE4FcwBAOJEvBB5BOnBBjBR_B9BfNfATGVORUDOGIwBBgBQ0ByCqBoBuCWwCEYMIWLM9CUjDgB3EoBBMMI4HwBOGEKzB4BXwBPSVItCGzBeXmBDgBEgBEMKAcfsBL6CGuBJkBViBtBYPaJcGAS7EiJIMQD4G7EKDKGI0BUyBAcTkB1BkCTkCCaMoBUkBMKKBIJEzBQfejB8BzBSbQfMtBCpCOXSLMGIQ8B-IAgCOQaDIRA9B8B7IKPQBOOKUEqCaqCUgB6B0BgBkBQgBE0BGKKCOJUjBMnBCZTjC3BjCTjBAbUxBKzBIFKE6G8EQEGL7EhJAReFaKWQkBuBqBYoBI-CFoBMeiBKFEXF3BVfxBbtCFVHRRVvBzB3BEJMF6HvBMHBL5EnBhDfhDTHJALMNSJyCDqCTsBnB4B1CeNsBEKNRZTNVJjBAfOhC-BjBSlBC5BNxBCHDANcvBgE3FGTJLPEvIwFnBOHRKbgC5BYjBO3BL5DUtBSRaNEPRJpBCfMZUVWRqBFgBB2BPgBdarBUzBoBJHFPVrFV_CHN ._IjJmBPkBlBaLuBJkBK6CLuCEqBIUDILO7BMXYV0BdadOzBBhB .mMzDJqBGkCJwCJwBPWFcnBqBVoBfSbiBdMXS9BOJINU .9IlFuBfkCPgCSUOMOG0BUgBGkBAQJaDcCyB ._IgIFVJTnBnBHhBPXR3DEvCHZ .sE9CNIZALFNRBVCfGLSP-BVMA-BOmBW .4BFUIUSGSBUTOhBCnBM3BJtBNFJBPELON .oLxFoChB0DCaHYLWVGNEX .3ThJIcGMWUYOcGwDBYIeSSE .4EyFTJ7BGTSVsBNKPCRDPJTpBNT .vIxTDUEgBOkBYcyBcUSOYKmB .6FqLU8BDsCEaU0BekB .5FqLNeJmBG4BBmBT0BdkB .tMgEvBKZMPQfyBRUZQvBO .uMgEsBIcMSSgByBSUaQwBO .A4LAiH .jIqIUOSaeMYS6BMac ._I3CcEcHUhBULiBDaIcC .mFrCcAUJGTLXPHdDdIbC .sNtNrEqE .rNtN0D0D .yJ0IwC6C .1J4IrCyC .hNFnDC .iNFoDC .yB2ERDdGbFVC .pBvMwCA' },
+    crossflory: { label: 'Cross flory', group: 'Crosses', art: 'F_YvB6BbiC_BTtBEnBSbuBDkBESKMOCkBNcKaeIkDDwFE4BFehBI3HFVLLdAPOVDLLFlBElBaVsBAwBO4B3BajBgBFSGSOSqCyBPgCAkBGWcsBsBSeCMJANNZARKbULmCJsGAKGISL2KPeZSTEfPJCJcCkBIUQUuBYuBImBPMCYiCQcoBoBcCSJkBpBgBzCMBoBQsBHuBXQTITEjBLbJBdQTDbRPdL1KIRMFsGAkCKUMKcASNaCQIGSEUDoBTapBGVAjBN_BoCxBQRGTJRhBd3BZQ3BBvBVrBjBZnBDLGDMOWAQLeTM5HGhBHFdE3BDvFIjDadcJkBOQBKLERFjBbtBnBRrBD_BUhBnClBvB' },
+    crosspatonce: { label: 'Cross patonce', group: 'Crosses', art: 'B9YtBuBhB8CPDjBb_BVxBALM6BmEkB4DoBkGI0CDatCBvEdlElB1DtBLWQ2BWmBmBoBEKFItBQpBWjBcHMQYwBoBqCelB2BfkCDaQQ6E5B4GnBgCPcACQrBkHxB8E7B4EMIwCDgDtBoBkDYiBaWaVWhBoBjDgDuByCEKH7B3ExB7ErBjHEPcA-BQ6GoB4E6BQPDZfjCjB1BoCdyBnBOXHLjBbnBVvBPFHEJoBnBUlBQ1BJV3DuBjEmBxEetCCBZIzCmBjGmB3D4BlEJLzBA9BWxBgBHFN1BPfXbTR' },
+  };
+  const EXACT = {
+    rose: { label: 'Tudor rose', group: 'Badges', make: rose },
+    thistle: { label: 'Thistle', group: 'Badges', make: thistle },
+    shell: { label: 'Scallop shell', group: 'Badges', make: shell },
+    portcullis: { label: 'Portcullis', group: 'Badges', make: portcullis },
+    stafford: { label: 'Stafford knot', group: 'Badges', make: stafford },
+    bourchier: { label: 'Bourchier knot', group: 'Badges', make: bourchier },
+    bowen: { label: 'Bowen knot', group: 'Badges', make: bowen },
+    maltese: { label: 'Maltese cross', group: 'Crosses', make: maltese },
+    crosslet: { label: 'Cross crosslet, pointed', group: 'Crosses', make: crosslet },
+    wovencross: { label: 'Woven cross', group: 'Crosses', make: wovencross },
+  };
+  const MOTIFS = {};
+  Object.entries(DRAWN).forEach(([k, d]) => { MOTIFS[k] = { label: d.label, group: d.group, make: () => unpack(d.art) }; });
+  Object.assign(MOTIFS, EXACT);
+  const GROUPS = { Beasts: 'Lions and beasts', Birds: 'Birds', Badges: 'Crowns, flowers and badges', Crosses: 'Crosses' };
+
+  const H = { MOTIFS, GROUPS, cords };
+  if (typeof module !== 'undefined' && module.exports) module.exports = H;
+  else root.SHR = H;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -4745,6 +4986,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   const F = root.SF || (typeof require !== 'undefined' ? require('./lettering.js') : null);
   const O = root.SO || (typeof require !== 'undefined' ? require('./ornament.js') : null);
   const F_ = F;
+  const HR = root.SHR || (typeof require !== 'undefined' ? require('./heraldry.js') : null);
   const { num, clamp } = G;
   const PI = Math.PI;
 
@@ -5391,7 +5633,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     waves: { label: 'Wave scales', group: 'Scales', make: () => scalePaths('wave'), along: true, tile: { x0: -10, w: 20 } },
     dragon: { label: 'Dragon scales', group: 'Scales', make: () => scalePaths('dragon'), along: true, tile: { x0: -8, w: 16 } },
   };
-  const MOTIF_GROUPS = { Emblems: 'Emblems', Leaves: 'Leaves', Bands: 'Bands that run along a panel', Scales: 'Scales that cover a panel' };
+  Object.assign(MOTIFS, HR.MOTIFS); // beasts, birds, badges and crosses
+  const MOTIF_GROUPS = { Emblems: 'Emblems', ...HR.GROUPS, Leaves: 'Leaves', Bands: 'Bands that run along a panel', Scales: 'Scales that cover a panel' };
 
   /* ---------- art elements ---------- */
   let idSeq = 0;
@@ -22040,7 +22283,7 @@ ${fields([
   ['Border lines along the edges', 'Tooled lines running along both edges of the face.'],
   ['Border in from the edge', 'How far the border sits from the scabbard edge, measured on the leather round the curve.'],
   ['Second border line', 'Adds a second line inside the first.'],
-  ['Border pattern', 'Fills the strip between the two border lines: <b>Rope</b>, <b>Pellets</b>, <b>Zigzag</b>, <b>Lozenges</b>, <b>Scallops</b> or <b>Leaves</b>. <b>Change</b> opens them as pictures. A pellet sits in every corner and the repeats between are stretched or closed up slightly, so a whole number always fits. Leaves point towards the tip on both long sides. Picking a pattern widens <b>Border pattern size</b> if it is too tight to bevel by your <b>Closest cut lines</b>: at 1.5 mm, rope needs 4 mm and pellets 5.5 mm. It goes between two lines, so picking one ticks <b>Second border line</b> if it is off.'],
+  ['Border pattern', 'Fills the strip between the two border lines: <b>Rope</b>, <b>Pellets</b>, <b>Zigzag</b>, <b>Lozenges</b>, <b>Scallops</b>, <b>Leaves</b> or <b>Vine scroll</b> (a waving stem with a curl in every bend, as on medieval borders). <b>Change</b> opens them as pictures. A pellet sits in every corner and the repeats between are stretched or closed up slightly, so a whole number always fits. Leaves point towards the tip on both long sides. Picking a pattern widens <b>Border pattern size</b> if it is too tight to bevel by your <b>Closest cut lines</b>: at 1.5 mm, rope needs 4 mm, pellets 5.5 mm and the vine scroll 7.5 mm. It goes between two lines, so picking one ticks <b>Second border line</b> if it is off.'],
   ['Border pattern size', 'How wide the border pattern is, from one line to the other. It works for <b>Plain</b> too: set it to the width of your stamp, trace the two lines onto the leather, then stamp between them. For a little room, add about 0.5 mm. A pattern grows and shrinks with it. 0 leaves one line, and any other size brings in the second. A wide border stops sooner towards the tip, where the scabbard gets narrow, and Checks says so.'],
   ['Panels with a border', 'Which panels get a border, by the numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Panels without a border are still there for placing art; they just have no tooled frame.'],
   ['Border round', '<b>Each panel on its own</b> frames every bordered panel separately, with a line across each end. <b>Neighbouring panels as one</b> joins bordered panels that sit next to each other into one long frame, with no line across where a panel divider is. With every panel bordered and joined, one frame runs the length of the scabbard. A fitting or riser always ends a frame, because it covers the leather there.'],
@@ -22058,7 +22301,7 @@ straps stay raised.</p>
 ${fig('lattice', 'Two panels of the example, drawn by the app: woven straps in a rope border, stopping clear of the cross.')}
 ${fields([
   ['Lattice fill', 'Turns the lattice on.'],
-  ['Lattice pattern', '<b>Diamonds</b>: single cut lines. <b>Diamonds with pellets</b> and <b>with quatrefoils</b>: the same with a small shape in each whole diamond. <b>Straps</b>: double lines, as bands lying on the leather. <b>Woven straps</b>: bands passing over and under each other. <b>Change</b> opens them as pictures.'],
+  ['Lattice pattern', '<b>Diamonds</b>: single cut lines. <b>Diamonds with pellets</b> and <b>with quatrefoils</b>: the same with a small shape in each whole diamond. <b>Diamonds with fleurs-de-lis</b> and <b>with crosses</b>: the old heraldic trellis; the fleurs-de-lis point to the mouth, so they stand upright when the sword hangs. They need bigger diamonds than the others: if Checks says they are too tight, use fewer across. <b>Straps</b>: double lines, as bands lying on the leather. <b>Woven straps</b>: bands passing over and under each other. <b>Change</b> opens them as pictures.'],
   ['Diamonds across', 'How many diamonds reach from one border to the other. Two to four suits most blades.'],
   ['Panels with a lattice', 'The panel numbers shown on the Design tab: one panel (2), a few (2, 3), or a run (2-4). Leave it empty for every panel. Neighbouring panels inside one joined frame are filled as one.'],
   ['Diamond length', 'How long each diamond is along the scabbard, compared with its width. It is adjusted slightly so whole diamonds fill the panel.'],
@@ -22095,7 +22338,7 @@ ${fields([
   ['Draw lines', 'Click on the front view to add points. Click the first point to close the shape. Double-click or press Enter to finish, Backspace removes the last point, Esc cancels.'],
   ['Add lettering', 'Words along the scabbard, such as a name, a motto or a date. They are placed in the first empty panel, no taller than 12 mm, reading from the mouth towards the tip. Type your own words in the Text box.'],
   ['Design starters', 'Thirteen ready-made designs to start from: Plain, Gothic, Celtic, Norse, Heraldic, Oak and acorn, Renaissance, Military, Geometric, Trellis, Waves, Dragon scale and Minimal. Each one is shown on your own sword. A starter is a recipe, not a fixed drawing: it divides the leather between your fittings into panels of about the right length, sets the border, lattice and background, and fits each motif to its panel, so it suits any blade. It only places what can be cut at that size: small lettering is set in single line, a band stops short of the tip where it gets too fine, and a piece with no room is left out. Pick one, then move, resize or swap anything. It replaces the art, border, panels, lattice and background you had; Undo brings them back. Measure the blade first.'],
-  ['Add a motif', 'Opens a page of pictures: click one to add it. <b>Emblems</b> (heater shield, quatrefoil, cross pattée, lozenge, roundel, fleur-de-lis, eight-point star, triquetra knot, laurel wreath, crossed swords) and <b>Leaves</b> (oak spray, acorn) go in the first empty panel. <b>Bands</b> (running vine, arabesque scroll, knotwork band, ring-chain, rope, chevron band, lozenge chain) and <b>Scales</b> (wave scales, dragon scales) are spread along the longest run of panels between fittings, narrowing with the scabbard; each repeat joins the next exactly.'],
+  ['Add a motif', 'Opens a page of pictures: click one to add it. The buttons at the top jump to each group. <b>Emblems</b> (heater shield, quatrefoil, cross pattée, lozenge, roundel, fleur-de-lis, eight-point star, triquetra knot, laurel wreath, crossed swords), <b>Lions and beasts</b>, <b>Birds</b>, <b>Crowns, flowers and badges</b>, <b>Crosses</b> and <b>Leaves</b> (oak spray, acorn) go in the first empty panel. The beasts, birds, crowns, sun, trefoil and two of the crosses come from the drawings in A. C. Fox-Davies, A Complete Guide to Heraldry (1909), which are in the public domain. They are cut down to an outline and its main inside lines. Best at 30 mm or more: smaller, Checks may say that lines are too close to cut. To stand one upright when the sword hangs, set <b>Turn</b> to -90, then <b>Fit to panel</b>. Three gold lions passant on red are the royal arms of England, so for a customer choose other colours or another number unless it is a historical copy. <b>Bands</b> (running vine, arabesque scroll, knotwork band, ring-chain, rope, chevron band, lozenge chain) and <b>Scales</b> (wave scales, dragon scales) are spread along the longest run of panels between fittings, narrowing with the scabbard; each repeat joins the next exactly.'],
   ['Draw with Claude', 'Only when the app is opened inside Claude. Describe a design, add up to four reference pictures if you have them, and Claude draws it as tooling lines for the panel you choose. See <a href="#g-claude">Using the app inside Claude</a>.'],
 ])}
 <h4>Each piece of art</h4>
@@ -22105,7 +22348,7 @@ ${fields([
   ['From the mouth', 'Where its centre sits along the scabbard.'],
   ['Off centre', 'How far its centre is from the scabbard\'s centre line. Plus moves it down the screen, minus up.'],
   ['Width', 'Its width along the scabbard. The height follows. For art spread along the scabbard this box is <b>Length</b>: how far the art runs.'],
-  ['Turn', 'Rotation in degrees.'],
+  ['Turn', 'Rotation in degrees. -90 points the top of the art at the mouth, so it stands upright when the sword hangs.'],
   ['Face', 'Front or back of the scabbard. <b>Front</b> and <b>Back</b> in the tab\'s bar choose which face you\'re looking at.'],
   ['Mirror', 'Flips it left to right.'],
   ['Tooled', 'Shown when <b>Where the design is tooled</b> is set to <b>Choose for each part</b>. Flat puts this piece on the leather pattern; on the scabbard puts it on the paper wrap.'],
@@ -26818,19 +27061,21 @@ ${fields([
     motifPics.set(key, svg);
     return svg;
   }
-  const motifPicker = () => pickMotif('Click one to add it. Emblems and leaves go in the first empty panel; bands and scales spread along a panel and narrow with the scabbard.', (el) => addArt(el, el.along ? placeAlong(el) : placeInPanel(el)));
+  const motifPicker = () => pickMotif('Click one to add it. Bands and scales spread along a panel and narrow with the scabbard; everything else goes in the first empty panel.', (el) => addArt(el, el.along ? placeAlong(el) : placeInPanel(el)));
   // groups: headings to use instead, or null to leave a group out.
   function pickMotif(intro, add, groupNames = SA.MOTIF_GROUPS) {
     let dlg = null;
     const pick = (k) => { dlg.close(null); add(SA.motifElement(k)); };
     const groups = Object.entries(groupNames).map(([g, title]) => {
       const keys = Object.keys(SA.MOTIFS).filter((k) => SA.MOTIFS[k].group === g);
-      return h('section', { class: 'pick-group' }, h('h3', {}, title),
+      return h('section', { class: 'pick-group', 'aria-label': title }, h('h3', {}, title),
         h('div', { class: 'pick-grid' }, keys.map((k) => h('button', { type: 'button', class: 'pick-card', onclick: () => pick(k) },
           h('span', { class: 'pic', html: motifPic(k) }), h('span', { class: 'pick-name' }, SA.MOTIFS[k].label)))));
     });
+    // Jump straight to a group: there are too many motifs to scroll through.
+    const jump = h('div', { class: 'row2 pick-jump' }, groups.map((sec) => h('button', { type: 'button', class: 'small', onclick: () => sec.scrollIntoView({ block: 'start' }) }, sec.getAttribute('aria-label').split(' that ')[0])));
     dlg = modal('Add a motif', h('div', { class: 'picker' },
-      h('p', {}, intro), groups),
+      h('p', {}, intro), jump, groups),
     [{ label: 'Close', value: null }], { wide: true });
   }
 
@@ -27053,8 +27298,8 @@ ${fields([
     if (to && ui.view !== to) setView(to); else render();
     workRedraw();
   }
-  const METAL_GROUPS = { Emblems: 'Emblems', Leaves: 'Leaves', Bands: 'Bands that run round the fitting', Scales: 'Scales that run round the fitting' };
-  const BELT_GROUPS = { Emblems: 'Emblems', Leaves: 'Leaves', Bands: 'Bands that run along the belt', Scales: 'Scales that run along the belt' };
+  const METAL_GROUPS = { Emblems: 'Emblems', ...SHR.GROUPS, Leaves: 'Leaves', Bands: 'Bands that run round the fitting', Scales: 'Scales that run round the fitting' };
+  const BELT_GROUPS = { Emblems: 'Emblems', ...SHR.GROUPS, Leaves: 'Leaves', Bands: 'Bands that run along the belt', Scales: 'Scales that run along the belt' };
   // The buttons that add art, for a fitting (i) or the belt.
   function workAdd(i) {
     const metal = i !== 'belt', it = metal ? project.fittings.items[i] : project.belt;
@@ -27076,7 +27321,7 @@ ${fields([
     };
     const where = metal ? `the ${it.name.toLowerCase()}` : 'the belt';
     return h('div', { class: 'art-add' },
-      h('button', { type: 'button', class: 'small', 'aria-label': `Add a motif to ${where}`, onclick: () => pickMotif(metal ? `Click one to put it on ${where}. Emblems and leaves go in the middle of the front; bands and scales run all the way round.` : 'Click one to put it on the belt. Bands and scales run along it.', (el) => add(el), metal ? METAL_GROUPS : BELT_GROUPS) }, 'Add a motif'),
+      h('button', { type: 'button', class: 'small', 'aria-label': `Add a motif to ${where}`, onclick: () => pickMotif(metal ? `Click one to put it on ${where}. Bands and scales run all the way round; everything else goes in the middle of the front.` : 'Click one to put it on the belt. Bands and scales run along it.', (el) => add(el), metal ? METAL_GROUPS : BELT_GROUPS) }, 'Add a motif'),
       h('button', { type: 'button', class: 'small', 'aria-label': `Add lettering to ${where}`, onclick: () => {
         if (!add(SA.textElement('AD'), 'Type your own words in the Text box')) return;
         const box = document.querySelector(`#inputs [data-group="${metal ? 'Fittings' : 'Suspension'}"] .art-row.sel textarea`);
