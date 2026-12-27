@@ -737,6 +737,31 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
 .jobs-dlg .jobs-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
 @media (max-width: 860px) { .job { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; } .job-acts { grid-template-columns: 1fr; } }
 
+/* Price tab */
+.price th { position: static; }
+.price-now { position: sticky; top: -18px; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; margin: -18px -20px 0; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line-2); }
+.price-now div { display: flex; gap: 8px; align-items: baseline; font-size: var(--fs-ui); color: var(--ink-2); }
+.price-now b { font-size: var(--fs-title); color: var(--ink); font-variant-numeric: tabular-nums; }
+.price-now p { flex: 1 1 260px; font-size: var(--fs-ui); }
+.price-now .todo { color: var(--brass-ink); }
+.price-now .done { color: var(--ok-ink); }
+.price .money { font-variant-numeric: tabular-nums; }
+.price .money.none { color: var(--error-ink); }
+.price .costs td { vertical-align: top; }
+.price .costs th { text-align: left; }
+.price .costs th:last-child { text-align: right; }
+.price .costs td:first-child { white-space: normal; }
+.price .costs td:nth-child(2), .price .costs td:nth-child(3) { width: 132px; text-align: left; white-space: normal; }
+.price .costs small { display: block; margin-top: 2px; font-size: var(--fs-small); color: var(--ink-3); }
+.price .sf { align-content: start; }
+.price button.linkish, .price button.linkish:hover { background: none; border: 0; padding: 0; color: var(--brass-ink); font-size: var(--fs-small); }
+.price .costs .money { width: 90px; padding-top: 13px; }
+.price .inwrap input { min-width: 0; width: 100%; }
+.price .inwrap .unit { white-space: nowrap; }
+.price .extra .inwrap { width: 150px; }
+.price .sums { max-width: 560px; }
+.price .sums td:nth-child(2) { text-align: left; color: var(--ink-3); }
+
 </style>
 </head>
 <body>
@@ -781,6 +806,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       <button role="tab" data-step="leather" data-view="3d">3D preview</button>
       <button role="tab" data-step="leather" data-view="hide">Hide layout</button>
       <button role="tab" data-step="workshop" data-view="numbers">Numbers</button>
+      <button role="tab" data-step="workshop" data-view="price">Price</button>
       <button role="tab" data-step="workshop" data-view="shop">Workshop</button>
     </div>
     <div class="toolbar" id="toolbar"></div>
@@ -798,6 +824,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       <div id="hidePanel" class="meas-panel" hidden></div>
       <div id="numbersView" class="numbers" hidden></div>
       <div id="shopView" class="numbers shop" hidden></div>
+      <div id="priceView" class="numbers shop price" hidden></div>
       <div id="firstStep" class="first-step" hidden></div>
     </div>
     <footer class="status"><span id="cursor">Scroll to zoom, drag to pan</span><span id="legend"></span></footer>
@@ -1632,7 +1659,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       // place holds where each piece lies, in mm: { key: { x, y, rot } }; use says which pieces come from this hide.
       hide: { more: [], at: 0, source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
       // proofs: each client proof saved from this project and its approval; stamps: which of your stamps it uses (records.js).
-      job: { id: '', stage: '', customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], packs: [], stamps: [] },
+      // cost: what is special to this scabbard's price (price.js), an open list, empty until used.
+      job: { id: '', stage: '', customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], packs: [], stamps: [], cost: {} },
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', join: 'front', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120,
         // Tooling on the belt (engrave.js): art as on the scabbard, with on: belt, straps or bands; border: lines along the edges.
         art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' },
@@ -8486,8 +8514,8 @@ ${groups}
   // Pages of text and small pictures (job sheets, proofs, cover sheets) stay on desk-printer paper.
   const deskPaper = (k) => paperChoices(k)[0];
   const hexRGB = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => v.toFixed(3)).join(' '); };
-  // PDF text uses WinAnsi, which matches Latin-1 for accented letters, so keep those.
-  const latin = (s) => String(s).replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
+  // PDF text uses WinAnsi, which matches Latin-1 for accented letters, so keep those. The euro sign has its own place there.
+  const latin = (s) => String(s).replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7e\xa0-\xff\u20ac]/g, '?').replace(/\u20ac/g, '\x80');
   const pdfStr = (s) => '(' + latin(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)') + ')';
   const n3 = (v) => (Math.round(v * 1000) / 1000).toString();
 
@@ -12738,7 +12766,7 @@ ${groups}
 
   /* ---------- workshop file ---------- */
   function exportWorkshop() {
-    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), prefs: prefs(), library: read('library'), log: read('log'), stamps: read('stamps'), styles: read('styles'), openwork: read('openwork'), logos: read('logos') }, null, 1);
+    return JSON.stringify({ kind: 'scabbard-workshop', version: 1, saved: today(), prefs: prefs(), ...(root.SPC && root.SPC.saved() ? { costs: root.SPC.costs() } : {}), library: read('library'), log: read('log'), stamps: read('stamps'), styles: read('styles'), openwork: read('openwork'), logos: read('logos') }, null, 1);
   }
   function importWorkshop(text) {
     const o = JSON.parse(text);
@@ -12753,6 +12781,7 @@ ${groups}
     // A workshop file restores your workshop's settings too (older files have none).
     const hadPrefs = !!(o.prefs && typeof o.prefs === 'object');
     if (hadPrefs) setPrefs(o.prefs);
+    if (root.SPC && o.costs && typeof o.costs === 'object') root.SPC.setCosts(o.costs);
     return { swords: add('library', o.library), results: add('log', o.log), stamps: add('stamps', o.stamps), styles: add('styles', o.styles), openwork: add('openwork', o.openwork), logos: add('logos', o.logos), prefs: hadPrefs };
   }
 
@@ -13618,6 +13647,8 @@ ${groups}
     const c = JSON.parse(JSON.stringify(p));
     c.name = name || `${words(p.name) || 'Scabbard'} copy`;
     Object.assign(c.job, { id: newId(), proofs: [], packs: [], stage: '', due: '', ref: '' });
+    // The jeweller's quote and the price agreed were for that one. The hours and the maker's own amounts are a fair start for the next.
+    if (c.job.cost && typeof c.job.cost === 'object') { delete c.job.cost.quote; delete c.job.cost.agreed; }
     // What was measured on the finished scabbard belongs to that one.
     ((c.fittings || {}).items || []).forEach((it) => { if (it) delete it.made; });
     return c;
@@ -20987,6 +21018,244 @@ void main() {
 
 </script>
 <script>
+/* Scabbard Pre-Design — what a scabbard costs to make, and what to charge.
+ *
+ * Every amount comes from the model: leather by the outlines of its pieces, core sheets as they are laid out, metal by its
+ * weight. The maker's usual prices and rates belong to the workshop (scabbard-costs-v1, and in the workshop file); what is
+ * special to one scabbard is on its job (project.job.cost, empty until used): qty and each hold amounts and prices changed for
+ * it alone, hours its work, quote the jeweller's price, extra its other costs, markup its own profit, agreed the price settled.
+ * No price is ever guessed: a line without one counts as nothing and is named in `missing`, and the total says so.
+ * None of it goes on a proof, a job sheet or a jeweller's file.
+ */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const KEY = 'scabbard-costs-v1';
+  const has = (v) => v !== '' && v !== null && v !== undefined && typeof v !== 'boolean' && Number.isFinite(+v) && +v >= 0;
+  const trim = (v) => +(+v).toPrecision(12); // so a price turned into another unit and back is the one typed
+  const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+
+  /* ---------- the workshop's prices and rates ---------- */
+  // Areas are kept in square decimetres, whatever they are bought by.
+  const AREAS = { sqft: { label: 'Square foot', unit: 'sq ft', dm2: 9.290304 }, dm2: { label: 'Square decimetre', unit: 'dm²', dm2: 1 }, m2: { label: 'Square metre', unit: 'm²', dm2: 100 } };
+  const DEFAULTS = { currency: '$', area: 'sqft', waste: 20, rate: '', markup: '', round: '', tax: '' };
+  const NUMBERS = ['waste', 'rate', 'markup', 'round', 'tax'];
+  let memory = {};
+  function costs() {
+    let s = {};
+    try { s = typeof localStorage === 'undefined' ? memory : JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = {}; }
+    s = obj(s);
+    const o = Object.assign({}, DEFAULTS, { prices: {} });
+    if (typeof s.currency === 'string') o.currency = s.currency.trim().slice(0, 4);
+    if (Object.prototype.hasOwnProperty.call(AREAS, s.area)) o.area = s.area;
+    NUMBERS.forEach((k) => { if (has(s[k])) o[k] = +s[k]; });
+    Object.keys(obj(s.prices)).forEach((k) => { if (has(s.prices[k]) && known(k)) o.prices[k] = +s.prices[k]; });
+    return o;
+  }
+  // Has the maker put anything in yet? The start values alone aren't worth a place in a workshop file.
+  const saved = () => (typeof localStorage === 'undefined' ? Object.keys(memory).length > 0 : !!localStorage.getItem(KEY));
+  /* Changes are taken as typed: an empty one goes back to its start, and a wrong one is left as it was. Null if the browser is full. */
+  function setCosts(ch) {
+    const o = costs(), c = obj(ch);
+    if (typeof c.currency === 'string') o.currency = c.currency.trim().slice(0, 4);
+    if (Object.prototype.hasOwnProperty.call(AREAS, c.area)) o.area = c.area;
+    NUMBERS.forEach((k) => { if (!(k in c)) return; if (has(c[k])) o[k] = +c[k]; else if (c[k] === '' || c[k] === null) o[k] = DEFAULTS[k]; });
+    Object.keys(obj(c.prices)).forEach((k) => { if (!known(k)) return; const v = c.prices[k]; if (has(v)) o.prices[k] = trim(v); else if (v === '' || v === null) delete o.prices[k]; });
+    if (typeof localStorage === 'undefined') { memory = JSON.parse(JSON.stringify(o)); return o; }
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { return null; }
+    return o;
+  }
+
+  /* ---------- what can be on the list ---------- */
+  const PLA = 1.24; // grams in a cubic centimetre of the usual filament
+  const GOODS = {
+    leather: { name: 'Scabbard leather', unit: 'area' },
+    belt: { name: 'Belt and strap leather', unit: 'area' },
+    lining: { name: 'Lining', unit: 'area' },
+    thread: { name: 'Thread', unit: 'm' },
+    wood: { name: 'Wood for a carved core', unit: 'core' },
+    filament: { name: 'Filament', unit: 'kg' },
+    rod: { name: 'Metal rod', unit: 'm' },
+    cord: { name: 'Riser cord', unit: 'm' },
+    lace: { name: 'Lace', unit: 'm' },
+    sundry: { name: 'Glue, dye, finish and small things', unit: 'scabbard' },
+    slide: { name: 'Wood for the belt slide', unit: 'slide' },
+    hardware: { name: 'Buckles, rings and other bought parts', unit: 'set', once: true }, // different on every belt, so there is no usual price
+  };
+  function known(k) { return Object.prototype.hasOwnProperty.call(GOODS, k) ? !GOODS[k].once : /^sheet:\d+(\.\d+)?$/.test(k) || (/^metal:[a-z]\w*$/i.test(k) && !!metal(k)); }
+  const metal = (k) => { const O = (root.SMT || {}).METALS, q = k.slice(6); return O && Object.prototype.hasOwnProperty.call(O, q) ? O[q] : null; };
+  const nameOf = (k) => (GOODS[k] ? GOODS[k].name : k.startsWith('sheet:') ? `Core sheet, ${k.slice(6)} mm` : k === 'metal:' ? 'Metal' : (metal(k) || { label: 'Metal' }).label);
+  const kindOf = (k) => (GOODS[k] ? GOODS[k].unit : k.startsWith('sheet:') ? 'sheet' : 'g');
+  // How a line is bought: the unit in words, how much of the kept amount one is, and the decimals worth showing.
+  function unitOf(k, C) {
+    const u = kindOf(k);
+    if (u === 'area') { const A = AREAS[C.area] || AREAS.sqft; return { unit: A.unit, per: A.dm2, dp: C.area === 'dm2' ? 1 : 2 }; }
+    return { unit: u, per: 1, dp: u === 'm' ? 1 : u === 'kg' ? 2 : 0 };
+  }
+  const plural = (n, u) => (Math.abs(n - 1) < 1e-9 || !['core', 'scabbard', 'set', 'sheet', 'slide'].includes(u) ? u : `${u}s`);
+
+  const round = (pts) => pts.reduce((s, a, i) => { const b = pts[(i + 1) % pts.length]; return s + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0);
+  const area = (pts) => Math.abs(pts.reduce((s, a, i) => { const b = pts[(i + 1) % pts.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+  const f0 = (v) => String(Math.round(v)), f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  // Added up along the core, by the trapezium between one section and the next.
+  function along(m, fn) { const n = 60; let s = 0, was = fn(0); for (let i = 1; i <= n; i++) { const v = fn((m.coreLen * i) / n); s += ((v + was) / 2) * (m.coreLen / n); was = v; } return s; }
+
+  /* The materials: [{ key, name, qty (areas in dm2), note }], in the order they are used. */
+  function materials(m, C) {
+    const p = m.p, s = m.summary, out = [], num = root.SG.num, spare = 1 + C.waste / 100;
+    const put = (key, qty, note) => { if (qty > 0) out.push({ key, name: nameOf(key), qty, note }); };
+    // Leather by each piece's own outline. The belt and its straps are bought apart from the wrap.
+    const all = root.SH.pieces(m), hung = (q) => /^(hang|strap|band):/.test(q.key), dm2 = (l) => l.reduce((t, q) => t + q.area, 0) / 1e4;
+    const wrap = all.filter((q) => !hung(q)), belt = all.filter(hung), fillers = s.relief ? s.relief.areaDm2 : 0, thick = (l) => [...new Set(l.map((q) => f1(q.t)))].sort().join(' and ');
+    const extra = C.waste > 0 ? `, with ${+C.waste}% added for waste` : '';
+    put('leather', (dm2(wrap) + fillers) * spare, `${thick(wrap)} mm thick: ${wrap.length} piece${wrap.length > 1 ? 's' : ''}${fillers ? ' and the relief fillers' : ''}, test strip included${extra}`);
+    put('belt', dm2(belt) * spare, `${thick(belt)} mm thick: ${belt.length} piece${belt.length > 1 ? 's' : ''}${extra}`);
+    put('thread', s.threadM, 'For the back seam');
+    if (m.laminate) {
+      const by = {}; root.SD.laminateSheets(m).sheets.forEach((q) => { const k = `sheet:${+q.t}`; (by[k] = by[k] || []).push(q); });
+      Object.keys(by).sort((a, b) => +a.slice(6) - +b.slice(6)).forEach((k) => put(k, by[k].length, `${f0(by[k][0].w)} × ${f0(by[k][0].h)} mm, as laid out under Core parts, charged as whole sheets`));
+    } else if (m.printed) {
+      const mm3 = along(m, (x) => { const q = root.SM.coreLoops(m, x); return area(q.outer) - (q.inner ? area(q.inner) : 0); });
+      put('filament', (mm3 / 1e6) * PLA, 'Printed solid, in PLA. Your slicer gives the exact weight');
+      const R = root.SM.rodPlan(m); if (R && R.count) put('rod', (R.count * R.len) / 1000, `${R.count} rods, ${+R.D} mm across and ${f0(R.len)} mm long`);
+    } else {
+      let w = 0, t = 0; for (let i = 0; i <= 60; i++) { const z = m.z0 + (m.coreLen * i) / 60; w = Math.max(w, 2 * m.ho(z)); t = Math.max(t, m.to(z)); }
+      put('wood', 1, `Two halves, together at least ${f0(Math.ceil(m.coreLen))} × ${f0(Math.ceil(w))} × ${f0(Math.ceil(t))} mm`);
+    }
+    if (num(p.fit.lining) > 0) put('lining', (along(m, (x) => { const q = root.SM.coreLoops(m, x); return q.inner ? round(q.inner) : 0; }) / 1e4) * spare, `${f1(num(p.fit.lining))} mm, all round the blade channel${extra}`);
+    const cords = (s.risers || []).filter((r) => r.kind === 'cord');
+    if (cords.length) put('cord', cords.reduce((t, r) => t + r.len + 20 * (r.count || 1), 0) / 1000, 'With 20 mm spare on each piece');
+    const plan = p.belt.on ? root.SL.beltPlan(m, p.belt) : null;
+    if (plan && plan.style === 'wrap') put('lace', plan.items.reduce((t, q) => t + q.laceLen, 0) / 1000, `${plan.items.length} lace${plan.items.length > 1 ? 's' : ''}`);
+    // The metal: what the jeweller casts, by weight, and what is bought ready made.
+    const k = root.SMT.keyOf(p), g = root.SMT.total(m), trims = root.SBT && plan ? root.SBT.total(m) : 0;
+    if (g + trims > 0) out.push({ key: `metal:${k}`, name: `${k ? nameOf(`metal:${k}`) : 'Metal'} for the fittings`, qty: g + trims, jeweller: true, note: `${m.fittings.length ? m.fittings.map((f) => f.name).join(', ') : ''}${m.fittings.length && trims ? ' and ' : ''}${trims ? 'the studs and fittings on the belt' : ''}${k ? '' : '. Choose the metal under Fittings; this is the weight in silver'}` });
+    if (plan && plan.style === 'slide') put('slide', 1, 'One block, to the size under Suspension');
+    // Four of the hangs always come with their whole belt and list its buckle; the others have one only when the belt is drawn whole.
+    const bits = !plan ? [] : (plan.metal || []).concat(p.belt.full && !['laced', 'woven', 'lash', 'rings'].includes(p.belt.style) ? root.SY.beltMetal(p.belt, Math.max(10, num(p.belt.beltW, 40))) : []);
+    if (bits.length) put('hardware', 1, `${bits.join('; ')}. Enter 0 for what the jeweller's quote covers`);
+    put('sundry', 1, 'Whatever you allow for each scabbard');
+    return out;
+  }
+
+  /* ---------- the sum ---------- */
+  const WORK = { core: 'Core', leather: 'Wrapping and stitching', design: 'Tooling and colour', belt: 'Belt and straps', finish: 'Fitting and finishing' };
+  /* Everything about the money for one scabbard. Every amount is before tax unless it says otherwise. */
+  function reckon(m, p, C = costs()) {
+    const J = obj((p.job || {}).cost), qty = obj(J.qty), each = obj(J.each), hrs = obj(J.hours), missing = [], unpriced = [];
+    const quoted = has(J.quote);
+    const rows = materials(m, C).map((r) => {
+      const ownQty = has(qty[r.key]), usual = has(C.prices[r.key]) ? C.prices[r.key] : null, ownEach = has(each[r.key]);
+      const q = ownQty ? +qty[r.key] : r.qty, e = ownEach ? +each[r.key] : usual, U = unitOf(r.key, C), covered = !!r.jeweller && quoted;
+      // An amount of none costs nothing, whatever the price would be.
+      const cost = covered ? 0 : q === 0 ? 0 : e === null ? null : q * e;
+      if (cost === null) { if (r.jeweller) missing.push('the jeweller\'s quote'); else unpriced.push(r.name.charAt(0).toLowerCase() + r.name.slice(1)); }
+      return Object.assign({}, r, { qty: q, auto: r.qty, ownQty, each: e, usual, ownEach, covered, cost, unit: plural(q / U.per, U.unit), one: U.unit, per: U.per, dp: U.dp, show: q / U.per, showEach: e === null ? null : e * U.per });
+    });
+    // One or two by name; more than that are easier to find in the table, where each is marked.
+    if (unpriced.length) missing.unshift(unpriced.length > 2 ? `prices for ${unpriced.length} materials` : `the price of ${unpriced.join(' and the price of ')}`);
+    const jew = rows.find((r) => r.jeweller), sum = (l) => l.reduce((t, r) => t + (r.cost || 0), 0);
+    const goods = sum(rows.filter((r) => !r.jeweller)), jeweller = quoted ? +J.quote : sum(jew ? [jew] : []);
+    const work = Object.keys(WORK).map((k) => ({ key: k, name: WORK[k], hours: has(hrs[k]) ? +hrs[k] : null })), told = work.some((w) => w.hours !== null), hours = work.reduce((t, w) => t + (w.hours || 0), 0);
+    if (!told) missing.push('your hours');
+    if (!has(C.rate) && !(told && hours === 0)) missing.push('your hourly rate');
+    const labour = has(C.rate) ? hours * C.rate : 0;
+    const extra = (Array.isArray(J.extra) ? J.extra : []).filter((x) => x && typeof x === 'object').map((x) => ({ name: String(x.name || ''), cost: has(x.cost) ? +x.cost : null }));
+    extra.forEach((x) => { if (x.cost === null && x.name.trim()) missing.push(`a cost for ${x.name.trim()}`); });
+    const others = sum(extra), cost = goods + jeweller + labour + others;
+    const ownMarkup = has(J.markup), markup = ownMarkup ? +J.markup : has(C.markup) ? +C.markup : null, profit = (cost * (markup || 0)) / 100, bare = cost + profit;
+    const step = has(C.round) ? +C.round : 0, price = step > 0 ? Math.ceil(bare / step - 1e-9) * step : bare;
+    const rate = has(C.tax) ? +C.tax : 0, tax = (price * rate) / 100, agreed = has(J.agreed) ? +J.agreed : null;
+    return { C, rows, goods, jeweller, quoted, jewellerRow: jew || null, work, hours, labour, extra, others, cost, markup, ownMarkup, profit, rounding: price - bare, price, taxRate: rate, tax, total: price + tax, missing: [...new Set(missing)], agreed,
+      // What an agreed price leaves once everything is paid for, your own hours included.
+      left: agreed === null ? null : agreed - cost };
+  }
+
+  /* ---------- in words ---------- */
+  function money(v, C) {
+    const n = Math.abs(v) < 0.005 ? 0 : v, t = Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','), c = C.currency;
+    return `${n < 0 ? '-' : ''}${c}${/[a-z.]$/i.test(c) ? ' ' : ''}${t}`;
+  }
+  const amount = (r) => { const t = r.show.toFixed(r.dp); return `${+t === 0 && r.show > 0 ? 'under ' + (1 / 10 ** r.dp).toFixed(r.dp) : t} ${r.unit}`; };
+  const listed = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+  const missingText = (R) => (R.missing.length ? `Not the full price yet. Still to fill in: ${listed(R.missing)}.` : '');
+  // The totals, line by line, for the screen and the files: [name, amount in words, note, a main line, amount].
+  function totals(R) {
+    const some = R.missing.length > 0;
+    return [
+      ['Materials', R.goods],
+      ...(R.jewellerRow || R.quoted ? [[R.quoted ? 'Jeweller\'s quote' : 'Metal, by weight', R.jeweller]] : []),
+      ['Your time', R.labour, `${+R.hours.toFixed(2)} hours${has(R.C.rate) ? ` at ${money(+R.C.rate, R.C)}` : ''}`],
+      ...(R.others ? [['Other costs', R.others]] : []),
+      [some ? 'Cost so far' : 'Cost to make', R.cost, '', true],
+      ['Profit', R.profit, R.markup === null ? 'none added yet' : `${+R.markup}% of the cost`],
+      ...(R.rounding > 0.004 ? [['Rounded up', R.rounding]] : []),
+      [some ? 'Price so far' : 'Price to quote', R.price, R.taxRate ? 'before tax' : '', true],
+      ...(R.taxRate ? [['Tax', R.tax, `${+R.taxRate}%`], [some ? 'With tax, so far' : 'Price with tax', R.total, '', true]] : []),
+    ].map(([k, v, note = '', big = false]) => [k, money(v, R.C), note, big, v]);
+  }
+
+  /* ---------- files ---------- */
+  const cell = (v) => { const t = String(v); return `"${(/^[=+\-@\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; };
+  /* The list to buy from. Prices come after the amounts, so the first columns work as a shopping list on their own. */
+  function csv(m, p, C = costs()) {
+    const R = reckon(m, p, C), n = (v, d = 2) => (v === null ? '' : v.toFixed(d)), out = [['item', 'amount', 'unit', 'details', 'price_each', 'cost'].join(',')];
+    R.rows.forEach((r) => out.push([cell(r.name), n(r.show, r.dp), cell(r.unit), cell(r.note), r.covered ? '' : n(r.showEach), r.covered ? cell('in the jeweller\'s quote') : n(r.cost)].join(',')));
+    if (R.quoted) out.push([cell('Jeweller\'s quote'), '1', '', '', n(R.jeweller), n(R.jeweller)].join(','));
+    R.work.filter((w) => w.hours).forEach((w) => out.push([cell(`Time: ${w.name.toLowerCase()}`), n(w.hours), 'hours', '', has(C.rate) ? n(+C.rate) : '', has(C.rate) ? n(w.hours * C.rate) : ''].join(',')));
+    R.extra.forEach((x) => out.push([cell(x.name || 'Other cost'), '1', '', '', n(x.cost), n(x.cost)].join(',')));
+    totals(R).filter((t) => t[3] || ['Profit', 'Rounded up', 'Tax'].includes(t[0])).forEach((t) => out.push([cell(t[0]), '', '', cell(t[2]), '', n(t[4])].join(',')));
+    if (R.missing.length) out.push([cell(missingText(R)), '', '', '', '', ''].join(','));
+    return out.join('\n');
+  }
+
+  // How wide text prints in Helvetica, in thousandths of its size, so the columns of figures line up.
+  const WIDE = {}; ['191\'', '222ijl', '278 .,ft/:;I', '333-()r', '500ckvxyzsJ', '556abdeghnopqu0123456789$£L', '611FTZ', '667ABEKPSVXY', '722wCDHNRU€', '778GOQ', '833mM', '889%', '944W'].forEach((q) => { for (const c of q.slice(3)) WIDE[c] = +q.slice(0, 3) / 1000; });
+  const width = (t, size) => size * [...t].reduce((w, c) => w + (WIDE[c] || 0.556), 0);
+  // Set to end at x. The euro sign goes down on its own with a little room, as some viewers draw it wider than it should be.
+  function right(pg, x, y, t, size, o = {}) { let at = x - width(t, size); String(t).split(/(€)/).filter(Boolean).forEach((q) => { pg.text(at, y, q, size, { bold: !!o.bold }); at += width(q, size); }); return pg; }
+
+  /* The costing, for the maker's own file. o: { paper } */
+  function sheet(m, p, o = {}) {
+    const X = root.SX, D = root.SD, C = o.costs || costs(), R = reckon(m, p, C), job = p.job || {}, [a, b] = X.PAPERS[X.deskPaper(o.paper)], PW = Math.min(a, b), PH = Math.max(a, b), M = 14, CW = PW - 2 * M, pages = [], INK = '#000000', SOFT = '#555555', RED = '#9a3b1f';
+    let pg, y;
+    const newPage = () => {
+      pg = new X.Page(PW, PH); pages.push(pg);
+      pg.fill(INK).text(M, M + 4, D.wrapText(p.name || 'Scabbard', 7, CW - 60)[0] || 'Scabbard', 7, { bold: true }).text(PW - M, M + 4, `Costing${job.ref ? `  ${job.ref}` : ''}`, 4, { anchor: 'end', bold: true });
+      pg.stroke(INK).lw(0.4).dash(null).line(M, M + 7, PW - M, M + 7); y = M + 14;
+    };
+    const need = (h) => { if (y + h > PH - 16) newPage(); }, head = (t) => { need(20); y += 2; pg.fill(INK).text(M, y, t, 4.2, { bold: true }).stroke('#999999').lw(0.2).line(M, y + 1.6, PW - M, y + 1.6); y += 7; };
+    const X1 = M + CW * 0.62, X2 = M + CW * 0.82, X3 = PW - M;
+    const row = (name, note, mid, each, cost, bold) => {
+      const lines = note ? D.wrapText(note, 2.7, X1 - M - 26) : []; need(5 + lines.length * 3.7);
+      pg.fill(INK).text(M, y, name, 3.3, { bold }); if (mid) right(pg, X1, y, mid, 3.3); if (each) right(pg.fill(SOFT), X2, y, each, 3.1);
+      right(pg.fill(cost === null ? RED : INK), X3, y, cost === null ? 'no price' : cost, 3.3, { bold }); y += 4.2;
+      lines.forEach((l) => { pg.fill(SOFT).text(M, y, l, 2.7); y += 3.7; }); y += 1.6;
+    };
+    newPage();
+    [`For your own records: it shows what you pay and what you make. ${[job.customer ? `Customer: ${job.customer}.` : '', `Printed ${root.SL.today()}.`].filter(Boolean).join(' ')}`].forEach((t) => D.wrapText(t, 3.1, CW).forEach((l) => { pg.fill(SOFT).text(M, y, l, 3.1); y += 4.4; }));
+    if (R.missing.length) { y += 1; D.wrapText(missingText(R), 3.3, CW).forEach((l) => { need(5); pg.fill(RED).text(M, y, l, 3.3, { bold: true }); y += 4.6; }); }
+    head('Materials');
+    pg.fill(SOFT); [[X1, 'Amount'], [X2, 'Price each'], [X3, 'Cost']].forEach(([x, q]) => right(pg, x, y - 1, q, 2.7)); y += 4;
+    R.rows.forEach((r) => row(r.name, r.note, amount(r), r.covered || r.showEach === null ? '' : money(r.showEach, C), r.covered ? 'in the quote' : r.cost === null ? null : money(r.cost, C)));
+    if (R.quoted) row('Jeweller\'s quote', '', '', '', money(R.jeweller, C));
+    head('Your time');
+    R.work.filter((w) => w.hours !== null).forEach((w) => row(w.name, '', `${+w.hours.toFixed(2)} hours`, has(C.rate) ? money(+C.rate, C) : '', has(C.rate) ? money(w.hours * C.rate, C) : null));
+    if (!R.work.some((w) => w.hours !== null)) { pg.fill(SOFT).text(M, y, 'No hours entered yet.', 3.3); y += 6; }
+    if (R.extra.length) { head('Other costs'); R.extra.forEach((x) => row(x.name || 'Other cost', '', '', '', x.cost === null ? null : money(x.cost, C))); }
+    const T = totals(R); need(16 + T.length * 6); head('Price');
+    T.forEach(([k, v, note, big]) => { pg.fill(INK).text(M, y, k, big ? 3.8 : 3.3, { bold: big }); right(pg, X3, y, v, big ? 3.8 : 3.3, { bold: big }); if (note) right(pg.fill(SOFT), X2, y, note, 2.9); y += big ? 7 : 5.6; });
+    if (R.agreed !== null) { need(14); pg.stroke('#999999').lw(0.2).line(M, y - 2.5, PW - M, y - 2.5); y += 2.5; [['Price agreed', R.agreed], [R.missing.length ? 'Left over, before what is still to fill in' : 'Left over once everything and your time is paid', R.left]].forEach(([k, v]) => { pg.fill(v < 0 ? RED : INK).text(M, y, k, 3.3); right(pg, X3, y, money(v, C), 3.3); y += 5.6; }); }
+    pages.forEach((q, i) => q.fill('#777777').text(PW - M, PH - 8, `page ${i + 1} of ${pages.length}`, 2.6, { anchor: 'end' }));
+    return { pdf: X.buildPDF(pages), pages: pages.length };
+  }
+
+  const API = { KEY, AREAS, DEFAULTS, GOODS, WORK, has, trim, known, saved, costs, setCosts, nameOf, unitOf, materials, reckon, money, amount, totals, missingText, csv, sheet };
+  if (node) module.exports = API; else root.SPC = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — the built-in guide.
  *
  * Plain content for the Guide panel: one entry per section, each with the tabs and sidebar
@@ -21095,6 +21364,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
   <li><b>Add fittings or leather pieces, and risers.</b> Throat, chape and bands; raised lines.</li>
   <li><b>Lay out the design</b> on the Design tab, and plan the <b>suspension</b>.</li>
   <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber. <b>Go to</b> under each one takes you to the setting.</li>
+  <li><b>Work out the price</b> on the <a href="#g-price">Price tab</a>, from the materials, the jeweller's quote and your hours.</li>
   <li><b>Send the customer a proof</b> from the Workshop tab, and record their approval before you cut.</li>
   <li><b>Export:</b> <b>Everything for this job</b> on the right saves every file at once, or use <b>Export</b> on each tab for just its files.</li>
   <li><b>Wrap and form the leather,</b> then let it dry on the core. See <a href="#g-forming">Wrapping and wet forming</a> for pictures of each step.</li>
@@ -22306,10 +22576,65 @@ ${fields([
   ['Notes and Add to the log', 'Saves the result. The log suggests a wet stretch for this leather and thickness; <b>Use</b> applies it.'],
 ])}
 <h4>Workshop file</h4>
-<p>The sword library, build styles, openwork designs, stamps, calibration log and your workshop settings are kept in this browser, apart from your projects. <b>Save workshop
+<p>The sword library, build styles, openwork designs, stamps, calibration log, your workshop settings and your prices are kept in this browser, apart from your projects. <b>Save workshop
 file</b> backs them up or moves them to another computer; <b>Open workshop file</b> adds any new swords, styles, designs, stamps and results,
-keeps what is already here, and sets your workshop settings from the file.</p>
+keeps what is already here, and sets your workshop settings and prices from the file.</p>
 <p><b>Job sheet PDF</b> in the bar prints the sizes, materials, fittings, stamps, the proof it was approved on, a step checklist and a calibration record to fill in.</p>`,
+    },
+    {
+      id: 'price', title: 'Price tab', views: ['price'],
+      html: `
+<p>What this scabbard costs you to make, and what to charge for it. The app counts the materials from the patterns, so you
+only add prices and hours. The app never guesses a price: anything you haven't filled in counts as nothing, and the line at the top says
+what is missing until the price is complete.</p>
+<p>Only you see this tab. None of it is on the client proof, the job sheet or anything for the jeweller.</p>
+<h4>Materials</h4>
+${fields([
+  ['Scabbard leather', 'The area of the main piece, any leather throat, bands, chape and riser strips, the relief fillers and the test strip, from their cut outlines, with your <b>Leather waste</b> added.'],
+  ['Belt and strap leather', 'The area of the belt, straps and bands, with the same waste added. It has its own price, as it is usually a thicker leather.'],
+  ['Thread', 'For the back seam. If you sew a lot of belt and straps, put in your own amount.'],
+  ['Core sheet', 'One line for each thickness, counted as laid out on the Core parts tab. Whole sheets are charged, even one that is mostly empty. Change the amount if you will use the rest.'],
+  ['Wood for a carved core', 'The price of the wood for one core. The line gives the finished size the two halves must cover.'],
+  ['Filament', 'For a printed core, as if printed solid in PLA. Your slicer gives the exact weight for your settings.'],
+  ['Metal rod, Riser cord, Lace and Lining', 'Shown when this scabbard uses them.'],
+  ['Metal for the fittings', 'What the throat, bands, chape, and the studs and fittings on the belt weigh in the metal you chose. Buckles, connectors and strap ends are not in this weight. Once you enter the jeweller\'s quote this line costs nothing, as the quote covers it.'],
+  ['Buckles, rings and other bought parts', 'The list of what the belt needs. Enter one price for the lot, or 0 for what the jeweller\'s quote covers.'],
+  ['Glue, dye, finish and small things', 'What you allow for each scabbard.'],
+])}
+<p><b>Amount</b> follows the design as you change it, until you type your own. <b>Price each</b> is kept as your usual price
+the first time you enter it. After that, a change in the table is for this scabbard only. Under a number you have changed, <b>Use</b> puts the
+other one back, and so does emptying the box.</p>
+<h4>Jeweller, time and other costs</h4>
+${fields([
+  ['Jeweller\'s quote', 'The price for making the metal for this scabbard. Until you have it, you can give the metal a price per gram as a rough figure. That leaves out the jeweller\'s work.'],
+  ['Your time', 'Hours for the core, the wrapping and stitching, the tooling and colour, the belt and straps, and the fitting and finishing. They are multiplied by <b>Your hourly rate</b>.'],
+  ['Other costs', 'Anything else, such as postage or a gilder. <b>Add a cost</b> as often as you need.'],
+])}
+<h4>The price</h4>
+${fields([
+  ['Cost to make', 'Materials, the jeweller, your time and other costs together.'],
+  ['Profit on this scabbard', 'A share of the whole cost, added on top. At 25%, a cost of 1,000 becomes 1,250. It starts at your usual profit and can be changed for one scabbard.'],
+  ['Price to quote', 'The cost and the profit, rounded up if you ask for it.'],
+  ['Price agreed', 'What the customer said yes to, before tax. The app then says what it leaves once everything and your time is paid, and warns when it is less than the cost.'],
+  ['Costing PDF', 'All of it on paper, for your own records.'],
+  ['Materials list CSV', 'The same list for a spreadsheet. The first four columns are a shopping list.'],
+])}
+<p>Both files show what you pay, so they are left out of <b>Everything for this job</b>. A project file from <b>Save project</b>, or the
+copy in that zip, does hold this scabbard\'s hours, quote and agreed price: send customers and jewellers the PDFs instead.</p>
+<h4>Your prices and rates</h4>
+<p>The same for every scabbard, kept in this browser and in the workshop file. When you change one, the cost of every scabbard that uses it changes too, so save the
+<b>Costing PDF</b> when you quote.</p>
+${fields([
+  ['Currency', 'The sign printed before each amount.'],
+  ['Leather is bought by', 'Square foot, square decimetre or square metre. Prices you have entered are converted.'],
+  ['Leather waste', 'What is lost between and around the pieces on a hide. It starts at 20%. A hide with flaws, or a scabbard longer than usual, can need far more.'],
+  ['Your hourly rate', 'What an hour of your work costs, including the workshop, tools and power if you don\'t count those elsewhere.'],
+  ['Your usual profit', 'The profit every scabbard starts with.'],
+  ['Round the price up to', 'With 10, a price of 1,383 becomes 1,390. Empty leaves it exact.'],
+  ['Tax added to the price', 'If you charge sales tax or VAT, its rate. It is shown on its own line after the price.'],
+  ['Usual prices', 'Every price you have given so far, and room for the rest.'],
+])}
+<p>A copy of a scabbard keeps its hours and its own amounts, but not the jeweller\'s quote or the price agreed.</p>`,
     },
     {
       id: 'checks', title: 'Key numbers and Checks',
@@ -22353,6 +22678,7 @@ ${fields([
   ['Suspension straps', 'Shown when a suspension is planned. Every band, strap, frog, slide or belt piece at full size. A slide, a metal strap end, a connector and a belt mount also have STLs to print.'],
   ['Hide layout', 'Shown once pieces are placed on the Hide layout tab. A one-page sheet to lay them out by, and every piece at full size in its place as an SVG or DXF.'],
   ['Numbers', 'Every size as a CSV file.'],
+  ['Materials and price', 'On the Price tab: the costing as a PDF and the materials list as a CSV. They show what you pay, so <b>Everything for this job</b> leaves them out.'],
 ])}
 <p><b>Printing at full size:</b> always print at 100% or "Actual size", never "Fit to page". Every page has a 100 mm
 bar: measure it with a ruler before you cut anything.</p>`,
@@ -22439,11 +22765,11 @@ ${fields([
   ['Progress', 'The bar and the list beside each scabbard. <b>Measuring</b>, <b>Designing</b>, <b>Waiting for approval</b> and <b>Approved, ready to make</b> follow the project by themselves: a saved proof is waiting until you record its approval, and waits again if the design changes. Choose <b>In the making</b>, <b>Finished</b> or <b>Delivered</b> yourself. The first entry in the list hands it back to the app.'],
   ['Due', 'From <b>This job</b> on the Workshop tab. It stands out from 14 days before, and turns red when it is late.'],
   ['Open', 'Opens that scabbard. The one you were on is kept first.'],
-  ['Make a copy', 'The same sword, build, design and customer under a new name, without the proofs, order reference, due date or progress.'],
+  ['Make a copy', 'The same sword, build, design and customer under a new name, without the proofs, order reference, due date, progress, jeweller\'s quote or agreed price.'],
   ['Remove', 'Deletes it from this browser with its photos and proofs. This can\'t be undone. The open scabbard can\'t be removed: open another first.'],
   ['Open a project file…', 'Adds a project file or a backup. If that scabbard is already here and differs, you choose whether to keep both.'],
   ['Load the example', 'The example longsword with art, fittings and a suspension, to explore.'],
-  ['Back up all', 'Saves every scabbard, and your sword library, build styles, stamps, calibration log and workshop settings, in one file. Opening it on another computer adds what is missing there, and replaces a scabbard only with a newer one. Workshop settings are only taken where you haven\'t set your own.'],
+  ['Back up all', 'Saves every scabbard, and your sword library, build styles, stamps, calibration log, prices and workshop settings, in one file. Opening it on another computer adds what is missing there, and replaces a scabbard only with a newer one. Workshop settings and prices are only taken where you haven\'t set your own.'],
 ])}
 <h4>One scabbard at a time</h4>
 ${fields([
@@ -24374,7 +24700,7 @@ ${fields([
   }
 
   /* The left panel follows the tab: only the groups that tab uses, unless "Show all settings" is on. */
-  const VIEW_NAMES = { photo: 'Photo', elevation: 'Side view', section: 'Cross-section', core: 'Core parts', fittings: 'Fittings', belt: 'Suspension', leather: 'Leather pattern', design: 'Design', '3d': '3D preview', hide: 'Hide layout', numbers: 'Numbers', shop: 'Workshop' };
+  const VIEW_NAMES = { photo: 'Photo', elevation: 'Side view', section: 'Cross-section', core: 'Core parts', fittings: 'Fittings', belt: 'Suspension', leather: 'Leather pattern', design: 'Design', '3d': '3D preview', hide: 'Hide layout', numbers: 'Numbers', price: 'Price', shop: 'Workshop' };
   const groupsFor = (v) => GROUPS.filter((g) => (g.views || []).includes(v));
   function syncGroups() {
     const bar = $('#forTab');
@@ -26863,6 +27189,8 @@ ${fields([
     } else if (ui.view === 'shop') {
       tb.append(h('span', { class: 'note' }, 'Job details, the client proof, the sword library, your build styles, stamps and the calibration log.'), h('span', { class: 'spacer' }),
         h('button', { type: 'button', class: 'small', onclick: jobSheetPDF }, 'Job sheet PDF'));
+    } else if (ui.view === 'price') {
+      tb.append(h('span', { class: 'note' }, 'What this scabbard costs you to make, and what to charge for it.'), h('span', { class: 'spacer' }));
     } else {
       tb.append(h('span', { class: 'note' }, 'Every number the patterns are drawn from, in millimetres.'), h('span', { class: 'spacer' }));
     }
@@ -26945,7 +27273,8 @@ ${fields([
     $('#canvasWrap').classList.toggle('with-panel', (ui.view === 'photo' && !ui.measHide) || (ui.view === 'hide' && !ui.hidePanelOff && model.measured));
     if (ui.view !== 'photo') $('#measPanel').hidden = true;
     if (ui.view !== 'hide') $('#hidePanel').hidden = true;
-    const shopView = $('#shopView');
+    const shopView = $('#shopView'), priceView = $('#priceView');
+    priceView.hidden = true;
     if (ui.view === 'shop') {
       svg.style.display = 'none';
       numbersView.hidden = true;
@@ -26955,6 +27284,14 @@ ${fields([
       return;
     }
     shopView.hidden = true;
+    if (ui.view === 'price') {
+      svg.style.display = 'none';
+      numbersView.hidden = true;
+      priceView.hidden = false;
+      $('#legend').textContent = 'Only for you: nothing here is shown to the customer or the jeweller';
+      renderPrice();
+      return;
+    }
     if (ui.view === 'numbers') {
       svg.style.display = 'none';
       numbersView.hidden = false;
@@ -27648,6 +27985,9 @@ ${fields([
     }
     sets.push({ id: 'numbers', title: 'Numbers', tabs: ['numbers', 'elevation'], note: 'Every size at every station, as a spreadsheet file.',
       buttons: [['Download CSV', exportCSV]], bundle: [['', exportCSV]] });
+    // Left out of Everything for this job, which often goes on to someone else.
+    sets.push({ id: 'price', title: 'Materials and price', tabs: ['price'], note: 'The costing is for your own records. The materials list opens in a spreadsheet. Both show what you pay, so they are left out of Everything for this job.',
+      buttons: [['Costing PDF', costingPDF, true], ['Materials list CSV', materialsCSV]], bundle: [] });
     return sets;
   }
 
@@ -28029,9 +28369,146 @@ ${fields([
 
     // Backup
     box.append(h('section', {}, h('h3', {}, 'Workshop file'),
-      h('p', {}, 'The sword library, build styles, openwork designs, logos, stamp log and calibration log are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
+      h('p', {}, 'The sword library, build styles, openwork designs, logos, stamp log, calibration log and your prices are kept in this browser, apart from your projects. Save a workshop file to back them up or to move them to another computer. Opening one adds anything new and keeps what is here.'),
       h('div', { class: 'row' }, sbtn('Save workshop file', () => { SX.download(`workshop-${SL.today()}.json`, SL.exportWorkshop(), 'application/json'); toast('Workshop file saved'); }),
         sbtn('Open workshop file', () => pickFile('.json,application/json', (f) => f.text().then((t) => { try { const r = SL.importWorkshop(t); toast(`Added ${r.swords} sword${r.swords === 1 ? '' : 's'}, ${r.styles} build style${r.styles === 1 ? '' : 's'}, ${r.openwork ? `${r.openwork} openwork design${r.openwork === 1 ? '' : 's'}, ` : ''}${r.logos ? `${r.logos} logo${r.logos === 1 ? '' : 's'}, ` : ''}${r.stamps} stamp${r.stamps === 1 ? '' : 's'} and ${r.results} result${r.results === 1 ? '' : 's'}${r.prefs ? ', and set your workshop settings' : ''}`); refresh(); } catch (err) { toast(`Could not open it: ${err.message}`); } }))))));
+    box.scrollTop = top;
+  }
+
+  /* ---------- price ----------
+   * What the scabbard costs and what to charge (price.js). Amounts and prices changed in the table are this scabbard's own; the
+   * first price given for something becomes the usual one. While a box here is in use only the figures change round it. */
+  let priceSync = null;
+  function costingPDF() {
+    if (!model.measured) { toast('Measure the blade first: the cost is worked out from its sizes.'); return; }
+    const r = SPC.sheet(model, project, { paper: project.output.paper });
+    SX.download(`${name()}-costing.pdf`, dataURLBlob('data:application/pdf;base64,' + btoa(r.pdf)));
+    toast('Costing saved. It shows your own costs, so keep it to yourself.');
+  }
+  function materialsCSV() {
+    if (!model.measured) { toast('Measure the blade first: the list is worked out from its sizes.'); return; }
+    SX.download(`${name()}-materials-and-cost.csv`, '\ufeff' + SPC.csv(model, project), 'text/csv');
+    toast('Materials list saved');
+  }
+  function renderPrice() {
+    const box = $('#priceView');
+    if (!model.measured) { box.innerHTML = ''; priceSync = null; return; }
+    let R = SPC.reckon(model, project), C = R.C;
+    const keyOf = () => JSON.stringify([project.job.id, R.rows.map((r) => r.key), (project.job.cost.extra || []).length, C.area, C.currency]);
+    const ae = document.activeElement, busy = ae && box.contains(ae) && /input|select/i.test(ae.tagName);
+    if (busy && priceSync && priceSync.key === keyOf()) { priceSync(R); return; }
+    const top = box.scrollTop, syncs = [], M = (v) => SPC.money(v, C);
+    box.innerHTML = '';
+    const sbtn = (label, fn, primary) => h('button', { type: 'button', class: 'small' + (primary ? ' primary' : ''), onclick: fn }, label);
+    const redo = () => { if (box.contains(document.activeElement)) document.activeElement.blur(); renderPrice(); };
+    const on = (fn) => { syncs.push(fn); fn(); };
+    // Put something on this scabbard's own costs, or take it off with an empty value.
+    const own = (group, key, v) => {
+      const c = project.job.cost, o = group ? (c[group] = Object.assign({}, c[group])) : c;
+      if (v === '' || v === null) delete o[key]; else o[key] = v;
+      if (group && !Object.keys(o).length) delete c[group];
+      update();
+    };
+    const usual = (ch) => { if (!SPC.setCosts(ch)) { toast('The browser is full. Save a workshop file, then remove old entries.'); return false; } renderPrice(); return true; };
+    /* A box for a number that may be left empty. get gives what it shows now, set takes a number or ''. */
+    const numBox = (label, get, set, o = {}) => {
+      const e = h('input', { type: 'number', min: 0, step: 'any', 'aria-label': label, onchange: () => {
+        const bad = e.validity.badInput || (e.value !== '' && !SPC.has(e.value));
+        if (bad) { toast(`${label} must be 0 or more.`); e.value = get(); return; }
+        set(e.value === '' ? '' : +e.value);
+      } });
+      on(() => { if (document.activeElement !== e) e.value = get(); });
+      return h('div', { class: 'inwrap' }, o.pre ? h('span', { class: 'unit' }, o.pre) : null, e, o.unit ? h('span', { class: 'unit' }, o.unit) : null);
+    };
+    const field = (label, input, hint) => h('label', { class: 'sf' }, h('span', {}, label), input, hint ? h('small', {}, hint) : null);
+    const cur = C.currency || null, short = (v, dp) => (v === null || v === undefined || v === '' ? '' : String(+(+v).toFixed(dp)));
+    const row = (k) => R.rows.find((r) => r.key === k);
+
+    // Always in sight: where the price stands.
+    const strip = h('div', { class: 'price-now', role: 'status' });
+    on(() => { const some = R.missing.length; strip.innerHTML = ''; strip.append(h('div', {}, h('span', {}, some ? 'Cost so far' : 'Cost to make'), h('b', {}, M(R.cost))), h('div', {}, h('span', {}, some ? 'Price so far' : 'Price to quote'), h('b', {}, M(R.price))), h('p', { class: some ? 'todo' : 'done' }, some ? SPC.missingText(R) : R.markup === null ? 'Everything has a price. No profit is added yet.' : 'Everything has a price.')); });
+    box.append(strip);
+
+    // Materials
+    const line = (r0) => {
+      const k = r0.key, low = r0.name.toLowerCase(), cost = h('td', { class: 'money' }), qNote = h('small'), eNote = h('small');
+      const back = (text, fn) => h('button', { type: 'button', class: 'linkish', onclick: fn }, text);
+      const qty = numBox(`Amount of ${low}`, () => short(row(k).show, r0.dp + (row(k).ownQty ? 2 : 0)), (v) => own('qty', k, v === '' ? '' : SPC.trim(v * r0.per)), { unit: r0.one });
+      const each = numBox(`Price of ${low}`, () => short(row(k).showEach, 4), (v) => {
+        const r = row(k), base = v === '' ? '' : SPC.trim(v / r0.per);
+        // Its first price is kept for every scabbard; after that a change here is for this one.
+        if (base !== '' && r.usual === null && SPC.known(k)) { if (usual({ prices: { [k]: base } }) && !ui.toldUsual) { ui.toldUsual = true; toast('Kept as your usual price, for every scabbard'); } return; }
+        own('each', k, base !== '' && r.usual !== null && Math.abs(base - r.usual) < 1e-9 ? '' : base);
+      }, { pre: cur });
+      on(() => {
+        const r = row(k);
+        cost.textContent = r.covered ? 'in the quote' : r.cost === null ? 'no price' : M(r.cost); cost.classList.toggle('none', r.cost === null);
+        qNote.innerHTML = ''; if (r.ownQty) qNote.append('Your own amount. ', back(`Use ${SPC.amount(Object.assign({}, r, { show: r.auto / r.per }))}`, () => { own('qty', k, ''); redo(); }));
+        eNote.innerHTML = ''; if (r.ownEach && r.usual !== null) eNote.append('This scabbard only. ', back(`Use ${M(r.usual * r.per)}`, () => { own('each', k, ''); redo(); }));
+      });
+      return h('tr', {}, h('td', {}, h('b', {}, r0.name), h('small', {}, r0.note)), h('td', {}, qty, qNote), h('td', {}, each, eNote), cost);
+    };
+    box.append(h('section', {}, h('h3', {}, 'Materials'),
+      h('p', {}, 'The amounts come from the patterns, the core layout and the weight of the metal, and follow the design as you change it. Give each one the price you pay. The first price you enter is kept for every scabbard. After that, a change here is for this scabbard only.'),
+      h('table', { class: 'costs' }, h('thead', {}, h('tr', {}, ['Material', 'Amount', 'Price each', 'Cost'].map((t) => h('th', {}, t)))), h('tbody', {}, R.rows.map(line)))));
+
+    // The jeweller, the work and the rest
+    const cost0 = project.job.cost;
+    box.append(h('section', {}, h('h3', {}, 'Jeweller'),
+      h('p', {}, 'The price the jeweller gives you for this scabbard, metal included. Until you have it, the metal is priced by its weight if you give a price per gram above. That leaves out the making.'),
+      h('div', { class: 'sgrid' }, field('Jeweller\'s quote', numBox('Jeweller\'s quote', () => short(project.job.cost.quote, 2), (v) => own(null, 'quote', v), { pre: cur }), 'For this scabbard. Enter 0 if you make the metal yourself and have priced it elsewhere'))));
+    const spent = h('p', { class: 'live' });
+    on(() => { spent.textContent = SPC.has(C.rate) ? `${+R.hours.toFixed(2)} hours at ${M(+C.rate)} is ${M(R.labour)}.` : `${+R.hours.toFixed(2)} hours. Enter your hourly rate under Your prices and rates to give them a cost.`; });
+    box.append(h('section', {}, h('h3', {}, 'Your time'),
+      h('p', {}, 'Hours for each part of the work. Fill in what applies. Your best guess is the last scabbard like this one.'),
+      h('div', { class: 'sgrid' }, R.work.map((w) => field(w.name, numBox(`Hours: ${w.name.toLowerCase()}`, () => short((project.job.cost.hours || {})[w.key], 2), (v) => own('hours', w.key, v), { unit: 'hours' })))), spent));
+    const extras = Array.isArray(cost0.extra) ? cost0.extra : [];
+    const setExtra = (list) => { if (list.length) project.job.cost.extra = list; else delete project.job.cost.extra; update(); };
+    const again = (i, ch) => setExtra((project.job.cost.extra || []).map((x, j) => (j === i ? Object.assign({}, x, ch) : x)));
+    box.append(h('section', {}, h('h3', {}, 'Other costs'),
+      h('p', {}, 'Anything else for this scabbard, such as postage, packing or a gilder.'),
+      extras.map((x, i) => h('div', { class: 'row extra' }, h('input', { type: 'text', value: (x || {}).name || '', placeholder: 'e.g. Postage', 'aria-label': `Other cost ${i + 1}: what it is`, onchange: (e) => again(i, { name: e.target.value.trim() }) }),
+        numBox(`Other cost ${i + 1}`, () => short(((project.job.cost.extra || [])[i] || {}).cost, 2), (v) => again(i, { cost: v }), { pre: cur }), sbtn('Remove', () => { setExtra((project.job.cost.extra || []).filter((q, j) => j !== i)); redo(); }))),
+      h('div', { class: 'row' }, sbtn('Add a cost', () => { setExtra(extras.concat([{ name: '', cost: '' }])); redo(); const l = box.querySelectorAll('.extra input[type=text]'); if (l.length) l[l.length - 1].focus(); }))));
+
+    // The price
+    const sums = h('table', { class: 'sums' }), left = h('p');
+    on(() => {
+      sums.innerHTML = '';
+      sums.append(h('tbody', {}, SPC.totals(R).map(([k, v, note, big]) => h('tr', { class: big ? 'key' : '' }, h('td', {}, k), h('td', {}, note), h('td', { class: 'money' }, v)))));
+      left.className = R.left !== null && R.left < 0 ? 'warn-note' : 'ok-note';
+      left.textContent = R.left === null ? '' : R.left < 0 ? `The price agreed is ${M(-R.left)} less than it costs you.` : `${R.missing.length ? 'Before what is still to fill in, that' : 'That'} leaves ${M(R.left)} once everything and your time is paid.`;
+      left.hidden = R.left === null;
+    });
+    box.append(h('section', { id: 'priceBox' }, h('h3', {}, 'The price'), sums,
+      h('div', { class: 'sgrid' }, field('Profit on this scabbard', numBox('Profit on this scabbard', () => short(R.markup, 2), (v) => own(null, 'markup', v !== '' && SPC.has(C.markup) && v === +C.markup ? '' : v), { unit: '%' }), 'Added to the whole cost. Starts at your usual profit; empty goes back to it'),
+        field('Price agreed', numBox('Price agreed', () => short(project.job.cost.agreed, 2), (v) => own(null, 'agreed', v), { pre: cur }), 'Before tax. What you and the customer settled on')), left,
+      h('div', { class: 'row' }, sbtn('Costing PDF', costingPDF, true), sbtn('Materials list CSV', materialsCSV)),
+      h('p', {}, 'Both show your own costs, so they are left out of the proof, the job sheet, the jeweller pack and Everything for this job. A saved project file does hold this scabbard\'s hours, quote and agreed price.')));
+
+    // The workshop's own
+    const set = (k, label, o, hint) => field(label, numBox(label, () => short(SPC.costs()[k], 4), (v) => usual({ [k]: v }), o), hint);
+    const areaSel = h('select', { 'aria-label': 'Leather is bought by', onchange: (e) => { const v = e.target.value; e.target.blur(); usual({ area: v }); } }, Object.entries(SPC.AREAS).map(([k, a]) => h('option', { value: k }, `${a.label} (${a.unit})`)));
+    areaSel.value = C.area;
+    const sheets = [...new Set(String(project.core.stock || '').split(/[\s,;]+/).concat(project.core.faceT).map(Number).filter((t) => t > 0))].map((t) => `sheet:${t}`);
+    const list = [...new Set(['leather', 'belt', 'lining', 'thread', ...sheets, 'wood', 'filament', 'rod', 'cord', 'lace', 'sundry'].concat(R.rows.map((r) => r.key), Object.keys(C.prices)))].filter((k) => SPC.known(k));
+    const rank = (k) => (k.startsWith('sheet:') ? 4 + (+k.slice(6)) / 1000 : k.startsWith('metal:') ? 90 : ['leather', 'belt', 'lining', 'thread', '', 'wood', 'filament', 'rod', 'cord', 'lace', 'slide', 'sundry'].indexOf(k));
+    box.append(h('section', { id: 'ratesBox' }, h('h3', {}, 'Your prices and rates'),
+      h('p', {}, 'The same for every scabbard. Kept in this browser and in the workshop file. Changing one changes the cost of every scabbard that uses it.'),
+      h('div', { class: 'sgrid' },
+        field('Currency', h('input', { type: 'text', maxlength: 4, value: C.currency, 'aria-label': 'Currency', onchange: (e) => { const v = e.target.value; e.target.blur(); usual({ currency: v }); } }), 'The sign to print, e.g. $, £, € or kr'),
+        field('Leather is bought by', areaSel),
+        set('waste', 'Leather waste', { unit: '%' }, 'Added to the pieces for what is lost between them. 20 is a start: use your own'),
+        set('rate', 'Your hourly rate', { pre: cur }, 'What an hour of your work costs'),
+        set('markup', 'Your usual profit', { unit: '%' }, 'Added to the whole cost, your time included'),
+        set('round', 'Round the price up to', { pre: cur }, 'E.g. 10 turns 1,383 into 1,390. Empty leaves it exact'),
+        set('tax', 'Tax added to the price', { unit: '%' }, 'If you charge it. Empty adds none')),
+      h('h4', {}, 'Usual prices'),
+      h('div', { class: 'sgrid' }, list.sort((a, b) => rank(a) - rank(b)).map((k) => { const U = SPC.unitOf(k, C), n = SPC.nameOf(k), kept = () => { const v = SPC.costs().prices[k]; return v === undefined ? '' : short(v * U.per, 4); };
+        return field(n, numBox(`Usual price of ${n.toLowerCase()}`, kept, (v) => usual({ prices: { [k]: v === '' ? '' : v / U.per } }), { pre: cur, unit: `per ${U.unit}` })); }))));
+
+    priceSync = (now) => { R = now; C = now.C; syncs.forEach((fn) => fn()); };
+    priceSync.key = keyOf();
     box.scrollTop = top;
   }
 
@@ -28618,7 +29095,7 @@ ${fields([
     }
     try {
       const w = o.workshop && Object.assign({}, o.workshop);
-      if (w) { if (localStorage.getItem('scabbard-workshop-v1')) delete w.prefs; SL.importWorkshop(JSON.stringify(w)); }
+      if (w) { if (localStorage.getItem('scabbard-workshop-v1')) delete w.prefs; if (SPC.saved()) delete w.costs; SL.importWorkshop(JSON.stringify(w)); }
     } catch (e) { bad++; }
     toast(`${plural(put, 'scabbard')} put back${bad ? `. ${plural(bad, 'part')} could not be read or did not fit` : ''}`, bad ? 6000 : 2200);
     render();
