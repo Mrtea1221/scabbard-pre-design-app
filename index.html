@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-PF0E/wRPQvc8g/SWU9nrZ9OJrkw7kryLEPHUxgR7vYQ=' 'sha256-lm7dzklnY9b2wlPzXNMjNlIYksv+TLqShGydUnnq6NU=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-pZN8/UPwman5+6ebtEyE5M8ccjCeJlX4tEZtuU2kO6g=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-9wwlZmgtfwqytW7XmOf137sLrs2JhQZ0RgZ6M8LfdNc=' 'sha256-TlOAf4olmwxV+WliP25GwZXvUP3iTqqpQhty9RD89R8=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-ctZFv3kOJcEtNHU1kvUty6mrkNkhc0bPhj1koRsINhE=' 'sha256-j2a3k5lK0+lDzBaNYg0b19hBwmJd4vz9r55zEvMES00=' 'sha256-vBUYGF4FPXQoHhykdfSwQaRLRM3WkL9KJ/cst/BdH24=' 'sha256-wLnaMhOSWnaCxIasD9PosCtVJ5nDkrHH5sm6VxM68LQ=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-djW2iOtPapHcyW1QEcPITnhTgdLIetzLiUawuebo3d8=' 'sha256-CegnKiGh/nJ3L1mp0lSwqmDHWBcGP9L026KGVPNrWAY=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-eVJNRLDIngxQQCMFuDRT1O//2aIlWC+qrUyb2qElXLY=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-q7aLhhrem6jjWMtmu8Eh402s6m5Nc2qzqLePEJSyNUc=' 'sha256-kcclq9AFQVkixucgT6ilQtFpDKNlNTFXPlehWs5uQrA=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-WlWlWujYye4y/54IFhRY5wxzi50qNVTOv+g06yv8LCE=' 'sha256-aGU84F7m4ds2/Z2MuevNUgVrOsxUMJbNCDpBmyCNMkw=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-LZWPG25qjO52w4Bb8tNDYit4FeF1Zuhkt6DeZMrq+N0=' 'sha256-wrA3dDHv6iSVI6wa2qeksPiBmkiovyR7tRZ3eZK5EOM=' 'sha256-TYpW9DaIcdmsBh0emzwv2JN0ghFf2KTBAO+cRB6QYYQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-PF0E/wRPQvc8g/SWU9nrZ9OJrkw7kryLEPHUxgR7vYQ=' 'sha256-lm7dzklnY9b2wlPzXNMjNlIYksv+TLqShGydUnnq6NU=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-pZN8/UPwman5+6ebtEyE5M8ccjCeJlX4tEZtuU2kO6g=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-9wwlZmgtfwqytW7XmOf137sLrs2JhQZ0RgZ6M8LfdNc=' 'sha256-TlOAf4olmwxV+WliP25GwZXvUP3iTqqpQhty9RD89R8=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-sgw4DIpVcJF2qRbGLdvWAzp8V6kPmUlbWzT6eUsxc8U=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-8AaZA9uuqXDg6ki4ntKPrLcIupWxSA28A7Jy/YyENeA=' 'sha256-ctZFv3kOJcEtNHU1kvUty6mrkNkhc0bPhj1koRsINhE=' 'sha256-j2a3k5lK0+lDzBaNYg0b19hBwmJd4vz9r55zEvMES00=' 'sha256-vBUYGF4FPXQoHhykdfSwQaRLRM3WkL9KJ/cst/BdH24=' 'sha256-jnnJbeZG8USR2acQJoJsLn4ni/TR5sC/PP7iVPt3yPI=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-djW2iOtPapHcyW1QEcPITnhTgdLIetzLiUawuebo3d8=' 'sha256-CegnKiGh/nJ3L1mp0lSwqmDHWBcGP9L026KGVPNrWAY=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-eVJNRLDIngxQQCMFuDRT1O//2aIlWC+qrUyb2qElXLY=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-q7aLhhrem6jjWMtmu8Eh402s6m5Nc2qzqLePEJSyNUc=' 'sha256-kcclq9AFQVkixucgT6ilQtFpDKNlNTFXPlehWs5uQrA=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-qgVV3gO0mzhEL0BEjQ1ZXKI1jKsXIYwcxHAHKArHxFg=' 'sha256-QX6494r08bLKeIGG18a9tESxdYcISaJOtGjEyYsmLIo=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-bMR+3aEqtEzQDiN7ARJBnr1pswT/G6eHoIKxViv0gEo=' 'sha256-wrA3dDHv6iSVI6wa2qeksPiBmkiovyR7tRZ3eZK5EOM=' 'sha256-87qFagEsZ0FlJHg5HWzVK/30uhmOeZtd9WjbYntBRUk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -345,6 +345,26 @@ input[aria-invalid=true] { outline: 2px solid var(--warn); outline-offset: -1px;
 .eng-body .piece-pic { width: 100%; height: auto; border: 1px solid var(--seam); border-radius: var(--r); display: block; }
 .cad-pic svg { display: block; width: 100%; max-height: 300px; border: 1px solid var(--seam); border-radius: var(--r); background: var(--card); }
 .eng-body .piece-pic.tall { width: auto; max-width: 100%; max-height: 380px; margin: 0 auto; }
+/* A set for all the metal fittings, and the older designs saved, from pictures. */
+.set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.set-card { display: grid; gap: 4px; justify-items: stretch; padding: 6px; height: auto; white-space: normal; text-align: center; font-size: var(--fs-small); background: var(--hide-2); }
+.set-card .pic { display: block; height: 100px; padding: 4px; background: var(--paper); border-radius: var(--r); }
+.set-card .pic svg { display: block; width: 100%; height: 100%; }
+.set-card[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.set-grid + .hint { font-size: var(--fs-small); color: var(--muted); margin-top: 6px; min-height: 2.7em; }
+/* A fitting's card folds to one line. */
+.fit-head .fold { background: transparent; border: 0; padding: 4px 6px; color: var(--muted); }
+.fit-head .fold::before { content: ''; display: block; width: 0; height: 0; border: 5px solid transparent; border-left-color: currentColor; border-right-width: 0; }
+.fit-head .fold[aria-expanded="true"]::before { border: 5px solid transparent; border-top-color: currentColor; border-bottom-width: 0; }
+.fit-sum { background: transparent; border: 0; padding: 0 0 0 24px; height: auto; white-space: normal; text-align: left; color: var(--muted); font-size: var(--fs-small); }
+.old-note { display: grid; gap: 8px; justify-items: start; border-left: 3px solid var(--brass); padding: 2px 0 2px 8px; font-size: var(--fs-small); color: var(--muted); line-height: 1.35; }
+.fit-card .solid-card { padding-top: 0; }
+.fit-card .eng.part > summary { display: grid; grid-template-columns: 82px 1fr 14px; gap: 6px; align-items: baseline; list-style: none; }
+.fit-card .eng.part > summary::-webkit-details-marker { display: none; }
+.fit-card .eng.part > summary .n { font-size: var(--fs-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fit-card .eng.part > summary::after { content: '+'; color: var(--brass-hi); text-align: right; }
+.fit-card .eng.part[open] > summary::after { content: '\2212'; }
+.fit-card .eng.part[open] > summary > span:first-child { color: var(--brass-hi); }
 .solid-pics { display: grid; gap: 8px; }
 .solid-pics.two { grid-template-columns: 1fr 1fr; }
 .solid-pics figure { margin: 0; }
@@ -697,6 +717,9 @@ dialog.pop .pick-blurb { font-size: var(--fs-small); }
 .setup-grid.wide .pic { height: 64px; }
 .setup-grid.tall .pic { height: 190px; }
 .setup-grid.small .pic { height: 44px; }
+.setup-grid.set .pic { height: 120px; }
+.setup .setup-grid.low { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.setup .setup-grid.low .pick-card .pic { height: 44px; }
 .setup-grid .pic.loading, .setup-big.loading { background: var(--line); border-radius: var(--r); }
 .setup-swatch { display: block; width: 100%; height: 34px; border-radius: var(--r); border: 1px solid var(--line-2); }
 .setup-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin-top: 14px; }
@@ -14131,6 +14154,17 @@ ${groups}
       { length: z[type], t: S.leather ? Math.max(1, num(t, 2)) : 1, flush: false, leatherUnder: true, edge: 'straight', edgeDepth: 12 }));
   }
 
+  /* The metal of a new scabbard is solid (solid.js): in the set chosen, or plain where nothing was. A style's own patterns, lines and shaped
+   * ends stay as they were saved, unless a set takes their place. Returns the names of the style's fittings that had nothing on them. */
+  function metalStart(p, set, len) {
+    const S = root.SSO, done = []; if (!S) return done;
+    p.fittings.items.forEach((it) => {
+      if (it.material === 'leather') return;
+      if (S.SETS[set]) { S.wear(it, set); if (len) it.length = Math.max(num(it.length), S.SETS[set].room[it.type]); } else if (!G.solidOn(it) && S.begin(it)) done.push(it.name);
+    });
+    return done;
+  }
+
   /* Slide the strap bands (or the crossing belt) clear of the fittings, 5 mm at least, keeping their order. */
   function clearStraps(p) {
     const b = p.belt, m = G.compute(p);
@@ -14152,7 +14186,7 @@ ${groups}
   /* ---------- the answers as a project ----------
    * Everything is worked out afresh from the answers each time, so going back and changing one
    * (the sword, say) puts everything after it right. An answer left out keeps the style's own, or the
-   * starting value. a: { sword, style, method, shape, t, leather, seam, color, fit, belt, design, name, customer, measure } */
+   * starting value. a: { sword, style, method, shape, t, leather, seam, color, fit, belt, design, name, customer, measure, set: one of solid.js's SETS for the metal } */
   let house = null;
   function build(a) {
     const p = L.applyPrefs(G.defaultProject()), notes = [];
@@ -14179,6 +14213,8 @@ ${groups}
     }
     const len = num(p.sword.bladeLength), m = G.compute(p);
     if (FIT_SETS[a.fit] || !a.style) p.fittings.items = fittingItems(a.fit || 'bands', len, m.coreLen, p.leather.t);
+    const bare = metalStart(p, a.set, FIT_SETS[a.fit] || !a.style);
+    if (a.style && !FIT_SETS[a.fit] && bare.length) notes.push(`${bare.length > 1 ? `${bare.slice(0, -1).join(', ')} and ${bare[bare.length - 1].toLowerCase()}` : bare[0]} had no design of ${bare.length > 1 ? 'their' : 'its'} own in ${a.style.name}, so ${bare.length > 1 ? 'they start' : 'it starts'} as solid metal with rope edges, at least ${f1(Math.min(...p.fittings.items.filter((it) => bare.includes(it.name)).map((it) => num(it.t))))} mm thick. Change it on the Fittings tab.`);
     // A throat has to reach well past the notch cut for the cross.
     if (m.mouth.shaped) p.fittings.items.forEach((it) => { if (it.type === 'throat') it.length = Math.max(num(it.length), Math.ceil(m.mouth.deep + 30)); });
     // Two bands on a dagger sit too close together to hold it steady, so a short blade starts with one strap.
@@ -14193,7 +14229,7 @@ ${groups}
     return { project: p, notes };
   }
 
-  const B = { styles, styleFrom, saveStyle, removeStyle, applyStyle, describe, describeStyle, stationPlan, planRows, typedSword, FIT_SETS, fittingItems, clearStraps, build };
+  const B = { styles, styleFrom, saveStyle, removeStyle, applyStyle, describe, describeStyle, stationPlan, planRows, typedSword, FIT_SETS, fittingItems, metalStart, clearStraps, build };
   if (typeof module !== 'undefined' && module.exports) module.exports = B;
   else root.SB = B;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -20654,14 +20690,16 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     if (q.line !== undefined && q.line !== null && q.line !== '') o.line = clamp(num(q.line, SU.ENGRAVE.w), 0.2, 2);
     return o;
   }
-  /* Whole sets for all three kinds of fitting, by the surface that marks them out; tip: what the chape ends in (finial.js). */
+  /* Whole sets for all three kinds of fitting, by the surface or openings that mark them out; tip: what the chape ends in (finial.js), room: the
+   * least length each needs for all of it, mm. The plain one is each kind's own starting values, and is only itself while nothing is changed. */
   const SETS = {
-    oak: { label: 'Oak leaves', tip: 'acorn', solid: { throat: { edge: 'point', top: 'rope', low: 'lined', surface: 'oak' }, band: { edge: 'straight', top: 'rope', low: 'rope', surface: 'oak' }, chape: { edge: 'point', top: 'rope', low: 'lined', surface: 'oak' } } },
-    windows: { label: 'Three windows', tip: 'fluted', solid: { throat: { edge: 'wave', drop: 0.19, top: 'beads', low: 'lined', surface: 'scroll', holes: 'windows' }, band: { edge: 'straight', top: 'beadline', low: 'beadline', surface: 'scroll', holes: 'windows' }, chape: { edge: 'wave', drop: 0.1, top: 'lined', low: 'beads', surface: 'scroll', holes: 'windows' } } },
-    panel: { label: 'Open panel', tip: 'twist', solid: { throat: { edge: 'arches', drop: 0.14, top: 'chevrons', low: 'lined', holes: 'panel' }, band: { edge: 'straight', top: 'ropeline', low: 'ropeline', holes: 'panel' }, chape: { edge: 'arches', drop: 0.09, top: 'lined', low: 'chevrons', holes: 'panel' } } },
+    oak: { label: 'Oak leaves', tip: 'acorn', blurb: 'Raised leaves on a darkened, stippled ground. Nothing cut through.', room: { throat: 32, band: 14, chape: 45 }, solid: { throat: { edge: 'point', top: 'rope', low: 'lined', surface: 'oak' }, band: { edge: 'straight', top: 'rope', low: 'rope', surface: 'oak' }, chape: { edge: 'point', top: 'rope', low: 'lined', surface: 'oak' } } },
+    windows: { label: 'Three windows', tip: 'fluted', blurb: 'Windows with raised rims, and engraved scrolls round them.', room: { throat: 28, band: 14, chape: 60 }, solid: { throat: { edge: 'wave', drop: 0.19, top: 'beads', low: 'lined', surface: 'scroll', holes: 'windows' }, band: { edge: 'straight', top: 'beadline', low: 'beadline', surface: 'scroll', holes: 'windows' }, chape: { edge: 'wave', drop: 0.1, top: 'lined', low: 'beads', surface: 'scroll', holes: 'windows' } } },
+    panel: { label: 'Open panel', tip: 'twist', blurb: 'One opening in a heavy frame, crossed by a few wide bars.', room: { throat: 25, band: 14, chape: 40 }, solid: { throat: { edge: 'arches', drop: 0.14, top: 'chevrons', low: 'lined', holes: 'panel' }, band: { edge: 'straight', top: 'ropeline', low: 'ropeline', holes: 'panel' }, chape: { edge: 'arches', drop: 0.09, top: 'lined', low: 'chevrons', holes: 'panel' } } },
+    plain: { label: 'Plain with rope edges', tip: '', blurb: 'Smooth metal with rope and rolls along the edges. The strongest.', room: { throat: 25, band: 12, chape: 40 }, solid: Object.fromEntries(Object.keys(KINDS).map((k) => [k, { edge: KINDS[k].def.edge, top: KINDS[k].def.top, low: KINDS[k].def.low }])) },
   };
   // Which set these settings are, by its surface and its openings, or ''.
-  const setOf = (q, kind) => Object.keys(SETS).find((k) => { const s = SETS[k].solid[kind]; return !q.look && (s.surface === 'oak' ? q.surface === 'oak' && !own(OP.KINDS, q.holes) : s.holes === q.holes && (!s.surface || s.surface === q.surface)); }) || '';
+  const setOf = (q, kind) => Object.keys(SETS).find((k) => { const s = SETS[k].solid[kind]; return !q.look && (k === 'plain' ? !q.surface && !q.holes && ['edge', 'top', 'low'].every((e) => (q[e] || s[e]) === s[e]) : s.surface === 'oak' ? q.surface === 'oak' && !own(OP.KINDS, q.holes) : s.holes === q.holes && (!s.surface || s.surface === q.surface)); }) || '';
   // What it is, for approvals and packs: only what has a say in how it looks, so a new setting left alone changes nothing.
   const mark = (it) => {
     const o = settings(it.solid, it.type), cut = (it.art || []).some((a) => a && !a.hidden && a.kind !== 'image' && a.work !== 'pierce'); delete o.build; if (cut) o.engraved = true; else delete o.line;
@@ -20670,6 +20708,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   // The settings that go with these on another kind of fitting: the same edge and mouldings, and a band keeps its edges straight.
   function match(src, from, to) {
     const o = settings(src, from), q = { size: o.size, rise: o.rise }; if (from === to) return Object.assign(o.look ? { look: o.look, bar: o.bar, rise: o.rise, back: o.back } : Object.assign(q, { edge: o.edge, top: o.top, low: o.low, back: o.back }), o.drop ? { drop: o.drop } : {}, o.surface ? { surface: o.surface } : {}, o.holes ? { holes: o.holes, hole: o.hole } : {}, o.rib ? { rib: o.rib } : {});
+    if (setOf(o, from) === 'plain') return Object.assign(q, SETS.plain.solid[to]);
     // A closed throat and band of one name go together; with a chape, or where there is none, mouldings that sit well beside it.
     if (isKept(o)) { const l = lookOf(o), same = to === 'chape' ? null : Object.keys(listOf(to)).find((k) => listOf(to)[k].label === l.label) || Object.keys(listOf(to)).find((k) => listOf(to)[k].style === l.style); if (same) return { look: same, rise: o.rise, back: o.back }; return { rise: o.rise, edge: to === 'band' ? 'straight' : KINDS[to].def.edge, top: 'rope', low: to === 'throat' ? 'lined' : to === 'band' ? 'rope' : 'double' }; }
     if (o.surface) q.surface = o.surface;
@@ -20840,7 +20879,37 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   /* ---------- what the pictures are drawn on ---------- */
   const SHOWN = { throat: { E: 38, L: 80 }, band: { E: 38, L: 24 } }, CLOSE = { throat: { edge: [-38, 40, 38, 80], top: [-16, 0, 16, 16], low: [-19, 48, 19, 80] }, band: { edge: [-38, 0, 38, 24], top: [-16, 0, 16, 12], low: [-16, 12, 16, 24] }, chape: { edge: [-24, 0, 24, 34], top: [-19, 0, 19, 26], low: [-19, 84, 19, 112] } };
 
-  const API = { SETS, setOf, lineOf, flatEnd, listOf, lookOf, isKept, EDGES, MOULDS, BACKS, LOOKS, KINDS, DEF, BAR, SINK, CUT, SHOWN, CLOSE, settings, mark, match, sizes, roll, draw, limits, least, metalFor, short, words, patterned, isCut, whereIs };
+  /* ---------- putting it on a fitting ---------- */
+  const wants = (it) => metalFor(settings(it.solid, it.type), least(), !!mark(it).engraved), isMetal = (it) => !!it && it.material !== 'leather' && own(KINDS, it.type);
+  // Makes the metal as thick as its design needs, never thinner. True when it was changed.
+  const thicken = (it) => { const t = wants(it); if (+it.t >= t) return false; it.t = t; return true; };
+  /* Gives a fitting new solid settings, all five parts at once: its engraving and logo stay. A thickness or a chape's end that only came with
+   * the design before goes with it; one chosen by hand is kept, unless the metal has to be thicker. keep: remember what an older fitting had, for `back`. True when the thickness
+   * was changed. */
+  function put(it, solid, keep) {
+    const was = G.solidOn(it), set0 = was ? setOf(settings(it.solid, it.type), it.type) : '', t0 = was ? wants(it) : 0, had = +it.t, line = it.solid && it.solid.line, before = was ? it.solid.before : keep ? { t: had, finial: it.finial || null } : null;
+    it.solid = Object.assign({ on: true }, line ? { line } : {}, solid, before ? { before } : {});
+    if (was && had === t0) it.t = wants(it); else thicken(it);
+    const s = SETS[setOf(settings(it.solid, it.type), it.type)];
+    if (s && it.type === 'chape' && (!it.finial || (set0 && it.finial.kind === SETS[set0].tip))) { if (!s.tip) delete it.finial; else if (!it.finial) it.finial = { kind: s.tip, len: null }; else if (it.finial.kind !== s.tip) it.finial = { kind: s.tip, len: null }; }
+    return +it.t !== had;
+  }
+  const wear = (it, key, keep) => put(it, SETS[key].solid[it.type], keep);
+  // Back to how it was made before solid metal, with the thickness and the chape's end it had. Its solid design stays, switched off.
+  function back(it) {
+    const { before, ...rest } = it.solid; it.solid = Object.assign(rest, { on: false }); if (!before) return;
+    if (+before.t > 0) it.t = +before.t; if (before.finial) it.finial = before.finial; else delete it.finial;
+  }
+  const canGoBack = (it) => G.solidOn(it) && !!(it.solid.before || it.open || (it.rim && it.rim.on));
+  // Work done the older ways: a pattern (even one put aside), lines round its ends, a shaped end of sheet metal, or engraving on it.
+  const older = (it) => isMetal(it) && !G.solidOn(it) && !!(it.open || (it.rim && it.rim.on) || (it.edge && it.edge !== 'straight') || (it.art || []).length);
+  /* How every new metal fitting starts: solid, to match one already on the scabbard, or plain. Anything already worked is left alone. */
+  function begin(it, others = []) {
+    if (!isMetal(it) || G.broughtIn(it) || older(it)) return false;
+    if (G.solidOn(it)) return thicken(it);
+    const by = others.find((q) => q !== it && G.solidOn(q)); put(it, by ? match(by.solid, by.type, it.type) : SETS.plain.solid[it.type]); return true;
+  }
+  const API = { thicken, put, wear, back, canGoBack, older, begin, SETS, setOf, lineOf, flatEnd, listOf, lookOf, isKept, EDGES, MOULDS, BACKS, LOOKS, KINDS, DEF, BAR, SINK, CUT, SHOWN, CLOSE, settings, mark, match, sizes, roll, draw, limits, least, metalFor, short, words, patterned, isCut, whereIs };
   if (node) module.exports = API; else root.SSO = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -21892,8 +21961,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     if (q.push) { const e = root.SPU.say(q.push, k); if (e.weak) push('warn', `${f.name}: by our estimate it would bend at a push of ${e.load}, and pushing a fitting over tight leather can take ${e.need}. First, ${e.how}. Raise its Metal thickness${o.holes ? `, lower Size of the openings${win ? '' : ', raise Width of the bars'}` : ''} or choose a design with less cut out. Try a printed one first.`); }
     if (q.held) push('info', `${f.name}: its edge is cut back less than you asked, so the belt loops have solid metal behind them. Move the loops up, or make the fitting longer, for a deeper edge.`);
     if (o.logo) logoCheck(m, f, o, q, push);
-    if (it.rim && it.rim.on) push('info', `${f.name}: the engraved lines round its ends are left off while Solid metal is on. Choose a moulding with cut lines instead.`);
-    if ((it.art || []).some((a) => a && !a.hidden && a.work === 'pierce')) push('info', `${f.name}: shapes set to Cut right through are left off while Solid metal is on. Set them to Engraved to keep them${f.type === 'chape' || !o.look ? ', or choose Openings on Solid metal' : ''}.`);
+    if (it.rim && it.rim.on) push('info', `${f.name}: the engraved lines round its ends are left off solid metal. Choose a moulding with cut lines instead.`);
+    if ((it.art || []).some((a) => a && !a.hidden && a.work === 'pierce')) push('info', `${f.name}: shapes set to Cut right through are left off solid metal. Set them to Engraved to keep them${f.type === 'chape' || !o.look ? ', or use Openings on its card' : ''}.`);
   }
   // How a logo comes out in metal at this size.
   function logoCheck(m, f, o, q, push) {
@@ -23190,7 +23259,7 @@ ${fields([
   ['Core', 'Laser-cut, carved or 3D-printed, each drawn end-on round your blade.'],
   ['Outside shape', 'The outside of the core, seen from the end.'],
   ['Leather', 'Its thickness, name, back seam and colour. Measure the thickness of your own hide. If your calibration log has results for this leather, the wet stretch comes from them.'],
-  ['Fittings', 'A set to start from: metal or leather, at the mouth, the tip or both. They start at 55 mm for a throat, 18 mm for a band and 110 mm for a chape, and get shorter on blades under 860 mm.'],
+  ['Fittings', 'A set to start from: metal or leather, at the mouth, the tip or both. They start at 55 mm for a throat, 18 mm for a band and 110 mm for a chape, and get shorter on blades under 860 mm. With metal ones you also choose the <b>Design of the metal</b>: one of the four sets, from pictures. With a build style, leave it to keep the style\'s own design.'],
   ['Suspension', 'How it hangs from the belt, from eleven styles or none. Each is placed clear of the fittings. Blades under 500 mm start with one strap.'],
   ['Design', 'A design starter to work from, each shown on this sword in your leather colour, or nothing yet.'],
   ['Ready', 'The finished front, the main sizes, and anything <b>Checks</b> would warn about. Name the project and the customer here. Tick <b>Save this as a build style for other swords</b> to use the same build again.'],
@@ -23926,7 +23995,15 @@ land a few millimetres away; Checks says how far. Try a new kind of riser on a s
 <p>Throat, bands and chape. Each one is either metal, made by your jeweller, or a leather piece stitched over the
 finished scabbard. A leather-only scabbard can have a leather chape, a metal chape, or none.</p>
 ${fig('fittings', 'The example\'s side view, with its three metal fittings.')}
+<p>Metal fittings start as solid metal, plain with rope edges. Choose a set for all of them, then open a fitting's card to change it. One card is open at a time.
+<a href="#g-fittingstab">Solid metal</a> explains every choice. Scabbards made before keep their fittings as they were: see <a href="#g-olderfittings">Older metal fittings</a>.</p>
 ${fields([
+  ['Set for the metal fittings', 'Four sets for the throat, bands and chape together, from pictures: <b>Oak leaves</b>, <b>Three windows</b>, <b>Open panel</b> and <b>Plain with rope edges</b>. Choosing one changes every metal fitting, except one with a piece from Adam CAD. Each fitting keeps its length, engraving and logo, and the metal is made thicker if the set needs it. Undo brings back what was there.'],
+  ['Shape', 'The first of five parts on a metal fitting\'s card. How its edge is cut, how deep, and how a chape ends.'],
+  ['Mouldings', 'Rolls, rope, beads or cut lines along the edges, with their size and height.'],
+  ['Surface', 'What is between the mouldings: plain, sunk and darkened, oak leaves or scrolls. Engraving, lettering and a logo or arms are here too.'],
+  ['Openings', 'Windows or an open panel, cut right through to show the leather. None is the strongest.'],
+  ['Back', 'What the back of the scabbard shows.'],
   ['Metal', 'What the fittings and the belt\'s made pieces are made of, chosen from pictures: silver, brass, bronze, copper, nickel silver, stainless or mild steel, titanium, golds, plated metals or pewter. It sets their colour everywhere, the weights and strengths shown, and what Checks watches for, such as green marks from brass on leather. The metal goes on the jeweller\'s sheets and the client proof. Until you choose one, weights and strengths are for silver or brass, as each says. Sizes never change.'],
   ['Clearance inside fittings', 'Added all round to the finished leather size, so metal fittings slide on.'],
   ['Printed wall', 'For <a href="#g-fittingstab">Printed fittings</a>: how thick the print is. 1.6 mm suits most printers; under 1.2 mm cracks easily. On a flush fitting the core is sunk only by the metal\'s thickness, so a thicker wall stands proud.'],
@@ -23937,17 +24014,17 @@ ${fields([
   ['Made from', 'Metal or leather.'],
   ['Length', 'Along the scabbard.'],
   ['Top edge below mouth', 'Bands only. Where the band starts.'],
-  ['Metal thickness', 'The sheet the jeweller will use. It sets the flat sheet size. Under 0.3 mm holds the jeweller pack.'],
+  ['Metal thickness', 'How thick the metal is at its plain places. Solid metal starts at 1.6 mm and is made thicker, never thinner, when a design needs it. On an older sheet metal fitting it is the sheet the jeweller will use, and sets the flat sheet size. Under 0.3 mm holds the jeweller pack.'],
   ['Leather thickness', 'Leather pieces. Usually the same as the main leather.'],
   ['How the chape ends', 'Metal chapes. Rounded, or a point, ball, acorn, pine cone or other motif cast on solid past the closed end. See <b>How a chape finishes</b> below.'],
   ['Length of its end', 'How far a point or motif stands past the closed end, 4 to 80 mm. Empty gives a length that suits the chape. The inside, and so the fit, never changes.'],
   ['Run the sides straight to the end', 'The same setting as <b>Sides towards the tip</b> in the Core group.'],
-  ['Bottom end, Top end or Ends', 'The shape of the end that shows: a throat\'s bottom end, a chape\'s top end, or both ends of a band. Straight, pointed, rounded, ogee or cusped, for metal and leather alike. A shaped end reaches its full length at the front and back centres and is set back at the edges. The jeweller\'s flat sheet, the spec drawing, the leather pattern marks and the 3D preview all follow it, and a panel next to it follows the edge. A flush metal fitting with a shaped end has its core sunk only between the shoulders of the shape; pare the rest by hand to the metal.'],
+  ['Bottom end, Top end or Ends', 'Leather pieces, and older metal fittings. On solid metal, use <b>Shape</b>. The shape of the end that shows: a throat\'s bottom end, a chape\'s top end, or both ends of a band. Straight, pointed, rounded, ogee or cusped. A shaped end reaches its full length at the front and back centres and is set back at the edges. The jeweller\'s flat sheet, the spec drawing, the leather pattern marks and the 3D preview all follow it, and a panel next to it follows the edge. A flush metal fitting with a shaped end has its core sunk only between the shoulders of the shape; pare the rest by hand to the metal.'],
   ['Shape depth', 'How far a shaped end is set back at the edges, from its tip at the centre. On a band shaped at both ends it is held to under half the length, so the shoulders stay apart.'],
   ['Fold over the mouth', 'Leather throats. Leather left above the mouth to fold over into it. The top stitches move to just below the mouth, through both layers.'],
   ['Sink core so it sits flush', 'Metal. The core is made thinner under the fitting by the metal\'s thickness, so the metal sits level with the leather. Under a chape the rounded tip is sunk by the same amount, and the core keeps its length. The core files and leather pattern follow.'],
   ['Leather runs under it', 'Metal throats and bands. Untick when the fitting goes straight on the core with no leather beneath. A chape has no box, as it always goes on over the leather. With a <b>Lip over the cross</b> the leather always runs under a metal throat, as the lip is part of it.'],
-  ['Add band and Add leather band', 'Adds a metal or leather band.'],
+  ['Add band and Add leather band', 'Adds a metal or leather band. A metal one starts as solid metal to match a solid fitting already on the scabbard.'],
   ['×', 'Removes that fitting.'],
 ])}
 <h4>How a chape finishes</h4>
@@ -23958,8 +24035,8 @@ ${fig('chapeends', 'Every end. All but the plain rounded one are solid metal pas
 <p>An end adds to the scabbard's length and weight, and takes the knocks. The jeweller's sheet gives its length and the length over everything. Its shape comes as
 the <b>Solid STL</b> in the pack, to cast or to work from.</p>
 <h4>A logo or arms</h4>
-<p>Put your own mark, or a customer's logo or arms, in the middle of any metal fitting. On openwork or solid plate it takes the place of the window. With no pattern
-it sits alone on plain metal. Open <b>Logo or arms</b> on the fitting's card and press <b>Bring in a logo</b>. A plain black logo on white, or an SVG, comes in cleanest.</p>
+<p>Put your own mark, or a customer's logo or arms, in the middle of any metal fitting. It sits on the metal and any surface round it keeps clear. On older openwork or solid plate
+it takes the place of the window. Open <b>Surface</b> on the fitting's card, then <b>Logo or arms</b>, and press <b>Bring in a logo</b>. A plain black logo on white, or an SVG, comes in cleanest.</p>
 ${fig('logos', 'The four ways to make it, the four badges, and one in an openwork throat.')}
 ${fields([
   ['How it is made', '<b>Raised</b> shows the most detail. <b>Sunk</b> can be blackened or filled with enamel. <b>Background cut away</b> and <b>Logo cut out</b> let the leather show, so loose pieces are held with bars and the metal is weaker.'],
@@ -23993,7 +24070,7 @@ ${fig('ringdesigns', 'Every loop and ring design. Any loop can go with any ring.
 <p>The loop is drawn in 3D, on the jeweller's sheet with its own full-size section, on the flat sheet where it is soldered, and on
 the printed fitting. On openwork, the metal behind a loop is left solid from the collar down to it, on both edges. A print with a loop needs supports under it, and a plastic loop is for looking at: don't hang a sword from it.</p>
 <h4>Engraving a metal fitting</h4>
-<p>Open <b>Engraving</b> at the foot of a metal fitting's card. The art goes on the jeweller's drawings, the flat sheet, the client
+<p>Open <b>Surface</b> on a metal fitting's card, then <b>Engraving</b>. On an older fitting, Engraving is at the foot of the card. The art goes on the jeweller's drawings, the flat sheet, the client
 proof and the 3D preview, and a full-size template is drawn to wrap round the finished metal. On the Fittings tab you can drag a
 piece of art on the front view, or the back view if it is worked there.</p>
 ${fig('engraving', 'A throat with two end lines, rope between them and a quatrefoil: seen from the front, and as the template that wraps round it.')}
@@ -24177,19 +24254,25 @@ ${fields([
 <p>For a printed piece that will be worn, use a tough material. Many resins are brittle and PLA can soften in a hot car; the chape takes the most knocks.
 A print sent to be cast needs the caster's own allowance for shrinkage.</p>
 <h4>Solid metal</h4>
-<p>The strongest and simplest way to make a throat, band or chape: closed metal with a shaped edge, mouldings that follow the edges, and a plain back with the
-mouldings carried round it. On the fitting's card, open <b>Solid metal</b> and tick <b>Build it from solid metal</b>. You choose each part from pictures, and the app
-draws it at the size of your fitting. The inside stays the jeweller's own size.</p>
+<p>How every new metal throat, band and chape is made: closed metal with a shaped edge, mouldings that follow the edges, and a plain back with the
+mouldings carried round it. It is the strongest way and the simplest to cast. Work down the Fittings group in the sidebar:</p>
+<ol>
+  <li><b>Choose a set</b> at the top, from pictures. It fills in every metal fitting at once.</li>
+  <li><b>Open one fitting's card</b> to see its front and back. To give it a look of its own, pick another set or a finished design under <b>Design</b>.</li>
+  <li><b>Change a part</b> if you want to. There are five, in the order they are made: Shape, Mouldings, Surface, Openings and Back. One opens at a time.</li>
+  <li><b>Check it</b> with <b>See it in 3D</b>. <b>Match the other fittings</b> gives them the same look.</li>
+</ol>
+<p>The app draws each part at the size of your fitting. The inside stays the jeweller's own size.</p>
 ${fig('solidset', 'The back is as you see it when you turn the scabbard over.')}
 ${fields([
-  ['Design', '<b>Your own shape</b> lets you choose each part. <b>Oak leaves</b>, <b>Three windows</b> and <b>Open panel</b> are sets for all three fittings. The rest are finished designs: 45 throats, 56 bands and 22 chapes. Nothing is cut through on the finished throats and bands; a few of the chapes have openings.'],
+  ['Design', 'The four sets, then the finished designs: 45 throats, 56 bands and 22 chapes. Once you change a part of a set it is called <b>Your own mix</b>. A finished design keeps its own edge, mouldings and ornament, so its card has fewer parts to choose. Nothing is cut through on the finished throats and bands; a few of the chapes have openings.'],
   ['Lower edge, Both edges, Upper edge', 'The outline: straight, drawn to a point, rounded, hollowed, a wave, arches or hollows. It meets itself at each side of the scabbard.'],
   ['Moulding at the mouth, along the edges, above the tip', 'Rolls, a raised flat band, rope, beads or cut lines. They follow the shaped edge and run round the back. Rope and beads have a whole number of turns on each side, so they join up at the edges.'],
   ['Surface between the mouldings', 'Plain, or a panel sunk 0.3 mm and darkened: smooth, stippled with small dots, or stippled with raised oak leaves, or flowers on a band. Or engraved scrolls and leaves 0.35 mm deep with raised flowers, set round the openings; with no openings the middle stays free for lettering or a logo. All of it is laid out again for the size of your fitting. Plain metal is left round the panel and behind belt loops.'],
-  ['Openings', 'Cut right through on the front, so the leather shows. <b>Windows with raised rims</b>: three on a throat, two or four on a band, one on a chape. <b>Open panel in a heavy frame</b>: one opening crossed by a few wide bars, with a flower where they meet. They are laid out for the size of your fitting and keep clear of its edges and mouldings. Where there is no room they are left closed, and Checks says so.'],
+  ['Kind of opening', 'Cut right through on the front, so the leather shows. <b>Windows with raised rims</b>: three on a throat, two or four on a band, one on a chape. <b>Open panel in a heavy frame</b>: one opening crossed by a few wide bars, with a flower where they meet. They are laid out for the size of your fitting and keep clear of its edges and mouldings. Where there is no room they are left closed, and Checks says so.'],
   ['Size of the openings', '100% fills the room there is. Lower it to leave more metal.'],
   ['Width of the bars', 'On an open panel, 2.8 to 8 mm. It starts at 3 to 6 mm, wider on a bigger fitting.'],
-  ['Back', 'Plain with the same edge, or plain with a straight edge. With a finished design, a surface or openings, the back can also be the same as the front.'],
+  ['Back of the fitting', 'Plain with the same edge, or plain with a straight edge. With a finished design, a surface or openings, the back can also be the same as the front.'],
   ['Depth of the shaped edge', 'From its lowest to its highest place. A belt loop\'s metal is never cut into, so a deep edge can come out shallower under loops.'],
   ['Size of the mouldings', '100% is as drawn, about 2.6 mm across a roll on a 70 mm wide scabbard. They get smaller by themselves on a short fitting.'],
   ['Height of the mouldings', 'How far they stand out: 100% is about 0.9 mm for a roll. With oak leaves, openings or a finished design this is <b>Height of the raised work</b>: 100% is about 1 mm at most.'],
@@ -24205,7 +24288,7 @@ ${fig('closedthroats', 'One in three of the finished throats. Every opening in t
 ${fig('closedbands', 'One in four of the finished bands.')}
 ${fig('solidchapes', 'The finished chapes. Patterned ones start at 1.5 mm metal, as they dip where the pattern is sunk.')}
 <p><b>Match the other fittings</b> gives the same edge, mouldings, surface and openings to your other metal fittings. A finished throat and band of the same name go together. A shaped lip at the mouth is always leather: a metal throat stops at the mouth.</p>
-<p><b>Engraving</b>, lower on the same card, is cut over whatever is there: mouldings, leaves or plain metal. Lettering, motifs and your own drawings all work, and a logo can sit on the
+<p><b>Engraving</b>, under Surface on the card, is cut over whatever is there: mouldings, leaves or plain metal. Lettering, motifs and your own drawings all work, and a logo can sit on the
 same fitting. The lines are 0.35 mm deep, stop at the edge of the metal and keep clear of the logo. <b>Width of the engraved lines</b> starts at 0.6 mm.
 Each stroke of a letter is one groove as wide as it is drawn, and never narrower than that. A font of your own is cut to its outline, and Checks warns when its thin
 strokes are finer than your supplier can make. A letter that doesn't fit on the metal is left off whole. The jeweller's sheet gives the width and depth of each.
@@ -24215,10 +24298,19 @@ up to 2 mm once there is engraving on a sunk ground, so 1.2 mm is always left un
 <p>The app measures every solid fitting against four limits: the thinnest metal, even where it is cut or sunk; the metal between two openings; the solid metal from
 an opening to any edge; and the finest raised or engraved line. They are on the Workshop tab under <b>Metal fittings</b>. They start at 1.2 mm, 2.5 mm, 4 mm and 0.4 mm, which are guesses, so ask your supplier and change them.
 A fitting under a limit can't go in a jeweller pack. Its card and <b>Checks</b> say how much metal is left, where, and what to change, and red rings mark the places.</p>
-<p>It takes the place of openwork, solid plate and the engraved lines round the ends of that fitting. They are kept, and come back when you untick it.</p>
-<h4>Solid chapes</h4>
-<p>A chape guards the tip, so nearly all of them are closed metal with ornament on it, not openwork. On the chape's card, open <b>Shape and ornament</b> and tick
-<b>Shape its edge and add ornament</b>. It has a shaped upper edge with a rolled rim, a band of mouldings or ornament below that, one motif or raised work on the body, and a solid tip. You choose each from pictures.</p>
+`,
+    },
+    {
+      id: 'olderfittings', title: 'Older metal fittings', views: ['fittings'],
+      html: `
+<p>This is for scabbards and build styles made before metal fittings became solid metal, and for openwork of your own. New fittings don't use these patterns.</p>
+<p>An older fitting still opens, draws and exports just as it did, and its approvals and jeweller packs still match. You can go on changing it with the settings below, which show on its card.
+Nothing is changed over for you. When you want to, press <b>Change to a new set</b> on its card and pick one from the pictures. The length, the inside, any engraving and any logo stay,
+and the metal is made thicker if the set needs it. Undo brings the old one back. So does <b>Go back to the older pattern</b>, or <b>the older way</b>, on the same card, with the thickness and chape end it had.</p>
+<h4>Plain sheet metal</h4>
+<p>Older fittings with no pattern are plain sheet, 1 mm to start. They can have a shaped end (<b>Bottom end</b>, <b>Top end</b> or <b>Ends</b>), and engraved lines round their ends. Solid metal has <b>Shape</b> and <b>Mouldings</b> instead.</p>
+<h4>Older solid chapes</h4>
+<p>These are closed metal with ornament on it, under <b>Shape and ornament</b> on the chape's card. Each has a shaped upper edge with a rolled rim, a band of mouldings or ornament below that, one motif or raised work on the body, and a solid tip. You choose each from pictures.</p>
 ${fig('chapes', 'The plain designs. The upper edge can be curved, pointed, crested, cut down in the middle, or open at the front with an arm up each side.')}
 <p>There is also a solid chape for every throat and band design, with the same ornament round it. <b>Match the other fittings</b> on a throat or band finds it for you:</p>
 ${fig('chapestyles', 'One from each style.')}
@@ -24297,7 +24389,7 @@ animal ornament inside the ribbons, is for hand engraving after casting.</p>
 <p>Every strand of the knotwork, chains and beasts is one line going over and under in turn, worked out again for your fitting, so the weave never goes wrong at the
 edges or the back. The metal is still one solid piece: strands are joined wherever they cross. Parts from different styles can be mixed.</p>
 <ol>
-  <li>On the fitting's card in the sidebar, open <b>Openwork</b> and tick <b>Cut the metal through in patterns</b>. On a chape they are called <b>Shape and ornament</b> and <b>Shape its edge and add ornament</b>. Then choose <b>Openwork</b> or <b>Solid plate</b>, or <b>Solid</b> on a chape. A fitting too short for every part is made longer: a throat to 80 mm, a band to 18 mm, a chape to 110 mm.</li>
+  <li>On an older fitting's card in the sidebar, open <b>Openwork</b>. If it isn't on, tick <b>Cut the metal through in patterns</b>. On a chape they are called <b>Shape and ornament</b> and <b>Shape its edge and add ornament</b>. Then choose <b>Openwork</b> or <b>Solid plate</b>, or <b>Solid</b> on a chape. A fitting too short for every part is made longer: a throat to 80 mm, a band to 18 mm, a chape to 110 mm.</li>
   <li>Press <b>Choose a design</b> to start from a ready-made one, or one of your own. Throats, bands and chapes all have every style. The list has both ways of building it, with the other way marked, and choosing one of those changes how the fitting is built.</li>
   <li>Change any part, then the sizes. The picture, the number of openings, the thinnest metal, the pull its weakest part takes and the weight follow as you go.</li>
   <li>Press <b>Match the other fittings</b> to give the scabbard's other metal fittings the design that goes with it.</li>
@@ -24365,8 +24457,16 @@ fitting's own thickness, before polishing. The front and the back are the same, 
 is left off, but kept. The jeweller's drawings show every opening in red, and in magenta the inner edge of the raised frame on solid plate, or the edge of raised work on a solid chape. Once the final size check passes the pack adds an
 <b>Openwork STL</b> or <b>Solid plate STL</b> at metal thickness, for casting. The caster adds their own allowance for shrinkage. An openwork chape is one piece, closed at the tip and open at the top,
 so ask them how they want to cast it. A solid one is the same shape and is called <b>Solid STL</b>.</p>
+`,
+    },
+    {
+      id: 'owndesigns', title: 'Your own openwork and Adam CAD', views: ['fittings'],
+      html: `
+<p>Two ways to put a design of your own on a metal fitting. Each takes the place of its solid metal design, which is kept, and Undo brings it back.</p>
 <h4>Your own drawing as openwork</h4>
-<p>Press <b>Bring in a drawing</b> in the Openwork fold and pick a black-and-white picture (PNG, JPEG or SVG). Black becomes metal and
+<p>Open <b>Your own openwork</b> at the foot of a metal fitting's card. Under it are the openwork designs you saved, as pictures, and <b>Bring in a drawing</b>.
+Fine openwork costs more to cast and is easily bent, so ask your supplier before you design one.</p>
+<p>Press <b>Bring in a drawing</b> and pick a black-and-white picture (PNG, JPEG or SVG). Black becomes metal and
 white is cut away. On a throat it can fill the centre, the whole front, or everything with a lower edge you drew yourself. On a chape it
 can fill the body, or everything above the solid tip with your own upper edge. On a band it repeats all the way round.</p>
 ${fig('ownwork', 'A drawing, and the same drawing on a throat. The bars holding the leaves were added by the app.')}
@@ -24382,6 +24482,7 @@ ${fields([
   ['Mirror its left half', 'Uses the left half on both sides, so the front is even.'],
   ['Hold loose pieces with bars', 'Adds the shortest bars that join every loose piece to the rest, and a second one to a larger piece. Untick it to see what is loose and draw your own.'],
 ])}
+<p>Its bars, mouldings and collar are set in the <b>Openwork</b> fold, explained under <a href="#g-olderfittings">Older metal fittings</a>.</p>
 <p>Any line thinner than <b>Thinnest bar</b> is thickened to it, and a gap under 0.4 mm is closed, as neither can be cast clean. The back
 is the front mirrored, so the pattern meets at both edges. Lettering reads backwards there.</p>
 <h4>A design from Adam CAD</h4>
@@ -26210,7 +26311,7 @@ ${fields([
     return base;
   }
   // New projects and the example start from your workshop's own bed size and stitch spacing (Workshop tab).
-  const exampleProject = () => SA.addExampleArt(SL.applyPrefs(SG.defaultProject()));
+  const exampleProject = (sheet) => { const p = SA.addExampleArt(SL.applyPrefs(SG.defaultProject())); if (!sheet) SB.metalStart(p); return p; }; // sheet: as it was before solid metal, to know an untouched one kept from then
   /* A project from a file or from storage, with anything damaged left out and any size too big to draw brought down to its limit.
    * `harm` says what that was, { mended, held }, or is null. Throws when the project can't be used. */
   function soundProject(raw) {
@@ -26390,6 +26491,7 @@ ${fields([
   const wrapped = (p) => p.belt.on && p.belt.style === 'wrap';
   const straps = (p) => p.belt.on && ['two', 'one'].includes(p.belt.style);
   const hung = (...ks) => (p) => p.belt.on && ks.includes(p.belt.style); // on one of these styles
+  const FIT_PARTS = { shape: 'Shape', mouldings: 'Mouldings', surface: 'Surface', openings: 'Openings', back: 'Back' }; // a solid metal fitting, in the order it is made
   const metalOn = (p) => (p.fittings.items || []).some((f) => f.material !== 'leather');
   const twoPart = hung('laced', 'woven', 'lash', 'rings'), onRings = hung('rings'), third = (p) => onRings(p) && p.belt.ringsOn === 'three', hubbed = (p) => p.belt.on && SCN.isOn(p.belt), hubOn = (...ks) => (p) => hubbed(p) && ks.includes(p.belt.ringsOn), hubCut = (p) => hubbed(p) && SCN.kindOf(p.belt) !== 'ring', ringed = hung('buckled'), pairOf = (p) => p.belt.style === 'two' || SY.paired(p.belt);
   const wholeBelt = (p) => p.belt.on && (p.belt.full || twoPart(p)), madeBuckle = (p) => SBU.own(p.belt), ringBuckle = (p) => SBU.own(p.belt) && p.belt.buckle === 'ring', beltPlates = (p) => SBU.plated(p.belt) || SBU.tipped(p.belt), trimmed = (...ks) => (p) => ks.some((k) => p.belt.on && SBT.on(p.belt, k));
@@ -26495,7 +26597,9 @@ ${fields([
       { p: 'fittings.clear', label: 'Clearance inside fittings', unit: 'mm', step: 0.05, hint: 'Added all round to the finished leather size' },
       { p: 'output.fitWall', label: 'Printed wall', unit: 'mm', step: 0.1, min: 0.4, hint: 'For the 3D-printed fittings under Export', when: metalOn },
       { p: 'output.fitGap', label: 'Extra room in printed fittings', unit: 'mm', step: 0.05, min: 0, hint: 'Each side, if your printed holes come out small', when: metalOn },
+      { fitSet: true, label: 'Set for the metal fittings', when: metalOn },
       { fittings: true },
+      ...Object.entries(FIT_PARTS).map(([part, label]) => ({ part, label })), // the parts of a fitting's own card, for the Guide's Show me
     ] },
     { title: 'Final size check', views: ['fittings'], note: 'before the jeweller pack', fields: [
       { sizeCheck: true },
@@ -26690,11 +26794,11 @@ ${fields([
     fieldEls.length = 0;
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
-      const make = (f) => (f.stations ? stationsEditor() : f.crossRows ? crossField(f) : f.fittings ? fittingsEditor() : f.sizeCheck ? sizeCheckEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.ringNote ? ringNote() : f.metalNote ? metalNote() : f.beltArt ? beltArtEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
+      const make = (f) => (f.stations ? stationsEditor() : f.crossRows ? crossField(f) : f.fittings ? fittingsEditor() : f.fitSet ? fitSetEditor(f) : f.sizeCheck ? sizeCheckEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.ringNote ? ringNote() : f.metalNote ? metalNote() : f.beltArt ? beltArtEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
       // The fields a first build needs stay in view; the rest, already filled in, fold under More settings.
       const more = g.fields.filter((f) => f.p && !f.key);
       const moreBox = h('div', { class: 'fields' });
-      g.fields.forEach((f) => (more.includes(f) ? moreBox : box).append(make(f)));
+      g.fields.forEach((f) => { if (!f.part) (more.includes(f) ? moreBox : box).append(make(f)); });
       if (more.length) {
         const d = h('details', { class: 'more', 'data-more': g.title, open: !!(ui.moreOpen || {})[g.title] },
           h('summary', {}, 'More settings ', h('span', { class: 'n' })), moreBox);
@@ -27059,6 +27163,44 @@ ${fields([
   const FIT_LEN = { throat: 55, band: 18, chape: 110 };
   const newFitting = (type, material, extra) => Object.assign({ type, material, name: type === 'throat' ? 'Throat' : type === 'chape' ? 'Chape' : 'Band', length: FIT_LEN[type],
     t: material === 'leather' ? 2 : 1, flush: false, leatherUnder: true, edge: 'straight', edgeDepth: 12 }, type === 'band' ? { at: 150 } : {}, extra);
+  // A whole set, small: the throat over the band, the chape beside them. Drawn once.
+  const setPics = {};
+  function fitSetPic(k) {
+    const at = (kind, x, y, w, hh) => SW.solidPic(SSO.SETS[k].solid[kind], kind, 150).replace(/^<svg ([^>]*?) width="[^"]*" height="[^"]*"/, `<svg $1 x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet"`);
+    return setPics[k] || (setPics[k] = `<svg viewBox="0 0 142 114" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${at('throat', 0, 0, 80, 82)}${at('band', 0, 89, 80, 25)}${at('chape', 90, 0, 52, 114)}</svg>`);
+  }
+  const metalItems = () => project.fittings.items.filter((it) => it.material !== 'leather' && SSO.KINDS[it.type]);
+  // The set a fitting is in now, or ''.
+  const setNow = (it) => (SG.solidOn(it) ? SSO.setOf(SSO.settings(it.solid, it.type), it.type) : '');
+  /* One set for every metal fitting, chosen from pictures. It fills in all five parts of each; an Adam CAD piece is left alone. */
+  function fitSetEditor(f) {
+    const say = h('div', { class: 'hint', 'aria-live': 'polite' }), cards = Object.entries(SSO.SETS).map(([k, q]) => {
+      const pic = h('span', { class: 'pic' }); setTimeout(() => { pic.innerHTML = fitSetPic(k); }, 60);
+      return { k, b: h('button', { type: 'button', class: 'set-card', title: q.blurb, onclick: () => wearSet(k) }, pic, h('span', {}, q.label)) };
+    });
+    const wrap = h('div', { class: 'field wide' }, h('div', { class: 'sub-title' }, f.label), h('div', { class: 'set-grid', role: 'group', 'aria-label': f.label }, cards.map((c) => c.b)), say);
+    openSync.set('sets', () => {
+      const l = metalItems().filter((it) => !SG.broughtIn(it)), at = l.map(setNow), one = at.length && at.every((k) => k && k === at[0]) ? at[0] : '', old = l.filter((it) => !SG.solidOn(it));
+      cards.forEach((c) => c.b.setAttribute('aria-pressed', String(c.k === one)));
+      say.textContent = one ? SSO.SETS[one].blurb : old.length ? `${listed(old.map((it) => it.name))} ${old.length > 1 ? 'keep designs' : 'keeps a design'} made the older way. Choosing a set replaces ${old.length > 1 ? 'them' : 'it'}; Undo brings ${old.length > 1 ? 'them' : 'it'} back.` : 'Your fittings are not all one set. Choosing one changes them all; Undo brings back what was there.';
+    });
+    fieldEls.push({ f, el: wrap });
+    return wrap;
+  }
+  function wearSet(k, only) {
+    const all = only ? [only] : metalItems(), l = all.filter((it) => !SG.broughtIn(it)), cad = all.filter((it) => !l.includes(it));
+    if (!l.length) { toast(`${listed(cad.map((it) => it.name))} use${cad.length > 1 ? '' : 's'} an Adam CAD piece, so there is nothing for a set to change.`); return; }
+    const thick = l.filter((it) => SSO.wear(it, k, true)), short = l.filter((it) => !(+it.length >= SSO.SETS[k].room[it.type]));
+    if (ui.fitDraw) ui.fitDraw(); update();
+    toast([`${SSO.SETS[k].label} on the ${listed(l.map((it) => it.name.toLowerCase()))}.`, thick.length ? `Metal thickness set to ${[...new Set(thick.map((it) => f1(it.t)))].join(' and ')} mm.` : '', short.length ? `${listed(short.map((it) => `${it.name} needs ${SSO.SETS[k].room[it.type]} mm of length`))} for all of it.` : '', cad.length ? `${listed(cad.map((it) => it.name))} keep${cad.length > 1 ? '' : 's'} the Adam CAD piece.` : '', 'Undo brings back what was there.'].filter(Boolean).join(' '), 7000);
+  }
+  // Opens a fitting's card, at one of its parts.
+  function showPart(i, part) {
+    ui.fitCard = i; ui.fitPart = part; if (ui.fitDraw) ui.fitDraw();
+    setTimeout(() => { const el = document.querySelector(`#inputs [data-fit-part="${part}"]`); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2400); const b = el.querySelector('summary'); if (b) b.focus({ preventScroll: true }); }, 80);
+  }
+  /* Each fitting is a card, one open at a time (ui.fitCard). A solid one has its five parts (solidEditor). One made the older ways, sheet metal
+   * or a pattern, keeps everything it had, with a button to change it to a set: nothing changes over on its own. */
   function fittingsEditor() {
     const wrap = h('div', { class: 'field wide' });
     const items = () => project.fittings.items;
@@ -27071,8 +27213,8 @@ ${fields([
         const sel = h('select', { 'aria-label': label, onchange: (e) => {
           const v = e.target.value, cur = items().find((f) => f.type === type);
           if (v === 'none') { if (cur) items().splice(items().indexOf(cur), 1); }
-          else if (cur) { if (cur.material !== v) { cur.material = v; cur.t = v === 'leather' ? Math.max(1, +project.leather.t || 2) : 1; } }
-          else { const nf = newFitting(type, v); if (type === 'throat') items().unshift(nf); else items().push(nf); }
+          else if (cur) { if (cur.material !== v) { cur.material = v; cur.t = v === 'leather' ? Math.max(1, +project.leather.t || 2) : 1; SSO.begin(cur, items()); } }
+          else { const nf = newFitting(type, v); if (type === 'throat') items().unshift(nf); else items().push(nf); SSO.begin(nf, items()); ui.fitCard = items().indexOf(nf); }
           draw(); update();
         } }, [['none', 'None'], ['metal', 'Metal'], ['leather', 'Leather']].map(([k, v]) => h('option', { value: k }, v)));
         sel.value = it ? (it.material === 'leather' ? 'leather' : 'metal') : 'none';
@@ -27088,14 +27230,20 @@ ${fields([
         const pick = (key, options, label, after) => { const sl = h('select', { 'aria-label': `${label}, ${it.name}`, onchange: (e) => { it[key] = e.target.value; if (after) after(); draw(); update(); } }, Object.entries(options).map(([k, v]) => h('option', { value: k }, v))); sl.value = it[key]; return sl; };
         if (!it.material) it.material = 'metal';
         if (!it.edge) it.edge = 'straight';
-        const was = it.type, type = pick('type', SG.FITTING_TYPES, 'Type', () => { if (it.type === 'band' && !Number.isFinite(+it.at)) it.at = 150; if (it.open) it.open = Object.assign({ on: !!it.open.on }, SW.match(it.open, it.type, true)); if (it.solid) it.solid = Object.assign({ on: !!it.solid.on }, SSO.match(it.solid, was, it.type)); });
-        const mat = pick('material', SG.FITTING_MATERIALS, 'Made from', () => { it.t = it.material === 'leather' ? Math.max(1, +project.leather.t || 2) : 1; });
-        const pierced = SG.openworkOn(it), cad = SG.broughtIn(it), aside = (el, used) => { if ((pierced || cad) && used) el.querySelector('summary').append(h('span', { class: 'n' }, cad ? ', not used with the Adam CAD piece' : SG.solidOn(it) ? ', not used with solid metal' : SG.patternOn(it) ? ', not used with openwork' : ', not used with a logo')); else if (pierced || cad) el.style.display = 'none'; return el; }; // openwork takes the whole fitting
+        const was = it.type, type = pick('type', SG.FITTING_TYPES, 'Type', () => { if (it.type === 'band' && !Number.isFinite(+it.at)) it.at = 150; if (it.open) it.open = Object.assign({ on: !!it.open.on }, SW.match(it.open, it.type, true)); if (it.solid) { it.solid = Object.assign({ on: !!it.solid.on }, SSO.match(it.solid, was, it.type)); if (SG.solidOn(it)) SSO.thicken(it); } });
+        const mat = pick('material', SG.FITTING_MATERIALS, 'Made from', () => { it.t = it.material === 'leather' ? Math.max(1, +project.leather.t || 2) : 1; SSO.begin(it, items()); });
+        const pierced = SG.openworkOn(it), cad = SG.broughtIn(it), aside = (el, used) => { if ((pierced || cad) && used) el.querySelector('summary').append(h('span', { class: 'n' }, cad ? ', not used with the Adam CAD piece' : SG.patternOn(it) ? ', not used with openwork' : ', not used with a logo')); else if (pierced || cad) el.style.display = 'none'; return el; }; // openwork takes the whole fitting
         const shaped = pierced ? '' : it.type === 'band' ? 'Ends' : it.type === 'throat' ? 'Bottom end' : 'Top end';
-        wrap.append(h('div', { class: 'fit-card' + (leather ? ' leather' : '') },
-          h('div', { class: 'fit-head' },
-            h('input', { type: 'text', class: 'fit-name', value: it.name, 'aria-label': 'Fitting name', oninput: (e) => { it.name = e.target.value; update(); } }),
-            h('button', { type: 'button', class: 'del', title: 'Remove this fitting', 'aria-label': `Remove ${it.name}`, onclick: () => { items().splice(i, 1); draw(); update(); } }, '×')),
+        const solid = SG.solidOn(it), open = (ui.fitCard || 0) === i, pattern = !leather && !solid && !!it.open; // an older pattern, in use or put aside
+        const what = leather ? 'Leather' : cad ? 'Adam CAD piece' : solid ? solidName(it) : SG.patternOn(it) ? 'Older pattern' : SG.logoOn(it) ? 'Older sheet metal, with a logo' : 'Older sheet metal', turn = () => { ui.fitCard = open ? -1 : i; draw(); const b = $(`#f-fit-${i}`); if (b) b.focus(); };
+        const head = h('div', { class: 'fit-head' },
+          h('button', { type: 'button', class: 'fold', id: `f-fit-${i}`, 'aria-expanded': String(open), 'aria-label': `${it.name}, settings`, onclick: turn }),
+          h('input', { type: 'text', class: 'fit-name', value: it.name, 'aria-label': 'Fitting name', oninput: (e) => { it.name = e.target.value; update(); } }),
+          h('button', { type: 'button', class: 'del', title: 'Remove this fitting', 'aria-label': `Remove ${it.name}`, onclick: () => { items().splice(i, 1); if ((ui.fitCard || 0) > i) ui.fitCard -= 1; draw(); update(); } }, '×'));
+        const card = h('div', { class: 'fit-card' + (leather ? ' leather' : '') }, head); wrap.append(card);
+        if (!open) { card.append(h('button', { type: 'button', class: 'fit-sum', tabindex: -1, onclick: turn }, `${{ throat: 'Throat', band: 'Band', chape: 'Chape' }[it.type]}, ${+f1(+it.length)} mm. ${what}`)); return; }
+        const on = (el, used) => (cad ? aside(el, used) : el);
+        card.append(...[
           h('div', { class: 'fit-grid' }, h('div', { class: 'inwrap' }, type), h('div', { class: 'inwrap' }, mat)),
           h('div', { class: 'fit-grid' },
             num('length', 'Length', 'mm', 1),
@@ -27104,20 +27252,32 @@ ${fields([
             shaped ? h('label', { class: 'mini' }, shaped, h('div', { class: 'inwrap' }, pick('edge', SG.PIECE_EDGES, shaped))) : null,
             shaped && it.edge !== 'straight' ? num('edgeDepth', 'Shape depth', 'mm', 1, 12) : null,
             leather && it.type === 'throat' ? num('fold', 'Fold over the mouth', 'mm', 1, 0) : null),
-          leather
-            ? h('div', { class: 'hint' }, 'Cut from leather and stitched over the finished scabbard. Its pattern is on the Leather pattern tab, below the main piece.')
-            : it.type !== 'chape' || cad ? null : endField(it, i, num),
+          leather ? h('div', { class: 'hint' }, 'Cut from leather and stitched over the finished scabbard. Its pattern is on the Leather pattern tab, below the main piece.') : null,
+          leather || cad || solid ? null : h('div', { class: 'old-note' }, h('div', {}, `${SG.patternOn(it) ? 'This has a pattern from before solid metal.' : 'This is plain sheet metal, from before solid metal.'} It draws, exports and can be changed as it always could.`), h('button', { type: 'button', class: 'small primary', onclick: () => changeOver(it) }, 'Change to a new set')),
+          cad && (it.solid || {}).on ? h('div', { class: 'hint' }, 'Its solid metal design is kept, but not used with the Adam CAD piece.') : null,
+          solid ? solidEditor(i, draw) : null,
+          leather || solid || it.type !== 'chape' || cad ? null : endField(it, i),
           leather ? null : h('div', { class: 'fit-checks' }, chk('flush', 'Sink core so it sits flush'), it.type === 'chape' ? null : chk('leatherUnder', 'Leather runs under it')),
-          !leather ? loopsEditor(i) : null, !leather ? (cad ? aside(solidEditor(i, draw), it.solid && it.solid.on) : solidEditor(i, draw)) : null, !leather ? (cad || (SG.solidOn(it) && it.open && it.open.on) ? aside(openworkEditor(i, draw), it.open && it.open.on) : openworkEditor(i, draw)) : null, !leather ? (cad ? aside(logoEditor(i, draw), !!it.logo) : logoEditor(i, draw)) : null, !leather ? cadEditor(i, draw) : null, leather ? null : SG.solidOn(it) && !cad ? engraveEditor(i) : aside(engraveEditor(i), (it.art || []).length || (it.rim && it.rim.on))));
+          leather ? null : loopsEditor(i),
+          pattern ? on(openworkEditor(i, draw), it.open.on) : null,
+          leather || solid ? null : on(logoEditor(i, draw), !!it.logo),
+          leather || solid ? null : aside(engraveEditor(i), (it.art || []).length || (it.rim && it.rim.on)),
+          leather ? null : cadEditor(i, draw),
+          leather || cad || SG.patternOn(it) ? null : ownEditor(i, draw)].filter(Boolean));
       });
-      const add = (type, extra) => { items().push(newFitting(type, 'metal', extra)); draw(); update(); };
+      const add = (type, extra) => { const nf = newFitting(type, 'metal', extra); items().push(nf); SSO.begin(nf, items()); ui.fitCard = items().length - 1; draw(); update(); };
       wrap.append(h('div', { class: 'st-actions' },
         h('button', { type: 'button', class: 'small', onclick: () => add('band') }, 'Add band'),
-        h('button', { type: 'button', class: 'small', onclick: () => { items().push(newFitting('band', 'leather', { t: Math.max(1, +project.leather.t || 2) })); draw(); update(); } }, 'Add leather band')));
+        h('button', { type: 'button', class: 'small', onclick: () => { items().push(newFitting('band', 'leather', { t: Math.max(1, +project.leather.t || 2) })); ui.fitCard = items().length - 1; draw(); update(); } }, 'Add leather band')));
     };
     draw(); ui.fitDraw = draw;
     return wrap;
   }
+
+  // What a solid fitting's design is called: its set, its finished design, or a mix of parts.
+  const solidName = (it) => { const o = SSO.settings(it.solid, it.type), k = SSO.setOf(o, it.type); return o.look ? SSO.lookOf(o).label : k ? SSO.SETS[k].label : 'Your own mix'; };
+  // One older fitting to a set. Its engraving and logo stay.
+  const changeOver = (it) => pickDialog(`Choose a set for the ${it.name.toLowerCase()}`, `It becomes solid metal, at the same length and with the same inside. ${(it.art || []).length ? 'Its engraving stays. ' : ''}${it.logo ? 'Its logo stays. ' : ''}Undo brings back what it is now.`, SSO.SETS, '', (k) => SW.solidPic(SSO.SETS[k].solid[it.type], it.type, 150), (k) => wearSet(k, it), it.type === 'chape');
 
   /* The final size check: what the finished scabbard measures where each metal fitting goes, against the plan (fitcheck.js).
    * The boxes are only rebuilt when the places change, so typing is never interrupted; `ui.sizesSync` runs on every render. */
@@ -28530,7 +28690,7 @@ ${fields([
   function selectWork(id) {
     const w = workOn(id);
     ui.esel = w ? id : null;
-    if (w && w.item) ui.engOpen = Object.assign({}, ui.engOpen, { [w.i]: true });
+    if (w && w.item) { ui.engOpen = Object.assign({}, ui.engOpen, { [w.i]: true }); if ((ui.fitCard || 0) !== w.i || (SG.solidOn(w.item) && ui.fitPart !== 'surface')) { ui.fitCard = w.i; ui.fitPart = 'surface'; if (ui.fitDraw) ui.fitDraw(); } }
     const to = w && (w.item ? 'fittings' : 'belt');
     if (to && ui.view !== to) setView(to); else render();
     workRedraw();
@@ -28550,7 +28710,7 @@ ${fields([
         SE.fitBelt(SL.beltPlan(model, project.belt), el, project.belt, project.design.minGap);
       }
       it.art = (it.art || []).concat([el]);
-      if (metal && SG.solidOn(it)) { const t = SSO.metalFor(SSO.settings(it.solid, it.type), SSO.least(), true); if (+it.t < t) { it.t = t; if (ui.fitDraw) ui.fitDraw(); toast(`Metal thickness set to ${f1(t)} mm, so enough is left under the engraving`, 5000); } }
+      if (metal && SG.solidOn(it) && SSO.thicken(it)) { if (ui.fitDraw) ui.fitDraw(); toast(`Metal thickness set to ${f1(it.t)} mm, so enough is left under the engraving`, 5000); }
       update();
       selectWork(el.id);
       persist();
@@ -28832,72 +28992,91 @@ ${fields([
     }
     det.addEventListener('toggle', () => { ui.logoOpen = Object.assign({}, ui.logoOpen, { [i]: det.open }); build(); }); setTimeout(build, 0); return det;
   }
-  /* The solid way to build a metal fitting (solid.js): a shaped edge, mouldings along the ends and the back, each chosen from pictures, or for a
-   * chape one of the kept designs. `lift` raises the metal to what a design wants, never lowers it. */
+  /* A solid metal fitting (solid.js): its picture, the design, then its five parts in the order they are made, one open at a time (ui.fitPart).
+   * SSO.thicken raises the metal to what a design wants, never lowers it. */
   function solidEditor(i, redrawCards) {
-    const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), kind = it.type, K = SSO.KINDS[kind], on = () => SG.solidOn(it), now = () => SSO.settings(it.solid, kind);
-    const n = h('span', { class: 'n' }), body = h('div', { class: 'eng-body' }), det = h('details', { class: 'eng', open: !!(ui.solidOpen || {})[i] }, h('summary', {}, 'Solid metal ', n), body);
-    const lift = (q) => { const t = SSO.metalFor(SSO.settings(q.solid, q.type), SSO.least(), !!SSO.mark(q).engraved); if (+q.t >= t) return ''; q.t = t; return `Metal thickness set to ${f1(t)} mm${q === it ? '' : ` on the ${q.name}`}, so enough is left under the cut and sunk places`; };
-    const after = () => { const said = lift(it); update(); if (said) { redrawCards(); toast(said, 5000); } else build(); };
-    // The end that goes with a set, on a chape with no end chosen, or with the end of the set it had before.
-    const tipFor = (q, was) => { const s = SSO.SETS[SSO.setOf(SSO.settings(q.solid, q.type), q.type)]; if (!s || q.type !== 'chape' || (q.finial && !(was && q.finial.kind === SSO.SETS[was].tip)) || (q.finial && q.finial.kind === s.tip)) return false; q.finial = { kind: s.tip, len: null }; return true; };
-    const turn = (yes) => { it.solid = Object.assign({}, it.solid, { on: yes }); const said = yes ? lift(it) : ''; redrawCards(); update(); if (said) toast(said, 5000); };
-    setTimeout(build, 0);
+    const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), kind = it.type, K = SSO.KINDS[kind], on = () => SG.solidOn(it), now = () => SSO.settings(it.solid, kind), body = h('div', { class: 'eng-body solid-card' });
+    const again = () => { const id = (document.activeElement || {}).id; build(); const el = id && document.getElementById(id); if (el) el.focus({ preventScroll: true }); };
+    const after = () => { const thick = SSO.thicken(it); update(); if (thick) { redrawCards(); toast(`Metal thickness set to ${f1(it.t)} mm, so enough is left under the cut and sunk places`, 5000); } else again(); };
+    const plainOf = (q) => { const r = Object.assign({}, q); ['on', 'look', 'drop', 'bar', 'line', 'before'].forEach((k) => delete r[k]); return r; };
+    build();
     function build() {
-      const o = now(), tick = h('input', { type: 'checkbox', onchange: () => turn(tick.checked) }); tick.checked = on();
-      n.textContent = on() ? (o.look ? `(${SSO.lookOf(o).label})` : SSO.setOf(o, kind) ? `(${SSO.SETS[SSO.setOf(o, kind)].label})` : '(on)') : ''; if (!det.open) return; body.replaceChildren();
-      body.append(h('label', { class: 'tog' }, tick, 'Build it from solid metal'));
-      if (!on()) { body.append(h('div', { class: 'hint' }, `Closed metal with a shaped edge, mouldings that follow the edges and a plain back. The strongest and simplest to cast. Or choose one of ${Object.keys(SSO.listOf(kind)).length} finished designs, or a set for all three fittings: ${Object.values(SSO.SETS).map((s) => s.label.toLowerCase()).join(', ')}.${it.open && it.open.on ? ' The pattern there now is kept, but not used.' : ''}`)); return; }
+      const o = now(), fresh = [], long = () => { const f = fit(); return f ? SW.sizeOf(model, f, SW.baseOf(f)).L : 80; }; body.replaceChildren();
       const cvs = ['front', 'back'].map((side) => ({ side, cv: h('canvas', { class: `piece-pic${kind === 'chape' ? ' tall' : ''}`, role: 'img', 'aria-label': `The ${side} of the ${it.name}, laid flat` }) })), say = h('div', { class: 'hint', 'aria-live': 'polite' });
-      body.append(h('div', { class: 'solid-pics' + (kind === 'chape' ? ' two' : '') }, cvs.map((q) => h('figure', {}, q.cv, h('figcaption', {}, q.side === 'front' ? 'Front' : 'Back')))), say);
-      const pick = (id, label, options, get, set, pic, intro) => body.append(h('div', { class: 'mini' }, h('span', {}, label), pickField({ options, get, set, pic, lazy: id === 'look', title: `Choose: ${label.toLowerCase()}`, intro, tall: kind === 'chape', pick: () => setTimeout(after, 0) }, `f-solid-${i}-${id}`)));
-      const plainOf = (q) => { const r = Object.assign({}, q); ['on', 'look', 'drop', 'bar', 'line'].forEach((k) => delete r[k]); return r; };
-      const sets = Object.fromEntries(Object.entries(SSO.SETS).map(([k, s]) => [k, { label: s.label, group: 'Sets to match' }])), full = kind === 'chape' ? Object.fromEntries(Object.entries(SSO.LOOKS).map(([k, q]) => [k, { label: q.label, group: 'Finished designs' }])) : Object.fromEntries(Object.entries(SW.STYLES).flatMap(([s, label]) => Object.entries(SSO.listOf(kind)).filter(([, q]) => q.style === s).map(([k, q]) => [k, { label: q.label, group: label }])));
-      const setOf = (q) => SSO.setOf(q, kind) || 'own', SETTING = ['oak', 'scroll'], bare = (q) => { const r = plainOf(q); if (SETTING.includes(r.surface)) delete r.surface; ['holes', 'hole', 'rib'].forEach((k) => delete r[k]); return r; };
-      pick('look', 'Design', Object.assign({ own: { label: 'Your own shape', group: 'Start from' } }, sets, full), () => now().look || setOf(now()), (v) => {
-        const was = SSO.setOf(now(), kind); ['look', 'drop', 'bar', 'holes', 'hole', 'rib'].forEach((k) => delete it.solid[k]); if (SSO.SETS[v] || SETTING.includes(it.solid.surface)) delete it.solid.surface;
-        if (SSO.SETS[v]) { Object.assign(it.solid, SSO.SETS[v].solid[kind]); if (tipFor(it, was)) setTimeout(redrawCards, 0); } else if (v !== 'own') it.solid.look = v;
-      }, (v) => SW.solidPic(v === 'own' ? bare(it.solid) : SSO.SETS[v] ? SSO.SETS[v].solid[kind] : { look: v }, kind, 150), `Choose the parts yourself, or start from a finished design. Only ${kind === 'chape' ? 'the ones that show' : 'the two sets with'} an opening are cut through. Each is drawn on ${K.on} and refits to yours.`);
-      if (!o.look) [['edge', SSO.EDGES], ['top', SSO.MOULDS], ['low', SSO.MOULDS]].forEach(([k, options]) => pick(k, K.names[k], options, () => now()[k], (v) => { it.solid[k] = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { [k]: v, surface: 'none', holes: 'none' }), kind, 150, k), `Each is drawn where it goes on ${K.on}.`));
-      if (!o.look) pick('surface', 'Surface between the mouldings', SSU.GROUNDS, () => now().surface || 'none', (v) => { if (v === 'none') delete it.solid.surface; else it.solid.surface = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { surface: v }), kind, 150), `A sunk ground is darkened so what is raised on it stands out. Each is drawn on ${K.on}.`);
-      if (!o.look) pick('holes', 'Openings', SOP.KINDS, () => now().holes || 'none', (v) => { ['holes', 'hole', 'rib'].forEach((k) => delete it.solid[k]); if (v !== 'none') it.solid.holes = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { holes: v }), kind, 150), `Cut right through, so the leather shows. They are laid out to suit the size of your fitting, and keep clear of its edges and mouldings. Each is drawn on ${K.on}.`);
-      const backs = Object.fromEntries(Object.entries(SSO.BACKS).filter(([k]) => k === 'plain' || ((o.look || o.surface || o.holes) && k === 'same') || (!o.look && k === 'straight' && o.edge !== 'straight')));
-      if (Object.keys(backs).length > 1) pick('back', 'Back', backs, () => now().back, (v) => { it.solid.back = v; }, (v) => SW.solidPic(Object.assign({}, o.look ? { look: o.look } : plainOf(it.solid), { back: v }), kind, 150, '', 'back'), 'The back as you see it when you turn the scabbard over.');
-      const fresh = [], long = () => { const f = fit(); return f ? SW.sizeOf(model, f, SW.baseOf(f)).L : 80; };
+      const pick = (id, label, options, get, set, pic, intro) => h('div', { class: 'mini' }, h('span', {}, label), pickField({ options, get, set, pic, lazy: id === 'look', title: `Choose: ${label.toLowerCase()}`, intro, tall: kind === 'chape', pick: () => setTimeout(after, 0) }, `f-solid-${i}-${id}`));
       const box = (label, unit, min, max, st, get, put, fmt = f1) => { const lim = () => [min, max].map((q) => (typeof q === 'function' ? q() : q)), e = h('input', { type: 'number', step: st, value: fmt(get()), 'aria-label': `${label}, ${it.name}`,
         oninput: () => { const v = parseFloat(e.value), [a, b] = lim(); if (Number.isFinite(v) && v >= a && v <= b) { put(v); update(); } },
         onchange: () => { const v = parseFloat(e.value), [a, b] = lim(); if (Number.isFinite(v) && (v < a || v > b)) { toast(`${label} goes from ${fmt(a)} to ${fmt(b)} ${unit}`); put(SG.clamp(v, a, b)); update(); } e.value = fmt(get()); } });
         fresh.push(() => { if (document.activeElement !== e) e.value = fmt(get()); });
         return h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' }, e, h('span', { class: 'unit' }, unit))); };
-      const pc = (v) => String(Math.round(v)), moulded = !o.look && (o.top !== 'none' || o.low !== 'none');
-      body.append(h('div', { class: 'fit-grid' },
-        'drop' in o ? box('Depth of the shaped edge', 'mm', () => K.drops[0] * long(), () => K.drops[1] * long(), 1, () => now().drop * long(), (v) => { it.solid.drop = Math.round((1e4 * v) / long()) / 1e4; }) : null,
-        moulded ? box('Size of the mouldings', '%', 60, 150, 5, () => 100 * now().size, (v) => { it.solid.size = v / 100; }, pc) : null,
-        o.look || o.surface === 'oak' || o.holes || moulded ? box(o.look || o.surface === 'oak' || o.holes ? 'Height of the raised work' : 'Height of the mouldings', '%', 40, 180, 5, () => 100 * now().rise, (v) => { it.solid.rise = v / 100; }, pc) : null,
-        o.holes ? box('Size of the openings', '%', 50, 100, 5, () => 100 * now().hole, (v) => { it.solid.hole = v / 100; }, pc) : null,
-        o.holes === 'panel' ? box('Width of the bars', 'mm', SOP.RIB[0], SOP.RIB[1], 0.1, () => { const f = fit(), c = f && SW.has(model, f) ? SW.fieldOf(model, f).cutOut : null; return now().rib || (c && c.rib) || SOP.RIB[0]; }, (v) => { it.solid.rib = v; }) : null,
-        o.look && SSO.patterned(o.look) ? box('Least metal between holes', 'mm', 1.2, 6, 0.1, () => now().bar, (v) => { it.solid.bar = v; }) : SSO.isKept(o) ? box('Narrowest raised line', 'mm', 0.6, 4, 0.1, () => now().bar, (v) => { it.solid.bar = v; }) : null),
-      h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: () => seeIn3D(i) }, 'See it in 3D'),
-        project.fittings.items.some((q, j) => j !== i && q.material !== 'leather') ? h('button', { type: 'button', class: 'small', onclick: () => {
-          const done = []; project.fittings.items.forEach((q, j) => { if (j === i || q.material === 'leather' || !SSO.KINDS[q.type]) return; const was = SG.solidOn(q) ? SSO.setOf(SSO.settings(q.solid, q.type), q.type) : ''; q.solid = Object.assign({ on: true }, SSO.match(it.solid, kind, q.type)); tipFor(q, was); lift(q); done.push(q.name); });
-          redrawCards(); update(); toast(`${done.join(', ')}: solid metal to match this ${kind}. Undo brings back what was there.`, 7000);
-        } }, 'Match the other fittings') : null));
+      const grid = (...l) => (l.some(Boolean) ? h('div', { class: 'fit-grid' }, ...l) : null), pc = (v) => String(Math.round(v)), hint = (t) => h('div', { class: 'hint' }, t);
+
+      // The design: a set, one of the finished ones, or, once a part has been changed, a mix.
+      const whole = o.look || SSO.setOf(o, kind) || 'own', sets = Object.fromEntries(Object.entries(SSO.SETS).map(([k, s]) => [k, { label: s.label, group: 'Sets' }])), full = kind === 'chape' ? Object.fromEntries(Object.entries(SSO.LOOKS).map(([k, q]) => [k, { label: q.label, group: 'Finished designs' }])) : Object.fromEntries(Object.entries(SW.STYLES).flatMap(([s, label]) => Object.entries(SSO.listOf(kind)).filter(([, q]) => q.style === s).map(([k, q]) => [k, { label: q.label, group: `Finished designs: ${label}` }])));
+      const design = pick('look', 'Design', Object.assign(whole === 'own' ? { own: { label: 'Your own mix', group: 'In use' } } : {}, sets, full), () => now().look || setNow(it) || 'own', (v) => { if (v === 'own') return; const end = JSON.stringify(it.finial); SSO.put(it, SSO.SETS[v] ? SSO.SETS[v].solid[kind] : { look: v }); if (JSON.stringify(it.finial) !== end || SSO.SETS[v]) setTimeout(redrawCards, 0); }, (v) => SW.solidPic(v === 'own' ? plainOf(it.solid) : SSO.SETS[v] ? SSO.SETS[v].solid[kind] : { look: v }, kind, 150), `Start from one of these, then change any part of a set. A finished design keeps its own edge, mouldings and ornament. Only ${kind === 'chape' ? 'the ones that show' : 'the two sets with'} an opening are cut through. Each is drawn on ${K.on} and refits to yours.`);
+
+      const moulded = !o.look && (o.top !== 'none' || o.low !== 'none'), raised = o.look || o.surface === 'oak' || o.holes, off = (...ks) => ks.forEach((k) => delete it.solid[k]);
+      const depth = () => ('drop' in o ? box('Depth of the shaped edge', 'mm', () => K.drops[0] * long(), () => K.drops[1] * long(), 1, () => now().drop * long(), (v) => { it.solid.drop = Math.round((1e4 * v) / long()) / 1e4; }) : null);
+      const rise = () => box(raised ? 'Height of the raised work' : 'Height of the mouldings', '%', 40, 180, 5, () => 100 * now().rise, (v) => { it.solid.rise = v / 100; }, pc);
+      const part = (k, label, options, intro) => pick(k, label, options, () => now()[k], (v) => { it.solid[k] = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { [k]: v, surface: 'none', holes: 'none' }), kind, 150, k), intro || `Each is drawn where it goes on ${K.on}.`);
+      const backs = Object.fromEntries(Object.entries(SSO.BACKS).filter(([k]) => k === 'plain' || ((o.look || o.surface || o.holes) && k === 'same') || (!o.look && k === 'straight' && o.edge !== 'straight')));
+      const cuts = () => (it.art || []).filter((a) => !a.hidden).length, PARTS = {
+        shape: [() => (o.look ? 'as designed' : SSO.EDGES[o.edge].label.toLowerCase()), () => [o.look ? null : part('edge', K.names.edge, SSO.EDGES), grid(depth()), kind === 'chape' ? endField(it, i) : null]],
+        mouldings: o.look ? null : [() => (o.top === o.low ? SSO.MOULDS[o.top].label.toLowerCase() : `${SSO.MOULDS[o.top].label}, ${SSO.MOULDS[o.low].label}`.toLowerCase()), () => [part('top', K.names.top, SSO.MOULDS), part('low', K.names.low, SSO.MOULDS), grid(moulded ? box('Size of the mouldings', '%', 60, 150, 5, () => 100 * now().size, (v) => { it.solid.size = v / 100; }, pc) : null, moulded || raised ? rise() : null)]],
+        surface: [() => [o.look ? 'as designed' : (SSU.GROUNDS[o.surface || 'none'] || {}).label.toLowerCase(), cuts() ? `${cuts()} engraved` : '', SG.logoOn(it) ? 'logo' : ''].filter(Boolean).join(', '), () => [
+          o.look ? null : pick('surface', 'Surface between the mouldings', SSU.GROUNDS, () => now().surface || 'none', (v) => { if (v === 'none') off('surface'); else it.solid.surface = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { surface: v }), kind, 150), `A sunk ground is darkened so what is raised on it stands out. Each is drawn on ${K.on}.`),
+          o.look ? grid(rise(), SSO.isKept(o) ? box('Narrowest raised line', 'mm', 0.6, 4, 0.1, () => now().bar, (v) => { it.solid.bar = v; }) : null) : null,
+          engraveEditor(i), logoEditor(i, redrawCards)]],
+        openings: o.look ? (SSO.patterned(o.look) ? [() => 'as designed', () => [grid(box('Least metal between holes', 'mm', 1.2, 6, 0.1, () => now().bar, (v) => { it.solid.bar = v; }))]] : null) : [() => SOP.KINDS[o.holes || 'none'].label.toLowerCase(), () => [
+          pick('holes', 'Kind of opening', SOP.KINDS, () => now().holes || 'none', (v) => { off('holes', 'hole', 'rib'); if (v !== 'none') it.solid.holes = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { holes: v }), kind, 150), `Cut right through, so the leather shows. They are laid out to suit the size of your fitting, and keep clear of its edges and mouldings. Each is drawn on ${K.on}.`),
+          o.holes ? grid(box('Size of the openings', '%', 50, 100, 5, () => 100 * now().hole, (v) => { it.solid.hole = v / 100; }, pc), o.holes === 'panel' ? box('Width of the bars', 'mm', SOP.RIB[0], SOP.RIB[1], 0.1, () => { const f = fit(), c = f && SW.has(model, f) ? SW.fieldOf(model, f).cutOut : null; return now().rib || (c && c.rib) || SOP.RIB[0]; }, (v) => { it.solid.rib = v; }) : null) : hint('Nothing is cut through. The strongest, and the easiest to cast.')]],
+        back: [() => SSO.BACKS[o.back].label.toLowerCase(), () => [Object.keys(backs).length > 1 ? pick('back', 'Back of the fitting', backs, () => now().back, (v) => { it.solid.back = v; }, (v) => SW.solidPic(Object.assign({}, o.look ? { look: o.look } : plainOf(it.solid), { back: v }), kind, 150, '', 'back'), 'The back as you see it when you turn the scabbard over.') : hint('Solid and plain, with the mouldings carried round. With a shaped edge, a surface or openings there is more to choose here.')]],
+      };
+      const said = {}, folds = Object.entries(FIT_PARTS).filter(([k]) => PARTS[k]).map(([k, label]) => {
+        const [word, make] = PARTS[k], open = ui.fitPart === k, n = h('span', { class: 'n' }, word()), inner = h('div', { class: 'eng-body' }, open ? make().filter(Boolean) : []); said[k] = () => { n.textContent = word(); };
+        return h('details', { class: 'eng part', open, 'data-fit-part': k }, h('summary', { id: `f-part-${i}-${k}`, onclick: (e) => { e.preventDefault(); ui.fitPart = open ? '' : k; again(); } }, h('span', {}, label), n), inner);
+      });
+      const others = project.fittings.items.some((q, j) => j !== i && q.material !== 'leather' && SSO.KINDS[q.type] && !SG.broughtIn(q));
+      body.append(h('div', { class: 'solid-pics' + (kind === 'band' ? '' : ' two') }, cvs.map((q) => h('figure', {}, q.cv, h('figcaption', {}, q.side === 'front' ? 'Front' : 'Back')))), say, design,
+        ...(o.look ? [hint(`Its edge${kind === 'chape' ? ', band and ornament' : ', mouldings and ornament'} come with the design. Choose a set under Design to pick each part yourself.`)] : []), ...folds,
+        h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: () => seeIn3D(i) }, 'See it in 3D'),
+          others ? h('button', { type: 'button', class: 'small', onclick: () => {
+            const done = []; project.fittings.items.forEach((q, j) => { if (j === i || q.material === 'leather' || !SSO.KINDS[q.type] || SG.broughtIn(q)) return; SSO.put(q, SSO.match(it.solid, kind, q.type), true); done.push(q.name); });
+            redrawCards(); update(); toast(`${done.join(', ')}: solid metal to match this ${kind}. Undo brings back what was there.`, 7000);
+          } }, 'Match the other fittings') : null,
+          SSO.canGoBack(it) ? h('button', { type: 'button', class: 'small', onclick: () => { SSO.back(it); redrawCards(); update(); toast(`Back to how it was made before, in ${f1(it.t)} mm metal. Its solid metal design is kept.`, 5000); } }, it.open && it.open.on ? 'Go back to the older pattern' : 'Go back to the older way') : null));
       const show = () => {
-        const f = fit(); if (!f || !on()) return; fresh.forEach((go) => go());
+        const f = fit(); if (!f || !on()) return; fresh.forEach((go) => go()); said.surface();
         const room = SW.has(model, f); cvs.forEach((q) => { q.cv.parentNode.hidden = !room; }); if (!room) { say.textContent = `There is no room for mouldings at this length, so the metal is left plain. A ${kind} needs ${K.least} mm or more.`; return; }
         const a = SW.facts(model, f), l = a.limits, bad = SSO.short(l, SW.baseOf(f), SW.settings(it));
         cvs.forEach(({ side, cv }) => {
           const q = SW.picture(model, f, undefined, side), k = q.W / (2 * SW.sizeOf(model, f, SW.baseOf(f)).E), g = cv.getContext('2d'), rings = bad.filter((b) => b.at && b.at.back === (side === 'back')), key = JSON.stringify(rings);
-          if (cv.last === q && cv.rings === key) return; cv.last = q; cv.rings = key; cv.width = q.W; cv.height = q.H; g.putImageData(new ImageData(q.px, q.W, q.H), 0, 0); g.lineWidth = kind === 'chape' ? 8 : 4; g.strokeStyle = '#ff5a4a'; // a chape's two pictures are side by side, so small
-          rings.forEach(({ at }) => { g.beginPath(); g.arc(q.W / 2 + at.s * k, at.y * k, kind === 'chape' ? 30 : 14, 0, 2 * Math.PI); g.stroke(); });
+          if (cv.last === q && cv.rings === key) return; cv.last = q; cv.rings = key; cv.width = q.W; cv.height = q.H; g.putImageData(new ImageData(q.px, q.W, q.H), 0, 0); g.lineWidth = kind === 'band' ? 4 : 8; g.strokeStyle = '#ff5a4a'; // a throat's or chape's two pictures are side by side, so small
+          rings.forEach(({ at }) => { g.beginPath(); g.arc(q.W / 2 + at.s * k, at.y * k, { throat: 24, band: 14, chape: 30 }[kind], 0, 2 * Math.PI); g.stroke(); });
         });
         say.textContent = `${l.openings ? `${l.openings} opening${l.openings === 1 ? '' : 's'}${l.between ? `, ${f1(l.between.mm)} mm of metal or more between them` : ''}.` : 'Nothing is cut through.'} Thinnest metal ${f1(l.t)} mm. About ${Math.round(SMT.weigh(model, f))} g in ${SMT.inWords(project)}.${bad.length ? ` Too thin to send to the jeweller: ${bad.map((b) => b.text).join('. ')}.${bad.some((b) => b.at) ? ' Red rings show where.' : ''}` : ''}${a.unfit ? ' There is no room for that surface at this size.' : ''}${a.cutOut && a.cutOut.got < a.cutOut.asked ? ` ${a.cutOut.logo ? 'The logo is where an opening would be, so that one is left closed.' : a.cutOut.got ? `There is room for only ${a.cutOut.got} of ${a.cutOut.asked} windows.` : 'There is no room for the openings at this size, so it is left closed.'}` : ''}${a.push ? ((e) => ` Pushing it on: by our estimate it bends at ${e.load}. A hard push is about ${e.need}${e.weak ? ', so it could bend' : ''}.`)(SPU.say(a.push, SMT.strength(project))) : ''}`;
       };
       openSync.set(`solid ${i}`, () => { if (body.isConnected) show(); else openSync.delete(`solid ${i}`); });
-      show();
+      setTimeout(() => { if (body.isConnected && model && model.p === project) show(); }, 0);
     }
-    det.addEventListener('toggle', () => { ui.solidOpen = Object.assign({}, ui.solidOpen, { [i]: det.open }); build(); });
-    return det;
+    return body;
+  }
+  /* Openwork of the maker's own: a drawing they bring in, or a design they saved before. Solid metal is put aside while it is on. */
+  function ownEditor(i, redrawCards) {
+    const it = project.fittings.items[i], kind = it.type, fit = () => model.fittings.find((f) => f.i === i), body = h('div', { class: 'eng-body' }), det = h('details', { class: 'eng', open: !!(ui.ownOpen || {})[i] }, h('summary', {}, 'Your own openwork'), body);
+    const use = (o) => {
+      it.open = Object.assign({ on: true }, SW.strip(o, kind)); if (it.solid) it.solid.on = false; SW.thicken(it);
+      const good = SW.kitOf(kind, it.open), longer = !(it.length >= good.good); if (longer) it.length = good.start;
+      ui.owOpen = Object.assign({}, ui.owOpen, { [i]: true }); redrawCards(); update(); toast(`Openwork on the ${it.name.toLowerCase()}.${longer ? ` Length set to ${it.length} mm, so all of it has room.` : ''} Undo brings back what was there.`, 6000);
+    };
+    const bring = () => pickFile('image/*,.svg', (file) => { const f = fit(); drawingDialog(file, f ? 2 * SW.sizeOf(model, f, SW.baseOf(f)).E : 80, (d) => use(Object.assign({}, kind === 'throat' ? {} : { kind }, { own: Object.assign({}, d, 'all' in SW.whereOf(kind) ? { where: 'all' } : {}) }))); });
+    const build = () => {
+      body.replaceChildren(); if (!det.open) return;
+      const l = SW.designs().map((q) => [q, SW.kindOf({ open: q.open })]);
+      body.append(h('div', { class: 'hint' }, `Your own black-and-white drawing, cut right through the metal${l.length ? ', or a design you saved before' : ''}. Fine openwork costs more to cast and is easily bent, so ask your supplier first.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: bring }, 'Bring in a drawing')),
+        ...(l.length ? [h('div', { class: 'sub-title' }, 'Your saved designs'), h('div', { class: 'set-grid' }, l.map(([q, k]) => { const o = k === kind ? q.open : SW.match(q.open, kind, true); return h('button', { type: 'button', class: 'set-card', onclick: () => use(o) }, h('span', { class: 'pic', html: SW.thumb(o) }), h('span', {}, k === kind ? q.name : `${q.name} (from a ${k})`)); }))] : []));
+    };
+    det.addEventListener('toggle', () => { ui.ownOpen = Object.assign({}, ui.ownOpen, { [i]: det.open }); build(); }); build(); return det;
   }
   function openworkEditor(i, redrawCards) {
     const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), on = () => SG.patternOn(it), kind = it.type, solid = () => SW.isPlate(it.open) && !!SW.KINDS[kind].plate, kit = () => SW.kitOf(kind, it.open), aside0 = {}, chape = kind === 'chape', PLATE = chape ? 'Solid' : 'Solid plate'; // a chape is nearly always solid, so that comes first and is what it starts as
@@ -30484,9 +30663,9 @@ ${fields([
     const useBuild = async (e) => {
       const engraved = project.fittings.items.some((it) => (it.art || []).length);
       if (!(await ask(`Build this project as "${e.name}"? It replaces the fit, core, leather, fittings, risers, suspension, border, lattice, background and colours.${engraved ? ' The engraving on the present fittings goes with them.' : ''} The sword, the art on the leather and the job details stay. Undo brings the rest back.`, 'Use this style'))) return;
-      SB.applyStyle(project, e);
+      SB.applyStyle(project, e); const bare = SB.metalStart(project);
       ui.esel = null; ui.fitNext = true;
-      buildInputs(); update(); toast(`This project is now built as ${e.name}`); refresh();
+      buildInputs(); update(); toast(`This project is now built as ${e.name}.${bare.length ? ` ${listed(bare)} had no design in it, so ${bare.length > 1 ? 'they start' : 'it starts'} as solid metal.` : ''}`, 5000); refresh();
     };
     box.append(h('section', { id: 'styleBox' }, h('h3', {}, 'Build styles'),
       h('p', {}, 'How you like to build, saved to use on any sword: fit, core, leather, skiving, fittings, risers, suspension, and the look of the border, lattice, background and colours. It leaves out the sword, the art and the engraving. New scabbard at the top offers your styles as a starting point.'),
@@ -30775,7 +30954,7 @@ ${fields([
   const setupSteps = () => SETUP.filter((s) => s.id !== 'style' || SB.styles().length);
   const isExample = () => JSON.stringify(project.sword.stations) === JSON.stringify(SG.defaultProject().sword.stations);
   // The example as it comes, with nothing changed: there is nothing to lose by replacing it. (The fittings editor fills in `edge`.)
-  const untouched = () => { const j = (p) => JSON.stringify(p, (k, v) => (k === 'id' || (k === 'edge' && v === 'straight') ? undefined : v)); return j(project) === j(exampleProject()); };
+  const untouched = () => { const j = (p) => JSON.stringify(p, (k, v) => (k === 'id' || (k === 'edge' && v === 'straight') ? undefined : v)); const now = j(project); return now === j(exampleProject()) || now === j(exampleProject(true)); };
   const newSetup = () => ({ at: 'sword', kind: model.measured && !isExample() ? 'this' : 'new', lib: null, typed: { name: '', bladeLength: '', section: 'diamond', rows: [] }, style: null, ans: {}, name: '', customer: '', keep: false, keepName: '' });
   // The sword chosen, or what is still needed.
   function setupSword(S) {
@@ -30955,8 +31134,15 @@ ${fields([
       fittings() {
         const st = setupStyle(S), list = Object.entries(SB.FIT_SETS).map(([k, s]) => ({ k, label: s.label, blurb: s.blurb, key: `fit ${k}`, pic: () => colourPic(bare({ fit: k })) }));
         if (st) list.unshift({ k: 'style', label: `As in ${st.name}`, blurb: SB.describe(like({ fit: undefined })).fittings, key: 'fit style', pic: () => colourPic(bare({ fit: undefined })) });
-        return [cards(list, S.ans.fit || (st ? 'style' : 'bands'), (k) => { S.ans.fit = k === 'style' ? undefined : k; }, 'wide'),
-          h('p', { class: 'hint' }, 'You can add bands, mix metal and leather and shape the ends later on the Fittings tab.')];
+        // One set for all the metal. A style's own designs are kept until a set is chosen in their place.
+        const metal = h('div', {}), sets = () => {
+          metal.replaceChildren(); if (!like({}).fittings.items.some((it) => it.material !== 'leather')) return;
+          const own = st && !S.ans.fit, all = Object.entries(SSO.SETS).map(([k, q]) => ({ k, label: q.label, blurb: q.blurb, key: `set ${k}`, pic: () => fitSetPic(k) }));
+          metal.append(h('h4', {}, 'Design of the metal'), cards((own ? [{ k: '', label: `As in ${st.name}`, blurb: 'The designs saved with it' }] : []).concat(all), S.ans.set || (own ? '' : 'plain'), (k) => { S.ans.set = k || undefined; }, 'set'));
+        };
+        sets();
+        return [cards(list, S.ans.fit || (st ? 'style' : 'bands'), (k) => { S.ans.fit = k === 'style' ? undefined : k; sets(); drawPics(); }, 'low'),
+          metal, h('p', { class: 'hint' }, 'You can add bands, mix metal and leather, and change any part of a design later on the Fittings tab.')];
       },
       belt() {
         const p = like({}), say = SL.BELT_BLURBS;
@@ -30995,7 +31181,7 @@ ${fields([
       const steps = setupSteps(), at = steps.findIndex((s) => s.id === S.at), ready = !setupSword(S).problems.length;
       const d = ready ? SB.describe(setupBuild(S).project) : {};
       const ds = S.ans.design || (S.style ? 'style' : 'plain');
-      const word = { core: d.core, shape: d.shape, leather: d.leather, fittings: d.fittings, belt: d.belt, design: ds === 'style' ? 'As in the style' : ds === 'none' ? 'Nothing yet' : (SA.STARTERS[ds] || {}).label };
+      const word = { core: d.core, shape: d.shape, leather: d.leather, fittings: d.fittings && d.fittings.includes('etal') && S.ans.set ? `${d.fittings}. ${SSO.SETS[S.ans.set].label}` : d.fittings, belt: d.belt, design: ds === 'style' ? 'As in the style' : ds === 'none' ? 'Nothing yet' : (SA.STARTERS[ds] || {}).label };
       nav.innerHTML = '';
       steps.forEach((s, i) => {
         const val = !ready && s.id !== 'sword' ? '' : NOW[s.id] ? NOW[s.id]() : word[s.id] || '';
@@ -31465,6 +31651,10 @@ ${fields([
     });
   }
   function showField(f) {
+    if (f.part) { // on the card of the first fitting that has it
+      const i = project.fittings.items.findIndex((it) => SG.solidOn(it)); if (i < 0) { $('#guide').close(); setView('fittings'); toast(`${f.label} is on the card of a solid metal fitting. There is none in this design.`); return; }
+      $('#guide').close(); if (ui.hideLeft) setPanels(false); setView('fittings'); showPart(i, f.part); return;
+    }
     const it = fieldEls.find((x) => x.f === f);
     if (!it) return;
     $('#guide').close();
