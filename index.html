@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-6dhVt1ViTWGasuwZplnX94PbdJdzgfTjW9m0aYcYN/E=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-lPQLbdv7R4X3Y8ItvP2XQvl22KWpGp7LdXp4RTdHpe4=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-auOV5yjq3x7YCuuyw8LW2/q8IJ6nAh07ubjE709sbhY=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-5CnWMTF5iw6dztDbHbpvZ85g/HcmE956Yeh84VofQXU=' 'sha256-m984iYBSykP9O8LaASZuo2nNSac6koh+sUj2LLWzJxU=' 'sha256-AMrBJEiP/+AFRFU7CrUlRSpkOiND8Me8B4CmnmyhXDw=' 'sha256-GyNgWta0GNIhZSRGvV9onX90+BVRDknTkSXfk8QBd+w=' 'sha256-75EMGCdDsusdKICAZ+DQsF0cwU9tUMrv8ZLP2yF4TWg=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-PtB6JBZoC23CXJjwOHaQRxDb+aEHrQHJpvs96f/DMg0=' 'sha256-2dYZ1mINionaUNSxaa3ac3cyTqrhl3TYwbGvM9szxuY=' 'sha256-7/Fk5bOzXKqgoCnOfIiBF6lftr63uqJHZu45ugqeh00=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-kw1Q8euWMW852FgiiNCBh3V7WCiL4liZokSr2txWXeQ=' 'sha256-gp004H1Fx2ihdGGXKqIZWq/mDznEVlQdsmvU22YJmyo=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-ixU7qujSSZ/PhpnqqYvTYd4GL0vy0FveLd1f5wYp0u8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-6dhVt1ViTWGasuwZplnX94PbdJdzgfTjW9m0aYcYN/E=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-lPQLbdv7R4X3Y8ItvP2XQvl22KWpGp7LdXp4RTdHpe4=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-5CnWMTF5iw6dztDbHbpvZ85g/HcmE956Yeh84VofQXU=' 'sha256-m984iYBSykP9O8LaASZuo2nNSac6koh+sUj2LLWzJxU=' 'sha256-AMrBJEiP/+AFRFU7CrUlRSpkOiND8Me8B4CmnmyhXDw=' 'sha256-/dreDOfPrStYXjukmkwaUcfk9PQNHKoBh1DDhOgnIkw=' 'sha256-75EMGCdDsusdKICAZ+DQsF0cwU9tUMrv8ZLP2yF4TWg=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-kw1Q8euWMW852FgiiNCBh3V7WCiL4liZokSr2txWXeQ=' 'sha256-GYaOYkZQCs9qcSatWnMLJmbk4k0EG+6Pk8Ed89kMfmg=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-mTmtrGboYgKOeezPZ0gSHFANWMVKiQEba891GB4nEt4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -9556,11 +9556,15 @@ ${groups}
     return [{ type: 'sweep', shape: 'lens', rows: rows.filter((q, i) => !i || q[0] > rows[i - 1][0] + 1e-6) }, curl(1), curl(-1), { type: 'blob', c: [x1 + 0.02 * L, 0], r: [Math.max(1, 0.11 * R), w0 + 1.7 * rr, h + 0.5] }];
   }
 
-  /* One finial on its chape: its bits with x from the mouth. xc is where the round end starts, end where the metal stops without it. */
+  // How far along a bit reaches: the small tip on an acorn or a fluted ball stands past the length it was drawn to.
+  const reach = (b) => (b.type === 'blob' ? b.c[0] + b.r[0] : b.type === 'sweep' ? Math.max(...b.rows.map((q) => q[0])) : Math.max(...b.path.map((q) => q[0] + q[2])));
+  /* One finial on its chape: its bits with x from the mouth. xc is where the round end starts, end where the metal stops without it.
+   * len is the length it is drawn to, the setting's; full and tip are where the metal really stops, and the ones to tell anybody. */
   function spec(m, f) {
     if (!has(m, f)) return null;
     const o = clean(m.p.fittings.items[f.i]), fd = m.fittingData(f), xc = m.capStart - m.z0, R = fd.halfAt(xc, f.t), T = (fd.innerAt(xc).inT + 2 * f.t) / 2, len = o.len === null ? Math.round(KINDS[o.kind].suits * R) : o.len;
-    return { kind: o.kind, label: KINDS[o.kind].label, len, xc, R, T, end: xc + R, tip: xc + R + len, own: o.len !== null, bits: bitsFor(o.kind, R, T, len).map((b) => (b.marks ? Object.assign({}, b, { marks: b.marks.map((l) => l.map((q) => [q[0] + xc, q[1]])) }) : b)).map((b) => (b.type === 'sweep' ? Object.assign({}, b, { rows: b.rows.map((q) => [q[0] + xc, q[1], q[2], q[3]]) }, b.mod ? { mod: (a, t, x) => b.mod(a, t, x - xc) } : {}) : b.type === 'blob' ? Object.assign({}, b, { c: [b.c[0] + xc, b.c[1]] }) : Object.assign({}, b, { path: b.path.map((q) => [q[0] + xc, q[1], q[2]]) }))) };
+    const raw = bitsFor(o.kind, R, T, len), past = Math.max(...raw.map(reach)) - R - len, full = past > 0.005 ? len + past : len;
+    return { kind: o.kind, label: KINDS[o.kind].label, len, full, xc, R, T, end: xc + R, tip: xc + R + full, own: o.len !== null, bits: raw.map((b) => (b.marks ? Object.assign({}, b, { marks: b.marks.map((l) => l.map((q) => [q[0] + xc, q[1]])) }) : b)).map((b) => (b.type === 'sweep' ? Object.assign({}, b, { rows: b.rows.map((q) => [q[0] + xc, q[1], q[2], q[3]]) }, b.mod ? { mod: (a, t, x) => b.mod(a, t, x - xc) } : {}) : b.type === 'blob' ? Object.assign({}, b, { c: [b.c[0] + xc, b.c[1]] }) : Object.assign({}, b, { path: b.path.map((q) => [q[0] + xc, q[1], q[2]]) }))) };
   }
   // Seen from the front, the outline [x, y] of each bit, the back ones first. A sweep grows out of the chape, so its base has no line.
   const outlineOf = (b) => {
@@ -9617,8 +9621,8 @@ ${groups}
   /* ---------- in words, checks, and a picture of each ---------- */
   const f1 = (v) => `${Math.round(v * 10) / 10}`;
   const a = (s) => `${/^[aeiou]/i.test(s.label) ? 'an' : 'a'} ${s.label.toLowerCase()}`; // with its article
-  const words = (m, f) => { const s = spec(m, f); return s ? `Ends in ${a(s)} ${f1(s.len)} mm long` : ''; };
-  const lines = (m, f) => { const s = spec(m, f); return s ? [`END: ${s.label.toLowerCase()}, solid, ${f1(s.len)} mm past the closed end, so ${f1(s.tip - f.x0)} mm over everything. The closed end inside is as listed above and must not change. Cast it on, or make it apart and hard solder it to the end.`] : []; };
+  const words = (m, f) => { const s = spec(m, f); return s ? `Ends in ${a(s)} ${f1(s.full)} mm long` : ''; };
+  const lines = (m, f) => { const s = spec(m, f); return s ? [`END: ${s.label.toLowerCase()}, solid, ${f1(s.full)} mm past the closed end, so ${f1(s.tip - f.x0)} mm over everything. The closed end inside is as listed above and must not change. Cast it on, or make it apart and hard solder it to the end.`] : []; };
   function warnings(m) {
     return m.fittings.flatMap((f) => {
       const it = m.p.fittings.items[f.i], o = clean(it); if (!o || f.type !== 'chape' || G.broughtIn(it)) return [];
@@ -9631,13 +9635,15 @@ ${groups}
     });
   }
   const mark = (it) => clean(it);
+  // What a jeweller pack compares: with the true length where it isn't the one set, as packs before 2026-12-28 gave these too short.
+  const packMark = (m, f) => { const s = spec(m, f), k = mark(m.p.fittings.items[f.i]); return s && s.full > s.len ? Object.assign({ full: Math.round(s.full * 100) / 100 }, k) : k; };
   // Each ending on the end of a plain chape, for the chooser.
   function pic(kind, w = 120) {
     const R = 9, T = 4.5, X = (x) => (x + 16).toFixed(2), Y = (y) => (y + 14).toFixed(2), shape = (l) => `M${l.map(([x, y]) => `${X(x)} ${Y(y)}`).join('L')}Z`, body = [[-16, -11], [0, -9]].concat(Array.from({ length: 21 }, (_, i) => { const a = -PI / 2 + (i * PI) / 20; return [R * Math.cos(a), R * Math.sin(a)]; }), [[0, 9], [-16, 11]]), L = kind === 'none' ? 0 : KINDS[kind].suits * R, bits = kind === 'none' ? [] : bitsFor(kind, R, T, L);
     return `<svg viewBox="0 0 48 28" width="${w}" role="img" aria-hidden="true"><g fill="#c3c6cc" stroke="#4d5157" stroke-width="0.55" stroke-linejoin="round"><path d="${shape(body)}"/>${bits.map((b) => { const l = shape(outlineOf(b)); return b.type === 'sweep' ? `<path d="${l}" stroke="none"/><path d="${l.slice(0, -1)}" fill="none"/>` : `<path d="${l}"/>`; }).join('')}${bits.flatMap((b) => b.marks || []).map((l) => `<path d="${shape(l).slice(0, -1)}" fill="none" stroke-width="0.35"/>`).join('')}</g></svg>`;
   }
 
-  const API = { KINDS, clean, has, spec, outlines, tipOf, draw, solids, view, mm3, words, lines, warnings, mark, pic, volume, a };
+  const API = { KINDS, clean, has, spec, outlines, tipOf, draw, solids, view, mm3, words, lines, warnings, mark, packMark, pic, volume, a };
   if (node) module.exports = API; else root.SFN = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -13973,7 +13979,7 @@ ${groups}
       const top = f.mouthTop ? [m.gap, 0, [0, 0.25, 0.5, 0.75, 1, 1.5, 2].map((v) => r(m.fitEdge(f, 'top', v)))] : 0;
       const art = K.shownFit(it).map((a) => { const c = Object.assign({}, a); ['name', 'src', 'id'].forEach((k) => delete c[k]); return c; });
       return { name: f.name, key: K.hash([f.type, r(f.x0), r(f.x1), f.t, f.edge, r(f.depth), f.flush, f.under, r(d.tipR), d.slot ? [r(d.slot.w), r(d.slot.t)] : 0,
-        size(d.top), size(d.bottom), d.final.rows.map((q) => size(d.innerAt(q.x))), top, art, it.rim && it.rim.on ? it.rim : 0].concat(root.SW && G.patternOn(it) && root.SW.has(m, f) ? [root.SW.strip(it.open, it.type)].concat(((q) => (q.length ? [['drawn', q]] : []))(root.SW.redrawn(it.open, it.type))) : [], root.SSO && G.solidOn(it) && root.SW.has(m, f) ? [['solid', root.SSO.mark(it)]] : [], root.SCD && root.SCD.has(m, f) ? [['cad', it.cad.mark]] : [], root.SLG && G.logoOn(it) && root.SW.has(m, f) ? [['logo', root.SLG.mark(it)]] : [], root.SFN && root.SFN.has(m, f) ? [['finial', root.SFN.mark(it)]] : [], metal, d.closesTip ? [['sheet', r(d.sheetLen)]] : [], S && S.loopsOn(m, f).length ? [S.loopsOn(m, f).map((q) => [q.side, r(q.a), r(q.edge), q.ring, q.wire, q.hole, q.len, q.wall].concat(q.eye !== 'plain' || q.style !== 'plain' ? [q.eye, q.style] : []))] : [])) };
+        size(d.top), size(d.bottom), d.final.rows.map((q) => size(d.innerAt(q.x))), top, art, it.rim && it.rim.on ? it.rim : 0].concat(root.SW && G.patternOn(it) && root.SW.has(m, f) ? [root.SW.strip(it.open, it.type)].concat(((q) => (q.length ? [['drawn', q]] : []))(root.SW.redrawn(it.open, it.type))) : [], root.SSO && G.solidOn(it) && root.SW.has(m, f) ? [['solid', root.SSO.mark(it)]] : [], root.SCD && root.SCD.has(m, f) ? [['cad', it.cad.mark]] : [], root.SLG && G.logoOn(it) && root.SW.has(m, f) ? [['logo', root.SLG.mark(it)]] : [], root.SFN && root.SFN.has(m, f) ? [['finial', root.SFN.packMark(m, f)]] : [], metal, d.closesTip ? [['sheet', r(d.sheetLen)]] : [], S && S.loopsOn(m, f).length ? [S.loopsOn(m, f).map((q) => [q.side, r(q.a), r(q.edge), q.ring, q.wire, q.hole, q.len, q.wall].concat(q.eye !== 'plain' || q.style !== 'plain' ? [q.eye, q.style] : []))] : [])) };
     }).concat(ends, beltParts(m, b)).map((q, i) => (metal.length && i >= m.fittings.length ? { name: q.name, key: K.hash([q.key, metal]) } : q));
   }
   /* What differs between a pack and the fittings now, by name. */
@@ -15563,7 +15569,7 @@ ${groups}
     if (root.SLP) root.SLP.solids(m, f, o.gap + o.wall, o.wall).forEach(([a, b, c]) => add(a, b, c)); // the loops its rings hang from, let into the wall
     if (root.SFN) root.SFN.solids(m, f, o.gap + o.wall, o.wall).forEach(([a, b, c]) => add(a, b, c)); // what a chape ends in
     if (!closed && !holed) rim(outer[outer.length - 1], inner[inner.length - 1], true);
-    return { tris, wall: o.wall, gap: o.gap, support: (!up && !down) || !!(root.SLP && root.SLP.loopsOn(m, f).length), turned: down, H: hi - lo + (root.SFN && root.SFN.has(m, f) ? root.SFN.spec(m, f).len : 0), rows: { inner, outer }, V };
+    return { tris, wall: o.wall, gap: o.gap, support: (!up && !down) || !!(root.SLP && root.SLP.loopsOn(m, f).length), turned: down, H: hi - lo + (root.SFN && root.SFN.has(m, f) ? root.SFN.spec(m, f).full : 0), rows: { inner, outer }, V };
   }
   /* A cut-out shell's triangles, closed. Where a shaped mouth runs level with the rows, two corners of a triangle can land in one place but for the
    * rounding: they are made the same point, in every triangle that has them, before it is left out. Leaving it out alone would part its neighbours. */
@@ -15643,7 +15649,7 @@ ${groups}
     const o = shellOpts(m, opts, fd.f), add = o.gap + o.wall + (o.open ? root.SW.standsUp(m, fd.f) : 0), f = fd.f, V = Array.from({ length: 33 }, (_, i) => i / 16), tops = V.map((v) => m.fitEdge(f, 'top', v));
     const x1 = fd.closesTip ? m.capStart - m.z0 : f.x1, all = Array.from({ length: 41 }, (_, i) => f.x0 + ((x1 - f.x0) * i) / 40).concat([f.r0, f.r1].flatMap((x) => [x - 0.02, x + 0.02])).filter((x) => x >= f.x0 && x <= x1).map((x) => shellSection(m, fd, x, add));
     const W = Math.max(...all.map((s) => s.W)), T = Math.max(...all.map((s) => s.T));
-    const H = (fd.closesTip ? m.capStart - m.z0 + fd.tipR + (root.SFN && root.SFN.has(m, f) ? root.SFN.spec(m, f).len + o.gap + o.wall : o.open ? add : o.gap + o.wall) : f.x1) - Math.min(...tops), bed = bedOf(m), loops = root.SLP ? root.SLP.loopsOn(m, f) : [], wider = loops.reduce((t, q) => t + q.reach, 0);
+    const H = (fd.closesTip ? m.capStart - m.z0 + fd.tipR + (root.SFN && root.SFN.has(m, f) ? root.SFN.spec(m, f).full + o.gap + o.wall : o.open ? add : o.gap + o.wall) : f.x1) - Math.min(...tops), bed = bedOf(m), loops = root.SLP ? root.SLP.loopsOn(m, f) : [], wider = loops.reduce((t, q) => t + q.reach, 0);
     const whole = o.open ? root.SW.fullEnd(m, f) : { top: true, bottom: true }, flat = (l) => Math.max(...l) - Math.min(...l) < 0.01, stands = (whole.top && flat(tops)) || (!fd.closesTip && whole.bottom && flat(V.map((v) => m.fitEdge(f, 'bottom', v))));
     return { W, T, H, bed, wall: o.wall, gap: o.gap, tall: H > bed.Z, wide: !fitsBed(W + wider, T, bed), support: !stands || loops.length > 0, stands, loops: loops.length, across: W + wider };
   }
@@ -15918,10 +15924,8 @@ ${groups}
   }
 
   /* ---------- what a chape ends in ---------- */
-  // How far down it really goes: a round end can stand a little past the length it was given.
-  const reach = (s) => Math.max(s.tip, ...s.bits.map((b) => (b.type === 'blob' ? b.c[0] + b.r[0] : b.type === 'sweep' ? Math.max(...b.rows.map((q) => q[0])) : Math.max(...b.path.map((q) => q[0] + q[2])))));
   function tellEnd(m0, f, F0) {
-    const m = own(m0, f), s = root.SFN && root.SFN.spec(m, f); if (!s) return null; const z = (x) => n1(x - F0.x0), out = [`Past the closed end, a solid ${s.label.toLowerCase()} cast in one with the chape, ending at Z=${z(reach(s))}. Never cut the cavity into it.`];
+    const m = own(m0, f), s = root.SFN && root.SFN.spec(m, f); if (!s) return null; const z = (x) => n1(x - F0.x0), out = [`Past the closed end, a solid ${s.label.toLowerCase()} cast in one with the chape, ending at Z=${z(s.tip)}. Never cut the cavity into it.`];
     s.bits.forEach((b) => {
       if (b.type === 'sweep') { const rows = thin(b.rows.map((q) => [q[0], q[1], q[2]]), 0.12); out.push(`- A solid with an elliptical section, blended smoothly through these sizes, width x thickness: ${rows.map(([x, w, t]) => `${n1(2 * w)} x ${n1(2 * t)} at Z=${z(x)}`).join(', ')}.${b.mod ? ' Its surface is worked to suit its name, about 0.5 deep.' : ''}`); }
       else if (b.type === 'blob') out.push(`- A flattened ball ${n1(2 * b.r[0])} long in Z, ${n1(2 * b.r[1])} wide and ${n1(2 * b.r[2])} thick, centred at x=${n1(b.c[1])}, Z=${z(b.c[0])}.`);
@@ -15956,7 +15960,7 @@ ${groups}
     const pad = 3, k = Math.min(W / (2 * (a + pad)), 1300 / (hi - lo + 2 * pad)), at = ([x, y, z]) => [a + pad - x, sg * z - lo + pad, -sg * y];
     return root.SLP.lit(Math.round(2 * k * (a + pad)), Math.round(k * (hi - lo + 2 * pad)), k, [{ tris: q.tris.map((t) => [at(t[3]), at(t[4]), at(t[5])]) }]);
   }
-  const API = { read, told, design, tell, reach, tellEnd, sketch, photo, worked, own };
+  const API = { read, told, design, tell, tellEnd, sketch, photo, worked, own };
   if (node) module.exports = API; else root.SCS = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -16421,7 +16425,7 @@ ${groups}
   /* The piece against the plan as it is now. tight: how far it is under size at its worst, or 0; usual and loose, the room it has at most
    * places and at its loosest; ends, how far each stands past the plan's (above: into the cross) or falls short. */
   // How far a chape's own end (finial.js) stands out, when that was asked for too.
-  const pastEnd = (m, f) => { const s = lookOf(itemOf(m, f)) === MINE && root.SFN ? root.SFN.spec(shapes().own(m, f), f) : null; return s ? Math.round((shapes().reach(s) - s.end) * 100) / 100 : 0; };
+  const pastEnd = (m, f) => { const s = lookOf(itemOf(m, f)) === MINE && root.SFN ? root.SFN.spec(shapes().own(m, f), f) : null; return s ? Math.round((s.tip - s.end) * 100) / 100 : 0; };
   function fits(m, f) {
     const c = itemOf(m, f).cad, k = c && c.fit; if (!k || !(k.n > 1)) return null;
     const r = unpack(k.r); if (r.length !== k.n * NA) return null;
@@ -24530,7 +24534,7 @@ ${fields([
   ['Metal thickness', 'How thick the metal is at its plain places. Solid metal starts at 1.6 mm and is made thicker, never thinner, when a design needs it. On an older sheet metal fitting it is the sheet the jeweller will use, and sets the flat sheet size. Under 0.3 mm holds the jeweller pack.'],
   ['Leather thickness', 'Leather pieces. Usually the same as the main leather.'],
   ['How the chape ends', 'Metal chapes. Rounded, or a point, ball, acorn, pine cone or other motif cast on solid past the closed end. See <b>How a chape finishes</b> below.'],
-  ['Length of its end', 'How far a point or motif stands past the closed end, 4 to 80 mm. Empty gives a length that suits the chape. The inside, and so the fit, never changes.'],
+  ['Length of its end', 'How far a point or motif stands past the closed end, 4 to 80 mm. Empty gives a length that suits the chape. The small tip on an acorn or a fluted ball stands up to about 1 mm further. The full length is shown under the box, and it is the one on the jeweller\'s sheet. The inside, and so the fit, never changes.'],
   ['Run the sides straight to the end', 'The same setting as <b>Sides towards the tip</b> in the Core group.'],
   ['Bottom end, Top end or Ends', 'Leather pieces, and older metal fittings. On solid metal, use <b>Shape</b>. The shape of the end that shows: a throat\'s bottom end, a chape\'s top end, or both ends of a band. Straight, pointed, rounded, ogee or cusped. A shaped end reaches its full length at the front and back centres and is set back at the edges. The jeweller\'s flat sheet, the spec drawing, the leather pattern marks and the 3D preview all follow it, and a panel next to it follows the edge. A flush metal fitting with a shaped end has its core sunk only between the shoulders of the shape; pare the rest by hand to the metal.'],
   ['Shape depth', 'How far a shaped end is set back at the edges, from its tip at the centre. On a band shaped at both ends it is held to under half the length, so the shoulders stay apart.'],
@@ -29496,8 +29500,10 @@ ${fields([
     const box = h('div', { class: 'eng-body' }), now = () => SFN.clean(it), build = () => {
       const o = now(), len = h('input', { type: 'number', step: 1, min: 4, max: 80, value: o && o.len !== null ? o.len : '', placeholder: 'to suit', 'aria-label': `Length of its end, ${it.name}`, oninput: () => { const v = parseFloat(len.value); if (len.value === '') { it.finial.len = null; update(); } else if (v >= 4 && v <= 80) { it.finial.len = v; update(); } }, onchange: () => { const v = parseFloat(len.value); if (Number.isFinite(v) && (v < 4 || v > 80)) { toast('Length of its end goes from 4 to 80 mm'); it.finial.len = SG.clamp(v, 4, 80); len.value = it.finial.len; update(); } } });
       const side = h('input', { type: 'checkbox', onchange: () => { project.core.sides = side.checked ? 'straight' : 'follow'; const el = $('#f-core-sides'); if (el) el.value = project.core.sides; update(); } }); side.checked = project.core.sides === 'straight';
+      const real = h('div', { class: 'hint', hidden: true }), tell = () => { const f = model.fittings.find((q) => q.i === i), s = f && SFN.spec(model, f), more = !!s && s.full > s.len; real.hidden = !more; if (more) real.textContent = `Stands ${s.full.toFixed(1)} mm past the closed end, as the small tip on ${SFN.a(s)} adds ${(s.full - s.len).toFixed(1)} mm.`; };
+      openSync.delete(`end ${i}`); if (o) { openSync.set(`end ${i}`, () => { if (box.isConnected) tell(); else openSync.delete(`end ${i}`); }); tell(); }
       box.replaceChildren(h('div', { class: 'mini' }, h('span', {}, 'How the chape ends'), pickField({ options: SFN.KINDS, get: () => (now() || { kind: 'none' }).kind, set: (k) => { if (k === 'none') delete it.finial; else it.finial = { kind: k, len: it.finial ? it.finial.len : null }; }, pic: (k) => SFN.pic(k), title: 'Choose how the chape ends', intro: 'Solid metal past the closed end, cast on or soldered on. The inside stays the same, so the fit does too.', pick: () => setTimeout(build, 0) }, `f-end-${i}`)),
-        o ? h('div', { class: 'fit-grid' }, h('label', { class: 'mini' }, 'Length of its end', h('div', { class: 'inwrap' }, len, h('span', { class: 'unit' }, 'mm')))) : '', h('label', { class: 'tog', title: 'The same as Sides towards the tip, in the Core settings' }, side, 'Run the sides straight to the end'));
+        o ? h('div', { class: 'fit-grid' }, h('label', { class: 'mini' }, 'Length of its end', h('div', { class: 'inwrap' }, len, h('span', { class: 'unit' }, 'mm')))) : '', o ? real : '', h('label', { class: 'tog', title: 'The same as Sides towards the tip, in the Core settings' }, side, 'Run the sides straight to the end'));
     };
     build(); return box;
   }
