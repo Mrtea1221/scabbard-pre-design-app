@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-PF0E/wRPQvc8g/SWU9nrZ9OJrkw7kryLEPHUxgR7vYQ=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-pZN8/UPwman5+6ebtEyE5M8ccjCeJlX4tEZtuU2kO6g=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-k5xJjKROMLuckKW+apa84Hb1fGUGICxkQKPGiaOYC2c=' 'sha256-TlOAf4olmwxV+WliP25GwZXvUP3iTqqpQhty9RD89R8=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-Mh92uwNjYYBgNgM+1ykJtywR8wnumidoYWUm6iHDRVk=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-5CnWMTF5iw6dztDbHbpvZ85g/HcmE956Yeh84VofQXU=' 'sha256-m984iYBSykP9O8LaASZuo2nNSac6koh+sUj2LLWzJxU=' 'sha256-xsY2rllikl35+FZoBFr4YLK8o4q80N3Ib7fLhbx51XE=' 'sha256-vBUYGF4FPXQoHhykdfSwQaRLRM3WkL9KJ/cst/BdH24=' 'sha256-75EMGCdDsusdKICAZ+DQsF0cwU9tUMrv8ZLP2yF4TWg=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-djW2iOtPapHcyW1QEcPITnhTgdLIetzLiUawuebo3d8=' 'sha256-CegnKiGh/nJ3L1mp0lSwqmDHWBcGP9L026KGVPNrWAY=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-E99NVfKn80kPdQAnDHyLC/5M0V/4ggR6+vCI4Eiv3XI=' 'sha256-CUu/5PpUnpEFbQm/Hfb0Lw57fidFP88OPD1jPuwantk=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-6hm+5YCXMoWp9YEWVLiaEiigSIbbyfgzO1v3fttmFrU=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-DPu+u2ixJ3qYAOAeD2UQ7zA4uBMmEEkXRTRa45cBIEw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-6dhVt1ViTWGasuwZplnX94PbdJdzgfTjW9m0aYcYN/E=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-lPQLbdv7R4X3Y8ItvP2XQvl22KWpGp7LdXp4RTdHpe4=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-auOV5yjq3x7YCuuyw8LW2/q8IJ6nAh07ubjE709sbhY=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-5CnWMTF5iw6dztDbHbpvZ85g/HcmE956Yeh84VofQXU=' 'sha256-m984iYBSykP9O8LaASZuo2nNSac6koh+sUj2LLWzJxU=' 'sha256-AMrBJEiP/+AFRFU7CrUlRSpkOiND8Me8B4CmnmyhXDw=' 'sha256-GyNgWta0GNIhZSRGvV9onX90+BVRDknTkSXfk8QBd+w=' 'sha256-75EMGCdDsusdKICAZ+DQsF0cwU9tUMrv8ZLP2yF4TWg=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-PtB6JBZoC23CXJjwOHaQRxDb+aEHrQHJpvs96f/DMg0=' 'sha256-CegnKiGh/nJ3L1mp0lSwqmDHWBcGP9L026KGVPNrWAY=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-fwZQowuB1JeRXI+JcfzvodUm0+J+N8umrksyf4eP8QM=' 'sha256-4Hh6rGk5FiLtqlyIcH90KkDRO9jPWNnH4BLIvN1Ea6c=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-kw1Q8euWMW852FgiiNCBh3V7WCiL4liZokSr2txWXeQ=' 'sha256-C/pRDin5YOXJw8Ya3tso1JeFSBsjK1jIunp56FrCZm0=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-Btjx59p71e5oRO/MUOcqhvPMVI4FlPPnHyBgs6QTZAs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -274,6 +274,7 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .checks li.error { color: var(--error-text); }
 .checks li.ok::before { background: var(--ok); }
 .checks li > span { display: block; }
+.checks button.fix-it { display: block; margin: 5px 0 3px; text-align: left; white-space: normal; height: auto; }
 .checks button.fix-link { margin-top: 3px; padding: 0; min-height: 0; background: none; border: 0; color: var(--brass); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .checks button.fix-link:hover { color: var(--brass-hi); }
 
@@ -1458,7 +1459,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   function warnings(m) {
     const R = m.ridges, w = [];
     if (!R) return w;
-    const say = (level, text, fix = 'risers') => w.push({ level, text, fix }), C = R.core, tl = num(m.p.leather.t, 2), tip = m.capStart - m.z0, a0 = m.mouth.deep;
+    const say = (level, text, fix = 'risers', set) => w.push(Object.assign({ level, text, fix }, set ? { set } : {})), C = R.core, tl = num(m.p.leather.t, 2), tip = m.capStart - m.z0, a0 = m.mouth.deep;
     R.items.forEach((q) => {
       const T = the(q.name), s1 = many(q) ? '' : 's', it = m.p.risers.items[q.i], span = uses(it, 'span'), lo = a0 + q.foot + 3, hi = tip - q.foot - 3, far = q.foot + tl;
       const x0 = span ? Math.min(q.from, q.to) : q.at, x1 = span ? Math.max(q.from, q.to) : q.at;
@@ -1496,7 +1497,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     }
     if (R.slip > 1) say('info', `The riser lines take up leather unevenly, so anything tooled flat below them can land up to ${mm(R.slip)} from its place. Tool the parts near them on the scabbard for a true position.`, 'design.tooled');
     const spare = num(m.p.leather.tipExtra);
-    if (R.slip > spare - 5) say('warn', `The riser lines pull part of the leather up by ${mm(R.slip)} more than the rest, and only ${mm(spare)} is left past the tip. Set Extra past the tip to at least ${Math.ceil(R.slip + 5)} mm.`, 'leather.tipExtra');
+    if (R.slip > spare - 5) say('warn', `The riser lines pull part of the leather up by ${mm(R.slip)} more than the rest, and only ${mm(spare)} is left past the tip. Set Extra past the tip to at least ${Math.ceil(R.slip + 5)} mm.`, 'leather.tipExtra', [['leather.tipExtra', Math.ceil(R.slip + 5)]]);
     if (!m.widen && R.peak > 0.5) say('info', `The pattern is not widened over the riser lines, so the leather has to stretch up to an extra ${mm(R.peak)} round the scabbard.`, 'risers.widen');
     return w;
   }
@@ -2069,9 +2070,10 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     const sw = p.sword, f = p.fit, c = p.core, le = p.leather;
     const warnings = [];
     // fix: where the problem is put right: a project path (a sidebar field), 'stations', 'fittings', 'risers' or 'belt'.
-    const warn = (level, text, fix) => warnings.push(fix ? { level, text, fix } : { level, text });
+    // set: the change that puts it right, where there is one clear answer (fixit.js).
+    const warn = (level, text, fix, set) => warnings.push(Object.assign({ level, text }, fix ? { fix } : {}, set ? { set } : {}));
     // One that has to be put right before anything goes to the jeweller.
-    const hold = (text, fix) => warnings.push({ level: 'warn', text, fix, hold: true });
+    const hold = (text, fix, set) => warnings.push(Object.assign({ level: 'warn', text, fix, hold: true }, set ? { set } : {}));
 
     const st = sortStations(sw.stations);
     const L = Math.max(0, num(sw.bladeLength, 0));
@@ -2487,13 +2489,13 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if (st[0].z > Math.max(0, z0) + 20) warn('warn', `No station near the cross (first one at ${st[0].z} mm). Mouth sizes are being guessed. Measure at the cross.`, 'stations');
       if (st.some((s) => s.w < 0 || s.t < 0)) warn('error', 'A station has a negative width or thickness.', 'stations');
     }
-    if (clearW < 0.3) warn('warn', 'Width clearance under 0.3 mm per side will likely bind once the leather is wet-formed.', 'fit.clearW');
-    if (clearT < 0.2) warn('warn', 'Thickness clearance under 0.2 mm per side will likely bind.', 'fit.clearT');
-    if (num(le.stitchPitch, 4) < STITCH_MIN) warn('warn', `Stitch spacing is set to ${le.stitchPitch} mm. The holes are drawn ${STITCH_MIN} mm apart, the closest they can go.`, 'leather.stitchPitch');
+    if (clearW < 0.3) warn('warn', 'Width clearance under 0.3 mm per side will likely bind once the leather is wet-formed.', 'fit.clearW', [['fit.clearW', 0.75]]);
+    if (clearT < 0.2) warn('warn', 'Thickness clearance under 0.2 mm per side will likely bind.', 'fit.clearT', [['fit.clearT', 0.5]]);
+    if (num(le.stitchPitch, 4) < STITCH_MIN) warn('warn', `Stitch spacing is set to ${le.stitchPitch} mm. The holes are drawn ${STITCH_MIN} mm apart, the closest they can go.`, 'leather.stitchPitch', [['leather.stitchPitch', STITCH_MIN]]);
     if (stretch < 0 || stretch > 8) warn('warn', `Wet stretch of ${stretch}% is outside the usual 1 to 6% range for veg-tan.`, 'leather.stretch');
-    if (trim < 2) warn('warn', 'A trim margin under 2 mm leaves no room for error when wrapping.', 'leather.trim');
+    if (trim < 2) warn('warn', 'A trim margin under 2 mm leaves no room for error when wrapping.', 'leather.trim', [['leather.trim', 4]]);
     if (laminate) {
-      if (faceMin > faceT) warn('error', 'Face skin minimum is thicker than the face skin itself.', 'core.faceMin');
+      if (faceMin > faceT) warn('error', 'Face skin minimum is thicker than the face skin itself.', 'core.faceMin', [['core.faceMin', faceT]]);
       if (combo) {
         const tipLoose = (S - tNeed(Math.max(z0, L - 60))) / 2;
         if (tipLoose > 1) warn('info', `With one constant spacer gap the blade is ${tipLoose.toFixed(1)} mm looser per side near the point than at the mouth. Add felt near the tip, or use a carved core.`, 'core.method');
@@ -2502,11 +2504,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const bedL = Math.max(num(c.bedW), num(c.bedH));
       if (coreLen > bedL - 10) warn('info', `The core is ${coreLen.toFixed(0)} mm long, so each layer is split into pieces for a ${bedL} mm bed. Joints are staggered between layers.`, 'core.bedW');
       if (c.dowels && rail < num(c.dowelD) + 2) warn('warn', `Rails of ${rail} mm are too narrow for ${c.dowelD} mm alignment pins. Widen the rails or use thinner pins.`, 'core.dowelD');
-    } else if (!printed && num(c.shellWall) < 1.5) warn('warn', 'Shell walls under 1.5 mm are fragile once carved.', 'core.shellWall');
+    } else if (!printed && num(c.shellWall) < 1.5) warn('warn', 'Shell walls under 1.5 mm are fragile once carved.', 'core.shellWall', [['core.shellWall', 1.5]]);
     if (printed) {
       const wall = num(c.shellWall, 2.5), jl = num(c.jointLen, 10), jc = num(c.jointClear, 0.2);
       const rods = c.joint === 'rods', flat = rods || c.joint === 'flat', maxSeg = num(c.printZ, 250) - (flat ? 0 : jl) - 2;
-      if (wall < 1.6) warn('warn', 'Printed face walls under 1.6 mm are only three or four perimeters thick and crack easily.', 'core.shellWall');
+      if (wall < 1.6) warn('warn', 'Printed face walls under 1.6 mm are only three or four perimeters thick and crack easily.', 'core.shellWall', [['core.shellWall', 1.6]]);
       if (!flat && wall / 2 - jc / 2 < 0.8) warn('warn', `The joint lip over the blade faces is only ${(wall / 2 - jc / 2).toFixed(2)} mm. Thicken the wall or shorten the joint.`, 'core.shellWall');
       if (maxSeg < 40) warn('error', flat ? 'The printer height is under 42 mm, too small for core pieces. Raise the build height.' : 'The printer height is too small for the joint length. Raise the build height or shorten the joint.', 'core.printZ');
       else if (coreLen > maxSeg) warn('info', `The sleeve prints standing up in ${Math.ceil(coreLen / maxSeg)} pieces of up to ${maxSeg.toFixed(0)} mm, ${rods ? `joined with ${num(c.rodD, 3)} mm metal rods` : flat ? 'with flat ends to glue' : `joined with ${jl} mm sleeve joints`}.`, 'core.printZ');
@@ -2541,7 +2543,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // Risers.
     const capX = capStart - z0;
     risers.forEach((r, k) => {
-      if (r.at < mouth.deep + r.pr.half + 3 || r.at > capX - r.pr.half - 3) warn('warn', `The riser at ${r.at} mm is off the scabbard or too close to the mouth or tip. Keep it between ${Math.ceil(mouth.deep + r.pr.half + 3)} and ${Math.floor(capX - r.pr.half - 3)} mm.`, 'risers');
+      if (r.at < mouth.deep + r.pr.half + 3 || r.at > capX - r.pr.half - 3) warn('warn', `The riser at ${r.at} mm is off the scabbard or too close to the mouth or tip. Keep it between ${Math.ceil(mouth.deep + r.pr.half + 3)} and ${Math.floor(capX - r.pr.half - 3)} mm.`, 'risers', [[`risers.items.${r.i}.at`, r.at < capX / 2 ? Math.ceil(mouth.deep + r.pr.half + 3) : Math.floor(capX - r.pr.half - 3), `the place of the riser at ${r.at} mm`]]);
       const nx = risers[k + 1];
       if (nx && nx.x0 < r.x1) warn('warn', `The risers at ${r.at} and ${nx.at} mm are too close for the leather to be pressed down between them. Space them at least ${Math.ceil(r.pr.half + nx.pr.half)} mm apart.`, 'risers');
       allFittings.forEach((f) => {
@@ -2560,14 +2562,14 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     if (measured) {
       const C = mouth.cross, one = (v) => `${+v.toFixed(1)} mm`, follow = mouth.shaped, name = C.has ? 'the point on the cross' : 'the cross';
       if (C.kind === 'own' && !C.curved) warn('warn', 'The cross is set to be measured point by point, but it has no readings yet, so it is drawn straight.', 'sword.cross');
-      if (follow && gap < 0.5) warn('warn', `The gap below the cross is ${one(gap)}, and it also goes round ${name}. Leave at least 0.5 mm so the shaped mouth can slide home.`, 'fit.mouthGap');
+      if (follow && gap < 0.5) warn('warn', `The gap below the cross is ${one(gap)}, and it also goes round ${name}. Leave at least 0.5 mm so the shaped mouth can slide home.`, 'fit.mouthGap', [['fit.mouthGap', 0.5]]);
       if (follow && mouth.deep > coreLen / 4) warn('error', `The mouth is cut ${one(mouth.deep)} deep to clear ${name}, over a quarter of the scabbard. Recheck the cross sizes.`, 'sword.cross.h');
       if (follow && C.has && C.w / 2 + gap > ho(z0)) warn('info', `The point is ${one(C.w)} wide where it meets the cross, as wide as the scabbard, so the notch opens out through both edges of the mouth.`, 'sword.cross.w');
-      throats.forEach((q) => { if (follow && q.x1 - mouth.deep < 8) warn('warn', `Only ${one(Math.max(0, q.x1 - mouth.deep))} of the ${q.name.toLowerCase()} is left below the notch for the cross. Make it at least ${Math.ceil(mouth.deep + 12)} mm long.`, 'fittings'); });
-      allFittings.forEach((q) => { if (follow && q.type !== 'throat' && q.x0 < mouth.deep + 2) (q.leather ? (t, x) => warn('warn', t, x) : hold)(`The ${q.name.toLowerCase()} runs into the notch for the cross. Move it to ${Math.ceil(mouth.deep + 5)} mm from the mouth or lower.`, 'fittings'); });
+      throats.forEach((q) => { if (follow && q.x1 - mouth.deep < 8) warn('warn', `Only ${one(Math.max(0, q.x1 - mouth.deep))} of the ${q.name.toLowerCase()} is left below the notch for the cross. Make it at least ${Math.ceil(mouth.deep + 12)} mm long.`, 'fittings', [[`fittings.items.${q.i}.length`, Math.ceil(mouth.deep + 12)]]); });
+      allFittings.forEach((q) => { if (follow && q.type !== 'throat' && q.x0 < mouth.deep + 2) (q.leather ? (t, x, s) => warn('warn', t, x, s) : hold)(`The ${q.name.toLowerCase()} runs into the notch for the cross. Move it to ${Math.ceil(mouth.deep + 5)} mm from the mouth or lower.`, 'fittings', q.type === 'band' ? [[`fittings.items.${q.i}.at`, Math.ceil(mouth.deep + 5)]] : null); });
       if (lipOn) {
         const out = bt(0) / 2 + C.stand, under = to(z0) / 2 + (lipOn === 'main' ? 0 : addOf(lipOn)), over = lipStep(lipOn), what = lipOn === 'main' ? 'The lip' : `The lip on the ${lipOn.name.toLowerCase()}`;
-        if (follow && C.has && out > under + 0.05) warn('warn', `The point stands ${one(out - under)} higher than the ${lipOn === 'main' ? 'core\'s face' : 'inside of the throat'}, so it will push the lip out. Make the ${laminate ? 'face skin' : 'wall over the blade faces'} at least ${one(Math.ceil(10 * ((laminate ? faceT : num(c.shellWall, 2.5)) + out - under)) / 10)} thick, or let the lip bulge there.`, laminate ? 'core.faceT' : 'core.shellWall');
+        if (follow && C.has && out > under + 0.05) warn('warn', `The point stands ${one(out - under)} higher than the ${lipOn === 'main' ? 'core\'s face' : 'inside of the throat'}, so it will push the lip out. Make the ${laminate ? 'face skin' : 'wall over the blade faces'} at least ${one(Math.ceil(10 * ((laminate ? faceT : num(c.shellWall, 2.5)) + out - under)) / 10)} thick, or let the lip bulge there.`, laminate ? 'core.faceT' : 'core.shellWall', [[laminate ? 'core.faceT' : 'core.shellWall', Math.ceil(10 * ((laminate ? faceT : num(c.shellWall, 2.5)) + out - under)) / 10]]);
         if (over > 0.05 && lip.h > gap) warn('info', `${what} has to step out ${one(over)} to pass over the cross. The pattern is ${one(climbAt(lipOn, lip.h))} longer there for it.`, 'fit.lip.h');
         if (lipOn !== 'main') warn('info', `The lip is part of the ${lipOn.name.toLowerCase()}, because that is the outermost leather at the mouth.`, 'fit.lip.on');
         throats.filter((q) => !q.leather).forEach((q) => { if (((fc.items || [])[q.i] || {}).leatherUnder === false) warn('info', `The lip is leather and comes up through the ${q.name.toLowerCase()}, so the leather runs under that fitting although Leather runs under it is off.`, 'fittings'); });
@@ -2576,8 +2578,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     // How the outside comes in to the tip: pinched past the point, or straight but blunt.
     {
       const pinch = Math.max(0, ...[0, 0.5].map((k) => { const z = cavEnd + (capStart - cavEnd) * k; return capEnd + side.slope * (capStart - z) - close(z); })), run = capStart - side.from, drop = side.slope * run;
-      if (!straight && pinch > 1.5) warn('info', `Past the blade's point the sides narrow quickly and then stay narrow, which leaves the end of the ${fittings.some((f) => f.type === 'chape') ? 'chape' : 'scabbard'} looking pinched, by up to ${pinch.toFixed(1)} mm a side. Set Sides towards the tip to Run straight to the end for a clean taper.`, 'core.sides');
-      if (straight && side.slope > 0.36) warn('info', `The sides come in ${drop.toFixed(1)} mm each over the last ${run.toFixed(0)} mm before the rounded end, which looks blunt. A Solid tip block of about ${Math.ceil((tipBlock + drop / 0.28 - run) / 5) * 5} mm makes a longer, finer taper.`, 'core.tipBlock');
+      if (!straight && pinch > 1.5) warn('info', `Past the blade's point the sides narrow quickly and then stay narrow, which leaves the end of the ${fittings.some((f) => f.type === 'chape') ? 'chape' : 'scabbard'} looking pinched, by up to ${pinch.toFixed(1)} mm a side. Set Sides towards the tip to Run straight to the end for a clean taper.`, 'core.sides', [['core.sides', 'straight']]);
+      if (straight && side.slope > 0.36) warn('info', `The sides come in ${drop.toFixed(1)} mm each over the last ${run.toFixed(0)} mm before the rounded end, which looks blunt. A Solid tip block of about ${Math.ceil((tipBlock + drop / 0.28 - run) / 5) * 5} mm makes a longer, finer taper.`, 'core.tipBlock', [['core.tipBlock', Math.ceil((tipBlock + drop / 0.28 - run) / 5) * 5]]);
     }
     if (lin > 0) warn('info', `A ${lin} mm lining is included on every inside face. Glue it in before test-fitting the blade.`, 'fit.lining');
 
@@ -6829,7 +6831,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       w.push({ level: 'warn', text, fix: fixOf(c.art), spot: c });
     });
     cut.metal.forEach((e) => w.push({ level: 'info', text: `Design: "${e.name}" stops ${mm(e.d)} from the ${e.fit}. Leave at least ${METAL_CLEAR} mm, so the edge of the metal doesn't hide or crush the cut.`, fix: fixOf(e.art), spot: e }));
-    cut.stretch.forEach((e) => w.push({ level: 'info', text: `Design: the repeats in "${e.name}" are ${e.k > 1 ? `drawn out to ${Math.round(e.k * 10) / 10} times` : `squeezed to ${Math.round(e.k * 10) / 10} of`} their own length. ${e.best} ${e.best === 1 ? 'repeat keeps' : 'repeats keep'} their shape.`, fix: fixOf(e.art) }));
+    const repeats = (e) => { const i = (design.art || []).findIndex((el) => el.id === e.art); return i < 0 ? null : [[`design.art.${i}.repeat`, e.best, `the repeats in "${e.name}"`]]; };
+    cut.stretch.forEach((e) => w.push({ level: 'info', text: `Design: the repeats in "${e.name}" are ${e.k > 1 ? `drawn out to ${Math.round(e.k * 10) / 10} times` : `squeezed to ${Math.round(e.k * 10) / 10} of`} their own length. ${e.best} ${e.best === 1 ? 'repeat keeps' : 'repeats keep'} their shape.`, fix: fixOf(e.art), set: repeats(e) }));
     // Each check names the art it is about, so Checks can select it on the Design tab.
     const artFix = (name) => { const el = (design.art || []).find((a) => a.name === name); return el ? { art: el.id } : 'design'; };
     report.under.forEach(([a, f]) => w.push({ level: 'warn', text: `Design: "${a}" runs under the ${f}. The metal will cover that part.`, fix: artFix(a) }));
@@ -6872,11 +6875,11 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if (bad.length) w.push({ level: 'warn', text: `Design: there is no panel ${bad.join(' or ')} for the lattice. The panels are numbered 1 to ${have} on the Design tab.`, fix: 'design.lattice.panels' });
       const tight = lat.regions.reduce((a, r) => (!a || r.least < a.least ? r : a), null);
       if (tight && tight.least < lim) w.push({ level: 'warn', text: `Design: the lattice in panel ${tight.i + 1} closes to ${tight.least > 0 ? mm(dn(tight.least)) : 'nothing'} at its narrowest, too close to bevel (your limit is ${mm(lim)}). ${num(La.across, 3) > 1 ? 'Use fewer diamonds across' : 'Make the diamonds longer'}${T.strap ? ', or narrower straps' : T.seed ? ', or plain diamonds' : ''}${lat.regions.length > 1 ? ', or leave that panel out' : ''}.`, fix: 'design.lattice.across' });
-      if (T.strap && num(La.band, 2.5) < lim / 2) w.push({ level: 'warn', text: `Design: the lattice straps are ${mm(num(La.band, 2.5))} wide, too thin to stand up once the leather beside them is bevelled. Make them at least ${mm(up(lim / 2))}.`, fix: 'design.lattice.band' });
-      if ((design.art || []).some((el) => !el.hidden && el.face !== 'back') && num(La.clear, 2) < lim) w.push({ level: 'warn', text: `Design: the lattice comes within ${mm(num(La.clear, 2))} of the art, too close to bevel between them (your limit is ${mm(lim)}). Give it more space.`, fix: 'design.lattice.clear' });
+      if (T.strap && num(La.band, 2.5) < lim / 2) w.push({ level: 'warn', text: `Design: the lattice straps are ${mm(num(La.band, 2.5))} wide, too thin to stand up once the leather beside them is bevelled. Make them at least ${mm(up(lim / 2))}.`, fix: 'design.lattice.band', set: [['design.lattice.band', up(lim / 2)]] });
+      if ((design.art || []).some((el) => !el.hidden && el.face !== 'back') && num(La.clear, 2) < lim) w.push({ level: 'warn', text: `Design: the lattice comes within ${mm(num(La.clear, 2))} of the art, too close to bevel between them (your limit is ${mm(lim)}). Give it more space.`, fix: 'design.lattice.clear', set: [['design.lattice.clear', lim]] });
     }
     const Bf = borderInfo(design);
-    if (Bf.fill !== 'none' && Bf.gap < O.stripNeed(Bf.fill, lim) - 1e-9) w.push({ level: 'warn', text: `Design: the ${O.FILLS[Bf.fill].label.toLowerCase()} border closes to ${mm(dn(Bf.gap * O.FILLS[Bf.fill].room))} in a ${mm(Bf.gap)} gap, too close to bevel (your limit is ${mm(lim)}). Set the border pattern size to ${mm(O.stripNeed(Bf.fill, lim))} or more.`, fix: 'design.border.gap' });
+    if (Bf.fill !== 'none' && Bf.gap < O.stripNeed(Bf.fill, lim) - 1e-9) w.push({ level: 'warn', text: `Design: the ${O.FILLS[Bf.fill].label.toLowerCase()} border closes to ${mm(dn(Bf.gap * O.FILLS[Bf.fill].room))} in a ${mm(Bf.gap)} gap, too close to bevel (your limit is ${mm(lim)}). Set the border pattern size to ${mm(O.stripNeed(Bf.fill, lim))} or more.`, fix: 'design.border.gap', set: [['design.border.gap', up(O.stripNeed(Bf.fill, lim))]] });
     if (Bf.on && Bf.second) {
       // A wide border uses up the narrow end: a panel stops where nothing would be left inside it.
       const one = panels(m, Object.assign({}, design, { border: Object.assign({}, design.border, { second: false }) })), now = panels(m, design), all = (P) => P.reduce((a, q) => a + q.len, 0);
@@ -8270,7 +8273,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
   const gapOf = (A_, B_) => { let d = Infinity; const e = B_.closed ? B_.pts.length : B_.pts.length - 1; A_.pts.forEach((p) => { for (let i = 0; i < e; i++) { const a = B_.pts[i], b = B_.pts[(i + 1) % B_.pts.length]; if (Math.min(a[0], b[0]) - p[0] > d || p[0] - Math.max(a[0], b[0]) > d) continue; d = Math.min(d, seg(p, a, b)); } }); return d; };
   function warnings(m) {
     const w = [], b = m.p.belt || {};
-    const push = (level, text, fix) => w.push({ level, text, fix });
+    const push = (level, text, fix, set) => w.push(Object.assign({ level, text, fix }, set ? { set } : {}));
     m.fittings.forEach((f) => {
       const own = solid(m, f); if (!has(m, f) || (open(m, f) && !own)) return; // openwork.js has its own checks, but for what is engraved on solid metal
       const it = own ? { art: shown(itemOf(m, f).art).filter((el) => el.work !== 'pierce') } : itemOf(m, f), R = rimOf(it), art = own ? (() => { const report = noReport(); return { lines: cutLines(m, f, report), S: surface(m, f), report }; })() : metalArt(m, f), S = art.S, find = (id) => shown(it.art).find((e) => e.id === id), say = (set, fn) => set.forEach((id) => { const el = find(id); if (el) fn(el, { fit: id }); });
@@ -8284,7 +8287,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       const holes = flat.filter((q) => q.l.work === 'pierce');
       shown(it.art).filter((el) => el.work === 'pierce').forEach((el) => {
         const mine = holes.filter((q) => q.l.el === el), fix = { fit: el.id };
-        if (!mine.length) { push('warn', `${f.name}: "${el.name}" has no closed outline, so there is nothing to cut through. Set it to Engraved.`, fix); return; }
+        if (!mine.length) { push('warn', `${f.name}: "${el.name}" has no closed outline, so there is nothing to cut through. Set it to Engraved.`, fix, [[`fittings.items.${f.i}.art.${(itemOf(m, f).art || []).indexOf(el)}.work`, 'engrave', `"${el.name}"`]]); return; }
         let least = Infinity;
         mine.forEach((q) => {
           flat.forEach((o) => { if (o !== q && (o.l.work === 'pierce' || o.l.part === 'rim')) least = Math.min(least, gapOf(q, o)); });
@@ -8296,7 +8299,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
         const len = f.r1 - f.r0, need = rimWidth(R) * (S.fd.closesTip ? 1 : 2);
         if (need > len - 1) push('warn', `${f.name}: the end lines take up ${mm(need)} of its ${mm(len)}, so they run into each other. Bring them closer to the ends, or use one line.`, 'fittings');
         const nd = O.stripNeed(R.fill, CUT_GAP);
-        if (R.second && R.fill !== 'none' && num(R.gap, 3) < nd - 1e-9) push('warn', `${f.name}: the ${O.FILLS[R.fill].label.toLowerCase()} between its end lines is too fine to engrave in ${mm(num(R.gap, 3))}. Set the space between the lines to ${mm(nd)} or more.`, 'fittings');
+        if (R.second && R.fill !== 'none' && num(R.gap, 3) < nd - 1e-9) push('warn', `${f.name}: the ${O.FILLS[R.fill].label.toLowerCase()} between its end lines is too fine to engrave in ${mm(num(R.gap, 3))}. Set the space between the lines to ${mm(nd)} or more.`, 'fittings', [[`fittings.items.${f.i}.rim.gap`, Math.ceil(10 * nd - 1e-6) / 10, `the space between the end lines on the ${f.name.toLowerCase()}`]]);
         const rims = flat.filter((q) => q.l.part === 'rim');
         shown(it.art).filter((el) => el.work !== 'pierce').forEach((el) => {
           const mine = flat.filter((q) => q.l.el === el);
@@ -8557,24 +8560,25 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     if (!bad.length) return null;
     const [f, r, e] = S.map((q) => bad.includes(q)), top = bad.reduce((p, q) => (q.over > p.over ? q : p));
     const back = [(f || r) && `${mm((f ? S[0] : S[1]).over)} on ${f && r ? 'each face' : f ? 'the front' : 'the back'}`, e && `${mm(S[2].over)} at each edge`].filter(Boolean).join(' and ');
-    return { t: top.t, play: top.play, back, deep: Math.max(...bad.map((q) => q.deep)), left: Math.min(...bad.map((q) => q.wall - Math.max(0, q.over - lin))),
+    return { t: top.t, play: top.play, least: Math.min(...bad.map((q) => q.play)), back, deep: Math.max(...bad.map((q) => q.deep)), left: Math.min(...bad.map((q) => q.wall - Math.max(0, q.over - lin))),
       main: bad.some((q) => q.a), both: bad.some((q) => q.a && q.b), thinned: k.fold && !bad.some((q) => q.b) };
   }
 
   /* ---------- checks ---------- */
   function warnings(m) {
     const k = m.skive, w = [], q = m.p.leather.skive || {}, tl = k.full, off = Math.max(0, num(m.p.leather.stitchOffset, 3));
-    const say = (level_, text, fix) => w.push({ level: level_, text: `Skiving: ${text}`, fix: `leather.${fix}` });
+    const say = (level_, text, fix, set) => w.push(Object.assign({ level: level_, text: `Skiving: ${text}`, fix: `leather.${fix}` }, set ? { set: [[`leather.${fix}`, set]] } : {}));
     if (q.under && q.under !== 'none') {
       if (k.t >= tl - 0.01) say('info', `the leather is ${mm(tl)} already, so leaving ${mm(k.t)} under the metal takes nothing off.`, 'skive.t');
       else if (!k.fits.length) say('info', 'there is no metal fitting with leather running under it to skive for.', 'skive.under');
-      else if (k.t < THIN) say('warn', `${mm(k.t)} under the metal tears easily as it is wetted and pulled round. Leave at least ${mm(THIN)}.`, 'skive.t');
+      else if (k.t < THIN) say('warn', `${mm(k.t)} under the metal tears easily as it is wetted and pulled round. Leave at least ${mm(THIN)}.`, 'skive.t', THIN);
     }
+    const level1 = (f) => Math.round(10 * (tl - f.t - m.fitClear)) / 10;
     k.fits.forEach((f) => {
       const v = level(m, f), n = f.name.toLowerCase();
       if (v > -0.15) return;
       if (f.flush) say('warn', `the core is sunk under the ${n} as well, so the metal ${stands(m, f)}. Sink the core or skive the leather, not both.`, 'skive.under');
-      else say('info', `the ${n} ${stands(m, f)}. Leave ${mm(tl - f.t - m.fitClear)} under it to bring it level.`, 'skive.t');
+      else say('info', `the ${n} ${stands(m, f)}. Leave ${mm(tl - f.t - m.fitClear)} under it to bring it level.`, 'skive.t', k.fits.length === 1 && level1(f) >= THIN ? level1(f) : 0);
     });
     // Anything tooled where the leather is already going down to the metal.
     if (k.fits.length && root.SA) {
@@ -8583,7 +8587,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       if (min < CARVE) say('info', `the design runs onto a taper ${Math.round(at)} mm from the mouth, where the leather is down to ${mm(min)}. Cut lightly there, shorten the taper, or bring the design further in.`, 'skive.taper');
     }
     const edges = [k.fold && 'fold', k.seam && 'seam', k.ends && 'ends', k.strips && 'strips'].filter(Boolean);
-    if (edges.length && k.edgeT < 0.4) say('warn', `an edge of ${mm(k.edgeT)} is close to a feather edge and curls or tears when wet. Leave at least 0.5 mm.`, 'skive.edgeT');
+    if (edges.length && k.edgeT < 0.4) say('warn', `an edge of ${mm(k.edgeT)} is close to a feather edge and curls or tears when wet. Leave at least 0.5 mm.`, 'skive.edgeT', 0.5);
     // The leather left at a row of holes `off` in from a skived edge.
     const left = (t, w_ = k.edgeW) => (k.edgeT < t ? k.edgeT + ((t - k.edgeT) * Math.min(w_, off)) / w_ : t);
     if (k.seam) {
@@ -8593,12 +8597,14 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     if (k.ends) m.pieces.forEach((f) => { if (endsOf(m, f).length && left(f.t, endW(m, f)) < HOLES) say('warn', `the stitching along the end of the ${f.name.toLowerCase()} goes through only ${mm(left(f.t, endW(m, f)))} of its leather. Leave more at the edge, or stitch further in.`, 'skive.edgeT'); });
     if (k.ends && !m.pieces.length) say('info', 'there are no leather pieces to skive the ends of.', 'skive.ends');
     if (k.strips && !(m.summary.risers || []).some((r) => r.bevel)) say('info', 'there are no riser strips thick enough to skive.', 'skive.strips');
+    // Thinned enough to go in the channel, while nothing else is skived to the same edge and that still leaves a sound one.
+    const thinTo = (q_) => { const t = Math.floor(10 * q_.least + 1e-6) / 10; return [['leather.skive.fold', true]].concat(!q_.both && !edges.length && k.edgeT > t && t >= 0.5 ? [['leather.skive.edgeT', t]] : []); };
     const g = foldGrip(m);
     if (g) {
       const pare = `Pare the mouth of the channel back ${g.back}, ${mm(g.deep)} deep`, weak = g.left < 0.95, thin = weak ? ` That would ${g.left < 0.1 ? 'cut through the wall of the core' : `leave only ${mm(g.left)} of core over the blade`}, so thin the leather as well.` : '';
       const head = `Fold-over at the mouth: the leather turned in is ${mm(g.t)} thick${g.both ? ', the throat and the main leather together' : ''}, and the channel has ${mm(g.play)} of play there, so it will grip the blade.`;
       if (g.thinned) w.push({ level: weak ? 'warn' : 'info', text: `${head} ${pare}.${thin}`, fix: 'leather.skive.edgeT' });
-      else if (g.main) w.push({ level: 'warn', text: `${head} Tick Skive the fold-over to thin it, or pare the channel back to suit: ${g.back}, ${mm(g.deep)} deep.${thin} To finish the edge without turning it in, set ${g.both ? 'both folds' : 'Fold-over at the mouth'} to 0.`, fix: 'leather.skive.fold' });
+      else if (g.main) w.push({ level: 'warn', text: `${head} Tick Skive the fold-over to thin it, or pare the channel back to suit: ${g.back}, ${mm(g.deep)} deep.${thin} To finish the edge without turning it in, set ${g.both ? 'both folds' : 'Fold-over at the mouth'} to 0.`, fix: 'leather.skive.fold', set: thinTo(g) });
       else w.push({ level: 'warn', text: `${head} ${pare}.${thin} To finish the edge without turning it in, set the throat's fold to 0.`, fix: 'fittings' });
     }
     const a = num(m.p.output.couponAt), b = Math.min(m.coreLen, a + Math.max(20, num(m.p.output.couponLen, 60)));
@@ -9616,9 +9622,9 @@ ${groups}
       const it = m.p.fittings.items[f.i], o = clean(it); if (!o || f.type !== 'chape' || G.broughtIn(it)) return [];
       if (!has(m, f)) return [{ level: 'warn', text: `${f.name} doesn't reach the end of the scabbard, so it is made without its ${KINDS[o.kind].label.toLowerCase()} end. Make it longer, or choose Rounded.`, fix: 'fittings' }];
       const s = spec(m, f), w = [], thin = Math.min(...s.bits.filter((b) => b.type === 'horn').flatMap((b) => b.path.map((q) => 2 * q[2]))); // the curls are the thinnest thing on any of them
-      if (s.len < 0.8 * KINDS[s.kind].suits * s.R * 0.55) w.push({ level: 'warn', text: `${f.name}: ${f1(s.len)} mm is short for ${a(s)} on an end ${f1(2 * s.R)} mm wide, and it will look squashed. About ${Math.round(KINDS[s.kind].suits * s.R)} mm suits it.`, fix: 'fittings' });
+      if (s.len < 0.8 * KINDS[s.kind].suits * s.R * 0.55) w.push({ level: 'warn', text: `${f.name}: ${f1(s.len)} mm is short for ${a(s)} on an end ${f1(2 * s.R)} mm wide, and it will look squashed. About ${Math.round(KINDS[s.kind].suits * s.R)} mm suits it.`, fix: 'fittings', set: [[`fittings.items.${f.i}.finial.len`, Math.round(KINDS[s.kind].suits * s.R), `the length of the ${f.name.toLowerCase()} end`]] });
       if (thin < 1.2) w.push({ level: 'warn', text: `${f.name}: the curls of its fleur-de-lis are only ${thin.toFixed(1)} mm thick, which bends easily. Make the end longer or choose a plainer one.`, fix: 'fittings' });
-      if (s.kind === 'point' && s.len > 2.6 * s.R) w.push({ level: 'info', text: `${f.name}: a point ${f1(s.len)} mm long catches on clothes and furniture. About ${Math.round(KINDS.point.suits * s.R)} mm is usual.`, fix: 'fittings' });
+      if (s.kind === 'point' && s.len > 2.6 * s.R) w.push({ level: 'info', text: `${f.name}: a point ${f1(s.len)} mm long catches on clothes and furniture. About ${Math.round(KINDS.point.suits * s.R)} mm is usual.`, fix: 'fittings', set: [[`fittings.items.${f.i}.finial.len`, Math.round(KINDS.point.suits * s.R), `the length of the ${f.name.toLowerCase()} end`]] });
       return w;
     });
   }
@@ -10130,15 +10136,18 @@ ${groups}
     const l = loopsOn(m, f); return l.length ? ` Belt loop${l.length > 1 ? 's on both edges' : ` on the ${l[0].side} edge`}, ${f1(l[0].ring)} mm ring in ${f1(l[0].wire)} mm wire${fancy(l[0]) ? `, ${fancy(l[0])}` : ''}.` : '';
   }
   function warnings(m) {
-    const out = [], b = m.p.belt, add = (text, level = 'warn') => out.push({ level, text, fix: 'fittings' }), rings = b.on && b.style === 'rings';
+    const out = [], b = m.p.belt, add = (text, level = 'warn', set) => out.push(Object.assign({ level, text, fix: 'fittings' }, set ? { set } : {})), rings = b.on && b.style === 'rings';
     m.fittings.forEach((f) => {
       const l = loopsOn(m, f), q = l[0], n = f.name; if (!q) return;
+      const to = (k, v, what) => [[`fittings.items.${f.i}.${k}`, v, what]], wire = (v) => Math.ceil(10 * v - 1e-6) / 10, k = q.strong / q.wire;
+      // A bigger ring pulls out of round more easily, so its wire goes up with it when it has to.
+      const bigger = (d) => to('loops.ring', d, `the ring on the ${n.toLowerCase()}`).concat(holds(d, q.strong) < LOAD ? to('loops.wire', wire(wireFor(d, k)), 'its wire') : []);
       if (q.room < q.len + 2) add(`${n}: the belt loop is ${f1(q.len)} mm long and the metal is only ${f1(q.room)} mm there. Make the loop shorter or the fitting longer.`);
       if (2 * q.out > q.T - 3) add(`${n}: the belt loop is ${f1(2 * q.out)} mm across, too wide to sit on an edge ${f1(q.T)} mm thick. Use thinner ring wire or less metal round the hole.`);
-      if (holds(q.ring, q.strong) < LOAD) add(`${n}: a ${f1(q.ring)} mm ring in ${f1(q.wire)} mm wire can pull out of round under the sword's weight. Use ${f1(wireFor(q.ring, q.strong / q.wire))} mm wire or thicker, or a smaller ring.`);
-      if (q.ring < 2 * q.wall + 2 * q.proud + 4) add(`${n}: a ${f1(q.ring)} mm ring is too small to turn freely through its two loops. Use at least ${Math.ceil(2 * q.wall + 2 * q.proud + 4)} mm inside.`);
-      if (q.a - q.beside < 2 - m.z0) add(`${n}: the belt ring comes up to the cross, so it will knock and scratch. Put the loop at least ${Math.ceil(2 - m.z0 + q.beside - f.x0)} mm from the top, or use a smaller ring.`);
-      if (f.t < 0.8) add(`${n}: ${f1(f.t)} mm metal is thin for a loop that carries the sword. Use 0.8 mm or more.`);
+      if (holds(q.ring, q.strong) < LOAD) add(`${n}: a ${f1(q.ring)} mm ring in ${f1(q.wire)} mm wire can pull out of round under the sword's weight. Use ${f1(wireFor(q.ring, q.strong / q.wire))} mm wire or thicker, or a smaller ring.`, 'warn', to('loops.wire', wire(wireFor(q.ring, q.strong / q.wire)), `the ring wire on the ${n.toLowerCase()}`));
+      if (q.ring < 2 * q.wall + 2 * q.proud + 4) add(`${n}: a ${f1(q.ring)} mm ring is too small to turn freely through its two loops. Use at least ${Math.ceil(2 * q.wall + 2 * q.proud + 4)} mm inside.`, 'warn', bigger(Math.ceil(2 * q.wall + 2 * q.proud + 4)));
+      if (q.a - q.beside < 2 - m.z0) add(`${n}: the belt ring comes up to the cross, so it will knock and scratch. Put the loop at least ${Math.ceil(2 - m.z0 + q.beside - f.x0)} mm from the top, or use a smaller ring.`, 'warn', to('loops.from', Math.ceil(2 - m.z0 + q.beside - f.x0), `the place of the loop on the ${n.toLowerCase()}`));
+      if (f.t < 0.8) add(`${n}: ${f1(f.t)} mm metal is thin for a loop that carries the sword. Use 0.8 mm or more.`, 'warn', to('t', 0.8));
       if (b.on && !rings) add(`${n} has a belt loop, but the suspension you chose does not hang from it. Choose Belt on rings from the metal fittings on the Suspension tab, or take the loop off.`, 'info');
     });
     return out;
@@ -10499,17 +10508,19 @@ ${groups}
     const out = [], b = m.p.belt; if (!b || !b.on || b.style !== 'rings') return out;
     const add = (text, more) => out.push(Object.assign({ level: 'warn', text, fix: 'belt' }, more)), ends = S.fixOf(b.endFix), over = 'The sword hangs from these, and a pull can straighten a bent prong. Use rivets, or prongs and a back plate.';
     if (ends === 'prongs') add(`The metal strap ends are held by bent prongs. ${over}`);
-    const prongs = ends !== 'rivets' && num(b.plateT, 1.2) < 1; if (prongs) add('Prongs cast on a plate under 1 mm thick can show through on the front. Make the strap end plate 1 mm or more.');
+    const prongs = ends !== 'rivets' && num(b.plateT, 1.2) < 1; if (prongs) add('Prongs cast on a plate under 1 mm thick can show through on the front. Make the strap end plate 1 mm or more.', { set: [['belt.plateT', 1]] });
     if (!isOn(b)) return out;
     const L = spec(b), w = bends(L), kg = (v) => Math.floor(v / 9.81), pull = root.SY && root.SY.pullOf ? root.SY.pullOf(m, b) : 1, ask = S.LOAD * Math.max(1, pull);
     if (L.mount && L.fix === 'prongs') add(`The belt mount is held by bent prongs. ${over}`);
     const H = HUBS[L.kind], set = num(b.hubSize), thick = num(b.hubT), lo = L.ringed ? 2 : 1.5, hi = L.ringed ? 10 : 6;
-    if (Math.abs(set - L.size) > 0.01) add(`The ${what(L)} goes from ${H.least} to ${H.most} mm, so it is drawn at ${mm(L.size)} and not ${mm(set)}. Change its ${L.mount ? 'length' : 'size'}.`, { hold: true });
-    if (Math.abs(thick - L.t) > 0.01) add(`The ${what(L)} is made from ${mm(lo)} to ${mm(hi)} metal, so it is drawn at ${mm(L.t)} and not ${mm(thick)}. Change its thickness.`, { hold: true });
-    if (w.force < ask) add(`The ${what(L)}: ${w.where} would start to bend at about ${kg(w.force)} kg of pull, and it needs to take ${Math.ceil(ask / 9.81)} kg. ${w.where === 'the links' ? 'Use thicker link wire or smaller links.' : w.where === 'the ring' ? 'Use thicker wire or a smaller ring.' : 'Use thicker metal.'}`, { hold: true });
+    if (Math.abs(set - L.size) > 0.01) add(`The ${what(L)} goes from ${H.least} to ${H.most} mm, so it is drawn at ${mm(L.size)} and not ${mm(set)}. Change its ${L.mount ? 'length' : 'size'}.`, { hold: true, set: [['belt.hubSize', L.size]] });
+    if (Math.abs(thick - L.t) > 0.01) add(`The ${what(L)} is made from ${mm(lo)} to ${mm(hi)} metal, so it is drawn at ${mm(L.t)} and not ${mm(thick)}. Change its thickness.`, { hold: true, set: [['belt.hubT', L.t]] });
+    // The least thickness, by halves, that takes the pull.
+    const stronger = () => { if (w.where === 'the links') return {}; for (let t = Math.floor(2 * L.t) / 2 + 0.5; t <= hi; t += 0.5) if (bends(spec(Object.assign({}, b, { hubT: t }))).force >= ask) return { set: [['belt.hubT', t]] }; return {}; };
+    if (w.force < ask) add(`The ${what(L)}: ${w.where} would start to bend at about ${kg(w.force)} kg of pull, and it needs to take ${Math.ceil(ask / 9.81)} kg. ${w.where === 'the links' ? 'Use thicker link wire or smaller links.' : w.where === 'the ring' ? 'Use thicker wire or a smaller ring.' : 'Use thicker metal.'}`, Object.assign({ hold: true }, stronger()));
     if (L.least < 1.2 && !L.ringed) add(`The ${what(L)} has only ${f1(L.least)} mm of metal between its openings. Make it bigger, or choose a plainer one.`, { hold: true });
-    if (!L.ringed && L.q.ring < 2 * L.q.wall + 4) add(`${mm(L.q.ring)} links are too small to turn in their eyes. Use ${mm(2 * L.q.wall + 4)} inside or more.`, { hold: true });
-    if (!L.ringed && L.q.wire < 2) add('Link wire under 2 mm wears through quickly. Use 2 mm or more.');
+    if (!L.ringed && L.q.ring < 2 * L.q.wall + 4) add(`${mm(L.q.ring)} links are too small to turn in their eyes. Use ${mm(2 * L.q.wall + 4)} inside or more.`, { hold: true, set: [['belt.link', 2 * L.q.wall + 4]] });
+    if (!L.ringed && L.q.wire < 2) add('Link wire under 2 mm wears through quickly. Use 2 mm or more.', { set: [['belt.linkW', 2]] });
     if (L.mount && num(b.beltW, 40) < 30) add(`The belt mount needs a wider belt: ${mm(num(b.beltW, 40))} leaves its openings and rivets too close together. Use 30 mm or more.`);
     return out;
   }
@@ -10738,22 +10749,26 @@ ${groups}
     const blank = (w, l) => { const L = spec(Object.assign({}, b0, { beltW: w, lookL: l })), P = L.tip || L.plate; return !!P && /^Pierced/.test(S.PLATES[P.kind].label) && !P.pierced.length; };
     if (b0.strap && blank(b0.beltW, b0.lookL)) {
       const len = num(b0.lookL, 30), long = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16].map((k) => Math.ceil(len) + k).find((l) => !blank(b0.beltW, l)), wide = [18, 20, 22, 24, 26, 30].filter((w) => w > b0.beltW).find((w) => !blank(w, Math.max(len, 30)));
-      out.push({ level: 'warn', fix: 'belt', text: `The ${lookName(spec(b0).tip || spec(b0).plate)} design has no room for its opening on this strap, so the metal is plain. ${long ? `Set Strap plate and tip over the leather to ${long} mm or more` : wide ? `Set Strap width to ${wide} mm${len < 30 ? ' and Strap plate and tip over the leather to 30 mm' : ''}` : 'Choose another design'}${long || wide ? ', or choose another design' : ''}.` });
+      out.push({ level: 'warn', fix: 'belt', set: long ? [['belt.sLookL', long]] : null, text: `The ${lookName(spec(b0).tip || spec(b0).plate)} design has no room for its opening on this strap, so the metal is plain. ${long ? `Set Strap plate and tip over the leather to ${long} mm or more` : wide ? `Set Strap width to ${wide} mm${len < 30 ? ' and Strap plate and tip over the leather to 30 mm' : ''}` : 'Choose another design'}${long || wide ? ', or choose another design' : ''}.` });
     }
     const add = (text, more) => out.push(Object.assign({ level: 'warn', text, fix: 'belt' }, more)), b = Object.assign({}, DEFAULTS, b0), L = spec(b), F = L.frame, w = bends(L), kg = (v) => Math.floor(v / 9.81), P = L.plate || L.tip;
+    // A bigger ring bends more easily, so its wire goes up with it when it has to.
+    const wider = (d) => { for (let t = F.t; t <= 10; t = Math.floor(2 * t) / 2 + 0.5) if (bends(spec(Object.assign({}, b, { ringIn: d, buckT: t }))).force >= PULL) return { hold: true, set: to('ringIn', d).set.concat(t > F.t ? to('buckT', t).set : []) }; return { hold: true }; };
+    const to = (k, v) => ({ set: [[`belt.${b.strap ? Object.keys(AS).find((q) => AS[q] === k) : k}`, v]] }), held = (k, v) => Object.assign({ hold: true }, to(k, v)); // a strap's settings have names of their own
     if (F) {
       const lo = F.ringed ? 3 : scale(b).thin, hi = F.ringed ? 10 : scale(b).thick, what = (b.strap ? 'strap ' : '') + (F.ringed ? 'ring buckle' : 'buckle');
-      if (Math.abs(num(b.buckT) - F.t) > 0.01) add(`The ${what} is made from ${mm(lo)} to ${mm(hi)} metal, so it is drawn at ${mm(F.t)} and not ${mm(num(b.buckT))}. Change its thickness.`, { hold: true });
-      if (F.ringed && Math.abs(num(b.ringIn) - F.ring) > 0.01) add(`The ${what} goes from 16 to 80 mm inside, so it is drawn at ${mm(F.ring)} and not ${mm(num(b.ringIn))}. Change its size.`, { hold: true });
-      const through = L.w + 2 + (L.tip ? 2 * L.tip.over : 0), least = Math.ceil(2 * Math.hypot(through / 2, 3)); if (F.ringed && F.across < through) add(least > 80 ? `A ${mm(L.w)} ${on} is too wide for a ring buckle. Choose one of the frames.` : `The ${mm(L.w)} ${on} will not go through a ring ${mm(F.ring)} inside. Make the ring ${mm(least)} inside or more.`, { hold: true });
-      if (w.force < PULL) add(`The ${what}: ${w.where} would start to bend at about ${kg(w.force)} kg of pull, and it needs to take ${Math.ceil(PULL / 9.81)} kg. ${w.where === 'the ring' ? 'Use thicker wire or a smaller ring.' : 'Use thicker metal.'}`, { hold: true });
+      if (Math.abs(num(b.buckT) - F.t) > 0.01) add(`The ${what} is made from ${mm(lo)} to ${mm(hi)} metal, so it is drawn at ${mm(F.t)} and not ${mm(num(b.buckT))}. Change its thickness.`, held('buckT', F.t));
+      if (F.ringed && Math.abs(num(b.ringIn) - F.ring) > 0.01) add(`The ${what} goes from 16 to 80 mm inside, so it is drawn at ${mm(F.ring)} and not ${mm(num(b.ringIn))}. Change its size.`, held('ringIn', F.ring));
+      const through = L.w + 2 + (L.tip ? 2 * L.tip.over : 0), least = Math.ceil(2 * Math.hypot(through / 2, 3)); if (F.ringed && F.across < through) add(least > 80 ? `A ${mm(L.w)} ${on} is too wide for a ring buckle. Choose one of the frames.` : `The ${mm(L.w)} ${on} will not go through a ring ${mm(F.ring)} inside. Make the ring ${mm(least)} inside or more.`, least > 80 ? { hold: true } : wider(least));
+      const stronger = (most) => { for (let t = Math.floor(2 * F.t) / 2 + 0.5; t <= most; t += 0.5) if (bends(spec(Object.assign({}, b, { buckT: t }))).force >= PULL) return held('buckT', t); return { hold: true }; };
+      if (w.force < PULL) add(`The ${what}: ${w.where} would start to bend at about ${kg(w.force)} kg of pull, and it needs to take ${Math.ceil(PULL / 9.81)} kg. ${w.where === 'the ring' ? 'Use thicker wire or a smaller ring.' : 'Use thicker metal.'}`, stronger(hi));
       const thick = L.belt + (L.tip ? 2 * L.tip.t + 2 : 0), free = F.far - F.tongue.ro - (F.ringed ? F.t / 2 : F.bar / 2); if (free < thick + 3) add(`Only ${mm(free)} is open inside the ${b.strap ? 'strap ' : ''}buckle for a ${on} end ${mm(thick)} thick. Use a bigger ring or thinner leather.`, { hold: true });
       if (b.strap && L.w < 12) add(`A ${mm(L.w)} strap is too narrow for a made buckle. Make Strap width 12 mm or more.`, { hold: true });
       if (!b.strap && L.w < 20) add(`A ${mm(L.w)} belt is narrow for a made buckle: the tongue and its slot take ${mm(LOOP + 0.8)} of it. Use a belt of 20 mm or more.`);
     }
-    if (P && P.fix !== 'rivets' && P.t < 1) add(`Prongs cast on a plate under 1 mm thick can show through on the front. Make the ${b.strap ? 'strap ' : ''}plate and tip 1 mm or more.`);
+    if (P && P.fix !== 'rivets' && P.t < 1) add(`Prongs cast on a plate under 1 mm thick can show through on the front. Make the ${b.strap ? 'strap ' : ''}plate and tip 1 mm or more.`, to('lookT', 1));
     if (L.plate && P.fix === 'prongs') add(`The ${b.strap ? 'strap ' : ''}buckle plate is held by bent prongs, and a hard pull on the ${on} can straighten them. Use rivets, or prongs and a back plate.`);
-    if (L.tip && !b.strap && num(b.tail, 150) < L.tip.long + 15) add(`The metal tip is ${mm(L.tip.long)} long, but the belt has only ${mm(num(b.tail, 150))} past its last hole. Make Belt past the last hole ${mm(Math.ceil(L.tip.long + 15))} or more.`);
+    if (L.tip && !b.strap && num(b.tail, 150) < L.tip.long + 15) add(`The metal tip is ${mm(L.tip.long)} long, but the belt has only ${mm(num(b.tail, 150))} past its last hole. Make Belt past the last hole ${mm(Math.ceil(L.tip.long + 15))} or more.`, to('tail', Math.ceil(L.tip.long + 15)));
     return out;
   }
   /* ---------- the jeweller's sheets, full size ---------- */
@@ -11143,22 +11158,22 @@ ${groups}
   function warnings(m) {
     const out = [], b0 = m.p.belt; if (!b0 || !b0.on || !any(b0)) return out;
     const add = (text, more) => out.push(Object.assign({ level: 'warn', text, fix: 'belt' }, more)), b = full(b0), L = spec(b), n = tally(m), F = U.own(b) ? U.spec(b).frame : null, { stud: T, plaque: P, eyelet: E, keeper: K } = L;
-    const drawn = (what, asked, got) => { if (abs(num(asked) - got) > 0.05) add(`${what} is drawn at ${mm(got)}, not ${mm(num(asked))}: that is as ${num(asked) < got ? 'small' : 'big'} as it goes here. Change it to suit.`, { hold: true }); };
+    const drawn = (what, asked, got, k) => { if (abs(num(asked) - got) > 0.05) add(`${what} is drawn at ${mm(got)}, not ${mm(num(asked))}: that is as ${num(asked) < got ? 'small' : 'big'} as it goes here. Change it to suit.`, { hold: true, set: [[`belt.${k}`, Math.round(100 * got) / 100]] }); };
     if (T) {
-      drawn('Stud size', b.studD, T.d); if (T.fits) drawn('Between the studs', b.studGap, T.gap);
+      drawn('Stud size', b.studD, T.d, 'studD'); if (T.fits) drawn('Between the studs', b.studGap, T.gap, 'studGap');
       if (!T.fits) add(`A ${mm(T.d)} ${low(T.label)} stud is ${mm(T.w)} high, too big for a ${mm(L.w)} belt. Make the studs smaller.`, { hold: true });
       else if (T.rows < T.asked) add(`There is only room for ${T.rows === 1 ? 'one stud' : 'pairs of studs'} across the ${mm(L.w)} belt. Make the studs smaller, or choose ${T.rows === 1 ? 'one' : 'pairs'}.`, { hold: true });
       else if (!n.stud) add('There is no room on the belt for any studs. Make them smaller or closer, or let them go everywhere there is room.', { hold: true });
     }
     if (on(b, 'plaques')) {
       if (!P) add(`A plaque needs a belt ${LEAST + 2 * IN} mm wide or more, and this one is ${mm(L.w)}. Use a wider belt, or studs.`, { hold: true });
-      else { drawn('Between the plaques', b.plaqGap, P.gap); if (!n.plaque) add('There is no room on the belt for any plaques. Put them closer together, or let them go everywhere there is room.', { hold: true }); if (P.force < PRESS) add(`The ${low(P.label)} plaque would start to bend at about ${Math.floor(P.force / 9.81)} kg pressed in the middle.`, { hold: true }); }
+      else { drawn('Between the plaques', b.plaqGap, P.gap, 'plaqGap'); if (!n.plaque) add('There is no room on the belt for any plaques. Put them closer together, or let them go everywhere there is room.', { hold: true }); if (P.force < PRESS) add(`The ${low(P.label)} plaque would start to bend at about ${Math.floor(P.force / 9.81)} kg pressed in the middle.`, { hold: true }); }
     }
     if (n.over) add('Tooling or border lines on the belt run under its studs or plaques. Move the tooling clear, or space them to miss it.');
     if (E) {
-      drawn('The hole inside each eyelet', b.eyeIn, 2 * E.ri);
+      drawn('The hole inside each eyelet', b.eyeIn, 2 * E.ri, 'eyeIn');
       if (E.l / 2 > E.room + 0.05) add(`The eyelets are ${mm(E.l)} across, too big for this belt or for holes this close together. Put the belt holes at least ${Math.ceil(E.l + 2)} mm apart, on a belt ${Math.ceil(E.l + 4)} mm wide or more.`, { hold: true });
-      if (F) { const need = hypot(F.tongue.w, F.tongue.t) + 0.3; if (2 * E.ri < need) add(`The buckle's tongue will not go through an eyelet ${mm(2 * E.ri)} inside. Make them ${f1(Math.ceil(10 * need) / 10)} mm inside or more.`, { hold: true });
+      if (F) { const need = hypot(F.tongue.w, F.tongue.t) + 0.3; if (2 * E.ri < need) add(`The buckle's tongue will not go through an eyelet ${mm(2 * E.ri)} inside. Make them ${f1(Math.ceil(10 * need) / 10)} mm inside or more.`, { hold: true, set: [['belt.eyeIn', Math.ceil(10 * need) / 10]] });
         const thick = L.belt + E.top + S.THIN + 0.6, free = F.far - F.tongue.ro - (F.ringed ? F.t / 2 : F.bar / 2); if (free < thick + 2) add(`Only ${mm(free)} is open inside the buckle, and the belt is ${mm(thick)} thick at its eyelets. Use a bigger ring or thinner leather.`, { hold: true }); }
       else add(`Check that your bought buckle's tongue goes through a ${mm(2 * E.ri)} hole before the eyelets are made.`, { level: 'info' });
     }
@@ -13547,7 +13562,7 @@ ${groups}
   const changedText = (ks) => list(ks.map((k) => PARTS[k]));
   function warnings(m, p) {
     const st = proofStatus(m, p), w = [];
-    if (st.approved && st.changed.length) w.push({ level: 'warn', text: `Proof: ${changedText(st.changed)} changed after proof ${st.approved.no} was approved${st.approved.approved.by ? ` by ${st.approved.approved.by}` : ''}. ${st.current ? `Proof ${st.last.no} shows it as it is now: wait for that one to be approved before you cut.` : 'Send a new proof before you cut.'}`, fix: 'proof' });
+    if (st.approved && st.changed.length) w.push({ level: 'warn', sent: true, text: `Proof: ${changedText(st.changed)} changed after proof ${st.approved.no} was approved${st.approved.approved.by ? ` by ${st.approved.approved.by}` : ''}. ${st.current ? `Proof ${st.last.no} shows it as it is now: wait for that one to be approved before you cut.` : 'Send a new proof before you cut.'}`, fix: 'proof' });
     else if (st.last && !st.approved) w.push({ level: 'info', text: `Proof ${st.last.no} is waiting for the customer's approval. Record it on the Workshop tab when it comes back.`, fix: 'proof' });
     return w;
   }
@@ -13992,7 +14007,7 @@ ${groups}
     st.checks.forEach((c) => { if (c.state !== 'good' && c.state !== 'todo') w.push({ level: 'warn', text: `Final size check, ${c.name}: ${c.text.replace(/^./, (s) => s.toLowerCase())}`, fix: 'sizes' }); });
     if (st.last && !st.current) {
       const d = st.diff, says = [d.changed.length && `${list(d.changed)} changed`, d.gone.length && `${list(d.gone)} taken out or renamed`, d.added.length && `${list(d.added)} added`].filter(Boolean);
-      w.push({ level: 'warn', text: `The metal is no longer as it was in jeweller pack ${st.last.no}, ${dateText(st.last.date)}: ${says.join('; ')}. Tell your jeweller to stop, then send pack ${st.next}.`, fix: 'sizes' });
+      w.push({ level: 'warn', sent: true, text: `The metal is no longer as it was in jeweller pack ${st.last.no}, ${dateText(st.last.date)}: ${says.join('; ')}. Tell your jeweller to stop, then send pack ${st.next}.`, fix: 'sizes' });
     }
     return w;
   }
@@ -15696,8 +15711,8 @@ ${groups}
     const rods = m.printed && rodPlan(m);
     if (rods && !rods.ok) {
       const thin = rods.fits >= 1 ? `use rods of ${rods.fits} mm or less` : 'use thinner rods', left = rods.room > 0.05 ? `only ${rods.room.toFixed(1)} mm of plastic is left beside the hole` : 'the hole would break through';
-      out.push(rods.wide ? { level: 'warn', text: `The edge walls are too narrow for ${rods.D} mm rods: ${left}, and it needs ${ROD_WALL} mm. Set Edge wall width to ${rods.need} mm or more, or ${thin}.`, fix: 'core.rail' }
-        : { level: 'warn', text: `The core is too thin for ${rods.D} mm rods, however wide its edge walls: ${left}, and it needs ${ROD_WALL} mm. ${thin[0].toUpperCase()}${thin.slice(1)}, or raise Wall over the blade faces.`, fix: 'core.rodD' });
+      out.push(rods.wide ? { level: 'warn', text: `The edge walls are too narrow for ${rods.D} mm rods: ${left}, and it needs ${ROD_WALL} mm. Set Edge wall width to ${rods.need} mm or more, or ${thin}.`, fix: 'core.rail', set: [['core.rail', rods.need]] }
+        : { level: 'warn', text: `The core is too thin for ${rods.D} mm rods, however wide its edge walls: ${left}, and it needs ${ROD_WALL} mm. ${thin[0].toUpperCase()}${thin.slice(1)}, or raise Wall over the blade faces.`, fix: 'core.rodD', set: rods.fits >= 1 ? [['core.rodD', rods.fits]] : null });
     }
     if (rods && rods.count && rods.short) out.push({ level: 'info', text: `The printed pieces are short, so their rods can be ${Math.floor(rods.len)} mm long at most.`, fix: 'core.rodLen' });
     m.fittings.forEach((f) => {
@@ -21032,7 +21047,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   function lineOf(F, o, cut) {
     const l = []; if (F.measure) { const q = SU.finest(F, F.base, least().line); if (q) l.push({ mm: q.mm, at: spot(F, q.at) }); }
     if (F.lines && F.lines.length) { const { mm: v, what, key } = F.lines[0], N = key === 'surface' || key === 'holes' ? '' : KINDS[o.kind].names[key]; l.push({ mm: v, say: `the ${what}s ${key === 'holes' ? 'round its openings' : key === 'surface' ? (o.surface === 'scroll' ? 'engraved on it' : o.surface === 'facets' ? 'cut on it' : 'of its leaves') : `of its ${N[0].toLowerCase()}${N.slice(1)}`} are only ${fine(v)} wide`, fix: key === 'holes' ? 'Make the fitting bigger' : key === 'surface' ? 'Make the fitting bigger, or choose another surface' : 'Raise Size of the mouldings, or choose a plainer moulding' }); }
-    if (cut) l.push(cut.font ? { mm: cut.mm, say: `the narrowest strokes of its engraved "${cut.name}" are about ${fine(cut.mm)} wide`, fix: 'Make the letters bigger, or use a bolder font' } : { mm: cut.mm, say: `its engraved lines are ${fine(cut.mm)} wide`, fix: 'Raise Width of the engraved lines' });
+    if (cut) l.push(cut.font ? { mm: cut.mm, say: `the narrowest strokes of its engraved "${cut.name}" are about ${fine(cut.mm)} wide`, fix: 'Make the letters bigger, or use a bolder font' } : { mm: cut.mm, say: `its engraved lines are ${fine(cut.mm)} wide`, fix: 'Raise Width of the engraved lines', set: 'solid.line' });
     return l.sort((a, b) => a.mm - b.mm)[0] || null;
   }
   const flatEnd = (o) => (o.kind === 'band' && !!o.look) || (o.look ? lookOf(o).o.edge === 'straight' : o.edge === 'straight');
@@ -21040,12 +21055,13 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   const least = () => { const p = root.SL ? root.SL.prefs() : {}; return { t: num(p.leastT, 1.2), bar: num(p.leastBar, 2.5), edge: num(p.leastEdge, 4), line: num(p.leastLine, 0.4) }; };
   /* Which limits it is under, in words that say where and what to do. t: the metal's own thickness; q: from `limits`; o: its settings. */
   function short(q, t, o, now = least()) {
-    const out = [], say = (text, at) => out.push({ text, at }), up = (v) => `${Math.ceil(v * 10 - 1e-6) / 10} mm`, cutLogo = o.logo && (o.logo.work === 'cut' || o.logo.work === 'hole');
-    if (t < now.t - 1e-6) say(`its metal is ${fine(t)} thick and your least is ${fine(now.t)}. Set Metal thickness to ${up(now.t + t - Math.min(t, q.t))} or more`, null);
-    else if (q.t < now.t - 0.005) say(`only ${fine(Math.min(q.t, now.t - 0.01))} of metal is left ${whereIs(q.at)}, where it is cut or sunk, and your least is ${fine(now.t)}. Set Metal thickness to ${up(t + now.t - q.t)} or more`, q.at);
-    if (q.line && q.line.mm < now.line - 0.005) say(`${q.line.say || `its narrowest raised line is ${fine(q.line.mm)} wide${q.line.at ? ` ${whereIs(q.line.at)}` : ''}`}, and your finest line is ${fine(now.line)}. ${q.line.fix || (isKept(o) ? 'Raise Narrowest raised line, or make the fitting bigger' : 'Make the fitting bigger, or choose another design')}`, q.line.at || null);
-    if (q.between && q.between.mm < now.bar - 0.02) say(`only ${fine(q.between.mm)} of metal is left between two openings, ${whereIs(q.between.at)}, and your least is ${fine(now.bar)}. ${o.look ? `Set Least metal between holes to ${up(Math.max(now.bar, o.bar) + 0.1 + Math.max(0, o.bar - q.between.mm))}` : o.holes === 'panel' ? `Set Width of the bars to ${up(Math.max(now.bar, q.between.mm) + 0.2 + Math.max(0, now.bar - q.between.mm))} or more` : o.holes ? 'Lower Size of the openings, or make the fitting bigger' : cutLogo ? 'Make the logo\'s badge bigger, or choose Raised or Sunk' : 'Choose another design'}`, q.between.at);
-    if (q.edge && q.edge.mm < now.edge - 0.02) say(`an opening comes within ${fine(q.edge.mm)} of an edge, ${whereIs(q.edge.at)}, and your least is ${fine(now.edge)}. ${o.holes ? 'Lower Size of the openings, or make the fitting longer' : cutLogo ? 'Move the logo or make its badge smaller' : 'Make the fitting longer, or choose another design'}`, q.edge.at);
+    const out = [], say = (id, text, at, set) => out.push({ id, text, at, set }), tenth = (v) => Math.ceil(v * 10 - 1e-6) / 10, up = (v) => `${tenth(v)} mm`, cutLogo = o.logo && (o.logo.work === 'cut' || o.logo.work === 'hole');
+    const whole = Math.max(now.t + t - Math.min(t, q.t), metalFor(o, now)); // thick enough for its sunk work too, which thin metal has less of
+    if (t < now.t - 1e-6) say('thin', `its metal is ${fine(t)} thick and your least is ${fine(now.t)}. Set Metal thickness to ${up(whole)} or more`, null, ['t', tenth(whole)]);
+    else if (q.t < now.t - 0.005) say('thin', `only ${fine(Math.min(q.t, now.t - 0.01))} of metal is left ${whereIs(q.at)}, where it is cut or sunk, and your least is ${fine(now.t)}. Set Metal thickness to ${up(t + now.t - q.t)} or more`, q.at, ['t', tenth(t + now.t - q.t)]);
+    if (q.line && q.line.mm < now.line - 0.005) say('line', `${q.line.say || `its narrowest raised line is ${fine(q.line.mm)} wide${q.line.at ? ` ${whereIs(q.line.at)}` : ''}`}, and your finest line is ${fine(now.line)}. ${q.line.fix || (isKept(o) ? 'Raise Narrowest raised line, or make the fitting bigger' : 'Make the fitting bigger, or choose another design')}`, q.line.at || null, q.line.set && [q.line.set, now.line]);
+    if (q.between && q.between.mm < now.bar - 0.02) say('between', `only ${fine(q.between.mm)} of metal is left between two openings, ${whereIs(q.between.at)}, and your least is ${fine(now.bar)}. ${o.look ? `Set Least metal between holes to ${up(Math.max(now.bar, o.bar) + 0.1 + Math.max(0, o.bar - q.between.mm))}` : o.holes === 'panel' ? `Set Width of the bars to ${up(Math.max(now.bar, q.between.mm) + 0.2 + Math.max(0, now.bar - q.between.mm))} or more` : o.holes ? 'Lower Size of the openings, or make the fitting bigger' : cutLogo ? 'Make the logo\'s badge bigger, or choose Raised or Sunk' : 'Choose another design'}`, q.between.at, o.look ? ['solid.bar', tenth(Math.max(now.bar, o.bar) + 0.1 + Math.max(0, o.bar - q.between.mm))] : o.holes === 'panel' ? ['solid.rib', tenth(Math.max(now.bar, q.between.mm) + 0.2 + Math.max(0, now.bar - q.between.mm))] : null);
+    if (q.edge && q.edge.mm < now.edge - 0.02) say('edge', `an opening comes within ${fine(q.edge.mm)} of an edge, ${whereIs(q.edge.at)}, and your least is ${fine(now.edge)}. ${o.holes ? 'Lower Size of the openings, or make the fitting longer' : cutLogo ? 'Move the logo or make its badge smaller' : 'Make the fitting longer, or choose another design'}`, q.edge.at);
     return out;
   }
 
@@ -22122,21 +22138,22 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   const describe = (m, f, plain) => { const o = settings(itemOf(m, f)), logo = o.logo ? LG.words(o.logo, fieldOf(m, f).badge, plain) : ''; if (isSolid(o)) { if (plain === 'extra') return logo; const g = gridOf(m, f), l = SO.words(o, o.look ? null : SO.sizes(o, g.E, g.L, g.T), facts(m, f).limits, baseOf(f), standsUp(m, f), plain, fieldOf(m, f).cutOut); return plain ? l + (logo ? `. With ${logo}` : '') : l.concat(logo ? [`Badge: ${logo}`] : []); } if (o.plain) return `${logo}, on plain metal`; return patterned(m, f, plain) + (logo ? `, with ${logo}` : ''); };
   const patterned = (m, f, plain) => { const o = settings(itemOf(m, f)), { parts, names } = kitOf(f.type, o), gone = goneFor(o), used = Object.keys(parts).filter((k) => !gone.includes(k)); if (isPlate(o) && f.type === 'chape') { const n = plain ? 0 : facts(m, f).openings; return `solid metal ${mm(baseOf(f))} thick with raised work on it (${used.filter((k) => k !== 'rims' || SC.hasFrieze(o)).map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`).join(', ')}${plain ? '' : `, ${n ? `${n} openings cut through` : 'nothing cut through'}, highest point ${mm(standsUp(m, f))} off the metal`})`; } if (isPlate(o)) return `solid plate ${mm(baseOf(f))} thick with holes sawn right through${o.frame > 0.05 ? `, a frame raised ${mm(o.frame)} on it` : ''} and wire and studs on top (${used.map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`).join(', ')}${plain ? '' : `, at least ${mm(o.bar)} of metal between holes, highest point ${mm(standsUp(m, f))} off the plate`})`; return `openwork, cut right through to the leather (${(o.own ? [`from the drawing "${o.own.name}"`] : []).concat(used.map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`)).join(', ')}${plain ? '' : `, mouldings ${mm(o.rise)} high`})`; };
   function warnings(m) {
-    const out = [], push = (level, text) => out.push({ level, text, fix: 'fittings' });
+    const out = [], push = (level, text, set) => out.push(Object.assign({ level, text, fix: 'fittings' }, set ? { set } : {}));
     m.fittings.forEach((f) => {
+      const long = (v) => [[`fittings.items.${f.i}.length`, Math.ceil(v)]], under = (l) => f.x1 - f.x0 - l; // under: what the mouth's shape takes off its length
       if (!f.leather && G.solidOn(itemOf(m, f))) { solidCheck(m, f, push, out); return; }
       const it = itemOf(m, f), solid = isPlate(settings(it)), K = kitOf(f.type, settings(it)), work = settings(it).plain ? 'logo' : solid && f.type === 'chape' ? 'raised work' : solid ? 'solid plate' : 'openwork'; if (f.leather || !G.openworkOn(it)) return;
-      if (!has(m, f)) { push('warn', f.type === 'chape' ? `${f.name}: ${mm(f.len)} is too short for ${work === 'logo' ? 'a logo' : 'openwork'}, as its tip stays solid. Make it at least ${K.ask} mm, or ${K.full} mm for full detail.` : `${f.name}: it reaches the tip, so its ${work} is left off. Make it shorter, or change its type to Chape.`); return; }
+      if (!has(m, f)) { push('warn', f.type === 'chape' ? `${f.name}: ${mm(f.len)} is too short for ${work === 'logo' ? 'a logo' : 'openwork'}, as its tip stays solid. Make it at least ${K.ask} mm, or ${K.full} mm for full detail.` : `${f.name}: it reaches the tip, so its ${work} is left off. Make it shorter, or change its type to Chape.`, f.type === 'chape' ? long(K.ask) : null); return; }
       const q = facts(m, f), len = sizeOf(m, f, baseOf(f)).L, below = f.x1 - f.x0 - len > 0.5 ? ' below the deepest part of its mouth' : '', set = settings(it), bar = Math.min(set.bar, ...Object.values(set.bars || {})), raise = (part) => (part ? `Bars in the ${K.names[part].toLowerCase()} or Thinnest bar` : solid ? 'Least metal between holes' : 'Thinnest bar');
       if (set.logo) logoCheck(m, f, set, q, push);
-      if (set.plain) { if (len < 12) push('warn', `${f.name}: ${mm(len)}${below} is too short to hold a logo. Make it 15 mm or longer.`); engraved(); return; }
-      if (len < K.least) { push('warn', `${f.name}: ${mm(len)}${below} is too short for ${work}. Leave it at least ${K.ask} mm, or ${K.full} mm for full detail.`); return; }
+      if (set.plain) { if (len < 12) push('warn', `${f.name}: ${mm(len)}${below} is too short to hold a logo. Make it 15 mm or longer.`, long(15 + under(len))); engraved(); return; }
+      if (len < K.least) { push('warn', `${f.name}: ${mm(len)}${below} is too short for ${work}. Leave it at least ${K.ask} mm, or ${K.full} mm for full detail.`, long(K.ask + under(len))); return; }
       const own = settings(it).own;
       if (q.lost > 2 && own) push('warn', `${f.name}: ${q.loose.length === 1 ? 'a piece' : `${Math.max(2, q.loose.length)} pieces`} of your drawing ${q.loose.length === 1 ? "doesn't" : "don't"} join the rest of the metal, so ${q.loose.length === 1 ? 'it is' : 'they are'} left out. Tick Hold loose pieces with bars, or join them in the drawing.`);
       else if (q.lost > 2) push('warn', `${f.name}: part of the ${work} doesn't join the rest at this size, so it is left off. Make the fitting longer, or the bars thicker.`);
       if (q.web < 0.75) push('warn', `${f.name}: the thinnest metal between two openings is ${mm(q.web)}, which can break in casting or wear. Make the fitting longer, or raise ${raise(q.thinPart)}.`);
       else if (!solid && (q.web < 0.95 || bar < 0.95)) push('info', `${f.name}: the thinnest metal between two openings is ${mm(q.web)}. Ask your jeweller whether they can cast or saw that fine.`);
-      if (solid && f.type !== 'chape' && baseOf(f) < 1.1) push('info', `${f.name}: solid plate gets its strength from its thickness, and ${mm(baseOf(f))} is thin for it. Set Metal thickness to ${PL.T} mm or more.`);
+      if (solid && f.type !== 'chape' && baseOf(f) < 1.1) push('info', `${f.name}: solid plate gets its strength from its thickness, and ${mm(baseOf(f))} is thin for it. Set Metal thickness to ${PL.T} mm or more.`, [[`fittings.items.${f.i}.t`, PL.T]]);
       const inLogo = (b) => { const B = set.logo && fieldOf(m, f).badge, E = fieldOf(m, f).E; return !!(B && b && B.d(Math.abs(b.at[0]) > E ? b.at[0] - 2 * E * Math.sign(b.at[0]) : b.at[0], b.at[1]) < 0.3); };
       const k = root.SMT ? root.SMT.strength(m.p) : 1, metal = root.SMT && root.SMT.keyOf(m.p) ? root.SMT.named(m.p) : 'cast silver', b = inLogo(q.bends[0]) ? null : q.bends[0], few = q.bends.filter((v) => v.force * k < SOFT_N).length, more = few > 1 ? ` ${few} places on the front take less than ${pull(SOFT_N)}.` : '';
       if (b && b.force * k < SOFT_N) push('warn', `${f.name}: ${b.hung ? `part of the openwork reaches ${mm(b.reach)} from a single stem ${mm(b.wide)} wide` : `one bar runs ${mm(b.reach)} with nothing holding it, and is ${mm(b.wide)} wide`}, so a pull of about ${pull(b.force * k)} would bend it in ${metal}.${more} Raise ${raise(b.part)}${own ? ', or join it to its neighbours in the drawing' : b.hung ? ', or choose another part' : ', or make the fitting shorter'}.`);
@@ -22153,11 +22170,11 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   }
   // Solid metal against the workshop's limits. Under one of them it is held back from the jeweller (`hold`, which fitcheck.js asks for).
   function solidCheck(m, f, push, out) {
-    const it = itemOf(m, f), o = settings(it), K = SO.KINDS[f.type], stop = (text) => out.push({ level: 'warn', text, fix: 'fittings', hold: true });
-    if (!has(m, f)) { stop(f.type === 'chape' ? `${f.name}: ${mm(f.len)} is too short for a solid design, as its tip stays plain. Make it at least ${K.least} mm. It can't go to the jeweller until then.` : `${f.name}: it reaches the tip, so its design is left off. Make it shorter, or change its type to Chape. It can't go to the jeweller until then.`); return; }
+    const it = itemOf(m, f), o = settings(it), K = SO.KINDS[f.type], stop = (text, set, id) => out.push(Object.assign({ level: 'warn', text, fix: 'fittings', hold: true }, set ? { set } : {}, id ? { id: `${f.i} ${id}` } : {})), to = (k, v, what) => [[`fittings.items.${f.i}.${k}`, v, what]];
+    if (!has(m, f)) { stop(f.type === 'chape' ? `${f.name}: ${mm(f.len)} is too short for a solid design, as its tip stays plain. Make it at least ${K.least} mm. It can't go to the jeweller until then.` : `${f.name}: it reaches the tip, so its design is left off. Make it shorter, or change its type to Chape. It can't go to the jeweller until then.`, f.type === 'chape' ? to('length', K.least) : null); return; }
     const q = facts(m, f), len = sizeOf(m, f, baseOf(f)).L, k = root.SMT ? root.SMT.strength(m.p) : 1;
-    if (len < K.least) stop(`${f.name}: ${mm(len)}${f.x1 - f.x0 - len > 0.5 ? ' below the deepest part of its mouth' : ''} is too short for a solid design. Make it at least ${K.least} mm. It can't go to the jeweller until then.`);
-    SO.short(q.limits, baseOf(f), o).forEach(({ text }) => stop(`${f.name}: ${text}. It can't go to the jeweller until then.`));
+    if (len < K.least) stop(`${f.name}: ${mm(len)}${f.x1 - f.x0 - len > 0.5 ? ' below the deepest part of its mouth' : ''} is too short for a solid design. Make it at least ${K.least} mm. It can't go to the jeweller until then.`, to('length', Math.ceil(K.least + f.x1 - f.x0 - len)));
+    SO.short(q.limits, baseOf(f), o).forEach(({ id, text, set }) => stop(`${f.name}: ${text}. It can't go to the jeweller until then.`, set && to(set[0], set[1], { 'solid.bar': `the least metal between holes on the ${f.name.toLowerCase()}`, 'solid.rib': `the width of the bars on the ${f.name.toLowerCase()}`, 'solid.line': `the width of the engraved lines on the ${f.name.toLowerCase()}` }[set[0]]), id));
     if (q.lost > 2) stop(`${f.name}: a piece of the design doesn't join the rest at this size, so it is left off. Make the fitting longer. It can't go to the jeweller until then.`);
     if (o.look && f.type !== 'chape' && len < KINDS[f.type].good - (f.type === 'throat' ? 8 : 0)) push('info', `${f.name}: at ${mm(len)} long this design loses its finer detail. ${KINDS[f.type].full} mm shows every part properly.`);
     if (q.unfit) push('warn', `${f.name}: there is no room between its mouldings for ${SU.RAISED[o.surface] ? `${SU.RAISED[o.surface].out}, so only the ground is drawn` : o.surface === 'scroll' ? 'the engraved scrolls, so they are left off' : 'a sunk ground, so it is left plain'}. Make the fitting longer, its edge less deep, or its mouldings smaller.`);
@@ -22170,7 +22187,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     if (q.held) push('info', `${f.name}: its edge is cut back less than you asked, so the belt loops have solid metal behind them. Move the loops up, or make the fitting longer, for a deeper edge.`);
     if (o.logo) logoCheck(m, f, o, q, push);
     if (it.rim && it.rim.on) push('info', `${f.name}: the engraved lines round its ends are left off solid metal. Choose a moulding with cut lines instead.`);
-    if ((it.art || []).some((a) => a && !a.hidden && a.work === 'pierce')) push('info', `${f.name}: shapes set to Cut right through are left off solid metal. Set them to Engraved to keep them${f.type === 'chape' || !o.look ? ', or use Openings on its card' : ''}.`);
+    if ((it.art || []).some((a) => a && !a.hidden && a.work === 'pierce')) push('info', `${f.name}: shapes set to Cut right through are left off solid metal. Set them to Engraved to keep them${f.type === 'chape' || !o.look ? ', or use Openings on its card' : ''}.`, it.art.flatMap((a, i) => (a && !a.hidden && a.work === 'pierce' ? [[`fittings.items.${f.i}.art.${i}.work`, 'engrave', `"${a.name}"`]] : [])));
   }
   // How a logo comes out in metal at this size.
   function logoCheck(m, f, o, q, push) {
@@ -23383,6 +23400,42 @@ void main() {
 
 </script>
 <script>
+/* Fix it buttons. A check whose problem has one clear answer carries it as `set`: a list of [path in the project, new value, name for it].
+ * The name is only needed where the sidebar has none. Only offer a fix that is the smallest change that settles the check (or the app's own
+ * starting value, for a clearance), and never one for something that was measured, or where the check gives a real choice.
+ *
+ * `trial` makes the change on a copy, looks at every check again, and says whether the problem is gone and what new ones came: app.js makes
+ * no change that doesn't settle the check or brings up another problem. Pure, no DOM. */
+(function (root) {
+  'use strict';
+  const at = (o, path) => path.split('.').reduce((q, k) => (q === null || q === undefined ? undefined : q[k]), o);
+  // The project with the changes made. What isn't changed is shared with the old one, so its pictures aren't copied.
+  function withSet(p, set) {
+    const put = (o, ks, v) => { const [k, ...rest] = ks, q = Array.isArray(o) ? o.slice() : Object.assign({}, o); q[k] = rest.length ? put(q[k] === null || q[k] === undefined ? {} : q[k], rest, v) : v; return q; };
+    return set.reduce((q, [path, v]) => put(q, path.split('.'), v), p);
+  }
+  // Only what would really change.
+  const changes = (p, set) => (set || []).filter(([path, v]) => at(p, path) !== v && !(typeof v === 'number' && at(p, path) !== null && at(p, path) !== '' && +at(p, path) === v)).map(([path, v, name]) => ({ path, was: at(p, path), now: v, name }));
+  // A check, whatever its sizes are at the moment. One whose words change with its place on the metal has an `id` instead.
+  const key = (w) => `${w.fix && typeof w.fix === 'object' ? JSON.stringify(w.fix) : w.fix || ''}|${w.id || w.text.replace(/\d+(?:\.\d+)?/g, '#')}`;
+  const count = (l) => l.reduce((q, w) => q.set(key(w), (q.get(key(w)) || 0) + 1), new Map());
+  /* before, after: every check, from app.js's `problems`. gone: the one being fixed is settled; fresh: new ones that matter;
+   * sent: the checks (marked `sent`) that say it changes what the customer approved or the jeweller has. */
+  function compare(w, before, after) {
+    const a = count(before), b = count(after), left = new Map(a), fresh = after.filter((q) => { const k = key(q), n = left.get(k) || 0; if (n) { left.set(k, n - 1); return false; } return q.level !== 'info'; });
+    const sent = (q) => !!q.sent;
+    return { gone: (b.get(key(w)) || 0) < (a.get(key(w)) || 0), fresh: fresh.filter((q) => !sent(q)), sent: fresh.filter(sent) };
+  }
+  // checksOf(project): every check on it.
+  function trial(p, w, checksOf) { const q = withSet(p, w.set); return Object.assign({ p: q }, compare(w, checksOf(p), checksOf(q))); }
+
+  const FX = { at, withSet, changes, key, compare, trial };
+  if (typeof module !== 'undefined' && module.exports) module.exports = FX;
+  else root.SFX = FX;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — the built-in guide.
  *
  * Plain content for the Guide panel: one entry per section, each with the tabs and sidebar
@@ -23428,7 +23481,7 @@ ${fields([
   ['The ? beside a field', 'Fields with a suggested value have a small <b>?</b>. Hover over it (or tab to it) to see the suggestion and why. Where your calibration log has results, it shows yours too, such as your own wet stretch. If the field differs, a <b>Use</b> button puts that value in. Measurements like blade length and leather thickness have no <b>?</b>: only you can supply them. Choices of style, like the border, have none either.'],
   ['Show all settings', 'At the top of the left side. Shows every group at once, in the order of the job: Sword, Fit, Core, Fittings, Suspension, Risers, Leather and Design. Click it again to go back to just the tab\'s own groups. The app remembers your choice.'],
   ['Middle: drawings', 'The four numbered steps along the top follow the job, and under them are that step\'s tabs, which choose what is drawn. A step opens on the tab you last used in it. The bar under the tabs holds that tab\'s own controls. The line at the bottom shows where the pointer is, in mm, and a key to the colours.'],
-  ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings, each with a <b>Go to</b> link to the setting that fixes it. <b>Export</b> holds the paper size, <b>Everything for this job</b> and the job sheet. Each tab\'s own files are under the <b>Export</b> button at the right of its bar.'],
+  ['Right: results', '<b>Key numbers</b> are the sizes you\'ll use most. <b>Checks</b> lists problems found with the current settings, each with a <b>Go to</b> link to the setting that fixes it. Where there is one clear answer, a <b>Fix it</b> button says what it will change, and changes it for you. <b>Export</b> holds the paper size, <b>Everything for this job</b> and the job sheet. Each tab\'s own files are under the <b>Export</b> button at the right of its bar.'],
 ])}
 <h4>The steps and their tabs</h4>
 ${fields([
@@ -23490,7 +23543,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
   <li><b>Calibrate the stretch</b> on a test strip before you cut the hide. See <a href="#g-calibrate">Calibrating wet stretch</a>.</li>
   <li><b>Add fittings or leather pieces, and risers.</b> Throat, chape and bands; raised lines.</li>
   <li><b>Lay out the design</b> on the Design tab, and plan the <b>suspension</b>.</li>
-  <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber. <b>Go to</b> under each one takes you to the setting.</li>
+  <li><b>Read the Checks</b> on the right and fix anything flagged in red or amber. <b>Go to</b> under each one takes you to the setting. <b>Fix it</b>, where there is one, makes the change written on it. It is tried first: if it would not settle the check, or would bring up another problem, nothing is changed and you are told why. If a proof has been approved or a jeweller pack sent, it asks before changing what was in it. Undo puts the old size back. Checks about your measurements, or with more than one good answer, have no Fix it: those are for you to decide.</li>
   <li><b>Work out the price</b> on the <a href="#g-price">Price tab</a>, from the materials, the jeweller's quote and your hours.</li>
   <li><b>Send the customer a proof</b> from the Workshop tab, and record their approval before you cut.</li>
   <li><b>Export:</b> <b>Everything for this job</b> on the right saves every file at once, or use <b>Export</b> on each tab for just its files.</li>
@@ -29979,7 +30032,7 @@ ${fields([
     if (p.belt.on) SL.beltPlan(m, p.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
     if (m.measured) [SM.printWarnings(m), SR.warnings(m), SE.warnings(m), SW.warnings(m), SFN.warnings(m), SMT.warnings(m), SCD.warnings(m), SLP.warnings(m), SCN.warnings(m), SBU.warnings(m), SBT.warnings(m), SV.warnings(m), SY.artWarnings(m), SZ.warnings(m, p), open ? SH.warnings(hideLayouts()) : [], SK.warnings(m, p)].forEach((l) => extra.push(...l));
     const sg = SL.suggestion(SL.read('log'), p.leather.t, p.leather.name);
-    if (sg.n && Math.abs(sg.stretch - p.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(p.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch' });
+    if (sg.n && Math.abs(sg.stretch - p.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(p.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch', set: [['leather.stretch', Math.round(10 * sg.stretch) / 10]] });
     const design = m.measured ? SA.warnings(m, p.design) : [];
     const order = { error: 0, warn: 1, info: 2 };
     return { design, list: !m.measured ? m.warnings.filter((w) => w.level === 'error') : m.warnings.concat(design, extra).sort((a, b) => order[a.level] - order[b.level]) };
@@ -29994,10 +30047,49 @@ ${fields([
     if (markKey !== ui.cutMarksKey) { ui.cutMarksKey = markKey; ui.cutMarks = marks; if (ui.view === 'design') draw(); }
     if (!list.length) ul.append(h('li', { class: 'ok' }, 'No problems found with these numbers.'));
     list.forEach((w) => {
-      const name = fixName(w.fix);
+      const name = fixName(w.fix), does = SFX.changes(project, w.set);
       ul.append(h('li', { class: w.level }, h('span', {}, w.text),
+        does.length ? h('button', { type: 'button', class: 'small fix-it', title: does.map((c) => `Now ${settingShown(c, c.was)}`).join('. '), onclick: () => fixIt(w) }, `Fix it: ${listed(does.map(fixWords))}`) : null,
         name ? h('button', { type: 'button', class: 'fix-link', title: `Go to ${name} to change it`, onclick: () => goFix(w.fix, w) }, `Go to ${name}`) : null));
     });
+  }
+
+  /* ---------- Fix it (fixit.js) ---------- */
+  const fieldOf = (path) => { const l = fieldEls.filter((x) => x.f.p === path); return (l.find((x) => !x.f.when || x.f.when(project)) || l[0] || {}).f; };
+  function settingShown({ path }, v) {
+    const f = fieldOf(path) || {};
+    if (typeof v === 'boolean') return v ? 'on' : 'off';
+    if (/\.work$/.test(path)) return SE.WORK[v] || 'Engraved';
+    if (f.options) return (typeof f.options === 'function' ? f.options(project) : f.options)[v] || v;
+    return v === undefined || v === null || v === '' ? 'not set' : /\.repeat$/.test(path) ? `${v}` : `${+(+v).toFixed(2)} ${f.unit || 'mm'}`;
+  }
+  const settingCalled = ({ path, name }) => {
+    const it = /^fittings\.items\.(\d+)\.(length|t|at)$/.exec(path), f = fieldOf(path);
+    return name || (it ? `${project.fittings.items[+it[1]].name} ${{ length: 'length', t: 'metal thickness', at: 'distance from the mouth' }[it[2]]}` : f ? f.label.replace(/, each (?:side|edge)$/, '') : settingName(path, project));
+  };
+  const fixWords = (c) => (typeof c.now === 'boolean' ? `turn ${c.now ? 'on' : 'off'} ${settingCalled(c)}` : `set ${settingCalled(c)} to ${settingShown(c, c.now)}`);
+  const checksOf = (p) => { const m = p === project ? model : SG.compute(p); return problems(m, p).list; };
+  /* Tried on a copy first: nothing changes if it wouldn't settle the check, or would bring up another problem. */
+  async function fixIt(w) {
+    const does = SFX.changes(project, w.set); if (!does.length) return;
+    let got = null; try { got = SFX.trial(project, w, checksOf); } catch (e) { /* said below */ }
+    if (!got || !got.gone || got.fresh.length) {
+      const why = !got || !got.gone ? 'That change does not settle it on this scabbard.' : `That would bring up ${got.fresh.length > 1 ? `${got.fresh.length} other problems` : 'another problem'}:`;
+      const go = await new Promise((res) => modal('Nothing was changed', h('div', {}, h('p', {}, why), got && got.gone ? h('ul', {}, got.fresh.slice(0, 4).map((q) => h('li', {}, q.text))) : null, h('p', {}, 'This one needs your own choice.')), [{ label: 'Close', value: false }].concat(fixName(w.fix) ? [{ label: `Go to ${fixName(w.fix)}`, value: true, primary: true }] : []), { onClose: res }));
+      if (go === true) goFix(w.fix, w);
+      return;
+    }
+    if (got.sent.length) {
+      const doc = project.job.id, yes = await ask(`This changes something already sent out. ${got.sent.map((q) => q.text).join(' ')}`, 'Change it anyway');
+      if (!yes || project.job.id !== doc) return;
+    }
+    if (hist.timer) commitChange(); // a step of its own, so one Undo takes back only this
+    const said = does.map((c) => `${settingCalled(c)} ${typeof c.now === 'boolean' ? 'is now' : `was ${settingShown(c, c.was)} and is now`} ${settingShown(c, c.now)}`);
+    project = SFX.withSet(project, does.map((c) => [c.path, c.now]));
+    const side = $('#inputs'), top = side.scrollTop;
+    buildInputs(); render(); persist(); commitChange(); side.scrollTop = top;
+    toast(`${listed(said).replace(/^./, (c) => c.toUpperCase())}. Undo puts ${does.length > 1 ? 'them' : 'it'} back.`, 6000);
+    const next = document.querySelector('#checks .fix-it') || $('#checks button'); if (next) next.focus({ preventScroll: true });
   }
 
   /* Checks name where each problem is put right: a sidebar field by its project path, an editor
