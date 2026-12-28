@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-PF0E/wRPQvc8g/SWU9nrZ9OJrkw7kryLEPHUxgR7vYQ=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-pZN8/UPwman5+6ebtEyE5M8ccjCeJlX4tEZtuU2kO6g=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-k5xJjKROMLuckKW+apa84Hb1fGUGICxkQKPGiaOYC2c=' 'sha256-TlOAf4olmwxV+WliP25GwZXvUP3iTqqpQhty9RD89R8=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-Mh92uwNjYYBgNgM+1ykJtywR8wnumidoYWUm6iHDRVk=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-5CnWMTF5iw6dztDbHbpvZ85g/HcmE956Yeh84VofQXU=' 'sha256-m984iYBSykP9O8LaASZuo2nNSac6koh+sUj2LLWzJxU=' 'sha256-xsY2rllikl35+FZoBFr4YLK8o4q80N3Ib7fLhbx51XE=' 'sha256-vBUYGF4FPXQoHhykdfSwQaRLRM3WkL9KJ/cst/BdH24=' 'sha256-75EMGCdDsusdKICAZ+DQsF0cwU9tUMrv8ZLP2yF4TWg=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-djW2iOtPapHcyW1QEcPITnhTgdLIetzLiUawuebo3d8=' 'sha256-CegnKiGh/nJ3L1mp0lSwqmDHWBcGP9L026KGVPNrWAY=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-MCPE6xYkwn5HrGbWnChDeJY5SXj14DdY//nvhkYh1mQ=' 'sha256-eVJNRLDIngxQQCMFuDRT1O//2aIlWC+qrUyb2qElXLY=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-q7aLhhrem6jjWMtmu8Eh402s6m5Nc2qzqLePEJSyNUc=' 'sha256-kcclq9AFQVkixucgT6ilQtFpDKNlNTFXPlehWs5uQrA=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-g+oAuu0rd6egvZRVx8Fs7fBzVPnEJnm6PtYjJZ8vg98=' 'sha256-JRwpAN/kQg487XZdx/8+LEQWGfKa3/dLfnEMCkw2Tfk=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-NO0jDTdq64OwYPdF50hli+Rdulq8NoxVckfrnYIF+EA=' 'sha256-wrA3dDHv6iSVI6wa2qeksPiBmkiovyR7tRZ3eZK5EOM=' 'sha256-87qFagEsZ0FlJHg5HWzVK/30uhmOeZtd9WjbYntBRUk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-xFsDVsYPxJgY0S8LoY3iEmQ0pGSWgBoJ+WRRG4cjygg=' 'sha256-PF0E/wRPQvc8g/SWU9nrZ9OJrkw7kryLEPHUxgR7vYQ=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-pZN8/UPwman5+6ebtEyE5M8ccjCeJlX4tEZtuU2kO6g=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-k5xJjKROMLuckKW+apa84Hb1fGUGICxkQKPGiaOYC2c=' 'sha256-TlOAf4olmwxV+WliP25GwZXvUP3iTqqpQhty9RD89R8=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-Mh92uwNjYYBgNgM+1ykJtywR8wnumidoYWUm6iHDRVk=' 'sha256-2sfs2LkluHD/01uwoo2BQzmTs/nIxenyco+E2VX412c=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-r4nOgS0kUK+ZoKH49S6IkfBXeOqsnyQL5prSEO7jRCM=' 'sha256-seBvJvJ2r4KcMtdQ6LprWM2JPLpoGmqiZjFtBsAaiK8=' 'sha256-pogYsehbTJn+Mc9ZelIUgtxMl+4rS0Yv25EgCgesNjI=' 'sha256-5CnWMTF5iw6dztDbHbpvZ85g/HcmE956Yeh84VofQXU=' 'sha256-m984iYBSykP9O8LaASZuo2nNSac6koh+sUj2LLWzJxU=' 'sha256-xsY2rllikl35+FZoBFr4YLK8o4q80N3Ib7fLhbx51XE=' 'sha256-vBUYGF4FPXQoHhykdfSwQaRLRM3WkL9KJ/cst/BdH24=' 'sha256-75EMGCdDsusdKICAZ+DQsF0cwU9tUMrv8ZLP2yF4TWg=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-djW2iOtPapHcyW1QEcPITnhTgdLIetzLiUawuebo3d8=' 'sha256-CegnKiGh/nJ3L1mp0lSwqmDHWBcGP9L026KGVPNrWAY=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-o2uUrFPNJatwQgu5M1uIQT3xbWkdpTrCoTVWBUUCmAI=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-E99NVfKn80kPdQAnDHyLC/5M0V/4ggR6+vCI4Eiv3XI=' 'sha256-CUu/5PpUnpEFbQm/Hfb0Lw57fidFP88OPD1jPuwantk=' 'sha256-1fOJpKda3ovi+fb/adGuXZQLt9VmhWqjzLEVt6NUahM=' 'sha256-PO5Pc9BDZ1UqVEbnjPDdIRktHsgAZjCTELGW3Od3GFI=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-6hm+5YCXMoWp9YEWVLiaEiigSIbbyfgzO1v3fttmFrU=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-DPu+u2ixJ3qYAOAeD2UQ7zA4uBMmEEkXRTRa45cBIEw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -351,7 +351,9 @@ input[aria-invalid=true] { outline: 2px solid var(--warn); outline-offset: -1px;
 .set-card .pic { display: block; height: 100px; padding: 4px; background: var(--paper); border-radius: var(--r); }
 .set-card .pic svg { display: block; width: 100%; height: 100%; }
 .set-card[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
-.set-grid + .hint { font-size: var(--fs-small); color: var(--muted); margin-top: 6px; min-height: 2.7em; }
+.set-all { width: 100%; margin-top: 6px; }
+.setup-grid + .set-all { margin-top: 10px; }
+.set-all + .hint { font-size: var(--fs-small); color: var(--muted); margin-top: 6px; min-height: 2.7em; }
 /* A fitting's card folds to one line. */
 .fit-head .fold { background: transparent; border: 0; padding: 4px 6px; color: var(--muted); }
 .fit-head .fold::before { content: ''; display: block; width: 0; height: 0; border: 5px solid transparent; border-left-color: currentColor; border-right-width: 0; }
@@ -631,6 +633,8 @@ details.more > .fields { padding-top: 4px; }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 dialog.pop button.pick-card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border-radius: 8px; font-size: var(--fs-ui); text-align: center; }
 .pick-grid.tall .pic { height: 170px; }
+.pick-grid.sets { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.pick-grid.sets .pic { height: 126px; }
 .pick-now { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: center; width: 100%; height: auto; padding: 5px 8px; text-align: left; white-space: normal; font-size: var(--fs-ui); }
 .pick-now .pic { display: block; height: 34px; }
 .pick-now .pic:has(> svg > g[data-layer]) { height: 60px; }
@@ -19425,8 +19429,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     cells: (c, y, R) => { // stepped garnet cells, wire round each
       const A = 1.05 * R, { p, at } = along(c, A, 0.55 * c.bar); at.forEach((x, i) => { c.hole(stepped(x, y, A, R)); both.forEach((g) => rib(c, [[x - 0.45 * A, y + g * (R + 0.35)], [x + 0.45 * A, y + g * (R + 0.35)]], 0.3, 0.8)); if (i) both.forEach((g) => { const X = x - p / 2, e = clamp(p / 2 - 0.36 * A - c.bar, 0, 0.3 * R); if (e > 0.6) c.fit((v) => box(X - v, y + g * 0.7 * R - v, X + v, y + g * 0.7 * R + v), e, 0.6); else c.ball(X, y + g * 0.72 * R, 0.15 * R + 0.1, 0.8); }); });
     },
-    ringdots: (c, y, R) => { // rings with a hole in each, small triangles stamped through between them
-      const r = 0.52 * R, { p, at } = along(c, R, 0.75 * R + 0.4 * c.bar); at.forEach((x, i) => { c.hole(circ(x, y, r)); c.ring(x, y, r + 0.42 * R, 0.13 * R + 0.12); if (i) { const X = x - p / 2; both.forEach((g) => c.fit((v) => poly(X, y + g * 0.52 * R, v, 3, g > 0 ? 0 : PI), 0.55 * R, 0.8)); } }); at.forEach((x) => { for (let k = 0; k < 8; k++) c.ball(x + (r + 0.42 * R) * Math.cos((k * PI) / 4), y + (r + 0.42 * R) * Math.sin((k * PI) / 4), 0.15 * R, 1.1); });
+    ringdots: (c, y, R) => { // rings with a hole in each, small triangles stamped through between them; smooth (a chape's, closed): without the beads on the rings, which come out jagged there
+      const r = 0.52 * R, { p, at } = along(c, R, 0.75 * R + 0.4 * c.bar); at.forEach((x, i) => { c.hole(circ(x, y, r)); c.ring(x, y, r + 0.42 * R, 0.13 * R + 0.12); if (i) { const X = x - p / 2; both.forEach((g) => c.fit((v) => poly(X, y + g * 0.52 * R, v, 3, g > 0 ? 0 : PI), 0.55 * R, 0.8)); } }); if (!c.o.smooth) at.forEach((x) => { for (let k = 0; k < 8; k++) c.ball(x + (r + 0.42 * R) * Math.cos((k * PI) / 4), y + (r + 0.42 * R) * Math.sin((k * PI) / 4), 0.15 * R, 1.1); });
     },
     peaks: (c, y, R) => frise(c, y, R, (F) => { // a ridge of peaks, a smaller one inside each
       const w = Math.max(0.42 * c.bar, 0.17 * R), { n, p } = pitch(c, 1.15 * R + 0.75 * c.bar); F.limb(Array.from({ length: n + 1 }, (_, i) => [i * p, y + (i % 2 ? 1 : -1) * (R - 0.3 * w), w]), 1.3); for (let i = 0; i <= n; i++) { const g = i % 2 ? 1 : -1; c.ball(i * p, y + g * (R + 0.05), 0.7 * w, 1.6); }
@@ -19958,7 +19962,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const holes = (X.holes || []).slice(), solids = (X.solids || []).slice(), balls = (X.balls || []).slice(), flowers = (X.flowers || []).slice(), rolls = []; let y = X.low + 3.6 * u, band = null, body = null; if (o.bare) [holes, solids, balls, flowers].forEach((l) => { l.length = 0; }); // bare: closed and smooth, with only its edge, its mouldings and its tip (solid.js's backs)
     if (MOULD[o.band]) { const l = MOULD[o.band], h = l.length ? Math.max(...l.map((k) => k[0] + k[1])) * u : 0; if (h && y + h < end - 4 * u) { l.forEach(([a, b, z, how]) => rolls.push([y + a * u, b * u, z * u, how])); y += h; } }
     // A pierced band is made thicker than the rest, as it is narrower than a band of its own and has the same holes in it.
-    else { const H = clamp(0.64 * T.q(y + 7), 12, 16); if (y + H < end - 3 * u) { const E = T.q(y + H / 2); band = { y0: y, y1: y + H, E, F: PL.draw('band', E, H, { build: 'plate', kind: 'band', frieze: o.band, rims: o.rims, n: 8, bar, rise, frame: o.frame }, Math.max(base, PIERCED)) }; y += H; } }
+    else { const H = clamp(0.64 * T.q(y + 7), 12, 16); if (y + H < end - 3 * u) { const E = T.q(y + H / 2); band = { y0: y, y1: y + H, E, F: PL.draw('band', E, H, { build: 'plate', kind: 'band', frieze: o.band, rims: o.rims, n: 8, bar, rise, frame: o.frame, smooth: o.smooth }, Math.max(base, PIERCED)) }; y += H; } }
     const room = end - y;
     if (MOTIF[o.body]) { const tall = o.body === 'row' || o.body === 'slits', c = y + (tall ? 0.47 : Math.min(0.46, 15 * u / room + 0.12)) * room, R = Math.min(0.54 * T.q(c), (tall ? 0.24 : 0.36) * room, 11 * u); if (R > 3) { const M = MOTIF[o.body](c, R, bar); holes.push(...(M.holes || [])); solids.push(...(M.solids || [])); balls.push(...(M.balls || [])); flowers.push(...(M.flowers || [])); } }
     else if (o.body !== 'plain' && room > 24) { const y0 = y + 0.6 * u, P = Object.assign({}, T, { len: T.len - y0, L: T.L - y0, foot: T.foot - y0, q: (v) => T.q(v + y0) }); body = { y0, F: W.relief(o, P) }; }
@@ -20342,15 +20346,133 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   function row(half, y0, y1) { const R = Math.min(0.43 * (y1 - y0), 4.8), room = half - R - 1; if (R < 1.5 || room < 0) return null; const n = Math.max(0, Math.round(room / (3.3 * R))), p = n ? room / n : 0; return Array.from({ length: 2 * n + 1 }, (_, i) => [(i - n) * p, (y0 + y1) / 2, R]); }
 
   /* ---------- grounds ---------- */
-  const GROUNDS = { none: { label: 'Plain' }, sunk: { label: 'Sunk, smooth' }, stipple: { label: 'Sunk, stippled' }, oak: { label: 'Oak leaves on stippling' }, scroll: { label: 'Engraved scrolls and leaves' } }; // scroll is drawn by openings.js
+  const GROUNDS = { none: { label: 'Plain' }, sunk: { label: 'Sunk, smooth' }, stipple: { label: 'Sunk, stippled' }, oak: { label: 'Oak leaves on stippling' }, vine: { label: 'Vine and grapes on stippling' }, willow: { label: 'Willow leaves' }, facets: { label: 'Cut like stone' }, scales: { label: 'Overlapping scales' }, crosses: { label: 'Templar crosses on stippling' }, scroll: { label: 'Engraved scrolls and leaves' } }; // scroll is drawn by openings.js
+  /* What is raised on each, on a throat, band and chape. dots: its ground is stippled. beside: the ground it leaves next to openings, where a plant
+   * would be cut through, and what it is called when it is left out. */
+  const RAISED = {
+    oak: { what: { throat: 'oak leaves', band: 'oak flowers', chape: 'oak leaves' }, dots: true, beside: 'stipple', out: 'the oak leaves' },
+    vine: { what: { throat: 'a vine with leaves and grapes', band: 'a vine with leaves and grapes', chape: 'a vine with leaves and grapes' }, dots: true, beside: 'stipple', out: 'the vine' },
+    willow: { what: { throat: 'willow leaves', band: 'willow leaves', chape: 'willow leaves' }, beside: 'sunk', out: 'the willow leaves' },
+    facets: { what: { throat: 'a pyramid with straight, bevelled bands stepped round it,', band: 'a row of pyramids', chape: 'a pyramid with straight, bevelled bands stepped round it,' }, out: 'the facets' },
+    scales: { what: { throat: 'rows of overlapping scales', band: 'rows of overlapping scales', chape: 'rows of overlapping scales' }, out: 'the scales' },
+    crosses: { what: { throat: 'a Templar cross', band: 'a row of Templar crosses, with balls between,', chape: 'a Templar cross' }, dots: true, out: 'the raised cross' },
+  };
+  // The ground really drawn: a plant is left out beside openings, and so is a throat's raised cross.
+  const groundFor = (k, kind, holes) => (holes && RAISED[k] ? RAISED[k].beside || (k === 'crosses' && kind === 'throat' ? 'stipple' : k) : k);
   // In words, for the jeweller and, plainly, the customer.
-  const say = (k, kind, plain) => (k === 'scroll' ? `engraved scrolls and leaves with raised flowers${plain ? '' : `, the lines ${ENGRAVE.d} mm deep`}` : (k === 'oak' ? `${kind === 'band' ? 'oak flowers' : 'oak leaves'} raised on a sunk, stippled ground` : `a sunk, ${k === 'sunk' ? 'smooth' : 'stippled'} ground`) + (plain ? '' : `, ${GROUND} mm deep${k === 'sunk' ? '' : ` with ${DIP} mm dots`}, to be darkened`));
+  const say = (k, kind, plain) => { if (k === 'scroll') return `engraved scrolls and leaves with raised flowers${plain ? '' : `, the lines ${ENGRAVE.d} mm deep`}`; const q = RAISED[k], dotted = q ? !!q.dots : k !== 'sunk'; return `${q ? `${q.what[kind]} raised on ` : ''}a sunk, ${dotted ? 'stippled' : 'smooth'} ground${plain ? '' : `, ${GROUND} mm deep${dotted ? ` with ${DIP} mm dots` : ''}, to be darkened`}`; };
   const deepOf = (k) => (k === 'scroll' ? ENGRAVE.d : k === 'sunk' ? GROUND : k ? GROUND + DIP : 0);
   const hash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
   // Punched dots about 1 mm apart, set by hand rather than on a grid.
   const dots = (s, y) => { const g = 0.95, i = Math.floor(s / g), j = Math.floor(y / g); let d = 9; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) d = Math.min(d, hyp(s - (i + a + 0.2 + 0.6 * hash(i + a, j + b)) * g, y - (j + b + 0.2 + 0.6 * hash(j + b + 9, i + a)) * g)); return d < 0.45 ? DIP * (1 - (d / 0.45) ** 2) : 0; };
+
+  /* ---------- the Templar cross ----------
+   * One shape for the raised crosses here and the window in openings.js: narrow in the middle, each arm widening in a curve, and its end curved
+   * too, on one circle. In shares of its size r: ARM(u) is half an arm's width at u from the middle, where it meets the circle at TIP. */
+  const CORE = 0.14, TIP = [0.848, 0.53], SWELL = 1.7, ARM = (u) => CORE + (u > CORE ? (TIP[1] - CORE) * ((u - CORE) / (TIP[0] - CORE)) ** SWELL : 0);
+  // How far a place is from it, below 0 inside, and how far across its arm: 0 along the middle, 1 at the side.
+  const onCross = (s, y, r) => { const a = Math.max(Math.abs(s), Math.abs(y)) / r, b = Math.min(Math.abs(s), Math.abs(y)) / r, w = ARM(a), lean = a > CORE ? (SWELL * (w - CORE)) / (a - CORE) : 0; return [Math.max((b - w) / Math.sqrt(1 + lean * lean), hyp(a, b) - 1) * r, Math.min(1, b / w)]; };
+  const crossLine = (x, y, r) => { const side = Array.from({ length: 9 }, (_, i) => { const u = CORE + ((TIP[0] - CORE) * i) / 8; return [u, ARM(u)]; }), A = Math.atan2(TIP[1], TIP[0]), end = Array.from({ length: 11 }, (_, i) => { const a = A * (1 - (2 * (i + 1)) / 12); return [Math.cos(a), Math.sin(a)]; }), arm = side.map(([u, v]) => [u, -v]).concat(end.reverse(), side.slice(1).reverse()); return [0, 1, 2, 3].flatMap((n) => { const c = [1, 0, -1, 0][n], d = [0, 1, 0, -1][n]; return arm.map(([u, v]) => [x + r * (u * c - v * d), y + r * (u * d + v * c)]); }); };
+
+  /* ---------- plants, facets, scales and crosses, laid out to fit ----------
+   * As oak leaves: each is drawn afresh inside its panel, and what doesn't fit is made smaller or left out. */
+  const wideAt = (pd, y) => { let s = 0; while (s < 60 && pd(s, y) > 0) s += 0.25; return s; };
+  const flip = (q, g) => { if (g > 0) return q; const turn = (r) => Object.assign({}, r, { b: [-r.b[2], r.b[1], -r.b[0], r.b[3]], d: (x, y) => r.d(-x, y) }); return { raised: q.raised.map(turn), cuts: q.cuts.map(turn) }; };
+  const inside = (pd, q, m) => q.pts.every(([x, y]) => pd(x, y) > m);
+  const coil = (x, y, r, a0, dir, turns, end) => Array.from({ length: Math.round(26 * turns) + 1 }, (_, i) => { const t = i / Math.round(26 * turns), q = r * (1 - (1 - end) * t), a = a0 + dir * 2 * PI * turns * t; return [x + q * Math.cos(a), y + q * Math.sin(a)]; });
+  // A slim pointed leaf, w half its width, bent a little to one side, with one vein.
+  function slimLeaf(x0, y0, x1, y1, w, bend = 0) {
+    const l = hyp(x1 - x0, y1 - y0), X = (x1 - x0) / l, Y = (y1 - y0) / l, at = (t, o) => { const q = o + bend * Math.sin(PI * t); return [x0 + X * l * t - Y * q, y0 + Y * l * t + X * q]; }, pts = [];
+    for (const g of [1, -1]) for (let i = 0; i <= 14; i++) { const t = g > 0 ? i / 14 : 1 - i / 14; pts.push(at(t, g * w * (t < 0.4 ? Math.sin(((PI / 2) * t) / 0.4) : Math.cos(((PI / 2) * (t - 0.4)) / 0.6) ** 1.25))); }
+    return { raised: [Object.assign(blob([], pts), { z: 1.2, soft: Math.min(1.3, 0.62 * w) })], cuts: [Object.assign(line(Array.from({ length: 9 }, (_, i) => at(0.03 + (0.85 * i) / 8, 0)), FINE / 2), { z: 0.3 })], pts };
+  }
+  // A leaf of three lobes along a, as on a vine.
+  function vineLeaf(x, y, a, r) {
+    const at = (t, o) => [x + r * (t * Math.cos(a) - o * Math.sin(a)), y + r * (t * Math.sin(a) + o * Math.cos(a))], c = [at(1.25, 0).concat(0.5 * r), at(0.62, 0.62).concat(0.48 * r), at(0.62, -0.62).concat(0.48 * r), at(0.6, 0).concat(0.5 * r)], vein = (p, q) => Object.assign(line([at(...p), at(...q)], FINE / 2), { z: 0.28 });
+    return { raised: [Object.assign(blob(c), { z: 1.1, soft: 0.32 * r })], cuts: r > 2 ? [vein([0, 0], [1.45, 0]), vein([0.3, 0], [0.75, 0.78]), vein([0.3, 0], [0.75, -0.78])] : [], pts: c.flatMap(([p, q, e]) => [0, 1, 2, 3, 4, 5].map((i) => [p + e * Math.cos((i * PI) / 3), q + e * Math.sin((i * PI) / 3)])) };
+  }
+  // A bunch of six grapes hanging down.
+  const grapes = (x, y, r) => ({ raised: [[-1.7, 0], [0, 0], [1.7, 0], [-0.86, 1.5], [0.86, 1.5], [0, 3]].map(([a, b]) => Object.assign(blob([[x + a * r, y + b * r, r]]), { z: 1.25, soft: r })), cuts: [] });
+  function willow(kind, pd, half, y0, y1) {
+    const H = y1 - y0, sets = [], add = (make) => { for (let k = 1; k > 0.45; k -= 0.05) { const q = make(k); if (inside(pd, q, 0.5)) { sets.push(q); return; } } };
+    if (kind === 'band') { // one stem in a wave, with a leaf to each side in turn
+      const n = Math.max(2, Math.round(half / 13)), p = half / n, c = (y0 + y1) / 2, W = (x) => c + 0.2 * H * Math.sin((PI * x) / p); sets.push(stem(Array.from({ length: 90 }, (_, i) => { const x = (half - 1) * ((2 * i) / 89 - 1); return [x, W(x)]; }), 0.55));
+      for (let i = -n; i < n; i++) { const g = i % 2 ? 1 : -1; [[0.08, g], [0.52, -g]].forEach(([o, e]) => add((k) => { const x = (i + o) * p; return slimLeaf(x, W(x), x + 0.62 * p * k, W(x) + e * 0.33 * H * k, 0.12 * H * k + 0.25, -e * 0.05 * H); })); }
+    } else if (kind === 'throat') { // one leaf up the middle, and two stems a side that sweep out and curl over
+      const kx = half / 36, ky = H / 34, k = Math.min(kx, ky), P = (x, y) => [x * kx, y0 + y * ky]; sets.push(stem([[0, y1 - 1.2], P(0, 14)], 0.8 * k)); add((q) => slimLeaf(...P(0, 17), 0, y0 + (17 - 15.5 * q) * ky, 2.7 * k * q));
+      const S = [bez(P(0, 27), P(8, 26), P(12, 14), P(18, 6.5), 24), bez(P(0, 30), P(14, 29), P(22, 22), P(30.5, 13), 24)], LEAVES = [[0, 0.42, -1, 11, 2], [0, 0.6, 1, 10.5, 1.9], [0, 0.8, -1, 8, 1.7], [0, 0.98, 1, 7, 1.7], [1, 0.4, 1, 8, 1.7], [1, 0.52, -1, 11, 2], [1, 0.72, 1, 9, 1.9], [1, 0.82, -1, 9.5, 1.8], [1, 0.98, -1, 7.5, 1.7]];
+      for (const g of [1, -1]) { S.forEach((l) => sets.push(flip(stem(l, 0.62 * k), g))); LEAVES.forEach(([i, t, e, l, w]) => {
+        const j = Math.min(S[i].length - 2, Math.floor(t * (S[i].length - 1))), [x, y] = S[i][j], [X, Y] = S[i][j + 1], a = Math.atan2(Y - y, X - x) - 0.62 * e;
+        for (let q = 1.42; q > 0.5; q -= 0.05) { const z = slimLeaf(x, y, x + Math.cos(a) * l * k * q, y + Math.sin(a) * l * k * q, w * k * q, 0.8 * e * k); if (inside(pd, z, 0.5)) { sets.push(flip(z, g)); break; } }
+      }); }
+    } else { // one stem that sways, a leaf at its head and the rest to each side in turn
+      const w = (y) => wideAt(pd, y), S = Array.from({ length: 60 }, (_, i) => { const y = y1 - 1.4 - (i / 59) * (H - 17 * Math.min(1, H / 80)); return [0.17 * w(y) * Math.sin((i / 59) * 2.6 * PI), y]; }), k = clamp(w(y0 + 0.25 * H) / 17, 0.5, 1.4), top = S[59], n = Math.max(4, Math.round(H / (7.6 * k))); sets.push(stem(S, 0.8 * k)); add((q) => slimLeaf(top[0], top[1], 0, top[1] - 15 * k * q, 2.5 * k * q, 0.5));
+      for (let i = 0; i < n; i++) { const [x, y] = S[Math.round(4 + (51 * i) / (n - 1))], g = i % 2 ? 1 : -1, room = w(y - 8 * k); add((q) => slimLeaf(x, y, x + g * (room - 1.8 - g * x) * q, y - 11.5 * k * q, Math.max(1, 0.135 * room) * q, g * k)); }
+    }
+    return sets.length > 2 ? sets : [];
+  }
+  function vine(kind, pd, half, y0, y1) {
+    const H = y1 - y0, sets = [];
+    if (kind === 'band') { // a stem in a wave, with a leaf in each hollow above and grapes in each below
+      const n = Math.max(2, Math.round(half / Math.max(1.3 * H, 8))), p = half / n, c = (y0 + y1) / 2, W = (x) => c + 0.34 * H * Math.sin((PI * x) / p); if (H < 4) return []; sets.push(stem(Array.from({ length: 140 }, (_, i) => { const x = (half - 0.8) * ((2 * i) / 139 - 1); return [x, W(x)]; }), 0.6));
+      for (let i = -n; i < n; i++) { const x = (i + 0.5) * p, up = i % 2 !== 0; sets.push(up ? vineLeaf(x, c + 0.36 * H, -PI / 2, 0.25 * H) : grapes(x, c - 0.38 * H, 0.115 * H), stem([[x, W(x)], [x, c + (up ? 0.4 : -0.4) * H]], 0.45)); }
+    } else if (kind === 'throat') { // a leaf in the middle, and on each side a large scroll round grapes running on into a smaller one round a leaf
+      const k = Math.min(half / 36, H / 33), f = y1 - 1.2, r = Math.min(0.26 * half, 0.37 * H), x = 0.38 * half, y = y0 + r + 3 * k, r2 = 0.62 * r, x2 = Math.min(half - r2 - 2.4 * k, x + r + r2 + 1.6 * k), yb = y + 0.24 * r, big = coil(x, y, r, PI / 2, -1, 1.12, 0.42), small = coil(x2, yb, r2, PI / 2, -1, 1.05, 0.5); if (k < 0.4) return [];
+      sets.push(stem([[0, f], [0, y0 + 11.5 * k]], 0.85 * k), vineLeaf(0, y0 + 12.5 * k, -PI / 2, 5 * k));
+      for (const g of [1, -1]) {
+        [stem(bez([0, Math.min(f - 1, y + r + 7 * k)], [0.12 * half, y + r + 5 * k], [x - 5 * k, y + r], big[0], 14).concat(big.slice(1)), 0.75 * k), grapes(x + 0.2 * k, y - 2.4 * k, 1.45 * k), stem(bez([x + 0.2 * r, y + r], [x + 0.7 * r, y + 1.12 * r], [x2 - 0.7 * r2, yb + r2], small[0], 12).concat(small.slice(1)), 0.65 * k), vineLeaf(x2 - 0.2 * r2, yb + 0.28 * r2, -PI / 2.6, 0.36 * r2 + 0.4)].forEach((q) => sets.push(flip(q, g)));
+        // Leaves on short stalks of their own, below the scrolls and in the top corners.
+        [[[x - 0.55 * r, y + 1.12 * r], [x - 0.1 * r, y + 1.75 * r], 0.32 * PI, 3.2], [[x + 0.75 * r, y + 1.05 * r], [x + 1.15 * r, y + 1.45 * r], 0.2 * PI, 2.9], [[x + 0.72 * r, y - 0.72 * r], [x + 1.02 * r, y - 0.86 * r], -0.12 * PI, 2.5]].forEach(([p, q, a, z]) => { for (let m = 1; m > 0.45; m -= 0.08) { const l = vineLeaf(...q, a, z * k * m); if (inside(pd, l, 0.5)) { sets.push(flip(stem([p, q], 0.55 * k), g), flip(l, g)); break; } } });
+      }
+    } else { // one stem winding down, with a scroll to each side in turn, round a leaf or grapes
+      const w = (y) => wideAt(pd, y), k = clamp(w(y0 + 0.25 * H) / 17, 0.5, 1.4), nodes = []; let y = y0 + 3, g = 1; sets.push(vineLeaf(0, y + 7.4 * k, -PI / 2, 4.2 * k)); y += 7.6 * k; const S = [[0, y]];
+      for (;;) { const W = w(y + 6 * k), r = Math.min(0.42 * W, 7 * k); if (r < 2.2 || y + 2 * r + 3 > y1) break; const c = y + r + 0.4; nodes.push([g * (0.94 * W - r - 1.7), c, r, g]); S.push([-g * 0.36 * W, c + 0.3 * r]); y = c + 0.86 * r; g = -g; }
+      if (!nodes.length) return []; S.push([0, y1 - 1.4]); const at = (i) => S[clamp(i, 0, S.length - 1)], M = S.flatMap((p, i) => (i === S.length - 1 ? [p] : Array.from({ length: 10 }, (_, n) => { const u = n / 10; return [0, 1].map((c) => { const [a, b, d, e] = [at(i - 1)[c], at(i)[c], at(i + 1)[c], at(i + 2)[c]]; return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u); }); }))); sets.push(stem(M, 0.72 * k));
+      nodes.forEach(([x, c, r, e], i) => { const a = e > 0 ? 0.75 * PI : 0.25 * PI, l = coil(x, c, r, a, e, 1.05, 0.45), far = (p) => hyp(p[0] - l[0][0], p[1] - l[0][1] - 0.7 * r), from = M.reduce((b, p) => (far(p) < far(b) ? p : b)); sets.push(stem(bez(from, [from[0] + 0.1 * e * r, from[1] - 0.55 * r], [l[0][0] + 0.7 * r * e * Math.sin(a), l[0][1] - 0.7 * r * e * Math.cos(a)], l[0], 10).concat(l.slice(1)), 0.6 * k), i % 2 ? vineLeaf(x - 0.1 * e * r, c + 0.34 * r, -PI / 2, 0.36 * r) : grapes(x, c - 0.28 * r, 0.19 * r)); });
+    }
+    return sets;
+  }
+  // Plants on a sunk ground, dotted or smooth. A vein is never cut deeper than the ground goes.
+  function planted(sets, pd, rise, dotted) {
+    const raised = sets.flatMap((q) => q.raised), cuts = sets.flatMap((q) => q.cuts), near = (b, x, y, m) => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m, shape = (s, y) => { let d = 9; for (const q of raised) if (near(q.b, s, y, 1)) d = Math.min(d, q.d(s, y)); return d; };
+    const at = (s, y) => { const v = pd(s, y); if (v <= 0) return null; let h = -GROUND * step(v / 0.5); for (const q of raised) if (near(q.b, s, y, 0)) { const d = q.d(s, y); if (d < 0) h = Math.max(h, -GROUND + q.z * rise * Math.sqrt(1 - (1 - clamp(-d / q.soft, 0, 1)) ** 2)); } return h; };
+    return {
+      lost: !raised.length, lines: cuts.length ? [{ mm: FINE, what: 'vein' }] : [], at,
+      fine: (s, y) => { const v = pd(s, y); if (v < 0.5) return 0; let c = 0; for (const q of cuts) if (near(q.b, s, y, 0)) { const d = -q.d(s, y); if (d > 0) c = Math.max(c, q.z * Math.min(1, (1.6 * d) / q.hw)); } if (c) return Math.min(c, Math.max(0, at(s, y) + GROUND + DIP - 0.02)); return !dotted || shape(s, y) < 0.35 ? 0 : dots(s, y) * step((v - 0.5) / 0.4); },
+      edge: (s, y) => { const v = pd(s, y); return v < -1 ? v : cross(v, v > 0.3 ? shape(s, y) : 9); },
+    };
+  }
+  // Cut like stone: a pyramid with straight bands of one width stepped round it, or, on a band, a row of pyramids.
+  function facets(kind, rise, pd, half, y0, y1) {
+    const H = y1 - y0, band = kind === 'band', u = Math.max(0.75, clamp(Math.min(half / 36, H / 34), 0.5, 1.3)), T = (kind === 'chape' ? 2.5 : 3.1) * u, GAP = 1.6 * u, P = T + GAP, lean = band ? 1 : kind === 'throat' ? 0.86 : 1.7, L = Math.sqrt(1 + 1 / (lean * lean)), mid = y0 + (kind === 'chape' ? 0.36 : 0.44) * H;
+    const r = band ? 0.5 * H - 0.2 : 0, n = band ? Math.floor((half - r) / (2 * r + 0.6)) : 0, C = band ? Array.from({ length: 2 * n + 1 }, (_, i) => [(i - n) * (2 * r + 0.6), (y0 + y1) / 2, r]) : [[0, mid, kind === 'throat' ? 8.2 * Math.min(1.3, half / 36, H / 34) : 0.42 * wideAt(pd, mid)]];
+    const near = (s, y) => { let d = 1e9, full = 1; for (const [a, b, q] of C) { const v = (Math.abs(s - a) + Math.abs(y - b) / lean - q) / L; if (v < d) { d = v; full = q / L; } } return [d, full]; }, across = (d) => { const m = (((d - GAP) % P) + P) % P; return Math.min(m, T - m); }; // below 0 between two of the bands
+    const up = (s, y) => { const [d, full] = near(s, y); if (d < 0) return rise * (0.35 * Math.min(1, -d / 0.35) + 0.95 * Math.min(1, -d / full / 0.92)); if (band || d < GAP) return 0; return 0.92 * rise * clamp(across(d) / 0.75, 0, 1); };
+    return { lost: C[0][2] < 1.5, lines: [{ mm: T, what: 'band' }], fine: () => 0, at: (s, y) => { const v = pd(s, y); return v <= 0 ? null : -GROUND * step(v / 0.5) + up(s, y) * step((v - 0.35) / 0.5); }, edge: (s, y) => { const v = pd(s, y); if (v < -1) return v; const [d] = near(s, y); return cross(v, d < 0 || band ? d : d < GAP ? Math.min(d, GAP - d) : -across(d)); } };
+  }
+  // Rows of scales, each lying over the one below it, with a ridge down its middle.
+  function scales(kind, rise, pd, half, y0, y1) {
+    const H = y1 - y0, wide = (y) => (kind === 'chape' ? wideAt(pd, clamp(y, y0 + 0.22 * H, y1)) : half), n = kind === 'chape' ? 5 : 2 * Math.max(1, Math.round(half / (kind === 'band' ? 7 : 7.6))), rows = []; let y = y0 - (1.1 * wide(y0 + 0.3 * H)) / n;
+    for (let i = 0; y < y1 && i < 60; i++) { const w = Math.max(1, (2 * wide(y + (1.2 * wide(y0 + 0.3 * H)) / n)) / n); rows.push([y, w, i % 2 ? 0 : 0.5]); y += (kind === 'band' ? 0.62 : 0.66) * w; }
+    // The scale on top at a place: [how far down it, from its side, from its middle line, its width].
+    const hit = (s, t) => { for (const [r, w, o] of rows) { const v = (t - r) / (1.42 * w); if (v < 0 || v > 1) continue; const c = s / w - o, x = Math.abs(c - Math.round(c)), b = 0.5 * (v < 0.45 ? 1 : Math.pow(Math.cos(((PI / 2) * (v - 0.45)) / 0.55), 0.62)); if (x < b) return [v, (b - x) * w, x * w, w]; } return null; };
+    const up = (s, t) => { const q = hit(s, t); if (!q) return 0; const [v, d, x, w] = q; return rise * (0.12 + 0.8 * v * v + 0.22 * Math.max(0, 1 - x / (0.24 * w))) * Math.sqrt(1 - (1 - Math.min(1, d / 0.5)) ** 2); };
+    return { lost: false, lines: [], fine: (s, t) => { if (pd(s, t) < 0.5) return 0; const q = hit(s, t); return q && q[1] < 0.42 ? 0.16 * (1 - q[1] / 0.42) : 0; }, at: (s, t) => { const v = pd(s, t); return v <= 0 ? null : -GROUND * step(v / 0.5) + up(s, t) * step((v - 0.2) / 0.7); }, edge: (s, t) => { const v = pd(s, t); if (v < -1) return v; const q = hit(s, t); return cross(v, q ? -q[1] : 9); } };
+  }
+  // Raised crosses with a chiselled ridge along each arm, and balls between them on a band.
+  function crosses(kind, rise, pd, half, y0, y1) {
+    const H = y1 - y0, c = (y0 + y1) / 2, r = 0.46 * H, n = Math.max(1, Math.round((half - r) / (3.1 * r))), p = (half - r - 1) / n, low = y0 + 0.74 * H, clear = ([x, y, z]) => z > 1.8 && crossLine(x, y, z).every(([s, t]) => pd(s, t) > 0.4); let C = [];
+    if (kind === 'band') C = Array.from({ length: 2 * n + 1 }, (_, i) => [(i - n) * p, c, r]).filter(clear);
+    else for (let y = kind === 'chape' ? low : y0 + 0.42 * H, z = (kind === 'chape' ? 0.52 : 0.6) * Math.min(wideAt(pd, y), 0.8 * H); z > 1.8 && !C.length; z *= 0.95) if (clear([0, y, z])) C.push([0, y, z]);
+    const shape = (s, y) => { let q = [9, 0]; for (const [x, t, z] of C) if (Math.abs(s - x) < z + 1 && Math.abs(y - t) < z + 1) { const v = onCross(s - x, y - t, z); if (v[0] < q[0]) q = v; } return q; }, B = C.length && kind === 'band' ? Array.from({ length: 2 * n }, (_, i) => [(i - n + 0.5) * p, c, 0.13 * H]).filter(([x, y, z]) => pd(x, y) > z + 0.4) : [];
+    const ball = (s, y) => { let h = 0; for (const [x, t, z] of B) { const d = hyp(s - x, y - t) / z; if (d < 1) h = Math.max(h, 0.9 * z * Math.sqrt(1 - d * d)); } return h; }, off = (s, y) => { let d = shape(s, y)[0]; for (const [x, t, z] of B) d = Math.min(d, hyp(s - x, y - t) - z); return d; };
+    return { lost: !C.length, lines: [], at: (s, y) => { const v = pd(s, y); if (v <= 0) return null; const [d, b] = shape(s, y); return Math.max(-GROUND * step(v / 0.5), d < 0 ? -GROUND + rise * Math.min(1, -d / 0.35) * (0.55 + 0.65 * (1 - b)) : -9, -GROUND + ball(s, y)); }, fine: (s, y) => { const v = pd(s, y); return v < 0.5 || off(s, y) < 0.35 ? 0 : dots(s, y) * step((v - 0.5) / 0.4); }, edge: (s, y) => { const v = pd(s, y); return v < -1 ? v : cross(v, off(s, y)); } };
+  }
+
   /* pd as above, half how far it reaches to each side, y0 and y1 its middle. Gives `at(s, y)`, mm above the plain metal, or null on plain metal. */
   function onGround(k, kind, rise, pd, half, y0, y1) {
+    const all = { facets, scales, crosses }[k]; if (all) return all(kind, rise, pd, half, y0, y1);
+    const plant = { willow, vine }[k]; if (plant) return planted(plant(kind, pd, half, y0, y1), pd, rise, k === 'vine');
     const got = k !== 'oak' ? {} : kind === 'band' ? { flowers: row(half, y0, y1) } : (kind === 'chape' ? climb(pd, y0, y1) : spray(pd, half, y0, y1)) || {}, sets = (got.stems || []).map(([p, r]) => stem(p, r)).concat((got.leaves || []).map(oakLeaf), (got.flowers || []).map((q) => flower(...q)));
     const raised = sets.flatMap((q) => q.raised), cuts = sets.flatMap((q) => q.cuts), near = (b, x, y, m) => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m;
     const shape = (s, y) => { let d = 9; for (const q of raised) if (near(q.b, s, y, 1)) d = Math.min(d, q.d(s, y)); return d; };
@@ -20391,14 +20513,14 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     return out.sort((a, b) => a.mm - b.mm)[0] || null;
   }
 
-  const API = { shapes: { seg, line, bez, blob, flower }, say, cross, KEPT, DRAWN, GROUNDS, SUNK, HIGH, GROUND, DIP, ENGRAVE, FINE, SLOT, deepOf, closed, onGround, etch, finest };
+  const API = { shapes: { seg, line, bez, blob, flower, crossLine }, RAISED, groundFor, say, cross, KEPT, DRAWN, GROUNDS, SUNK, HIGH, GROUND, DIP, ENGRAVE, FINE, SLOT, deepOf, closed, onGround, etch, finest };
   if (node) module.exports = API; else root.SSU = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 <script>
-/* Openings in a solid throat, band or chape, chosen last (solid.js asks for them): none, a few windows with raised rims, or one open panel in a heavy
- * frame, crossed by thick bars. Kept on the item's `solid` block, absent until used: holes (KINDS), hole (how big, 1 as laid out), rib (the bars of
+/* Openings in a solid throat, band or chape, chosen last (solid.js asks for them): none, a few windows with raised rims, one window in the
+ * shape of a Templar cross, or one open panel in a heavy frame, crossed by thick bars. Kept on the item's `solid` block, absent until used: holes (KINDS), hole (how big, 1 as laid out), rib (the bars of
  * a panel, mm). Also the engraved scrolls and leaves that go with the windows, which are one of surface.js's GROUNDS.
  *
  * Nothing is scaled from a drawing: each is laid out again inside the fitting's own mouldings and edges, and what doesn't fit is left out and said.
@@ -20412,8 +20534,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const G = node ? require('./geometry.js') : root.SG, SU = node ? require('./surface.js') : root.SSU;
-  const { clamp } = G, PI = Math.PI, hyp = Math.hypot, step = (v) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }, { line, bez, flower } = SU.shapes;
-  const KINDS = { none: { label: 'None' }, windows: { label: 'Windows with raised rims' }, panel: { label: 'Open panel in a heavy frame' } }, DRAWN = {};
+  const { clamp } = G, PI = Math.PI, hyp = Math.hypot, step = (v) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }, { line, bez, flower, crossLine } = SU.shapes;
+  const KINDS = { none: { label: 'None' }, windows: { label: 'Windows with raised rims' }, cross: { label: 'Templar cross with a raised rim' }, panel: { label: 'Open panel in a heavy frame' } }, DRAWN = {};
   const EDGE = 4.7; // the metal kept to any edge, mm: over the 4 mm a workshop starts with, as the outlines are measured
   const RIB = [2.8, 8]; // how wide the bars of a panel may be, mm
 
@@ -20446,7 +20568,9 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   const span = (R) => { const end = R.kind === 'chape' ? R.foot : R.L; let a = 0, b = end; while (a < end && R.d0(0, a) < R.up) a += 0.25; while (b > a && R.d1(0, b) < R.down) b -= 0.25; return [a, b]; };
   function windows(o, R) {
     const [y0, y1] = span(R), H = y1 - y0, half = R.E - R.side; let got = null, asked = 1;
-    if (R.kind === 'throat') {
+    if (o.holes === 'cross') { // one, the same shape as surface.js's raised crosses
+      const chape = R.kind === 'chape', from = chape ? Math.max(y0, R.D + R.up) : y0; got = largest(R, o.hole * Math.min(R.w(from) / (chape ? 18 : 24), (y1 - from) / (R.kind === 'band' ? 17 : 26), 1.5), 0.3, (k, y) => [Object.assign(polygon(crossLine(0, y, 10 * k)), { x: 0, y })], from, y1, chape ? 0.26 : 0.5);
+    } else if (R.kind === 'throat') {
       asked = 3; got = largest(R, o.hole * Math.min((1.1 * R.E) / 38, H / 46, 1.7), 0.42, (k, y) => { const rw = rimOf(k), x0 = 9.83 * k + 4.3 * k + Math.max(5.4 * k, 2 * rw + 0.6), x = clamp(0.5 * R.E, x0, 1.25 * x0); return [trefoil(0, y, 10.5 * k), lens(x, y + 1.2 * k, 12.5 * k, 4.3 * k), lens(-x, y + 1.2 * k, 12.5 * k, 4.3 * k)]; }, y0, y1, 0.37);
       if (!got) got = largest(R, o.hole * Math.min(R.E / 17, H / 34, 1.2), 0.3, (k, y) => [trefoil(0, y, 10.5 * k)], y0, y1, 0.4);
     } else if (R.kind === 'band') {
@@ -20546,7 +20670,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   /* ---------- in words ---------- */
   const mm = (v) => `${Math.round(v * 10) / 10} mm`, count = ['no', 'one', 'two', 'three', 'four'];
   // info: what `lay` came out with on the front; plain: for the customer.
-  const say = (o, info, plain) => { const n = info ? info.got : 0; if (info && !n) return ''; return o.holes === 'panel' ? `an open panel in a heavy frame${plain || !info ? '' : info.bars ? `, crossed by bars ${mm(info.rib)} wide` : ''}, cut through to the leather` : `${n ? `${count[n] || n} window${n === 1 ? '' : 's'}` : 'windows'} cut through to the leather, ${n === 1 ? 'with' : 'each with'} a raised rim${plain || !info ? '' : ` ${mm(info.rim)} wide`}`; };
+  const say = (o, info, plain) => { const n = info ? info.got : 0; if (info && !n) return ''; if (o.holes === 'cross') return `one window in the shape of a Templar cross, cut through to the leather, with a raised rim${plain || !info ? '' : ` ${mm(info.rim)} wide`}`; return o.holes === 'panel' ? `an open panel in a heavy frame${plain || !info ? '' : info.bars ? `, crossed by bars ${mm(info.rib)} wide` : ''}, cut through to the leather` : `${n ? `${count[n] || n} window${n === 1 ? '' : 's'}` : 'windows'} cut through to the leather, ${n === 1 ? 'with' : 'each with'} a raised rim${plain || !info ? '' : ` ${mm(info.rim)} wide`}`; };
 
   const API = { KINDS, DRAWN, RIB, EDGE, DEEP, lay, scrolls, say };
   if (node) module.exports = API; else root.SOP = API;
@@ -20645,7 +20769,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
  *     edge, a band's two edges, a chape's upper edge and above its tip), size: how big the mouldings are, 1 as drawn, rise: how high,
  *     back: BACKS, surface: what goes between the mouldings, one of surface.js's GROUNDS, line: how wide an engraved line is cut, mm } or, for a
  *   whole design, look: one of LOOKS on a chape (the chapes kept from chape.js) and of surface.js's KEPT on a throat or band, with bar: the least
- *   metal between its holes, or its narrowest raised line. The item's own `art` is engraved over any of it (engrave.js).
+ *   metal between its holes, or its narrowest raised line, and on a chape shut: the small holes of its pattern closed. The item's own `art` is engraved over any of it (engrave.js).
  *   holes, hole, rib: openings cut in a shape of your own, chosen last (openings.js); a kept design has none but its own.
  * It draws into the same field as openwork.js, which asks `settings`, `draw` and `roll`, so the 3D view, the prints, the outlines, the weight
  * and the checks are shared. The field runs right round (`ring`), as the two faces can differ: at(s, y, face), s mm from that face's own
@@ -20670,6 +20794,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     vee: { label: 'Straight lines to a point', reach: (x) => 1 - x },
     wave: { label: 'Wave', reach: (x) => Math.cos(PI * x) ** 2 },
     arches: { label: 'Two arches', reach: (x) => 1 - Math.pow(Math.max(0, Math.sin(PI * x)), 0.8) },
+    steps: { label: 'Stepped', reach: (x) => { const t = 4 * (1 - x), i = Math.floor(t); return Math.min(1, (i + Math.min(1, (t - i) / 0.12)) / 4); } }, // four steps, their risers a little aslant
     scallops: { label: 'Three hollows', reach: (x) => 1 - Math.cos(1.5 * PI * x) ** 2 },
   };
 
@@ -20721,7 +20846,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   const DEF = { size: 1, rise: 1, back: 'plain' }, BAR = 2.6;
   function settings(src, kind) {
     const K = KINDS[kind], q = src || {}, look = own(listOf(kind), q.look) ? q.look : '', L = look ? listOf(kind)[look].o : null, old = kind === 'chape', def = Object.assign({}, DEF, K.def, look ? { drop: L.drop } : {}), o = { build: 'solid', kind };
-    if (look) { o.look = look; o.bar = old ? clamp(num(q.bar, BAR), 1.2, 6) : clamp(num(q.bar, L.bar), 0.6, 4); } else { o.edge = own(EDGES, q.edge) ? q.edge : def.edge; ['top', 'low'].forEach((k) => { o[k] = own(MOULDS, q[k]) ? q[k] : def[k]; }); o.size = clamp(num(q.size, def.size), 0.6, 1.5); }
+    if (look) { o.look = look; if (old && q.shut) o.shut = true; o.bar = old ? clamp(num(q.bar, BAR), 1.2, 6) : clamp(num(q.bar, L.bar), 0.6, 4); } else { o.edge = own(EDGES, q.edge) ? q.edge : def.edge; ['top', 'low'].forEach((k) => { o[k] = own(MOULDS, q[k]) ? q[k] : def[k]; }); o.size = clamp(num(q.size, def.size), 0.6, 1.5); }
     const ground = !look && own(SU.GROUNDS, q.surface) && q.surface !== 'none'; if (ground) o.surface = q.surface;
     const holes = !look && own(OP.KINDS, q.holes) && q.holes !== 'none'; if (holes) { o.holes = q.holes; o.hole = clamp(num(q.hole, 1), 0.5, 1); if (o.holes === 'panel' && num(q.rib, 0) > 0) o.rib = clamp(num(q.rib), ...OP.RIB); }
     if (look ? num(L.drop, 0) && L.edge !== 'straight' : o.edge !== 'straight') o.drop = clamp(num(q.drop, def.drop), ...K.drops);
@@ -20730,15 +20855,27 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     return o;
   }
   /* Whole sets for all three kinds of fitting, by the surface or openings that mark them out; tip: what the chape ends in (finial.js), room: the
-   * least length each needs for all of it, mm. The plain one is each kind's own starting values, and is only itself while nothing is changed. */
+   * least length each needs for all of it, mm; full: how long a throat shows its finest detail, where a shorter one is drawn without it. The plain one is each kind's own starting values, and is only itself while nothing is changed. */
+  const whole = (throat, band, chape) => ({ throat: { look: throat }, band: { look: band }, chape }), flat = (top, surface) => ({ edge: 'straight', top, low: top, surface });
   const SETS = {
     oak: { label: 'Oak leaves', tip: 'acorn', blurb: 'Raised leaves on a darkened, stippled ground. Nothing cut through.', room: { throat: 32, band: 14, chape: 45 }, solid: { throat: { edge: 'point', top: 'rope', low: 'lined', surface: 'oak' }, band: { edge: 'straight', top: 'rope', low: 'rope', surface: 'oak' }, chape: { edge: 'point', top: 'rope', low: 'lined', surface: 'oak' } } },
     windows: { label: 'Three windows', tip: 'fluted', blurb: 'Windows with raised rims, and engraved scrolls round them.', room: { throat: 28, band: 14, chape: 60 }, solid: { throat: { edge: 'wave', drop: 0.19, top: 'beads', low: 'lined', surface: 'scroll', holes: 'windows' }, band: { edge: 'straight', top: 'beadline', low: 'beadline', surface: 'scroll', holes: 'windows' }, chape: { edge: 'wave', drop: 0.1, top: 'lined', low: 'beads', surface: 'scroll', holes: 'windows' } } },
     panel: { label: 'Open panel', tip: 'twist', blurb: 'One opening in a heavy frame, crossed by a few wide bars.', room: { throat: 25, band: 14, chape: 40 }, solid: { throat: { edge: 'arches', drop: 0.14, top: 'chevrons', low: 'lined', holes: 'panel' }, band: { edge: 'straight', top: 'ropeline', low: 'ropeline', holes: 'panel' }, chape: { edge: 'arches', drop: 0.09, top: 'lined', low: 'chevrons', holes: 'panel' } } },
     plain: { label: 'Plain with rope edges', tip: '', blurb: 'Smooth metal with rope and rolls along the edges. The strongest.', room: { throat: 25, band: 12, chape: 40 }, solid: Object.fromEntries(Object.keys(KINDS).map((k) => [k, { edge: KINDS[k].def.edge, top: KINDS[k].def.top, low: KINDS[k].def.low }])) },
+    templar: { label: 'Templar cross', tip: 'ball', blurb: 'A cross-shaped window in the throat and chape, and raised crosses on the band.', room: { throat: 36, band: 16, chape: 60 }, solid: { throat: { edge: 'point', top: 'beads', low: 'lined', surface: 'crosses', holes: 'cross' }, band: flat('beadline', 'crosses'), chape: { edge: 'point', top: 'lined', low: 'beads', surface: 'crosses', holes: 'cross' } } },
+    vine: { label: 'Vine scroll', tip: 'cone', blurb: 'A curling vine with leaves and grapes on a darkened, stippled ground.', room: { throat: 36, band: 14, chape: 70 }, solid: { throat: { edge: 'curve', drop: 0.16, top: 'beads', low: 'lined', surface: 'vine' }, band: flat('beadline', 'vine'), chape: { edge: 'hollow', drop: 0.1, top: 'lined', low: 'beads', surface: 'vine' } } },
+    willow: { label: 'Willow leaves', tip: 'bud', blurb: 'Long, slim leaves on curving stems over a smooth, darkened ground.', room: { throat: 36, band: 14, chape: 70 }, solid: { throat: { edge: 'curve', drop: 0.2, top: 'double', low: 'lined', surface: 'willow' }, band: flat('double', 'willow'), chape: { edge: 'point', drop: 0.13, top: 'lined', low: 'double', surface: 'willow' } } },
+    stone: { label: 'Cut stone', tip: 'point', blurb: 'Pyramids with straight, bevelled bands stepped round them, and stepped edges.', room: { throat: 36, band: 14, chape: 60 }, solid: { throat: { edge: 'steps', drop: 0.22, top: 'flat', low: 'roll', surface: 'facets' }, band: flat('lined', 'facets'), chape: { edge: 'steps', drop: 0.13, top: 'roll', low: 'flat', surface: 'facets' } } },
+    scales: { label: 'Dragon scales', tip: 'twist', blurb: 'Overlapping, ridged scales over the whole face, smaller toward the tip.', room: { throat: 36, band: 14, chape: 60 }, solid: { throat: { edge: 'point', drop: 0.25, top: 'double', low: 'lined', surface: 'scales' }, band: flat('lined', 'scales'), chape: { edge: 'point', drop: 0.13, top: 'lined', low: 'double', surface: 'scales' } } },
+    // Made of finished designs, which were drawn for a longer throat: on a shorter one they are drawn whole, with their finest detail left out.
+    celtic: { label: 'Celtic cross', tip: 'ball', blurb: 'A ring cross between plaits, a plaited band, and a smooth chape with the same plait. Best on a long throat.', room: { throat: 40, band: 16, chape: 60 }, full: 80, solid: whole('t14', 'b15', { look: 'c16', shut: true }) },
+    urnes: { label: 'Urnes beasts', tip: 'spear', blurb: 'Viking. Twined serpents, a ring chain, and a beast\'s head on the chape. Best on a long throat.', room: { throat: 40, band: 16, chape: 60 }, full: 80, solid: whole('t15', 'b16', { look: 'c17', shut: true }) },
+    ribbons: { label: 'Ribbon beasts', tip: 'bud', blurb: 'Anglo-Saxon. Interlaced beasts, rows of rings and a stepped edge. Best on a long throat.', room: { throat: 40, band: 16, chape: 60 }, full: 80, solid: whole('t17', 'b18', { look: 'c18', shut: true }) },
+    quatrefoil: { label: 'Large quatrefoil', tip: 'trefoil', blurb: 'Gothic foils and rope edges, and a smooth chape with one large window. Best on a long throat.', room: { throat: 40, band: 16, chape: 60 }, full: 80, solid: whole('t2', 'b2', { look: 'c3' }) },
+    tulips: { label: 'Tulips and carnations', tip: 'cone', blurb: 'Ottoman. Tulips and carnations, with a row of tulips on the band. Best on a long throat.', room: { throat: 40, band: 16, chape: 60 }, full: 80, solid: whole('t25', 'b27', { look: 'c22', shut: true }) },
   };
-  // Which set these settings are, by its surface and its openings, or ''.
-  const setOf = (q, kind) => Object.keys(SETS).find((k) => { const s = SETS[k].solid[kind]; return !q.look && (k === 'plain' ? !q.surface && !q.holes && ['edge', 'top', 'low'].every((e) => (q[e] || s[e]) === s[e]) : s.surface === 'oak' ? q.surface === 'oak' && !own(OP.KINDS, q.holes) : s.holes === q.holes && (!s.surface || s.surface === q.surface)); }) || '';
+  // Which set these settings are, by its finished design or else its surface and its openings, or ''.
+  const setOf = (q, kind) => { const holes = own(OP.KINDS, q.holes) && q.holes !== 'none' ? q.holes : '', surface = q.surface || ''; return Object.keys(SETS).find((k) => { const s = SETS[k].solid[kind]; if (q.look || s.look) return q.look === s.look && !q.shut === !s.shut; if (k === 'plain') return !surface && !holes && ['edge', 'top', 'low'].every((e) => (q[e] || s[e]) === s[e]); return (s.holes || '') === holes && (!s.surface || s.surface === surface); }) || ''; };
   // What it is, for approvals and packs: only what has a say in how it looks, so a new setting left alone changes nothing.
   const mark = (it) => {
     const o = settings(it.solid, it.type), cut = (it.art || []).some((a) => a && !a.hidden && a.kind !== 'image' && a.work !== 'pierce'); delete o.build; if (cut) o.engraved = true; else delete o.line;
@@ -20746,14 +20883,16 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   };
   // The settings that go with these on another kind of fitting: the same edge and mouldings, and a band keeps its edges straight.
   function match(src, from, to) {
-    const o = settings(src, from), q = { size: o.size, rise: o.rise }; if (from === to) return Object.assign(o.look ? { look: o.look, bar: o.bar, rise: o.rise, back: o.back } : Object.assign(q, { edge: o.edge, top: o.top, low: o.low, back: o.back }), o.drop ? { drop: o.drop } : {}, o.surface ? { surface: o.surface } : {}, o.holes ? { holes: o.holes, hole: o.hole } : {}, o.rib ? { rib: o.rib } : {});
+    const o = settings(src, from), q = { size: o.size, rise: o.rise }; if (from === to) return Object.assign(o.look ? Object.assign({ look: o.look, bar: o.bar, rise: o.rise, back: o.back }, o.shut ? { shut: true } : {}) : Object.assign(q, { edge: o.edge, top: o.top, low: o.low, back: o.back }), o.drop ? { drop: o.drop } : {}, o.surface ? { surface: o.surface } : {}, o.holes ? { holes: o.holes, hole: o.hole } : {}, o.rib ? { rib: o.rib } : {});
     if (setOf(o, from) === 'plain') return Object.assign(q, SETS.plain.solid[to]);
+    // Exactly a set, but for its size and heights: that set's own on the other fitting. (Oak leaves keep to the rule further down, as they always have.)
+    const set0 = setOf(o, from), own0 = set0 && SETS[set0].solid[from]; if (set0 && set0 !== 'oak' && (o.look || ['edge', 'top', 'low', 'surface'].every((k) => o[k] === own0[k]))) { const b = SETS[set0].solid[to]; return b.look ? Object.assign({ rise: o.rise, back: o.back }, b) : Object.assign(q, b, b.holes && o.hole && o.hole !== 1 ? { hole: o.hole } : {}); }
     // A closed throat and band of one name go together; with a chape, or where there is none, mouldings that sit well beside it.
     if (isKept(o)) { const l = lookOf(o), same = to === 'chape' ? null : Object.keys(listOf(to)).find((k) => listOf(to)[k].label === l.label) || Object.keys(listOf(to)).find((k) => listOf(to)[k].style === l.style); if (same) return { look: same, rise: o.rise, back: o.back }; return { rise: o.rise, edge: to === 'band' ? 'straight' : KINDS[to].def.edge, top: 'rope', low: to === 'throat' ? 'lined' : to === 'band' ? 'rope' : 'double' }; }
     if (o.surface) q.surface = o.surface;
     // With openings, a set's own mouldings on the other fitting where these are the set's; else ones that leave the openings room.
     if (o.holes) {
-      q.holes = o.holes; if (o.hole !== 1) q.hole = o.hole; const set = SETS[o.holes].solid, a = set[from], b = set[to]; if (o.edge === a.edge && o.top === a.top && o.low === a.low) return Object.assign(q, { edge: b.edge, top: b.top, low: b.low }, b.drop ? { drop: b.drop } : {});
+      q.holes = o.holes; if (o.hole !== 1) q.hole = o.hole; const set = Object.values(SETS).find((v) => v.solid.throat.holes === o.holes).solid, a = set[from], b = set[to]; if (o.edge === a.edge && o.top === a.top && o.low === a.low) return Object.assign(q, { edge: b.edge, top: b.top, low: b.low }, b.drop ? { drop: b.drop } : {});
       if (to === 'band') { const slim = { rope: 'ropeline', chevrons: 'ropeline', beads: 'beadline', reeds: 'double', flat: 'lined' }, top = slim[o.top] || o.top; return Object.assign(q, { edge: 'straight', top, low: top }); }
     }
     if (o.look) { const l = LOOKS[o.look].o, main = l.band === 'beads' ? 'beads' : l.band === 'rope' || l.rims === 'rope' ? 'rope' : 'double', edge = { dip: 'hollow', waves: 'scallops', keyhole: 'hollow', cusped: 'arches', arms: 'hollow', lobes: 'hollow' }[l.edge] || 'point'; return { rise: o.rise, edge: to === 'band' ? 'straight' : edge, top: main, low: to === 'band' ? main : 'lined' }; }
@@ -20822,8 +20961,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     // Openings, and engraved scrolls round them: laid out in what the mouldings leave (openings.js). A sunk ground stops at their raised work.
     const space = { kind: K, E, L, T, D, foot: T ? T.foot : L, w: (y) => (T ? T.q(y) : E), up: Z.up, down: Z.down, side: Math.max(5, o.pads ? o.pads.w + 1 : 0), pads: o.pads ? o.pads.w : 0, d0: (s, y) => F.a.at(Math.min(1, Math.abs(s) / (T ? T.q(y) : E)), y)[0], d1: (s, y) => F.b.at(Math.min(1, Math.abs(s) / (T ? T.q(y) : E)), y)[0] };
     const cutFor = () => { const H = o.holes ? OP.lay(o, space) : null; return H && H.got ? H : null; }, first = o.holes ? OP.lay(o, space) : null, HO = first && first.got ? { front: first, back: both ? cutFor() : null } : null, scroll = o.surface === 'scroll', SC = scroll ? { front: OP.scrolls(o, space, HO && HO.front), back: both ? OP.scrolls(o, space, HO && HO.front) : null } : null;
-    const holesAt = (side) => (HO ? (side === 'back' ? HO.back : HO.front) : null), clearOf = (s, y) => { const H = HO && HO.front; return H && H.got ? H.d(s, y) - H.rim : 99; }, info = o.holes ? { asked: first.asked, got: first.got, rim: first.rim, rib: first.rib, bars: first.bars, logo: 0, leaves: o.surface === 'oak' } : null;
-    let GR = null; if (o.surface && !scroll) { let a = 0, b = long; while (a < long && panel(0, a) <= 0) a += 0.1; while (b > a && panel(0, b) <= 0) b -= 0.1; let half = 0; for (let y = a; y < b; y += 1) half = Math.max(half, (T ? T.q(y) : E) - side); if (b - a > 1.5) GR = SU.onGround(HO && o.surface === 'oak' ? 'stipple' : o.surface, K, o.rise, HO ? (s, y) => Math.min(panel(s, y), clearOf(s, y)) : panel, half, a, b); } else if (scroll) GR = SC.front;
+    const holesAt = (side) => (HO ? (side === 'back' ? HO.back : HO.front) : null), clearOf = (s, y) => { const H = HO && HO.front; return H && H.got ? H.d(s, y) - H.rim : 99; }, info = o.holes ? { asked: first.asked, got: first.got, rim: first.rim, rib: first.rib, bars: first.bars, logo: 0, leaves: !!(SU.RAISED[o.surface] || {}).beside || (o.surface === 'crosses' && o.holes !== 'cross' && K === 'throat') } : null;
+    let GR = null; if (o.surface && !scroll) { let a = 0, b = long; while (a < long && panel(0, a) <= 0) a += 0.1; while (b > a && panel(0, b) <= 0) b -= 0.1; let half = 0; for (let y = a; y < b; y += 1) half = Math.max(half, (T ? T.q(y) : E) - side); if (b - a > 1.5) GR = SU.onGround(SU.groundFor(o.surface, K, !!HO), K, o.rise, HO ? (s, y) => Math.min(panel(s, y), clearOf(s, y)) : panel, half, a, b); } else if (scroll) GR = SC.front;
     const on = (side) => GR && (side !== 'back' || both), ground = (side) => (scroll && side === 'back' ? SC.back : GR), fine = (s, y, side) => { const H = holesAt(side); return Math.max(on(side) ? ground(side).fine(s, y) : 0, H && H.got ? H.cut(s, y) : 0); };
     const twists = ['top', 'low'].some((k) => MOULDS[o[k]].l.some((q) => q[3] === 'rope'));
     return {
@@ -20844,10 +20983,12 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const out = []; ['top', 'low'].forEach((k) => MOULDS[o[k]].l.forEach(([, r, , how]) => out.push({ mm: (how === 'chevron' ? 1.1 : 2 * r) * Z.u, what: how === 'groove' ? 'cut line' : how === 'chevron' ? 'chevron' : 'roll', key: k })));
     return out.concat(GR ? GR.lines.map((q) => Object.assign({ key: 'surface' }, q)) : [], (H && H.lines) || []).sort((a, b) => a.mm - b.mm);
   }
+  // A chape with the small holes of its pattern closed (`shut`, which the sets ask for; a chape picked by itself keeps them), X being the same one plain: only its own edge is left, and a hole becomes sunk metal.
+  const shut = (F, X, low) => Object.assign({}, F, { at: (s, y) => { const [p, z] = F.at(s, y), e = X.at(s, y)[0]; return e > -0.6 ? [p, z] : p >= 0 ? [e, low] : [Math.min(p, e), z]; } });
   // A chape kept from chape.js. On a plain back its edge, its mouldings and its tip are carried round, and the rest is closed and smooth.
   function kept(o, base, T, chapeOf) {
     const set = Object.assign({ on: true, build: 'plate', kind: 'chape', band: 'none', rims: 'roll', body: 'plain', foot: 'plain', n: 12, frame: 0.6 }, LOOKS[o.look].o, { drop: o.drop, bar: o.bar, rise: o.rise }), low = base - SINK;
-    const F = chapeOf(set), same = o.back === 'same', B = same ? F : chapeOf(Object.assign({}, set, { body: 'plain', bare: true }));
+    const F = o.shut ? shut(chapeOf(Object.assign({}, set, { smooth: true })), chapeOf(Object.assign({}, set, { body: 'plain', band: 'none', bare: true })), low) : chapeOf(set), same = o.back === 'same', B = same ? F : chapeOf(Object.assign({}, set, { body: 'plain', bare: true }));
     // Work that runs to the scabbard's edge on the front dies away into the plain back over the last 1.4 mm.
     const over = (s, y) => step((T.q(y) - Math.abs(s)) / 1.4);
     return {
@@ -20890,7 +21031,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   // The narrowest line on it: measured on a closed design, worked out on a shape of your own; cut: the narrowest engraving, from engrave.js's `finestCut`.
   function lineOf(F, o, cut) {
     const l = []; if (F.measure) { const q = SU.finest(F, F.base, least().line); if (q) l.push({ mm: q.mm, at: spot(F, q.at) }); }
-    if (F.lines && F.lines.length) { const { mm: v, what, key } = F.lines[0], N = key === 'surface' || key === 'holes' ? '' : KINDS[o.kind].names[key]; l.push({ mm: v, say: `the ${what}s ${key === 'holes' ? 'round its openings' : key === 'surface' ? (o.surface === 'scroll' ? 'engraved on it' : 'of its leaves') : `of its ${N[0].toLowerCase()}${N.slice(1)}`} are only ${fine(v)} wide`, fix: key === 'holes' ? 'Make the fitting bigger' : key === 'surface' ? 'Make the fitting bigger, or choose another surface' : 'Raise Size of the mouldings, or choose a plainer moulding' }); }
+    if (F.lines && F.lines.length) { const { mm: v, what, key } = F.lines[0], N = key === 'surface' || key === 'holes' ? '' : KINDS[o.kind].names[key]; l.push({ mm: v, say: `the ${what}s ${key === 'holes' ? 'round its openings' : key === 'surface' ? (o.surface === 'scroll' ? 'engraved on it' : o.surface === 'facets' ? 'cut on it' : 'of its leaves') : `of its ${N[0].toLowerCase()}${N.slice(1)}`} are only ${fine(v)} wide`, fix: key === 'holes' ? 'Make the fitting bigger' : key === 'surface' ? 'Make the fitting bigger, or choose another surface' : 'Raise Size of the mouldings, or choose a plainer moulding' }); }
     if (cut) l.push(cut.font ? { mm: cut.mm, say: `the narrowest strokes of its engraved "${cut.name}" are about ${fine(cut.mm)} wide`, fix: 'Make the letters bigger, or use a bolder font' } : { mm: cut.mm, say: `its engraved lines are ${fine(cut.mm)} wide`, fix: 'Raise Width of the engraved lines' });
     return l.sort((a, b) => a.mm - b.mm)[0] || null;
   }
@@ -20910,7 +21051,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
 
   /* ---------- in words ---------- */
   // Its name, as the card gives it: a finished design, a set, or '' for a mix of your own.
-  const nameOf = (o) => { const k = o.look ? '' : setOf(o, o.kind); return o.look ? lookOf(o).label : k ? SETS[k].label : ''; };
+  const nameOf = (o) => { const k = o.look && !o.shut ? '' : setOf(o, o.kind); return k ? SETS[k].label : o.look ? lookOf(o).label : ''; };
   const ends = (o) => { const N = KINDS[o.kind].names, low = (t) => `${t[0].toLowerCase()}${t.slice(1)}`; return { edge: N.edge, edgeIs: low(EDGES[o.edge].label), top: N.top, low: N.low, is: (k) => low(MOULDS[o[k]].label).replace(/^(?=roll|large|raised)/, 'a ').replace('and small', 'and a small') }; };
   const cutThrough = (n) => `${n} opening${n === 1 ? '' : 's'} cut through to the leather`;
   /* For the jeweller, a line for each thing they work to. S: the sizes on this fitting (`sizes`), q: from `limits`, t: the metal's own
@@ -20922,7 +21063,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       const e = ends(o), one = (k) => `${o[k] === 'none' ? 'none' : `${e.is(k)}, to ${mm(deepOf(o[k]) * S.u)} in from the edge${highOf(o[k]) ? `, up to ${mm(Math.min(high, highOf(o[k]) * S.u * o.rise))} high` : ''}`}`;
       L.push(`${e.edge}: ${e.edgeIs}${S.D > 0.2 ? `, cut back ${mm(S.D)}` : ''}`);
       if (o.kind === 'band' && o.top === o.low) L.push(`Moulding along both edges: ${one('top')}`); else ['top', 'low'].forEach((k) => L.push(`${e[k]}: ${one(k)}`));
-      if (o.surface) L.push(`Surface: ${SU.say(o.surface === 'oak' && info && info.got ? 'stipple' : o.surface, o.kind)}`);
+      if (o.surface) L.push(`Surface: ${SU.say(SU.groundFor(o.surface, o.kind, !!(info && info.got)), o.kind)}`);
     }
     L.push(`Openings: ${q.openings ? `${q.openings}${cut ? `. ${OP.say(o, info).replace(/^./, (c) => c.toUpperCase())}` : ', cut through to the leather'}` : 'none. Nothing is cut through'}`);
     L.push(`Back: ${o.back === 'same' ? 'the same as the front' : `solid and plain${o.back === 'straight' ? ', with a straight edge' : ''}, the mouldings carried round`}`);
@@ -20934,7 +21075,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const L = [], name = nameOf(o); if (name) L.push(`Design: ${name}`);
     if (o.look) { if (isKept(o)) L.push('Raised work on a sunk, darkened ground'); } else {
       const e = ends(o), at = { throat: ['round the mouth', 'along the lower edge'], band: ['along the upper edge', 'along the lower edge'], chape: ['along the upper edge', 'above the tip'] }[o.kind];
-      if (o.surface) L.push(SU.say(o.surface === 'oak' && info && info.got ? 'stipple' : o.surface, o.kind, true).replace(/ground$/, 'ground, darkened'));
+      if (o.surface) L.push(SU.say(SU.groundFor(o.surface, o.kind, !!(info && info.got)), o.kind, true).replace(/ground$/, 'ground, darkened'));
       if (o.kind !== 'band' || o.edge !== 'straight') L.push(`${e.edge} ${o.edge === 'straight' ? 'straight' : `shaped: ${e.edgeIs}`}`);
       const m2 = o.kind === 'band' && o.top === o.low ? [o.top !== 'none' && `${e.is('top')} along both edges`] : ['top', 'low'].map((k, i) => o[k] !== 'none' && `${e.is(k)} ${at[i]}`), m = m2.filter(Boolean); if (m.length) L.push(m.join(', and '));
     }
@@ -22019,13 +22160,13 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     SO.short(q.limits, baseOf(f), o).forEach(({ text }) => stop(`${f.name}: ${text}. It can't go to the jeweller until then.`));
     if (q.lost > 2) stop(`${f.name}: a piece of the design doesn't join the rest at this size, so it is left off. Make the fitting longer. It can't go to the jeweller until then.`);
     if (o.look && f.type !== 'chape' && len < KINDS[f.type].good - (f.type === 'throat' ? 8 : 0)) push('info', `${f.name}: at ${mm(len)} long this design loses its finer detail. ${KINDS[f.type].full} mm shows every part properly.`);
-    if (q.unfit) push('warn', `${f.name}: there is no room between its mouldings for ${o.surface === 'oak' ? 'the oak leaves, so only the ground is drawn' : o.surface === 'scroll' ? 'the engraved scrolls, so they are left off' : 'a sunk ground, so it is left plain'}. Make the fitting longer, its edge less deep, or its mouldings smaller.`);
-    const c = q.cutOut, win = o.holes === 'windows', many = (n) => `${n} window${n === 1 ? '' : 's'}`;
-    if (c && c.logo) push('warn', `${f.name}: the logo's badge is where ${win ? `${many(c.logo)} would be, so ${c.logo === 1 ? 'it is' : 'they are'}` : 'the open panel would be, so the panel is'} left closed. Move the logo or make its badge smaller to have ${win && c.logo > 1 ? 'them' : 'it'} back.`);
-    else if (c && !c.got) push('warn', `${f.name}: there is no room between its mouldings for ${win ? 'a window' : 'an open panel'}, so it is left closed. Make the fitting longer, its edge less deep, or its mouldings smaller.`);
+    if (q.unfit) push('warn', `${f.name}: there is no room between its mouldings for ${SU.RAISED[o.surface] ? `${SU.RAISED[o.surface].out}, so only the ground is drawn` : o.surface === 'scroll' ? 'the engraved scrolls, so they are left off' : 'a sunk ground, so it is left plain'}. Make the fitting longer, its edge less deep, or its mouldings smaller.`);
+    const c = q.cutOut, win = o.holes === 'windows', one = win ? 'a window' : o.holes === 'cross' ? 'the cross window' : 'an open panel', many = (n) => `${n} window${n === 1 ? '' : 's'}`;
+    if (c && c.logo) push('warn', `${f.name}: the logo's badge is where ${win ? `${many(c.logo)} would be, so ${c.logo === 1 ? 'it is' : 'they are'}` : `${o.holes === 'cross' ? 'the cross window' : 'the open panel'} would be, so it is`} left closed. Move the logo or make its badge smaller to have ${win && c.logo > 1 ? 'them' : 'it'} back.`);
+    else if (c && !c.got) push('warn', `${f.name}: there is no room between its mouldings for ${one}, so it is left closed. Make the fitting longer, its edge less deep, or its mouldings smaller.`);
     else if (c && c.got < c.asked) push('info', `${f.name}: there is room for ${many(c.got)} at this size, not ${c.asked}. Make the fitting longer, or its mouldings smaller, for the rest.`);
-    if (c && c.leaves && c.got) push('info', `${f.name}: the oak leaves are left out beside its openings, so the ground there is only stippled. Set Openings to None for the leaves.`);
-    if (q.push) { const e = root.SPU.say(q.push, k); if (e.weak) push('warn', `${f.name}: by our estimate it would bend at a push of ${e.load}, and pushing a fitting over tight leather can take ${e.need}. First, ${e.how}. Raise its Metal thickness${o.holes ? `, lower Size of the openings${win ? '' : ', raise Width of the bars'}` : ''} or choose a design with less cut out. Try a printed one first.`); }
+    if (c && c.leaves && c.got) push('info', `${f.name}: ${SU.RAISED[o.surface].out} ${/leaves$/.test(SU.RAISED[o.surface].out) ? 'are' : 'is'} left out beside its openings, so the ground there is only ${SU.groundFor(o.surface, f.type, true) === 'sunk' ? 'smooth' : 'stippled'}. Set Openings to None to have ${/leaves$/.test(SU.RAISED[o.surface].out) ? 'them' : 'it'} back.`);
+    if (q.push) { const e = root.SPU.say(q.push, k); if (e.weak) push('warn', `${f.name}: by our estimate it would bend at a push of ${e.load}, and pushing a fitting over tight leather can take ${e.need}. First, ${e.how}. Raise its Metal thickness${o.holes ? `, lower Size of the openings${o.holes === 'panel' ? ', raise Width of the bars' : ''}` : ''} or choose a design with less cut out. Try a printed one first.`); }
     if (q.held) push('info', `${f.name}: its edge is cut back less than you asked, so the belt loops have solid metal behind them. Move the loops up, or make the fitting longer, for a deeper edge.`);
     if (o.logo) logoCheck(m, f, o, q, push);
     if (it.rim && it.rim.on) push('info', `${f.name}: the engraved lines round its ends are left off solid metal. Choose a moulding with cut lines instead.`);
@@ -23326,7 +23467,7 @@ ${fields([
   ['Core', 'Laser-cut, carved or 3D-printed, each drawn end-on round your blade.'],
   ['Outside shape', 'The outside of the core, seen from the end.'],
   ['Leather', 'Its thickness, name, back seam and colour. Measure the thickness of your own hide. If your calibration log has results for this leather, the wet stretch comes from them.'],
-  ['Fittings', 'A set to start from: metal or leather, at the mouth, the tip or both. They start at 55 mm for a throat, 18 mm for a band and 110 mm for a chape, and get shorter on blades under 860 mm. With metal ones you also choose the <b>Design of the metal</b>: one of the four sets, from pictures. With a build style, leave it to keep the style\'s own design.'],
+  ['Fittings', 'A set to start from: metal or leather, at the mouth, the tip or both. They start at 55 mm for a throat, 18 mm for a band and 110 mm for a chape, and get shorter on blades under 860 mm. With metal ones you also choose the <b>Design of the metal</b>: a few sets are shown, and <b>See all 14 sets</b> has the rest. With a build style, leave it to keep the style\'s own design.'],
   ['Suspension', 'How it hangs from the belt, from eleven styles or none. Each is placed clear of the fittings. Blades under 500 mm start with one strap.'],
   ['Design', 'A design starter to work from, each shown on this sword in your leather colour, or nothing yet.'],
   ['Ready', 'The finished front, the main sizes, and anything <b>Checks</b> would warn about. Name the project and the customer here. Tick <b>Save this as a build style for other swords</b> to use the same build again.'],
@@ -24065,7 +24206,7 @@ ${fig('fittings', 'The example\'s side view, with its three metal fittings.')}
 <p>Metal fittings start as solid metal, plain with rope edges. Choose a set for all of them, then open a fitting's card to change it. One card is open at a time.
 <a href="#g-fittingstab">Solid metal</a> explains every choice. Scabbards made before keep their fittings as they were: see <a href="#g-olderfittings">Older metal fittings</a>.</p>
 ${fields([
-  ['Set for the metal fittings', 'Four sets for the throat, bands and chape together, from pictures: <b>Oak leaves</b>, <b>Three windows</b>, <b>Open panel</b> and <b>Plain with rope edges</b>. Choosing one changes every metal fitting, except one with a piece from Adam CAD. Each fitting keeps its length, engraving and logo, and the metal is made thicker if the set needs it. Undo brings back what was there.'],
+  ['Set for the metal fittings', 'Fourteen sets for the throat, bands and chape together, from pictures. Four are shown here, the one in use among them, and <b>See all 14 sets</b> opens the rest. Choosing one changes every metal fitting, except one with a piece from Adam CAD. Each fitting keeps its length, engraving and logo, and the metal is made thicker if the set needs it. Undo brings back what was there.'],
   ['Shape', 'The first of five parts on a metal fitting\'s card. How its edge is cut, how deep, and how a chape ends.'],
   ['Mouldings', 'Rolls, rope, beads or cut lines along the edges, with their size and height.'],
   ['Surface', 'What is between the mouldings: plain, sunk and darkened, oak leaves or scrolls. Engraving, lettering and a logo or arms are here too.'],
@@ -24333,24 +24474,27 @@ mouldings carried round it. It is the strongest way and the simplest to cast. Wo
 <p>The app draws each part at the size of your fitting. The inside stays the jeweller's own size.</p>
 ${fig('solidset', 'The back is as you see it when you turn the scabbard over.')}
 ${fields([
-  ['Design', 'The four sets, then the finished designs: 45 throats, 56 bands and 22 chapes. Once you change a part of a set it is called <b>Your own mix</b>. A finished design keeps its own edge, mouldings and ornament, so its card has fewer parts to choose. Nothing is cut through on the finished throats and bands; a few of the chapes have openings.'],
-  ['Lower edge, Both edges, Upper edge', 'The outline: straight, drawn to a point, rounded, hollowed, a wave, arches or hollows. It meets itself at each side of the scabbard.'],
+  ['Design', 'The 14 sets, then the finished designs: 45 throats, 56 bands and 22 chapes. Once you change a part of a set it is called <b>Your own mix</b>. A finished design keeps its own edge, mouldings and ornament, so its card has fewer parts to choose. Nothing is cut through on the finished throats and bands; some of the chapes have openings. The sets that use one of those chapes have its small holes closed.'],
+  ['Lower edge, Both edges, Upper edge', 'The outline: straight, drawn to a point, rounded, hollowed, a wave, arches, steps or hollows. It meets itself at each side of the scabbard.'],
   ['Moulding at the mouth, along the edges, above the tip', 'Rolls, a raised flat band, rope, beads or cut lines. They follow the shaped edge and run round the back. Rope and beads have a whole number of turns on each side, so they join up at the edges.'],
-  ['Surface between the mouldings', 'Plain, or a panel sunk 0.3 mm and darkened: smooth, stippled with small dots, or stippled with raised oak leaves, or flowers on a band. Or engraved scrolls and leaves 0.35 mm deep with raised flowers, set round the openings; with no openings the middle stays free for lettering or a logo. All of it is laid out again for the size of your fitting. Plain metal is left round the panel and behind belt loops.'],
-  ['Kind of opening', 'Cut right through on the front, so the leather shows. <b>Windows with raised rims</b>: three on a throat, two or four on a band, one on a chape. <b>Open panel in a heavy frame</b>: one opening crossed by a few wide bars, with a flower where they meet. They are laid out for the size of your fitting and keep clear of its edges and mouldings. Where there is no room they are left closed, and Checks says so.'],
+  ['Surface between the mouldings', 'Plain, or a panel sunk 0.3 mm and darkened: smooth, or stippled with small dots. On the sunk ground you can have oak leaves (flowers on a band), a vine with grapes, willow leaves, Templar crosses, bands cut like stone, or overlapping scales, all raised. Or engraved scrolls and leaves 0.35 mm deep with raised flowers, set round the openings; with no openings the middle stays free for lettering or a logo. All of it is laid out again for the size of your fitting. Plain metal is left round the panel and behind belt loops.'],
+  ['Kind of opening', 'Cut right through on the front, so the leather shows. <b>Windows with raised rims</b>: three on a throat, two or four on a band, one on a chape. <b>Templar cross with a raised rim</b>: one window, the same shape as the raised crosses. <b>Open panel in a heavy frame</b>: one opening crossed by a few wide bars, with a flower where they meet. They are laid out for the size of your fitting and keep clear of its edges and mouldings. Where there is no room they are left closed, and Checks says so.'],
   ['Size of the openings', '100% fills the room there is. Lower it to leave more metal.'],
   ['Width of the bars', 'On an open panel, 2.8 to 8 mm. It starts at 3 to 6 mm, wider on a bigger fitting.'],
   ['Back of the fitting', 'Plain with the same edge, or plain with a straight edge. With a finished design, a surface or openings, the back can also be the same as the front.'],
   ['Depth of the shaped edge', 'From its lowest to its highest place. A belt loop\'s metal is never cut into, so a deep edge can come out shallower under loops.'],
   ['Size of the mouldings', '100% is as drawn, about 2.6 mm across a roll on a 70 mm wide scabbard. They get smaller by themselves on a short fitting.'],
-  ['Height of the mouldings', 'How far they stand out: 100% is about 0.9 mm for a roll. With oak leaves, openings or a finished design this is <b>Height of the raised work</b>: 100% is about 1 mm at most.'],
+  ['Height of the mouldings', 'How far they stand out: 100% is about 0.9 mm for a roll. With a raised surface, openings or a finished design this is <b>Height of the raised work</b>: 100% is about 1 mm at most.'],
   ['Least metal between holes', 'On a chape with openings. It starts at 2.6 mm.'],
   ['Narrowest raised line', 'On a finished throat or band. Raise it if Checks says a line is finer than your supplier can make.'],
 ])}
 ${fig('oakset', 'The oak leaves set. Choosing it also gives the chape an acorn at its tip (not drawn here), unless you have already chosen another end.')}
 ${fig('windowset', 'The Three windows set. The chape gets a fluted ball at its tip (not drawn here).')}
 ${fig('panelset', 'The Open panel set. The chape gets a twisted bud at its tip (not drawn here). The backs are solid.')}
-<p>Openings, engraving and a logo keep clear of each other. A window or panel that the logo's badge would touch is left closed, engraving stops short of an opening's rim, and oak leaves are left out beside openings. Checks says so each time.</p>
+${fig('partsets', 'Five more sets made of parts, so you can change any one of them. Each chape gets its own tip (not drawn here): ball, pine cone, bud, point and twisted bud. The Templar cross has a window in its throat and chape; nothing is cut through on the others.')}
+${fig('wholesets', 'Five sets made of finished designs, on an 80 mm throat. Their tips are ball, spear, bud, trefoil and pine cone. Only the quatrefoil chape has an opening.')}
+<p><b>These five on a short throat.</b> They were drawn for a throat about 80 mm long. Yours keeps its own length: at the usual 55 mm the whole design is still there, but smaller and with its finest detail left out, and Checks tells you. The metal limits are kept either way. For all the detail, set the throat's length to 80 mm.</p>
+<p>Openings, engraving and a logo keep clear of each other. A window or panel that the logo's badge would touch is left closed, engraving stops short of an opening's rim, and leaves and vines are left out beside openings. Checks says so each time.</p>
 <p><b>Will it bend going on?</b> For a fitting with openings, its card gives an estimate of the push that would bend it. It allows for a hard push of about 30 kg with both hands, the leather dragging on the end that goes on first, and tight leather pressing outward there. It is worked out for the metal you chose, at its softest as cast. It leaves out a knock, a push on one corner, and a fitting too tight to go on by hand. Checks warns below 30 kg, but this doesn't stop a jeweller pack. It is only an estimate: push a printed one on first, and have one cast before you rely on it.</p>
 ${fig('closedthroats', 'One in three of the finished throats. Every opening in the openwork design is now a sunk, darkened ground, and its bars and ornament are raised on it.')}
 ${fig('closedbands', 'One in four of the finished bands.')}
@@ -24361,7 +24505,7 @@ same fitting. The lines are 0.35 mm deep, stop at the edge of the metal and keep
 Each stroke of a letter is one groove as wide as it is drawn, and never narrower than that. A font of your own is cut to its outline, and Checks warns when its thin
 strokes are finer than your supplier can make. A letter that doesn't fit on the metal is left off whole. The jeweller's sheet gives the width and depth of each.
 Shapes set to <b>Cut right through</b> are left off: use <b>Openings</b> for those.</p>
-<p>The metal is made thicker by itself when a design needs it, never thinner: 1.6 mm for mouldings, openings and the finished throats and bands, 1.7 mm for a stippled ground, and
+<p>The metal is made thicker by itself when a design needs it, never thinner: 1.6 mm for mouldings, openings and the finished throats and bands, 1.7 mm for a stippled ground or raised leaves, crosses, stone and scales, and
 up to 2 mm once there is engraving on a sunk ground, so 1.2 mm is always left underneath.</p>
 <p>The app measures every solid fitting against four limits: the thinnest metal, even where it is cut or sunk; the metal between two openings; the solid metal from
 an opening to any edge; and the finest raised or engraved line. They are on the Workshop tab under <b>Metal fittings</b>. They start at 1.2 mm, 2.5 mm, 4 mm and 0.4 mm, which are guesses, so ask your supplier and change them.
@@ -25687,6 +25831,13 @@ ${fields([
     return svg(680, Math.ceil(H), `The ${root.SSO.SETS[key].label.toLowerCase()} set: throat, band and chape, front and back`, b);
   };
   FIG.oakset = setPic('oak'); FIG.windowset = setPic('windows'); FIG.panelset = setPic('panel');
+  // Five sets side by side, fronts only: the throat over the band, the chape below.
+  const setRow = (keys, what) => () => {
+    const S = root.SW, Q = root.SSO.SETS, step = 660 / keys.length, w = step - 14, b = []; let H = 0;
+    keys.forEach((k, i) => { const x = 10 + i * step; let y = 4; [['throat', w], ['band', w], ['chape', 0.62 * w]].forEach(([kind, W]) => { const p = solidOf(kind, Q[k].solid[kind], 240, 'front'), h = (W * p.H) / p.W; b.push(`<image x="${(x + (w - W) / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${W.toFixed(1)}" height="${h.toFixed(1)}" href="${S.toURL(p)}"/>`); y += h + 8; }); b.push(text(x + w / 2, y + 10, Q[k].label, { a: 'middle', size: 11.5 })); H = Math.max(H, y + 18); });
+    return svg(680, Math.ceil(H), `${what}: ${keys.map((k) => Q[k].label.toLowerCase()).join(', ')}`, b);
+  };
+  FIG.partsets = setRow(['templar', 'vine', 'willow', 'stone', 'scales'], 'Five sets made of parts'); FIG.wholesets = setRow(['celtic', 'urnes', 'ribbons', 'quatrefoil', 'tulips'], 'Five sets made of finished designs');
   // Some of the closed throats and bands: the chooser on the card has them all, and drawing every one here would hold the Guide up.
   const closed = (kind, every, per) => () => {
     const S = root.SW, L = Object.entries(root.SSU.KEPT[kind]).filter((_, i) => i % every === 0), step = 660 / per, w = step - 12, b = [], P = L.map(([look]) => solidOf(kind, { look }, 200, 'front')), h = (w * P[0].H) / P[0].W, row = h + 30;
@@ -25697,7 +25848,7 @@ ${fields([
   FIG.solidchapes = () => {
     const S = root.SW, L = Object.entries(root.SSO.LOOKS), step = 660 / 8, w = step - 12, b = [], P = L.map(([look]) => solidOf('chape', { look }, 130, 'front')), h = (w * P[0].H) / P[0].W, row = h + 46;
     L.forEach(([, q], i) => { const x = 10 + (i % 8) * step, y = Math.floor(i / 8) * row; b.push(`<image x="${x}" y="${y + 4}" width="${w}" height="${h.toFixed(1)}" href="${S.toURL(P[i])}"/>`, text(x + w / 2, y + h + 18, q.label.replace(/^(.{6,}?),? /, '$1\n'), { a: 'middle', size: 11 })); });
-    return svg(680, Math.ceil(row * Math.ceil(L.length / 8)), `The 22 finished chapes: ${L.map(([, q]) => q.label.toLowerCase()).join(', ')}`, b);
+    return svg(680, Math.ceil(row * Math.ceil(L.length / 8)), `The ${L.length} finished chapes: ${L.map(([, q]) => q.label.toLowerCase()).join(', ')}`, b);
   };
   // Solid chapes: the plain designs, and one from each style.
   const chapes = (which, per, name) => () => {
@@ -26344,7 +26495,7 @@ ${fields([
   }
 
   // Figures slow enough to draw only when the guide scrolls near them, with their width and height.
-  const SLOW = { hide: [680, 330], solidset: [680, 594], solidchapes: [680, 654], oakset: [680, 336], windowset: [680, 336], panelset: [680, 336], closedthroats: [680, 470], closedbands: [680, 313], chapes: [680, 571], chapestyles: [680, 873], logos: [680, 280], connectorstyles: [700, 876], mountstyles: [700, 876], belttrims: [700, 540], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], nouveau: [680, 329], elven: [680, 329], crafts: [680, 329], romanesque: [680, 329], templar: [680, 329], heraldic: [680, 329], byzantine: [680, 329], moorish: [680, 329], ottoman: [680, 329], persian: [680, 329], indian: [680, 329], tudor: [680, 329], renaissance: [680, 329], landsknecht: [680, 329], victorian: [680, 329], greek: [680, 329], egyptian: [680, 329], deco: [680, 329], steampunk: [680, 329], japanese: [680, 329], chinese: [680, 329], celestial: [680, 329], draconic: [680, 329], eldritch: [680, 329], baroque: [680, 329], rococo: [680, 329], ringdesigns: [680, 306], hangconnector: [700, 519], hangmount: [700, 444], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], partbars: [680, 338], platesets: [680, 236], platestyles: [680, 956], platelater: [680, 956], platecords: [680, 716], plateleaves: [680, 716], platestars: [680, 716], ownwork: [680, 300],
+  const SLOW = { hide: [680, 330], solidset: [680, 594], solidchapes: [680, 654], oakset: [680, 336], windowset: [680, 336], panelset: [680, 336], partsets: [680, 387], wholesets: [680, 387], closedthroats: [680, 470], closedbands: [680, 313], chapes: [680, 571], chapestyles: [680, 873], logos: [680, 280], connectorstyles: [700, 876], mountstyles: [700, 876], belttrims: [700, 540], lattice: [680, 196], adamlooks: [680, 412], celtic: [680, 329], viking: [680, 329], saxon: [680, 329], dwarven: [680, 647], nouveau: [680, 329], elven: [680, 329], crafts: [680, 329], romanesque: [680, 329], templar: [680, 329], heraldic: [680, 329], byzantine: [680, 329], moorish: [680, 329], ottoman: [680, 329], persian: [680, 329], indian: [680, 329], tudor: [680, 329], renaissance: [680, 329], landsknecht: [680, 329], victorian: [680, 329], greek: [680, 329], egyptian: [680, 329], deco: [680, 329], steampunk: [680, 329], japanese: [680, 329], chinese: [680, 329], celestial: [680, 329], draconic: [680, 329], eldritch: [680, 329], baroque: [680, 329], rococo: [680, 329], ringdesigns: [680, 306], hangconnector: [700, 519], hangmount: [700, 444], hangrings: [700, 526], background: [680, 292], openwork: [680, 300], openset: [680, 420], partbars: [680, 338], platesets: [680, 236], platestyles: [680, 956], platelater: [680, 956], platecords: [680, 716], plateleaves: [680, 716], platestars: [680, 716], ownwork: [680, 300],
     hangtwo: [700, 528], hangone: [700, 410], hangwrap: [700, 428], hangknot: [700, 539], hanglash: [700, 576], hangbuckled: [700, 601], hanglaced: [700, 526], hangwoven: [700, 526], hangslide: [700, 409], hangfrog: [700, 570] };
   const SI = { figure, IDS: Object.keys(FIG), SLOW };
   if (typeof module !== 'undefined' && module.exports) module.exports = SI;
@@ -26985,7 +27136,7 @@ ${fields([
     let dlg = null; const wait = [], groups = [...new Set(Object.values(options).map((o) => o.group || ''))];
     const shot = (k) => { const s = h('span', { class: 'pic' }); if (lazy) wait.push(() => { s.innerHTML = samplePic(pic(k)); }); else s.innerHTML = samplePic(pic(k)); return s; };
     dlg = modal(title, h('div', { class: 'picker' }, h('p', {}, intro),
-      groups.map((g) => h('div', { class: 'pick-group' }, g ? h('h3', {}, g) : null, h('div', { class: `pick-grid${tall ? ' tall' : ''}` }, Object.entries(options).filter(([, o]) => (o.group || '') === g).map(([k, o]) => h('button', { type: 'button', class: 'pick-card', 'aria-pressed': k === now ? 'true' : 'false', onclick: () => { dlg.close(null); done(k); } },
+      groups.map((g) => h('div', { class: 'pick-group' }, g ? h('h3', {}, g) : null, h('div', { class: `pick-grid${tall ? ` ${tall === true ? 'tall' : tall}` : ''}` }, Object.entries(options).filter(([, o]) => (o.group || '') === g).map(([k, o]) => h('button', { type: 'button', class: 'pick-card', 'aria-pressed': k === now ? 'true' : 'false', onclick: () => { dlg.close(null); done(k); } },
         shot(k), h('span', { class: 'pick-name' }, o.label), o.blurb ? h('span', { class: 'pick-blurb' }, o.blurb) : null)))))),
     [{ label: 'Close', value: null }], { wide: true });
     const fill = () => { if (!wait.length || !dlg.dlg.isConnected) return; wait.shift()(); setTimeout(fill, 0); }; if (lazy) setTimeout(fill, 30); // some take a moment each, so the window opens first
@@ -27247,16 +27398,18 @@ ${fields([
   const metalItems = () => project.fittings.items.filter((it) => it.material !== 'leather' && SSO.KINDS[it.type]);
   // The set a fitting is in now, or ''.
   const setNow = (it) => (SG.solidOn(it) ? SSO.setOf(SSO.settings(it.solid, it.type), it.type) : '');
-  /* One set for every metal fitting, chosen from pictures. It fills in all five parts of each; an Adam CAD piece is left alone. */
+  // The few sets shown without asking for them all, the one in use among them.
+  const FEW_SETS = ['oak', 'templar', 'willow', 'plain'], fewSets = (now) => (!now || FEW_SETS.includes(now) ? FEW_SETS : [now, ...FEW_SETS.slice(0, 1), ...FEW_SETS.slice(2)]);
+  /* One set for every metal fitting, chosen from pictures: a few here, all of them in a window. It fills in all five parts of each; an Adam CAD piece is left alone. */
   function fitSetEditor(f) {
-    const say = h('div', { class: 'hint', 'aria-live': 'polite' }), cards = Object.entries(SSO.SETS).map(([k, q]) => {
-      const pic = h('span', { class: 'pic' }); setTimeout(() => { pic.innerHTML = fitSetPic(k); }, 60);
-      return { k, b: h('button', { type: 'button', class: 'set-card', title: q.blurb, onclick: () => wearSet(k) }, pic, h('span', {}, q.label)) };
-    });
-    const wrap = h('div', { class: 'field wide' }, h('div', { class: 'sub-title' }, f.label), h('div', { class: 'set-grid', role: 'group', 'aria-label': f.label }, cards.map((c) => c.b)), say);
+    const say = h('div', { class: 'hint', 'aria-live': 'polite' }), grid = h('div', { class: 'set-grid', role: 'group', 'aria-label': f.label }), count = Object.keys(SSO.SETS).length; let had = '', one = '';
+    const all = h('button', { type: 'button', class: 'small set-all', 'aria-haspopup': 'dialog', onclick: () => pickDialog('Choose a set for the metal fittings', 'Throat, bands and chape together. Each fitting keeps its length, engraving and logo, and Undo brings back what was there.', SSO.SETS, one, fitSetPic, (k) => { wearSet(k); all.focus(); }, 'sets', true) }, `See all ${count} sets`);
+    const card = (k) => { const pic = h('span', { class: 'pic' }), b = h('button', { type: 'button', class: 'set-card', 'data-set': k, title: SSO.SETS[k].blurb, onclick: () => wearSet(k) }, pic, h('span', {}, SSO.SETS[k].label)); if (setPics[k]) pic.innerHTML = setPics[k]; else setTimeout(() => { pic.innerHTML = fitSetPic(k); }, 60); return b; };
+    const wrap = h('div', { class: 'field wide' }, h('div', { class: 'sub-title' }, f.label), grid, all, say);
     openSync.set('sets', () => {
-      const l = metalItems().filter((it) => !SG.broughtIn(it)), at = l.map(setNow), one = at.length && at.every((k) => k && k === at[0]) ? at[0] : '', old = l.filter((it) => !SG.solidOn(it));
-      cards.forEach((c) => c.b.setAttribute('aria-pressed', String(c.k === one)));
+      const l = metalItems().filter((it) => !SG.broughtIn(it)), at = l.map(setNow), old = l.filter((it) => !SG.solidOn(it)); one = at.length && at.every((k) => k && k === at[0]) ? at[0] : '';
+      const show = fewSets(one).join(); if (show !== had) { const held = grid.contains(document.activeElement); had = show; grid.replaceChildren(...fewSets(one).map(card)); if (held && one) grid.querySelector(`[data-set="${one}"]`).focus({ preventScroll: true }); }
+      grid.childNodes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === one)));
       say.textContent = one ? SSO.SETS[one].blurb : old.length ? `${listed(old.map((it) => it.name))} ${old.length > 1 ? 'keep designs' : 'keeps a design'} made the older way. Choosing a set replaces ${old.length > 1 ? 'them' : 'it'}; Undo brings ${old.length > 1 ? 'them' : 'it'} back.` : 'Your fittings are not all one set. Choosing one changes them all; Undo brings back what was there.';
     });
     fieldEls.push({ f, el: wrap });
@@ -27265,9 +27418,9 @@ ${fields([
   function wearSet(k, only) {
     const all = only ? [only] : metalItems(), l = all.filter((it) => !SG.broughtIn(it)), cad = all.filter((it) => !l.includes(it));
     if (!l.length) { toast(`${listed(cad.map((it) => it.name))} use${cad.length > 1 ? '' : 's'} an Adam CAD piece, so there is nothing for a set to change.`); return; }
-    const thick = l.filter((it) => SSO.wear(it, k, true)), short = l.filter((it) => !(+it.length >= SSO.SETS[k].room[it.type]));
+    const thick = l.filter((it) => SSO.wear(it, k, true)), { room, full } = SSO.SETS[k], short = l.filter((it) => !(+it.length >= room[it.type])), fine = l.filter((it) => full && it.type === 'throat' && +it.length < full - 18 && !short.includes(it));
     if (ui.fitDraw) ui.fitDraw(); update();
-    toast([`${SSO.SETS[k].label} on the ${listed(l.map((it) => it.name.toLowerCase()))}.`, thick.length ? `Metal thickness set to ${[...new Set(thick.map((it) => f1(it.t)))].join(' and ')} mm.` : '', short.length ? `${listed(short.map((it) => `${it.name} needs ${SSO.SETS[k].room[it.type]} mm of length`))} for all of it.` : '', cad.length ? `${listed(cad.map((it) => it.name))} keep${cad.length > 1 ? '' : 's'} the Adam CAD piece.` : '', 'Undo brings back what was there.'].filter(Boolean).join(' '), 7000);
+    toast([`${SSO.SETS[k].label} on the ${listed(l.map((it) => it.name.toLowerCase()))}.`, thick.length ? `Metal thickness set to ${[...new Set(thick.map((it) => f1(it.t)))].join(' and ')} mm.` : '', short.length ? `${listed(short.map((it) => `${it.name} needs ${room[it.type]} mm of length`))} for all of it.` : '', fine.length ? `${listed(fine.map((it) => it.name))} stay${fine.length > 1 ? '' : 's'} ${f1(+fine[0].length)} mm long, so the finest detail is left out. ${full} mm shows it all.` : '', cad.length ? `${listed(cad.map((it) => it.name))} keep${cad.length > 1 ? '' : 's'} the Adam CAD piece.` : '', 'Undo brings back what was there.'].filter(Boolean).join(' '), 7000);
   }
   // Opens a fitting's card, at one of its parts.
   function showPart(i, part) {
@@ -27350,9 +27503,9 @@ ${fields([
   }
 
   // What a solid fitting's design is called: its set, its finished design, or a mix of parts.
-  const solidName = (it) => { const o = SSO.settings(it.solid, it.type), k = SSO.setOf(o, it.type); return o.look ? SSO.lookOf(o).label : k ? SSO.SETS[k].label : 'Your own mix'; };
+  const solidName = (it) => { const o = SSO.settings(it.solid, it.type), k = SSO.setOf(o, it.type); return k ? SSO.SETS[k].label : o.look ? SSO.lookOf(o).label : 'Your own mix'; };
   // One older fitting to a set. Its engraving and logo stay.
-  const changeOver = (it) => pickDialog(`Choose a set for the ${it.name.toLowerCase()}`, `It becomes solid metal, at the same length and with the same inside. ${(it.art || []).length ? 'Its engraving stays. ' : ''}${it.logo ? 'Its logo stays. ' : ''}Undo brings back what it is now.`, SSO.SETS, '', (k) => SW.solidPic(SSO.SETS[k].solid[it.type], it.type, 150), (k) => wearSet(k, it), it.type === 'chape');
+  const changeOver = (it) => pickDialog(`Choose a set for the ${it.name.toLowerCase()}`, `It becomes solid metal, at the same length and with the same inside. ${(it.art || []).length ? 'Its engraving stays. ' : ''}${it.logo ? 'Its logo stays. ' : ''}Undo brings back what it is now.`, SSO.SETS, '', (k) => SW.solidPic(SSO.SETS[k].solid[it.type], it.type, 150), (k) => wearSet(k, it), it.type === 'chape', true);
 
   /* The final size check: what the finished scabbard measures where each metal fitting goes, against the plan (fitcheck.js).
    * The boxes are only rebuilt when the places change, so typing is never interrupted; `ui.sizesSync` runs on every render. */
@@ -29073,7 +29226,7 @@ ${fields([
     const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), kind = it.type, K = SSO.KINDS[kind], on = () => SG.solidOn(it), now = () => SSO.settings(it.solid, kind), body = h('div', { class: 'eng-body solid-card' });
     const again = () => { const id = (document.activeElement || {}).id; build(); const el = id && document.getElementById(id); if (el) el.focus({ preventScroll: true }); };
     const after = () => { const thick = SSO.thicken(it); update(); if (thick) { redrawCards(); toast(`Metal thickness set to ${f1(it.t)} mm, so enough is left under the cut and sunk places`, 5000); } else again(); };
-    const plainOf = (q) => { const r = Object.assign({}, q); ['on', 'look', 'drop', 'bar', 'line', 'before'].forEach((k) => delete r[k]); return r; };
+    const plainOf = (q) => { const r = Object.assign({}, q); ['on', 'look', 'shut', 'drop', 'bar', 'line', 'before'].forEach((k) => delete r[k]); return r; };
     build();
     function build() {
       const o = now(), fresh = [], long = () => { const f = fit(); return f ? SW.sizeOf(model, f, SW.baseOf(f)).L : 80; }; body.replaceChildren();
@@ -29087,10 +29240,10 @@ ${fields([
       const grid = (...l) => (l.some(Boolean) ? h('div', { class: 'fit-grid' }, ...l) : null), pc = (v) => String(Math.round(v)), hint = (t) => h('div', { class: 'hint' }, t);
 
       // The design: a set, one of the finished ones, or, once a part has been changed, a mix.
-      const whole = o.look || SSO.setOf(o, kind) || 'own', sets = Object.fromEntries(Object.entries(SSO.SETS).map(([k, s]) => [k, { label: s.label, group: 'Sets' }])), full = kind === 'chape' ? Object.fromEntries(Object.entries(SSO.LOOKS).map(([k, q]) => [k, { label: q.label, group: 'Finished designs' }])) : Object.fromEntries(Object.entries(SW.STYLES).flatMap(([s, label]) => Object.entries(SSO.listOf(kind)).filter(([, q]) => q.style === s).map(([k, q]) => [k, { label: q.label, group: `Finished designs: ${label}` }])));
-      const design = pick('look', 'Design', Object.assign(whole === 'own' ? { own: { label: 'Your own mix', group: 'In use' } } : {}, sets, full), () => now().look || setNow(it) || 'own', (v) => { if (v === 'own') return; const end = JSON.stringify(it.finial); SSO.put(it, SSO.SETS[v] ? SSO.SETS[v].solid[kind] : { look: v }); if (JSON.stringify(it.finial) !== end || SSO.SETS[v]) setTimeout(redrawCards, 0); }, (v) => SW.solidPic(v === 'own' ? plainOf(it.solid) : SSO.SETS[v] ? SSO.SETS[v].solid[kind] : { look: v }, kind, 150), `Start from one of these, then change any part of a set. A finished design keeps its own edge, mouldings and ornament. Only ${kind === 'chape' ? 'the ones that show' : 'the two sets with'} an opening are cut through. Each is drawn on ${K.on} and refits to yours.`);
+      const whole = SSO.setOf(o, kind) || o.look || 'own', sets = Object.fromEntries(Object.entries(SSO.SETS).map(([k, s]) => [k, { label: s.label, group: 'Sets' }])), full = kind === 'chape' ? Object.fromEntries(Object.entries(SSO.LOOKS).map(([k, q]) => [k, { label: q.label, group: 'Finished designs' }])) : Object.fromEntries(Object.entries(SW.STYLES).flatMap(([s, label]) => Object.entries(SSO.listOf(kind)).filter(([, q]) => q.style === s).map(([k, q]) => [k, { label: q.label, group: `Finished designs: ${label}` }])));
+      const design = pick('look', 'Design', Object.assign(whole === 'own' ? { own: { label: 'Your own mix', group: 'In use' } } : {}, sets, full), () => setNow(it) || now().look || 'own', (v) => { if (v === 'own') return; const end = JSON.stringify(it.finial); SSO.put(it, SSO.SETS[v] ? SSO.SETS[v].solid[kind] : { look: v }); if (JSON.stringify(it.finial) !== end || SSO.SETS[v]) setTimeout(redrawCards, 0); }, (v) => SW.solidPic(v === 'own' ? plainOf(it.solid) : SSO.SETS[v] ? SSO.SETS[v].solid[kind] : { look: v }, kind, 150), `Start from one of these, then change any part of a set. A finished design keeps its own edge, mouldings and ornament. Only the ones that show the leather through them are cut through. Each is drawn on ${K.on} and refits to yours.`);
 
-      const moulded = !o.look && (o.top !== 'none' || o.low !== 'none'), raised = o.look || o.surface === 'oak' || o.holes, off = (...ks) => ks.forEach((k) => delete it.solid[k]);
+      const moulded = !o.look && (o.top !== 'none' || o.low !== 'none'), raised = o.look || SSU.RAISED[o.surface] || o.holes, off = (...ks) => ks.forEach((k) => delete it.solid[k]);
       const depth = () => ('drop' in o ? box('Depth of the shaped edge', 'mm', () => K.drops[0] * long(), () => K.drops[1] * long(), 1, () => now().drop * long(), (v) => { it.solid.drop = Math.round((1e4 * v) / long()) / 1e4; }) : null);
       const rise = () => box(raised ? 'Height of the raised work' : 'Height of the mouldings', '%', 40, 180, 5, () => 100 * now().rise, (v) => { it.solid.rise = v / 100; }, pc);
       const part = (k, label, options, intro) => pick(k, label, options, () => now()[k], (v) => { it.solid[k] = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { [k]: v, surface: 'none', holes: 'none' }), kind, 150, k), intro || `Each is drawn where it goes on ${K.on}.`);
@@ -29102,10 +29255,10 @@ ${fields([
           o.look ? null : pick('surface', 'Surface between the mouldings', SSU.GROUNDS, () => now().surface || 'none', (v) => { if (v === 'none') off('surface'); else it.solid.surface = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { surface: v }), kind, 150), `A sunk ground is darkened so what is raised on it stands out. Each is drawn on ${K.on}.`),
           o.look ? grid(rise(), SSO.isKept(o) ? box('Narrowest raised line', 'mm', 0.6, 4, 0.1, () => now().bar, (v) => { it.solid.bar = v; }) : null) : null,
           engraveEditor(i), logoEditor(i, redrawCards)]],
-        openings: o.look ? (SSO.patterned(o.look) ? [() => 'as designed', () => [grid(box('Least metal between holes', 'mm', 1.2, 6, 0.1, () => now().bar, (v) => { it.solid.bar = v; }))]] : null) : [() => SOP.KINDS[o.holes || 'none'].label.toLowerCase(), () => [
+        openings: o.look ? (SSO.patterned(o.look) && !o.shut ? [() => 'as designed', () => [grid(box('Least metal between holes', 'mm', 1.2, 6, 0.1, () => now().bar, (v) => { it.solid.bar = v; }))]] : null) : [() => SOP.KINDS[o.holes || 'none'].label.toLowerCase(), () => [
           pick('holes', 'Kind of opening', SOP.KINDS, () => now().holes || 'none', (v) => { off('holes', 'hole', 'rib'); if (v !== 'none') it.solid.holes = v; }, (v) => SW.solidPic(Object.assign(plainOf(it.solid), { holes: v }), kind, 150), `Cut right through, so the leather shows. They are laid out to suit the size of your fitting, and keep clear of its edges and mouldings. Each is drawn on ${K.on}.`),
           o.holes ? grid(box('Size of the openings', '%', 50, 100, 5, () => 100 * now().hole, (v) => { it.solid.hole = v / 100; }, pc), o.holes === 'panel' ? box('Width of the bars', 'mm', SOP.RIB[0], SOP.RIB[1], 0.1, () => { const f = fit(), c = f && SW.has(model, f) ? SW.fieldOf(model, f).cutOut : null; return now().rib || (c && c.rib) || SOP.RIB[0]; }, (v) => { it.solid.rib = v; }) : null) : hint('Nothing is cut through. The strongest, and the easiest to cast.')]],
-        back: [() => SSO.BACKS[o.back].label.toLowerCase(), () => [Object.keys(backs).length > 1 ? pick('back', 'Back of the fitting', backs, () => now().back, (v) => { it.solid.back = v; }, (v) => SW.solidPic(Object.assign({}, o.look ? { look: o.look } : plainOf(it.solid), { back: v }), kind, 150, '', 'back'), 'The back as you see it when you turn the scabbard over.') : hint('Solid and plain, with the mouldings carried round. With a shaped edge, a surface or openings there is more to choose here.')]],
+        back: [() => SSO.BACKS[o.back].label.toLowerCase(), () => [Object.keys(backs).length > 1 ? pick('back', 'Back of the fitting', backs, () => now().back, (v) => { it.solid.back = v; }, (v) => SW.solidPic(Object.assign({}, o.look ? Object.assign({ look: o.look }, o.shut ? { shut: true } : {}) : plainOf(it.solid), { back: v }), kind, 150, '', 'back'), 'The back as you see it when you turn the scabbard over.') : hint('Solid and plain, with the mouldings carried round. With a shaped edge, a surface or openings there is more to choose here.')]],
       };
       const said = {}, folds = Object.entries(FIT_PARTS).filter(([k]) => PARTS[k]).map(([k, label]) => {
         const [word, make] = PARTS[k], open = ui.fitPart === k, n = h('span', { class: 'n' }, word()), inner = h('div', { class: 'eng-body' }, open ? make().filter(Boolean) : []); said[k] = () => { n.textContent = word(); };
@@ -31212,8 +31365,9 @@ ${fields([
         // One set for all the metal. A style's own designs are kept until a set is chosen in their place.
         const metal = h('div', {}), sets = () => {
           metal.replaceChildren(); if (!like({}).fittings.items.some((it) => it.material !== 'leather')) return;
-          const own = st && !S.ans.fit, all = Object.entries(SSO.SETS).map(([k, q]) => ({ k, label: q.label, blurb: q.blurb, key: `set ${k}`, pic: () => fitSetPic(k) }));
-          metal.append(h('h4', {}, 'Design of the metal'), cards((own ? [{ k: '', label: `As in ${st.name}`, blurb: 'The designs saved with it' }] : []).concat(all), S.ans.set || (own ? '' : 'plain'), (k) => { S.ans.set = k || undefined; }, 'set'));
+          const own = st && !S.ans.fit, now = S.ans.set || (own ? '' : 'plain'), some = S.allSets ? Object.keys(SSO.SETS) : fewSets(now), all = some.map((k) => ({ k, label: SSO.SETS[k].label, blurb: SSO.SETS[k].blurb, key: `set ${k}`, pic: () => fitSetPic(k) }));
+          metal.append(h('h4', {}, 'Design of the metal'), cards((own ? [{ k: '', label: `As in ${st.name}`, blurb: 'The designs saved with it' }] : []).concat(all), now, (k) => { S.ans.set = k || undefined; }, 'set'),
+            S.allSets ? '' : h('button', { type: 'button', class: 'set-all', onclick: () => { S.allSets = true; sets(); drawPics(); const b = metal.querySelectorAll('.pick-card')[some.length + (own ? 1 : 0)]; if (b) b.focus({ preventScroll: true }); } }, `See all ${Object.keys(SSO.SETS).length} sets`));
         };
         sets();
         return [cards(list, S.ans.fit || (st ? 'style' : 'bands'), (k) => { S.ans.fit = k === 'style' ? undefined : k; sets(); drawPics(); }, 'low'),
