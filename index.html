@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-cewbMV/8/3TUJNK/1dLyeyTX31/rbtk3/sY+c/V0Naw=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-WK0C/urbpCyauiqVfqFGwbRXBu5O2LjZ+fl91CtAx6I=' 'sha256-ZQ3prulWd+0ycAQr5MfS3FfriELZ4zu77+Wv8fl8tfQ=' 'sha256-n12fvETLH2ik2JVPIK4w3m/6oTELp8dClfNkgfjW4Gc=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-/dreDOfPrStYXjukmkwaUcfk9PQNHKoBh1DDhOgnIkw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-4DEXzHexKDvYGaJcPwr1zO65IslUh024EPhq9eShlXY=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-kw1Q8euWMW852FgiiNCBh3V7WCiL4liZokSr2txWXeQ=' 'sha256-D1vwmrXtYDf9g1ZcXZZ0lOR5flDJFWhzHQWFjs2EXPo=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-Yv74Gi7nSMmTAnHX3dLcgtCgmSwicFnLAP0G87U8i20='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-cewbMV/8/3TUJNK/1dLyeyTX31/rbtk3/sY+c/V0Naw=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-okn9JwbaADtYNZWs71qUOL4AvPNaVG3erM7D0MC8J7Q=' 'sha256-ZQ3prulWd+0ycAQr5MfS3FfriELZ4zu77+Wv8fl8tfQ=' 'sha256-n12fvETLH2ik2JVPIK4w3m/6oTELp8dClfNkgfjW4Gc=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-/dreDOfPrStYXjukmkwaUcfk9PQNHKoBh1DDhOgnIkw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-4DEXzHexKDvYGaJcPwr1zO65IslUh024EPhq9eShlXY=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-yQTmmp4LOtkpFK1JwXqM+3B0BywhwOA9/o/NewppnQs=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-JSDr2pvBz/3yom71qfJksl7braFfyOxPQuCp05m+yHQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -11468,8 +11468,17 @@ ${groups}
   const beltT = (b) => Math.max(0.5, num(b.beltT, 4));
   const beltW = (b) => Math.max(10, num(b.beltW, 40));
   const strapT = (b) => Math.max(0.5, num(b.strapT, 3));
-  const measureFirst = (W) => (W.got ? [] : [`The belt is drawn for ${ROUND} mm round. Measure the wearer where the belt will sit, over their clothes, and enter it under Round the wearer.`]);
+  const measureFirst = (W) => (W.got ? [] : [`${FIRST} Measure the wearer where the belt will sit, over their clothes, and enter it under Round the wearer.`]);
 
+  /* A size round the wearer that nobody measures: under LEAST mm, most often a slip or another unit. plan(b): the hang worked out, to ask whether
+   * this one goes round the wearer at all. Settled by 0, which is "not measured yet", and shows what the tiny belt hid (`uncovers`). */
+  const LEAST = 500, FIRST = `The belt is drawn for ${ROUND} mm round.`;
+  function roundCheck(b, plan) {
+    const v = num(b.round);
+    if (!b.on || !(v > 0 && v < LEAST) || !plan(Object.assign({}, b, { round: 0 })).warnings.some((t) => t.startsWith(FIRST))) return [];
+    const unit = v >= 20 && v < 60 ? ` If you measured in inches, that is ${Math.round(v * 25.4)} mm.` : v >= 60 && v < 200 ? ` If you measured in centimetres, that is ${Math.round(v * 10)} mm.` : '';
+    return [{ level: 'warn', fix: 'belt.round', set: [['belt.round', 0]], uncovers: true, text: `Round the wearer is ${Math.round(10 * v) / 10} mm, too small to be a real measurement, and the belt pattern is drawn to it. Don't cut from it.${unit} Enter the size over their clothes in millimetres, or 0 to draw it for ${ROUND} mm until you have measured.` }];
+  }
   const beltNotes = (b, pt) => measureFirst(wearer(b)).concat(pt.bad ? [pt.bad] : []);
 
   /* The whole belt in one piece. at: [x, words] marks measured from where the scabbard's middle (or first strap) comes; slits as in wrapPlan. */
@@ -12547,7 +12556,7 @@ ${groups}
     return `${STYLES[b.style]}${{ rings: `, ${{ both: 'one each side of the throat', split: 'one on the throat and one on a band below', three: 'two on the throat and a third on a band below' }[ringsOf(b)]}, with ${root.SLP ? (root.SLP.PLATES[b.plate] || root.SLP.PLATES.line).label.toLowerCase() : 'metal'} strap ends`, knot: `, ${String(b.points) === '1' ? 'one knot' : 'two knots'}, ${b.knotEnd === 'belt' ? 'straight up to the belt' : 'with a buckle beside each'}`, buckled: `, ${String(b.points) === '1' ? 'one band' : 'two bands'} ${mm(num(b.wideW, 50))} wide${b.overlay ? ' with a contrast strip' : ''}`, lash: '', laced: '', woven: `, ${b.tails} tail${String(b.tails) === '1' ? '' : 's'}`, slide: `, ${mm(num(b.slideW, 24))} wide`, frog: `, ${b.closure === 'laced' ? 'laced' : 'stitched'} at the front` }[b.style] || ''}`;
   };
 
-  const Y = { hangBox, endPlates, endPages, endSheet, hubSheet, RINGS_ON, ringsOf, ringSpots, putRings, STYLES, BLURBS, KINDS, NAMES, TYING, LACING, HOW, kinds, lashAt, slitEnds, coverSlits, artWarnings, paired, knotPath, DEFAULTS, SEEN, seen, names, beltMetal, hubbed, pullOf, balanced, OWN, STEPS, stepsFor, has, plan, dressed, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
+  const Y = { roundCheck, hangBox, endPlates, endPages, endSheet, hubSheet, RINGS_ON, ringsOf, ringSpots, putRings, STYLES, BLURBS, KINDS, NAMES, TYING, LACING, HOW, kinds, lashAt, slitEnds, coverSlits, artWarnings, paired, knotPath, DEFAULTS, SEEN, seen, names, beltMetal, hubbed, pullOf, balanced, OWN, STEPS, stepsFor, has, plan, dressed, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = Y;
   else root.SY = Y;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -24056,6 +24065,7 @@ void main() {
 /* Fix it buttons. A check whose problem has one clear answer carries it as `set`: a list of [path in the project, new value, name for it].
  * The name is only needed where the sidebar has none. Only offer a fix that is the smallest change that settles the check (or the app's own
  * starting value, for a clearance), and never one for something that was measured, or where the check gives a real choice.
+ * `uncovers`: the size being put right was so wrong that the drawing meant nothing, so what shows up afterwards was there all along and doesn't stop the fix.
  *
  * `trial` makes the change on a copy, looks at every check again, and says whether the problem is gone and what new ones came: app.js makes
  * no change that doesn't settle the check or brings up another problem. Pure, no DOM. */
@@ -24077,7 +24087,7 @@ void main() {
   function compare(w, before, after) {
     const a = count(before), b = count(after), left = new Map(a), fresh = after.filter((q) => { const k = key(q), n = left.get(k) || 0; if (n) { left.set(k, n - 1); return false; } return q.level !== 'info'; });
     const sent = (q) => !!q.sent;
-    return { gone: (b.get(key(w)) || 0) < (a.get(key(w)) || 0), fresh: fresh.filter((q) => !sent(q)), sent: fresh.filter(sent) };
+    return { gone: (b.get(key(w)) || 0) < (a.get(key(w)) || 0), fresh: w.uncovers ? [] : fresh.filter((q) => !sent(q)), sent: fresh.filter(sent) };
   }
   // checksOf(project): every check on it.
   function trial(p, w, checksOf) { const q = withSet(p, w.set); return Object.assign({ p: q }, compare(w, checksOf(p), checksOf(q))); }
@@ -24801,7 +24811,7 @@ ${fields([
   ['Band closes at', 'Plain straps: where the two ends of each band meet: the front, the back, or either side. The upper edge is the one on top as the scabbard leans. The band pattern marks the other three places, so you can line the band up and see where the strap will sit. Stitch the strap on clear of the lacing.'],
   ['Stitched length at each strap end', 'Plain and knotted straps, and frog: how much is folded and stitched.'],
   ['Pattern for the whole belt', 'Adds the belt itself, from the buckle to the tip. A two-part belt always has one.'],
-  ['Round the wearer', 'Whole belt: measure round them where the belt will sit, over the clothes it will be worn with. The belt fits at its middle hole. Until you enter it the belt is drawn for 1000 mm, and Checks says so. A build style never keeps it.'],
+  ['Round the wearer', 'Whole belt: measure round them where the belt will sit, over the clothes it will be worn with. The belt fits at its middle hole. Until you enter it the belt is drawn for 1000 mm, and Checks says so. Checks also warns about a size under 500 mm, which is too small to be real: enter the size in millimetres, not inches or centimetres. A build style never keeps it.'],
   ['Buckle to the scabbard', 'Whole belt: from the buckle bar to the scabbard, or to the first strap.'],
   ['Buckle to the connector', '4 way: from the buckle bar to the middle of the connector.'],
   ['Buckle to the mount', 'Belt mount: from the buckle bar to the middle of the mount.'],
@@ -30768,6 +30778,7 @@ ${fields([
   /* Every problem with a project, worst first. The guided setup runs it on a project that isn't open yet. */
   function problems(m, p) {
     const open = p === project, extra = [];
+    extra.push(...SY.roundCheck(p.belt, (b) => SL.beltPlan(m, b)));
     if (p.belt.on) SL.beltPlan(m, p.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
     if (m.measured) [SM.printWarnings(m), SR.warnings(m), SE.warnings(m), SW.warnings(m), SFN.warnings(m), SMT.warnings(m), SCD.warnings(m), SLP.warnings(m), SCN.warnings(m), SBU.warnings(m), SBT.warnings(m), SV.warnings(m), SY.artWarnings(m), SZ.warnings(m, p), open ? SH.warnings(hideLayouts()) : [], SK.warnings(m, p)].forEach((l) => extra.push(...l));
     const sg = SL.suggestion(SL.read('log'), p.leather.t, p.leather.name);
