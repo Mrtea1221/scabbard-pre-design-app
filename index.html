@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-YtdKj50xrYVnlUHFfyY8YZoXpT4ERb6SxIS84O1hPmU=' 'sha256-hF5N6LeRydCo9Nw9gk9HCPmmMZNoGty0gRhPSaPuy9U=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-NVEVl7nWpAdkZgHUCZEmvxJ/T7wh9mynwu7ZXxo1KWU=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-IYNbVh6fJTxb2zv7f8ioPpsQkQUY3C3OkwT2N7u8VUw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-wIf0vUH2WuNXwb7iM5V89Ghg6z5wXqbLteZ/usYFSnM=' 'sha256-962kSh6ilt4w3TYrXCs5DXNKtQdh3B/cSMyVoxU5JDg=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-aIIhO2oEMNECw2fBOODd5iM1vYjEPhZJmZwSbxJ4CKw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-YtdKj50xrYVnlUHFfyY8YZoXpT4ERb6SxIS84O1hPmU=' 'sha256-hF5N6LeRydCo9Nw9gk9HCPmmMZNoGty0gRhPSaPuy9U=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-NVEVl7nWpAdkZgHUCZEmvxJ/T7wh9mynwu7ZXxo1KWU=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-IYNbVh6fJTxb2zv7f8ioPpsQkQUY3C3OkwT2N7u8VUw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-kz18IjvbAYW/oYGhAYOt2btGMIqHhFbhSVi+brHvvRE=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-4aF4rLmWaaldlHEuNEhoOl5Zo2cPK1/4pHpjPvghz8I=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-51dFWuSeTv5QMZDq1cA/4bcr8IaPAj4ehYqC6TUEAdI=' 'sha256-hX8k71TZ36LKKbQD4QAmzODyAmth9nIuTk3KpjjJhng=' 'sha256-hLwO8IDetYcV6nPWt5+sgI1t23gzJq6Qj2fJRYjkQ4Q=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-wpAh+DFe/6LgkJmozG49xjK+g9cWCSTsvQ0L1x17bng=' 'sha256-ugEdj7WRY4Uc60ilHGRrULDpeetHUxdafB8Ef2GC8KY=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-1aVlBq6Wd7pwmSlsbkr7dJLS+EFDifajnVqKbRU4Xco=' 'sha256-K1FUl966Eqon0HM/LG8bu16DXLA5vmM7IhtMGL4Yfdw=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-Xn45D1/iz/OmwNWO6ohUKTj8uHJjNbKMcrNup5qjwU8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -58,6 +58,8 @@ if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostn
   --brass-wash: #f6efdc;
   --ok-ink: #3d6b3d;
   --ok-wash: #eef2e6;
+  --more-ink: #8f5200;     /* metal added to a logo, and taken away */
+  --less-ink: #23599e;
   --error-ink: #9a3b1f;
 
   --shadow: rgba(0, 0, 0, .45);
@@ -351,6 +353,12 @@ input[aria-invalid=true] { outline: 2px solid var(--warn); outline-offset: -1px;
 .eng-body textarea { resize: vertical; }
 .eng-body .piece-pic { width: 100%; height: auto; border: 1px solid var(--seam); border-radius: var(--r); display: block; }
 .cad-pic svg { display: block; width: 100%; max-height: 300px; border: 1px solid var(--seam); border-radius: var(--r); background: var(--card); }
+.logo-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.logo-pair figure { margin: 0; }
+.logo-pair .piece-pic { width: 100%; height: auto; display: block; border: 1px solid var(--line-2); border-radius: var(--r); }
+.logo-pair figcaption { margin-top: 6px; font-size: var(--fs-ui); color: var(--ink-3); }
+.logo-pair .key-more, .logo-pair .key-less { font-weight: 600; color: var(--more-ink); }
+.logo-pair .key-less { color: var(--less-ink); }
 .eng-body .piece-pic.tall { width: auto; max-width: 100%; max-height: 380px; margin: 0 auto; }
 /* A set for all the metal fittings, and the older designs saved, from pictures. */
 .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -16682,9 +16690,10 @@ ${groups}
     });
     if (!on) { out.back = out.backCut.length || out.cut.length || out.holes.length || out.backHoles.length ? 'cut' : 'same'; return out; }
 
-    const F = W.fieldOf(m, f), { phi, h, N, Nq, R, base } = F, hh = (k) => h[k] + (F.cut ? F.cut[k] : 0), column = (i) => W.columnOf(F, i), offBadge = (k) => { if (!F.badge) return 9; const i = k % N, back = i > 2 * Nq; if (!F.on(back ? 'back' : 'front')) return 9; const [s, y] = F.place(k), Q = F.T ? F.T.qs[(k / N) | 0] : F.E; return F.badge.d(back ? s - 2 * Q : s, y); };
+    const F = W.fieldOf(m, f), { phi, h, N, Nq, R, base } = F, hh = (k) => h[k] + (F.cut ? F.cut[k] : 0), column = (i) => W.columnOf(F, i), offBadge = (k) => { if (!F.badge) return 9; const i = k % N, back = i > 2 * Nq; if (!F.on(back ? 'back' : 'front')) return 9; const [s, y] = F.place(k), Q = F.T ? F.T.qs[(k / N) | 0] : F.E; const u = back ? s - 2 * Q : s; return F.bay ? Math.min(F.badge.d(u, y), F.bay(u, y)) : F.badge.d(u, y); };
     // How far inside a shape of your own's sunk ground a place is, and how high its scrolls' flowers stand there.
-    const E = F.E, D = shaped ? S.draw(set, E, F.L, base, F.T) : null, ask = (fn, k) => { const i = k % N, back = i > 2 * Nq, y = (k / N) | 0, q = F.T ? F.T.qs[y] : E; return fn(((back ? i - 3 * Nq : i - Nq) * q) / Nq, F.T ? F.T.ys[y] : F.place(k)[1], back ? 'back' : 'front'); }, pitted = !!(D && D.ground);
+    const E = F.E, D = !shaped ? null : F.sits ? W.dress(S.draw(set, E, F.L, base, F.T), set, E, F.L, base, F.T).under : S.draw(set, E, F.L, base, F.T), // laid out round a logo, if there is one
+       ask = (fn, k) => { const i = k % N, back = i > 2 * Nq, y = (k / N) | 0, q = F.T ? F.T.qs[y] : E; return fn(((back ? i - 3 * Nq : i - Nq) * q) / Nq, F.T ? F.T.ys[y] : F.place(k)[1], back ? 'back' : 'front'); }, pitted = !!(D && D.ground);
     const over = (fn) => Float64Array.from(phi, (p, k) => (p >= 0 ? -p || -1e-3 : Math.min(-p, fn(k)) || -1e-3)), loops = (arr) => W.traced(m, f, arr).map((l) => ({ pts: l.pts, grid: thinned(l.grid, 0.35), front: clip(l.pts) })).filter((l) => l.front.length > 2);
     // How deep in the others a line is, in the grid's own places, and how high the metal inside it stands.
     const inside = (l, L) => L.filter((q) => q !== l && within(l.grid[0], q.grid)), size = (l) => areaOf(l.grid);
@@ -16730,6 +16739,7 @@ ${groups}
     if (F.badge) {
       const o = set.logo, line = (fn) => Float64Array.from(phi, (_, k) => { const i = k % N, back = i > 2 * Nq; if (!F.on(back ? 'back' : 'front')) return -1; const [s, y] = F.place(k), Q = F.T ? F.T.qs[(k / N) | 0] : F.E; return fn(back ? s - 2 * Q : s, y) || -1e-3; }), all = [line((s, y) => -F.badge.d(s, y))].concat(F.badge.pierced ? [] : [line((s, y) => Math.min(-F.badge.d(s, y), -F.badge.ink(s, y)))]);
       out.badge = { face: o.face, work: o.work, high: o.high, rim: F.badge.rim, l: all.flatMap((arr) => (o.face === 'back' ? fromBack(arr) : W.traced(m, f, arr).map((l) => clip(l.pts)).filter((p) => p.length > 2).map((p) => ({ pts: put(p) })))) };
+      if (F.bay) { const arr = line((s, y) => -F.bay(s, y)); out.badge.panel = { roll: F.bay.roll, up: F.bay.rise, low: F.bay.low, l: o.face === 'back' ? fromBack(arr) : W.traced(m, f, arr).map((l) => clip(l.pts)).filter((p) => p.length > 2).map((p) => ({ pts: put(p) })) }; }
     }
     return out;
   }
@@ -16783,6 +16793,7 @@ ${groups}
       if (q.badge) {
         const B = q.badge, side = B.face === 'both' ? 'the front' : `the ${B.face}`, up = n1(B.high), l = B.l.slice().sort((a, c) => areaOf(c.pts) - areaOf(a.pts)), say = B.work === 'raised' ? [`On ${side}. The first closed outline (x,Z) is the edge of the badge. Inside it the sleeve is smooth and at its own surface.${B.rim ? ` Follow the inside of that edge with a half-round rim ${n1(B.rim)} wide, standing ${up} up.` : ''} The other outlines are the logo: raise them ${up}, with crisp edges. One drawn inside another is left low:`]
           : B.work === 'sunk' ? [`On ${side}. Raise everything inside the first closed outline (x,Z) by ${up}, with a flat top. The other outlines are the logo: cut them back down to the sleeve's surface. One drawn inside another is left up:`] : [`On ${side}. Inside this closed outline (x,Z) the metal between the openings given for it stands ${up} up with a rounded top:`];
+        if (B.panel && B.panel.l.length) add('PANEL FOR THE BADGE', [`On ${side}. A plain, smooth panel takes the place of everything else inside this outline, mouldings and pattern too${B.panel.low > 0.05 ? `. Inside its frame it lies ${n1(B.panel.low)} below the surface` : ''}. Follow the inside of the outline with a half-round frame ${n1(B.panel.roll)} wide, standing ${n1(B.panel.up)} up:`, ...B.panel.l.map((s) => `- ${words(s, tol, null)}`)].concat(B.face === 'both' ? ['The same on the back.'] : []));
         if (l.length) add('BADGE', [...say, ...l.map((s) => `- ${words(s, tol, null)}`)].concat(B.face === 'both' ? ['Put the same badge on the back, turned so it reads the right way round from there.'] : []), true);
       }
       if (q.backHoles.length) add('OPENINGS ON THE BACK', ['Cut these closed outlines (x,Z) through the back wall only:', ...listed(q.backHoles, tol, null)], true);
@@ -17439,7 +17450,7 @@ ${groups}
    * Gives at(x, y) from the top left: below 0 in metal, by how far; above 0 in an opening. */
   const kept = new Map();
   function lay(own, W, H, frame, bar) {
-    const key = JSON.stringify([idOf(own.loops), own.ar, own.fit, own.mirror, own.hold, W.toFixed(3), H.toFixed(3), frame, bar]);
+    const key = JSON.stringify([idOf(own.loops), own.ar, own.fit, own.mirror, own.hold, own.gap, W.toFixed(3), H.toFixed(3), frame, bar]);
     if (kept.has(key)) { const v = kept.get(key); kept.delete(key); kept.set(key, v); return v; }
     const v = make(own, W, H, frame, bar); kept.set(key, v); if (kept.size > 10) kept.delete(kept.keys().next().value); return v;
   }
@@ -17467,20 +17478,28 @@ ${groups}
 
     /* Lines thinner than the thinnest bar are thickened: where metal is thin both ways, its middle gets a dot of the full width.
      * In the middle of a line the distance to the edge is level from side to side; going into a corner it isn't, so corners stay sharp. */
-    let thickened = false; const dots = [], stay = (y) => (frame.bottom ? y : Math.min(y, H - r)); // and never off the end of the fitting
+    let thickened = false, opened = false; const slim = []; // slim: how wide the lines and gaps were that had to be changed, mm
+    /* A raised or sunk logo stands on solid metal, so a thin gap is opened to `gap` wide, not closed: a line half closed comes out as a row of beads.
+     * Done before the metal is thickened, so where there is no room for both the metal wins. */
+    const was = own.gap ? phi.slice() : null, bits = []; // bits: slivers left between two opened gaps, too thin to stand, which go
+    if (own.gap) { const g0 = own.gap / 2, cut = []; for (let j = 2; j < ny - 2; j++) for (let i = 2; i < nx - 2; i++) { const z = j * nx + i, d = phi[z]; if (d < 0.05 || d > g0 - 0.03 || Math.max(phi[z - 1], phi[z + 1], phi[z - nx], phi[z + nx]) > d + 0.35 * c) continue; const gx = phi[z + 2] - phi[z - 2], gy = phi[z + 2 * nx] - phi[z - 2 * nx], g = Math.hypot(gx, gy); if (g / (4 * c) >= 0.45) continue; cut.push([X(i), Y(j)]); slim.push(2 * d); if (d < g0 - 0.1) opened = true; }
+      cut.forEach(([x, y]) => near(x, y, x, y, g0 + 0.4, (q, a, b) => { const v = g0 - Math.hypot(a - x, b - y); if (v > phi[q]) phi[q] = v; })); }
+    const dots = [], stay = (y) => (frame.bottom ? y : Math.min(y, H - r)); // and never off the end of the fitting
     // Where two corners only just touch, metal runs one way across and the opening the other: that needs a dot too.
     const touch = (z) => { if (Math.abs(phi[z]) > 0.1) return false; const s = (q) => phi[z + q] < 0, two = (a, b) => s(a) === s(-a) && s(b) === s(-b) && s(a) !== s(b); return two(2 + 2 * nx, 2 - 2 * nx) || two(2, 2 * nx); };
     for (let j = 2; j < ny - 2; j++) for (let i = 2; i < nx - 2; i++) {
-      const z = j * nx + i, d = -phi[z]; if (touch(z)) { dots.push([X(i), stay(Y(j))]); thickened = true; continue; } if (d < -0.065 || d > r - 0.03) continue;
+      const z = j * nx + i, d = -phi[z]; if (!was && touch(z)) { dots.push([X(i), stay(Y(j))]); thickened = true; continue; } if (d < -0.065 || d > r - 0.03) continue;
       if (Math.max(-phi[z - 1], -phi[z + 1], -phi[z - nx], -phi[z + nx]) > d + 0.35 * c) continue;
       const gx = phi[z + 2] - phi[z - 2], gy = phi[z + 2 * nx] - phi[z - 2 * nx], g = Math.hypot(gx, gy); if (g / (4 * c) >= 0.45) continue;
-      const off = g > 1e-6 ? Math.max(Math.abs(gx), Math.abs(gy)) / 2 / g : 0; dots.push([X(i) - gx * off, stay(Y(j) - gy * off)]); if (d < r - 0.1) thickened = true; // moved onto the line's true middle
+      if (was && -was[z] > d + 0.04) { bits.push([X(i), Y(j), Math.max(0, d) + 0.12]); continue; }
+      const off = g > 1e-6 ? Math.max(Math.abs(gx), Math.abs(gy)) / 2 / g : 0; dots.push([X(i) - gx * off, stay(Y(j) - gy * off)]); slim.push(2 * Math.max(0, d)); if (d < r - 0.1) thickened = true; // moved onto the line's true middle
     }
+    bits.forEach(([x, y, e]) => near(x, y, x, y, e + 0.2, (q, a, b) => { const v = e - Math.hypot(a - x, b - y); if (v > phi[q]) phi[q] = v; }));
     dots.forEach(([x, y]) => { near(x, y, x, y, r + 0.4, (q, a, b) => { const v = Math.hypot(a - x, b - y) - r; if (v < phi[q]) phi[q] = v; }); });
 
     // A gap under 0.4 mm can't be cut or cast clean, so it is closed.
     const close = () => { const l = []; for (let j = 2; j < ny - 2; j++) for (let i = 2; i < nx - 2; i++) { const z = j * nx + i, d = phi[z]; if (d < 0 || d > 0.2 || Math.max(phi[z - 1], phi[z + 1], phi[z - nx], phi[z + nx]) > d + 0.35 * c) continue; if (Math.hypot(phi[z + 2] - phi[z - 2], phi[z + 2 * nx] - phi[z - 2 * nx]) / (4 * c) < 0.45) l.push([X(i), Y(j), d + 0.12]); } l.forEach(([x, y, e]) => near(x, y, x, y, e, (q, a, b) => { const v = Math.hypot(a - x, b - y) - e; if (v < phi[q]) phi[q] = v; })); };
-    close();
+    if (!own.gap) close(); // a raised logo's were opened above
 
     // For every place, the nearest one that `from` picks out.
     const far = (z, s) => c * Math.hypot((z % nx) - (s % nx), ((z / nx) | 0) - ((s / nx) | 0)), spread = (from) => {
@@ -17521,7 +17540,7 @@ ${groups}
     }
     if (own.mirror) { const was = phi.slice(); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const u = (W - X(i) + M) / c, a = clamp(Math.floor(u), 0, nx - 2), t = u - a, v = was[j * nx + a] * (1 - t) + was[j * nx + a + 1] * t; if (v < phi[j * nx + i]) phi[j * nx + i] = v; } }
     const at = (x, y) => { if (x < 0 || y < 0 || x > W || y > H) return 10; const u = (x + M) / c, v = (y + M) / c, i = Math.min(nx - 2, u | 0), j = Math.min(ny - 2, v | 0), a = u - i, b = v - j, z = j * nx + i; return (phi[z] * (1 - a) + phi[z + 1] * a) * (1 - b) + (phi[z + nx] * (1 - a) + phi[z + nx + 1] * a) * b; };
-    return { at, bars, held, thickened, scale: sx, low: oy + sy * ar };
+    return { at, bars, held, thickened, opened, slim, scale: sx, low: oy + sy * ar };
   }
 
   const Q = { WHERE, FIT, read, clean, flip, idOf, points, lay };
@@ -21142,7 +21161,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     // The outline of what is raised, for the jeweller: below 0 inside it.
     const raised = solids.map((l) => l[0]).concat(flowers.map(([c, e, R]) => circ(c, e, R)));
     const sunk = raised.length || band || body ? (s, t) => { if (body && t > body.y0) return t < end ? body.F.at(s, t - body.y0)[0] : 9; if (band && t > band.y0 && t < band.y1) return band.F.sunk((s * band.E) / T.q(t), t - band.y0); const A = t < X.low + 2 ? (Math.abs(s) * q) / T.q(t) : Math.abs(s); let d = 9; if (X.d((Math.abs(s) * q) / T.q(t), t) < 0) for (const f of raised) if (within(f, A, t, 1)) d = Math.min(d, f(A, t)); return d; } : null;
-    return { at, sunk, sill: 0, laid: null, wide: false, woven: !!((band && band.F.woven) || (body && body.F.woven)), partAt: () => '' };
+    return { at, sunk, from: y, sill: 0, laid: null, wide: false, woven: !!((band && band.F.woven) || (body && body.F.woven)), partAt: () => '' };
   }
 
   const names = (l) => Object.fromEntries(Object.entries(l).map(([k, label]) => [k, { label }]));
@@ -21185,10 +21204,10 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
 
 </script>
 <script>
-/* A logo or a customer's arms in the middle of a metal fitting, on a badge of its own: in the window of an openwork or solid plate
- * pattern, or alone on plain metal. Kept as fittings.items[i].logo, absent until used; openwork.js lays it over whatever else is there,
+/* A logo or a customer's arms in the middle of a metal fitting, on a badge of its own, with the design laid out round it, or
+ * alone on plain metal. Kept as fittings.items[i].logo, absent until used; openwork.js lays it over whatever else is there,
  * so the 3D view, the print, the solid to cast from and the checks all have it.
- *   { on, name, ar, loops: the outlines, as in stencil.js; work, shape, face, rim, high; size: the badge's width in mm and at: its middle,
+ *   { on, name, ar, loops: the outlines, as in stencil.js; work, shape, face, fit, rim, high; size: the badge's width in mm and at: its middle,
  *     mm from the fitting's top, both null until set }
  * Logos you save are shared by every scabbard and go in the workshop file. */
 (function (root) {
@@ -21202,14 +21221,17 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     cut: { label: 'Background cut away', blurb: 'The leather shows round the logo. Loose pieces are held with bars.' }, hole: { label: 'Logo cut out', blurb: 'The leather shows through the logo itself.' },
   };
   const SHAPE = { round: { label: 'Round' }, oval: { label: 'Oval' }, plaque: { label: 'Plaque' }, shield: { label: 'Shield' } };
+  /* How it sits in the design. clear: the design is laid out round it (openwork.js' `dress`), on a framed panel of its own where the design has no plain
+   * place. over: the badge simply lies on the design, as every logo did at first; left out of the settings, so older approvals still match. */
+  const FIT = { clear: { label: 'The design makes room for it', blurb: 'The pattern is laid out round the logo, or stops at a plain, framed panel made for it.' }, over: { label: 'On top of the design', blurb: 'The badge covers whatever is under it. Parts of the design can show round its edge.' } };
   const FACE = { front: { label: 'Front' }, back: { label: 'Back' }, both: { label: 'Front and back' } };
-  const DEF = { on: true, work: 'raised', shape: 'round', face: 'front', rim: true, high: 0.8, size: null, at: null }, FINE = 0.5; // the thinnest raised or sunk line, mm
+  const DEF = { on: true, work: 'raised', shape: 'round', face: 'front', fit: 'clear', rim: true, high: 0.8, size: null, at: null }, FINE = 0.6, GAP = 0.5; // the thinnest raised or sunk line, and the thinnest gap between two, mm: what the casting file's own grid still shows clean
   const LEAST = 8, own = (list, k, d) => (Object.prototype.hasOwnProperty.call(list, k) ? k : d);
 
   const clean = (q) => {
     const o = q && q.on !== false ? Q.clean(q) : null; if (!o) return null;
     const mm = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
-    return { on: true, name: o.name, ar: o.ar, loops: o.loops, work: own(WORK, q.work, 'raised'), shape: own(SHAPE, q.shape, 'round'), face: own(FACE, q.face, 'front'), rim: q.rim !== false, high: clamp(num(q.high, 0.8), 0.3, 2), size: mm(q.size) === null ? null : clamp(mm(q.size), LEAST, 200), at: mm(q.at) === null ? null : clamp(mm(q.at), 0, 600) };
+    return Object.assign(q.fit === 'clear' ? { fit: 'clear' } : {}, { on: true, name: o.name, ar: o.ar, loops: o.loops, work: own(WORK, q.work, 'raised'), shape: own(SHAPE, q.shape, 'round'), face: own(FACE, q.face, 'front'), rim: q.rim !== false, high: clamp(num(q.high, 0.8), 0.3, 2), size: mm(q.size) === null ? null : clamp(mm(q.size), LEAST, 200), at: mm(q.at) === null ? null : clamp(mm(q.at), 0, 600) });
   };
   // Whether the drawing brings its own ring, so it needs no rim: its longest outline is a circle that fills it.
   const rung = (o) => { if (Math.abs(o.ar - 1) > 0.04) return false; const far = Q.points(o.loops).map((l) => l.map(([x, y]) => hyp(x - 0.5, y - o.ar / 2))); return far.some((d) => d.length > 11 && Math.min(...d) > 0.475); };
@@ -21243,7 +21265,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       for (let i = 0; i < 22; i++) { const k = (lo + hi) / 2; if (all.every(([x, y]) => d(k * x, k * y + drop) <= -clear + 1e-6)) lo = k; else hi = k; }
       const M = 1.6, W = P.w + 2 * M, H = P.h + 2 * M, put = (l) => l.map(([x, y]) => `${Math.round(((x + W / 2) / W) * 4000)} ${Math.round(((y + H / 2) / W) * 4000)}`).join(' '), logo = pts.map((l) => put(l.map(([x, y]) => [lo * x, lo * y + drop])));
       const out = put(around(o.shape, a, b)), hollow = put(around(o.shape, a - rw, b - rw)), loops = (o.work === 'cut' ? (rim ? [out, hollow] : []) : o.work === 'hole' ? [out] : []).concat(logo).join(';');
-      const L = Q.lay({ loops, ar: H / W, fit: 'inside', mirror: false, hold: pierced }, W, H, {}, pierced ? bar : FINE); return { at: (x, y) => L.at(x + W / 2, y + H / 2), wide: lo, bars: L.bars, held: L.held, thickened: L.thickened };
+      const L = Q.lay({ loops, ar: H / W, fit: 'inside', mirror: false, hold: pierced, gap: pierced ? 0 : GAP }, W, H, {}, pierced ? bar : FINE); return { at: (x, y) => L.at(x + W / 2, y + H / 2), wide: lo, bars: L.bars, held: L.held, thickened: L.thickened, opened: L.opened, slim: L.slim.length ? L.slim.slice().sort((p, q) => p - q)[Math.floor(L.slim.length / 10)] : 0 };
     });
     const ease = (t) => t * t * (3 - 2 * t), z = o.high, face = (v) => clamp(v / 0.35, 0, 1);
     const at = (s, y) => {
@@ -21252,13 +21274,14 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       if (o.work === 'sunk') return [q, base + z * face(-q) * (1 - ease(clamp((0.12 - f) / 0.35, 0, 1)))];
       const k = rim ? Math.abs(-q - rw / 2) / (rw / 2) : 2; return [q, base + z * Math.max(ease(clamp((0.12 - f) / 0.35, 0, 1)), k < 1 ? Math.sqrt(1 - k * k) : 0)];
     };
-    return { d: (s, y) => d(s, y - P.c), at, ink: (s, y) => F.at(s, y - P.c), pierced, rim: rw, w: P.w, h: P.h, c: P.c, most: P.most, short: P.short, wide: F.wide, bars: F.bars, held: F.held, thickened: F.thickened };
+    return { d: (s, y) => d(s, y - P.c), at, ink: (s, y) => F.at(s, y - P.c), pierced, rim: rw, w: P.w, h: P.h, c: P.c, most: P.most, short: P.short, wide: F.wide, bars: F.bars, held: F.held, thickened: F.thickened, opened: F.opened, slim: F.slim, drop: o.shape === 'shield' ? -0.12 * b : 0 };
   }
 
   /* ---------- in words, and marks for the records ---------- */
   const mm = (v) => `${Math.round(v * 10) / 10} mm`;
   const words = (o, B, plain) => `the logo "${o.name}" on a ${SHAPE[o.shape].label.toLowerCase()} badge ${mm(B.w)} wide${plain ? '' : ` and ${mm(B.h)} high, its middle ${mm(B.c)} below the top edge`}, ${{ raised: 'raised', sunk: 'sunk into it', cut: 'its background cut right through', hole: 'cut right through' }[o.work]}${plain || o.work === 'cut' || o.work === 'hole' ? '' : ` (${mm(o.high)})`}, on the ${FACE[o.face].label.toLowerCase()}`;
-  const mark = (it) => { const o = clean(it.logo); return o && Object.assign({}, o, { name: undefined }); };
+  // drawn: raised and sunk logos keep their thin lines and gaps better than they first did, so what was approved before is not quite what is made now.
+  const mark = (it) => { const o = clean(it.logo); return o && Object.assign({}, o, { name: undefined }, o.work === 'raised' || o.work === 'sunk' ? { drawn: 2 } : {}); };
 
   /* ---------- your saved logos ---------- */
   const shop = () => root.SL, list = () => shop().read('logos').filter((q) => q && q.id && Q.clean(q));
@@ -21270,7 +21293,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   // Its outlines as a small picture, for the list.
   const thumb = (o, w = 120) => { const p = Q.points(o.loops), n = (v) => (v * 100).toFixed(1); return `<svg viewBox="-4 -4 108 ${(o.ar * 100 + 8).toFixed(1)}" width="${w}" role="img" aria-hidden="true"><path fill="#2b302b" fill-rule="evenodd" d="${p.map((l) => `M${l.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`).join('')}"/></svg>`; };
 
-  const API = { WORK, SHAPE, FACE, DEF, LEAST, FINE, clean, rung, place, badge, words, mark, list, save, remove, thumb };
+  const API = { WORK, SHAPE, FACE, FIT, DEF, LEAST, FINE, GAP, clean, rung, tall, place, badge, words, mark, list, save, remove, thumb };
   if (node) module.exports = API; else root.SLG = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -21443,7 +21466,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const behind = (s, y, p) => { const w = runs(y), t = (-p - r) / r; return Math.max(w > 0 ? w * up(raw(s, y)[1]) : 0, out && Math.abs(t) < 1 ? 0.55 * o.rise * Math.sqrt(1 - t * t) : 0); };
     const sill = o.kind === 'throat' && out ? D.sill : L, u = clamp(Math.min(E / 40, L / 80), 0.35, 1.6), hc = Math.max(8.5, 13.1 * u);
     return {
-      even: !P.both, same: o.back === 'same', held: false, dark: true, measure: true, room: { y0: o.kind === 'throat' ? hc : 0.25 * L, y1: L, low: o.kind === 'throat' ? sill : 0.75 * L, top: 0 },
+      even: !P.both, same: o.back === 'same', held: false, dark: true, measure: true, deep: SUNK, room: { y0: o.kind === 'throat' ? hc : 0.25 * L, y1: L, low: o.kind === 'throat' ? sill : 0.75 * L, top: 0 },
       at: (s, y, side) => {
         const p = out ? out(s, y) : -2; if (p > 0.6) return [p, base]; const back = side === 'back' && o.back !== 'same', b = behind(back ? -s : s, y, p); if (back) return [p, base + b];
         const [q, z] = raw(s, y), h = q >= 0 ? -SUNK : up(z), k = step((E - Math.abs(s)) / FADE); return [p, base + b + k * (h - b)];
@@ -21469,7 +21492,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const veins = [Object.assign(line([at(0.02, 0), at(0.95, 0)], Math.max(FINE / 2, 0.06 * w)), { z: 0.35 })]; if (w > 2.6) LOBES.forEach(([t]) => [1, -1].forEach((g) => veins.push(Object.assign(line([at(t - 0.1, 0), at(t + 0.03, g * 0.8 * w)], FINE / 2), { z: 0.28 }))));
     return { raised: [Object.assign(blob(c, blade), { z: 1.15, soft: Math.min(1.3, 0.3 * w) })], cuts: veins };
   }
-  const stem = (pts, r) => ({ raised: [Object.assign(line(pts, Math.max(FINE / 2 + 0.1, r)), { z: 0.95, soft: Math.max(FINE / 2 + 0.1, r) })], cuts: [] });
+  const stem = (pts, r) => ({ raised: [Object.assign(line(pts, Math.max(FINE / 2 + 0.1, r)), { z: 0.95, soft: Math.max(FINE / 2 + 0.1, r), stem: true })], cuts: [] });
   function flower(x, y, R) {
     const at = (r, i) => { const a = -PI / 2 + (2 * PI * i) / 5; return [x + r * R * Math.cos(a), y + r * R * Math.sin(a)]; }, five = [0, 1, 2, 3, 4], eye = Math.max(0.27 * R, 0.6);
     return { raised: [Object.assign(blob(five.map((i) => at(0.58, i).concat(0.43 * R))), { z: 1.05, soft: Math.min(1, 0.3 * R) }), Object.assign(blob([[x, y, eye]]), { z: 1.3, soft: eye })], cuts: R > 2.2 ? five.map((i) => Object.assign(line([at(0.34, i), at(0.8, i)], FINE / 2), { z: 0.3 })) : [] };
@@ -21584,6 +21607,21 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     }
     return sets;
   }
+  /* ---------- round a logo ----------
+   * room: { d(s, y): how far a place is from the logo's own place, x: half its width, y0, y1: its top and bottom }. On a throat a plant climbs up each side of it, on a chape it
+   * grows in the longer part above or below it, and elsewhere every leaf, flower, cross or pyramid the logo would touch is left out whole. A stem may run in under it. */
+  const PLANTS = { willow: (pd, half, a, b) => willow('chape', pd, half, a, b), vine: (pd, half, a, b) => vine('chape', pd, half, a, b), oak: (pd, half, a, b) => { const q = climb(pd, a, b); return q ? q.stems.map(([p, r]) => stem(p, r)).concat(q.leaves.map(oakLeaf)) : []; } };
+  const shift = (q, x0) => { const go = (r) => Object.assign({}, r, { b: [r.b[0] + x0, r.b[1], r.b[2] + x0, r.b[3]], d: (x, y) => r.d(x - x0, y) }); return { raised: q.raised.map(go), cuts: q.cuts.map(go) }; };
+  function beside(k, pd, half, y0, y1, room) {
+    const x0 = room.x + 1.4, hw = (half - x0) / 2, sc = x0 + hw; if (hw < 4.5) return []; const p = (s, y) => Math.min(pd(s + sc, y), hw - Math.abs(s)); let a = y0, b = y1; while (a < b && p(0, a) <= 0.3) a += 0.2; while (b > a && p(0, b) <= 0.3) b -= 0.2; if (b - a < 18) return [];
+    const l = PLANTS[k](p, hw, a, b); return l.length > 2 ? l.flatMap((q) => { const r = shift(q, sc); return [r, flip(r, -1)]; }) : [];
+  }
+  const touched = (q, room) => q.raised.some((r) => { if (r.stem) return false; const [a, b, c, d] = r.b, n = 9; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const x = a + ((c - a) * i) / n, y = b + ((d - b) * j) / n; if (r.d(x, y) < 0.2 && room.d(x, y) < 0.9) return true; } return false; });
+  function plants(k, kind, rise, pd, half, y0, y1, room, usual) {
+    const dotted = k !== 'willow'; if (kind === 'throat') { const l = beside(k, pd, half, y0, y1, room); if (l.length) return planted(l, pd, rise, dotted); }
+    if (kind === 'chape') { const low = y1 - room.y1 >= room.y0 - y0, a = low ? room.y1 + 2 : y0, b = low ? y1 : room.y0 - 2, p = (s, y) => Math.min(pd(s, y), low ? y - a : b - y); if (b - a > 22) { const l = PLANTS[k](p, half, a, b); if (l.length > 2) return planted(l, pd, rise, dotted); } }
+    return planted(usual().filter((q) => !touched(q, room)), pd, rise, dotted);
+  }
   // Plants on a sunk ground, dotted or smooth. A vein is never cut deeper than the ground goes.
   function planted(sets, pd, rise, dotted) {
     const raised = sets.flatMap((q) => q.raised), cuts = sets.flatMap((q) => q.cuts), near = (b, x, y, m) => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m, shape = (s, y) => { let d = 9; for (const q of raised) if (near(q.b, s, y, 1)) d = Math.min(d, q.d(s, y)); return d; };
@@ -21595,12 +21633,13 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     };
   }
   // Cut like stone: a pyramid with straight bands of one width stepped round it, or, on a band, a row of pyramids.
-  function facets(kind, rise, pd, half, y0, y1) {
+  function facets(kind, rise, pd, half, y0, y1, room) {
     const H = y1 - y0, band = kind === 'band', u = Math.max(0.75, clamp(Math.min(half / 36, H / 34), 0.5, 1.3)), T = (kind === 'chape' ? 2.5 : 3.1) * u, GAP = 1.6 * u, P = T + GAP, lean = band ? 1 : kind === 'throat' ? 0.86 : 1.7, L = Math.sqrt(1 + 1 / (lean * lean)), mid = y0 + (kind === 'chape' ? 0.36 : 0.44) * H;
     const r = band ? 0.5 * H - 0.2 : 0, n = band ? Math.floor((half - r) / (2 * r + 0.6)) : 0, C = band ? Array.from({ length: 2 * n + 1 }, (_, i) => [(i - n) * (2 * r + 0.6), (y0 + y1) / 2, r]) : [[0, mid, kind === 'throat' ? 8.2 * Math.min(1.3, half / 36, H / 34) : 0.42 * wideAt(pd, mid)]];
+    if (band && room) { const free = C.filter(([a, b, q]) => [0, 1, 2, 3, 4, 5, 6, 7].every((i) => { const t = i % 2 ? 0.5 : 1, g = (i * PI) / 4; return room.d(a + q * Math.sign(Math.round(Math.cos(g) * 9)) * t, b + q * Math.sign(Math.round(Math.sin(g) * 9)) * t) > 0.5; })); C.splice(0, C.length, ...free); } // whole pyramids only
     const near = (s, y) => { let d = 1e9, full = 1; for (const [a, b, q] of C) { const v = (Math.abs(s - a) + Math.abs(y - b) / lean - q) / L; if (v < d) { d = v; full = q / L; } } return [d, full]; }, across = (d) => { const m = (((d - GAP) % P) + P) % P; return Math.min(m, T - m); }; // below 0 between two of the bands
     const up = (s, y) => { const [d, full] = near(s, y); if (d < 0) return rise * (0.35 * Math.min(1, -d / 0.35) + 0.95 * Math.min(1, -d / full / 0.92)); if (band || d < GAP) return 0; return 0.92 * rise * clamp(across(d) / 0.75, 0, 1); };
-    return { lost: C[0][2] < 1.5, lines: [{ mm: T, what: 'band' }], fine: () => 0, at: (s, y) => { const v = pd(s, y); return v <= 0 ? null : -GROUND * step(v / 0.5) + up(s, y) * step((v - 0.35) / 0.5); }, edge: (s, y) => { const v = pd(s, y); if (v < -1) return v; const [d] = near(s, y); return cross(v, d < 0 || band ? d : d < GAP ? Math.min(d, GAP - d) : -across(d)); } };
+    return { lost: !C.length || C[0][2] < 1.5, lines: [{ mm: T, what: 'band' }], fine: () => 0, at: (s, y) => { const v = pd(s, y); return v <= 0 ? null : -GROUND * step(v / 0.5) + up(s, y) * step((v - 0.35) / 0.5); }, edge: (s, y) => { const v = pd(s, y); if (v < -1) return v; const [d] = near(s, y); return cross(v, d < 0 || band ? d : d < GAP ? Math.min(d, GAP - d) : -across(d)); } };
   }
   // Rows of scales, each lying over the one below it, with a ridge down its middle.
   function scales(kind, rise, pd, half, y0, y1) {
@@ -21612,20 +21651,21 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     return { lost: false, lines: [], fine: (s, t) => { if (pd(s, t) < 0.5) return 0; const q = hit(s, t); return q && q[1] < 0.42 ? 0.16 * (1 - q[1] / 0.42) : 0; }, at: (s, t) => { const v = pd(s, t); return v <= 0 ? null : -GROUND * step(v / 0.5) + up(s, t) * step((v - 0.2) / 0.7); }, edge: (s, t) => { const v = pd(s, t); if (v < -1) return v; const q = hit(s, t); return cross(v, q ? -q[1] : 9); } };
   }
   // Raised crosses with a chiselled ridge along each arm, and balls between them on a band.
-  function crosses(kind, rise, pd, half, y0, y1) {
-    const H = y1 - y0, c = (y0 + y1) / 2, r = 0.46 * H, n = Math.max(1, Math.round((half - r) / (3.1 * r))), p = (half - r - 1) / n, low = y0 + 0.74 * H, clear = ([x, y, z]) => z > 1.8 && crossLine(x, y, z).every(([s, t]) => pd(s, t) > 0.4); let C = [];
+  function crosses(kind, rise, pd0, half, y0, y1, room) {
+    const pd = pd0, open = (x, y, z) => !room || [0, 1, 2, 3, 4, 5, 6, 7, 8].every((i) => room.d(x + (i < 8 ? z * Math.cos((i * PI) / 4) : 0), y + (i < 8 ? z * Math.sin((i * PI) / 4) : 0)) > 0.5), H = y1 - y0, c = (y0 + y1) / 2, r = 0.46 * H, n = Math.max(1, Math.round((half - r) / (3.1 * r))), p = (half - r - 1) / n, low = y0 + 0.74 * H, clear = ([x, y, z]) => z > 1.8 && open(x, y, z) && crossLine(x, y, z).every(([s, t]) => pd(s, t) > 0.4); let C = [];
     if (kind === 'band') C = Array.from({ length: 2 * n + 1 }, (_, i) => [(i - n) * p, c, r]).filter(clear);
     else for (let y = kind === 'chape' ? low : y0 + 0.42 * H, z = (kind === 'chape' ? 0.52 : 0.6) * Math.min(wideAt(pd, y), 0.8 * H); z > 1.8 && !C.length; z *= 0.95) if (clear([0, y, z])) C.push([0, y, z]);
-    const shape = (s, y) => { let q = [9, 0]; for (const [x, t, z] of C) if (Math.abs(s - x) < z + 1 && Math.abs(y - t) < z + 1) { const v = onCross(s - x, y - t, z); if (v[0] < q[0]) q = v; } return q; }, B = C.length && kind === 'band' ? Array.from({ length: 2 * n }, (_, i) => [(i - n + 0.5) * p, c, 0.13 * H]).filter(([x, y, z]) => pd(x, y) > z + 0.4) : [];
+    const shape = (s, y) => { let q = [9, 0]; for (const [x, t, z] of C) if (Math.abs(s - x) < z + 1 && Math.abs(y - t) < z + 1) { const v = onCross(s - x, y - t, z); if (v[0] < q[0]) q = v; } return q; }, B = C.length && kind === 'band' ? Array.from({ length: 2 * n }, (_, i) => [(i - n + 0.5) * p, c, 0.13 * H]).filter(([x, y, z]) => pd(x, y) > z + 0.4 && open(x, y, z)) : [];
     const ball = (s, y) => { let h = 0; for (const [x, t, z] of B) { const d = hyp(s - x, y - t) / z; if (d < 1) h = Math.max(h, 0.9 * z * Math.sqrt(1 - d * d)); } return h; }, off = (s, y) => { let d = shape(s, y)[0]; for (const [x, t, z] of B) d = Math.min(d, hyp(s - x, y - t) - z); return d; };
     return { lost: !C.length, lines: [], at: (s, y) => { const v = pd(s, y); if (v <= 0) return null; const [d, b] = shape(s, y); return Math.max(-GROUND * step(v / 0.5), d < 0 ? -GROUND + rise * Math.min(1, -d / 0.35) * (0.55 + 0.65 * (1 - b)) : -9, -GROUND + ball(s, y)); }, fine: (s, y) => { const v = pd(s, y); return v < 0.5 || off(s, y) < 0.35 ? 0 : dots(s, y) * step((v - 0.5) / 0.4); }, edge: (s, y) => { const v = pd(s, y); return v < -1 ? v : cross(v, off(s, y)); } };
   }
 
   /* pd as above, half how far it reaches to each side, y0 and y1 its middle. Gives `at(s, y)`, mm above the plain metal, or null on plain metal. */
-  function onGround(k, kind, rise, pd, half, y0, y1) {
-    const all = { facets, scales, crosses }[k]; if (all) return all(kind, rise, pd, half, y0, y1);
-    const plant = { willow, vine }[k]; if (plant) return planted(plant(kind, pd, half, y0, y1), pd, rise, k === 'vine');
-    const got = k !== 'oak' ? {} : kind === 'band' ? { flowers: row(half, y0, y1) } : (kind === 'chape' ? climb(pd, y0, y1) : spray(pd, half, y0, y1)) || {}, sets = (got.stems || []).map(([p, r]) => stem(p, r)).concat((got.leaves || []).map(oakLeaf), (got.flowers || []).map((q) => flower(...q)));
+  function onGround(k, kind, rise, pd, half, y0, y1, room) {
+    const all = { facets, scales, crosses }[k]; if (all) return all(kind, rise, pd, half, y0, y1, room);
+    const plant = { willow, vine }[k]; if (plant) return room ? plants(k, kind, rise, pd, half, y0, y1, room, () => plant(kind, pd, half, y0, y1)) : planted(plant(kind, pd, half, y0, y1), pd, rise, k === 'vine');
+    if (k === 'oak' && room && kind !== 'band') return plants(k, kind, rise, pd, half, y0, y1, room, () => { const q = (kind === 'chape' ? climb(pd, y0, y1) : spray(pd, half, y0, y1)) || {}; return (q.stems || []).map(([p, r]) => stem(p, r)).concat((q.leaves || []).map(oakLeaf)); });
+    const got = k !== 'oak' ? {} : kind === 'band' ? { flowers: row(half, y0, y1) } : (kind === 'chape' ? climb(pd, y0, y1) : spray(pd, half, y0, y1)) || {}, sets = (got.stems || []).map(([p, r]) => stem(p, r)).concat((got.leaves || []).map(oakLeaf), (got.flowers || []).map((q) => flower(...q))).filter((q) => !room || !touched(q, room));
     const raised = sets.flatMap((q) => q.raised), cuts = sets.flatMap((q) => q.cuts), near = (b, x, y, m) => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m;
     const shape = (s, y) => { let d = 9; for (const q of raised) if (near(q.b, s, y, 1)) d = Math.min(d, q.d(s, y)); return d; };
     return {
@@ -21723,8 +21763,10 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     if (o.holes === 'cross') { // one, the same shape as surface.js's raised crosses
       const chape = R.kind === 'chape', from = chape ? Math.max(y0, R.D + R.up) : y0; got = largest(R, o.hole * Math.min(R.w(from) / (chape ? 18 : 24), (y1 - from) / (R.kind === 'band' ? 17 : 26), 1.5), 0.3, (k, y) => [Object.assign(polygon(crossLine(0, y, 10 * k)), { x: 0, y })], from, y1, chape ? 0.26 : 0.5);
     } else if (R.kind === 'throat') {
-      asked = 3; got = largest(R, o.hole * Math.min((1.1 * R.E) / 38, H / 46, 1.7), 0.42, (k, y) => { const rw = rimOf(k), x0 = 9.83 * k + 4.3 * k + Math.max(5.4 * k, 2 * rw + 0.6), x = clamp(0.5 * R.E, x0, 1.25 * x0); return [trefoil(0, y, 10.5 * k), lens(x, y + 1.2 * k, 12.5 * k, 4.3 * k), lens(-x, y + 1.2 * k, 12.5 * k, 4.3 * k)]; }, y0, y1, 0.37);
-      if (!got) got = largest(R, o.hole * Math.min(R.E / 17, H / 34, 1.2), 0.3, (k, y) => [trefoil(0, y, 10.5 * k)], y0, y1, 0.4);
+      asked = 3; if (R.badge) { // a logo in the middle, so one window to each side of it, as far out as they go
+        asked = 2; got = largest(R, o.hole * Math.min((1.1 * R.E) / 38, H / 46, 1.7), 0.42, (k, y) => { const x = R.E - R.side - rimOf(k) - 4.3 * k - 0.3; return x - 4.3 * k - rimOf(k) - 2 < R.badge.x ? [lens(999, y, 1, 1)] : [lens(x, y, 12.5 * k, 4.3 * k), lens(-x, y, 12.5 * k, 4.3 * k)]; }, y0, y1, clamp((R.badge.c - y0) / H, 0.1, 0.9));
+      } else got = largest(R, o.hole * Math.min((1.1 * R.E) / 38, H / 46, 1.7), 0.42, (k, y) => { const rw = rimOf(k), x0 = 9.83 * k + 4.3 * k + Math.max(5.4 * k, 2 * rw + 0.6), x = clamp(0.5 * R.E, x0, 1.25 * x0); return [trefoil(0, y, 10.5 * k), lens(x, y + 1.2 * k, 12.5 * k, 4.3 * k), lens(-x, y + 1.2 * k, 12.5 * k, 4.3 * k)]; }, y0, y1, 0.37);
+      if (!got && !R.badge) got = largest(R, o.hole * Math.min(R.E / 17, H / 34, 1.2), 0.3, (k, y) => [trefoil(0, y, 10.5 * k)], y0, y1, 0.4);
     } else if (R.kind === 'band') {
       const k0 = Math.min(H / 16.4, R.E / 30, 1.6), units = (k) => { const m = clamp(Math.floor((half - 3 * k) / (19 * k)), 1, 3); return { m, p: clamp(half / (m + 0.5), 13 * k, 25 * k) }; }, U = units(k0); asked = U.m > 2 ? 4 : 2;
       got = largest(R, o.hole * k0, 0.36, (k, y) => (asked > 2 ? [1, -1, 3, -3] : [1, -1]).map((i) => lens(i * U.p, y, 5.4 * k, 3.4 * k)), y0, y1, 0.5);
@@ -21770,7 +21812,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       if (boss && (1 - out) * Wp - hb > 2.2 && out * Wp - 2 * hb > 2.4) [1, -1].forEach((sg) => bars.push(line(bez([0, yb], ...l.map(([x, y]) => [sg * x * Wp, yb + y * v]), 26), 0))); else if (boss) bars[0] = line([[0, y0 - 3], [0, y1 + 3 * hb]], 0);
     }
     const reach = Wp + 6, ribs = (s, y) => { let d = 99; for (const q of bars) if (inBox(q.b, s, y, hb + 4)) d = Math.min(d, q.d(s, y)); return d; }, rOf = (s, y) => (boss ? hyp(s, y - boss.y) : 99);
-    let on = true; const d = (s, y, a = R.d0(s, y), c = R.d1(s, y)) => { if (!on || Math.abs(s) > reach) return 99; const p = P(s, y, a, c); return p < -6 ? -p : Math.max(-p, hb - ribs(s, y), boss ? boss.r - rOf(s, y) : -99); };
+    let on = true, lim = -999; const d = (s, y, a = R.d0(s, y), c = R.d1(s, y)) => { if (!on || Math.abs(s) > reach || Math.abs(s) < lim - 6) return 99; const p = P(s, y, a, c); return p < -6 ? -p : Math.max(-p, hb - ribs(s, y), boss ? boss.r - rOf(s, y) : -99, lim - Math.abs(s)); };
     const z = 0.8 * o.rise, fl = boss && boss.r > 2.6 ? [flower(0, boss.y, (disc ? 0.55 : 0.72) * boss.r)] : [], fz = lift(fl, o.rise), fc = veins(fl), fe = around(fl), rw = boss ? (disc ? 0.23 : 0.2) * boss.r : 0, rc = boss ? boss.r - rw / 2 - (disc ? 0.045 * boss.r : 0) : 0;
     return {
       asked: 1, got: 1, k: hb / 2.5, y: boss ? boss.y : (y0 + y1) / 2, rim: hb + 1.6, rib: 2 * hb, bars: bars.length, d, lines: [{ mm: 2 * hb, what: 'bar', key: 'holes' }],
@@ -21778,6 +21820,10 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       cut: (s, y) => { const r = rOf(s, y); if (!boss || r > boss.r) return 0; const g = disc && boss.r > 5 ? Math.abs(r - 0.7 * boss.r) : 9; return Math.max(fc(s, y), g < 0.3 ? 0.3 * (1 - (g / 0.3) ** 2) : 0); },
       near: (s, y) => on && Math.abs(s) < reach && P(s, y, R.d0(s, y), R.d1(s, y)) > -hb - 1.9,
       edge: (s, y, v) => SU.cross(SU.cross(Math.min(v, -P(s, y, R.d0(s, y), R.d1(s, y))) - hb - 1.6, rOf(s, y) - (boss ? boss.r : 0)), fe(s, y)), // the frame's own line only, not one inside a wide boss
+      /* A logo's panel in the middle, x to each side: what is open is one light on each side of it, with one bar across where there is room. The bars and the
+       * boss go. `box` is where the panel stands, down the middle of the face. False when the lights would be too narrow to cast. */
+      trim(x) { if (Wp - x - 1 < 3.5) return false; lim = x + 1; boss = null; const mid = (y0 + y1) / 2; bars = kind === 'throat' && Hp > 24 ? [line([[-Wp - 3, mid], [Wp + 3, mid]], 0)] : []; this.bars = bars.length; return true; },
+      box: (x) => { let a = -9, b = 1e9; for (let s = 0; s <= x; s += 0.5) { let p = null, q = 0; for (let y = 0; y < R.L; y += 0.25) if (P(s, y, R.d0(s, y), R.d1(s, y)) > 0) { if (p === null) p = y; q = y; } if (p !== null) { a = Math.max(a, p); b = Math.min(b, q); } } return [a, b]; }, wide: Wp,
       drop(B, gap) { for (let y = y0 - hb; on && y <= y1 + hb; y += 1.5) for (let s = -Wp - hb; s <= Wp + hb; s += 1.5) if (this.near(s, y) && B(s, y) < Math.min(gap, 1)) { on = false; this.got = 0; return 1; } return 0; },
     };
   }
@@ -22114,15 +22160,26 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const space = { kind: K, E, L, T, D, foot: T ? T.foot : L, w: (y) => (T ? T.q(y) : E), up: Z.up, down: Z.down, side: Math.max(5, o.pads ? o.pads.w + 1 : 0), pads: o.pads ? o.pads.w : 0, d0: (s, y) => F.a.at(Math.min(1, Math.abs(s) / (T ? T.q(y) : E)), y)[0], d1: (s, y) => F.b.at(Math.min(1, Math.abs(s) / (T ? T.q(y) : E)), y)[0] };
     const cutFor = () => { const H = o.holes ? OP.lay(o, space) : null; return H && H.got ? H : null; }, first = o.holes ? OP.lay(o, space) : null, HO = first && first.got ? { front: first, back: both ? cutFor() : null } : null, scroll = o.surface === 'scroll', SC = scroll ? { front: OP.scrolls(o, space, HO && HO.front), back: both ? OP.scrolls(o, space, HO && HO.front) : null } : null;
     const holesAt = (side) => (HO ? (side === 'back' ? HO.back : HO.front) : null), clearOf = (s, y) => { const H = HO && HO.front; return H && H.got ? H.d(s, y) - H.rim : 99; }, info = o.holes ? { asked: first.asked, got: first.got, rim: first.rim, rib: first.rib, bars: first.bars, logo: 0, leaves: !!(SU.RAISED[o.surface] || {}).beside || (o.surface === 'crosses' && o.holes !== 'cross' && K === 'throat') } : null;
-    let GR = null; if (o.surface && !scroll) { let a = 0, b = long; while (a < long && panel(0, a) <= 0) a += 0.1; while (b > a && panel(0, b) <= 0) b -= 0.1; let half = 0; for (let y = a; y < b; y += 1) half = Math.max(half, (T ? T.q(y) : E) - side); if (b - a > 1.5) GR = SU.onGround(SU.groundFor(o.surface, K, !!HO), K, o.rise, HO ? (s, y) => Math.min(panel(s, y), clearOf(s, y)) : panel, half, a, b); } else if (scroll) GR = SC.front;
-    const on = (side) => GR && (side !== 'back' || both), ground = (side) => (scroll && side === 'back' ? SC.back : GR), fine = (s, y, side) => { const H = holesAt(side); return Math.max(on(side) ? ground(side).fine(s, y) : 0, H && H.got ? H.cut(s, y) : 0); };
+    let GR = null, GB = null, relaid = null; if (o.surface && !scroll) { let a = 0, b = long; while (a < long && panel(0, a) <= 0) a += 0.1; while (b > a && panel(0, b) <= 0) b -= 0.1; let half = 0; for (let y = a; y < b; y += 1) half = Math.max(half, (T ? T.q(y) : E) - side); if (b - a > 1.5) { const lay = (room, H) => SU.onGround(SU.groundFor(o.surface, K, !!H), K, o.rise, H ? (s, y) => Math.min(panel(s, y), H.got ? H.d(s, y) - H.rim : 99) : panel, half, a, b, room); GR = lay(null, HO && HO.front); relaid = lay; } } else if (scroll) GR = SC.front;
+    const on = (side) => GR && (side !== 'back' || both), ground = (side) => (side === 'back' ? (scroll ? SC.back : GB || GR) : GR), fine = (s, y, side) => { const H = holesAt(side); return Math.max(on(side) ? ground(side).fine(s, y) : 0, H && H.got ? H.cut(s, y) : 0); };
     const twists = ['top', 'low'].some((k) => MOULDS[o[k]].l.some((q) => q[3] === 'rope'));
-    return {
+    const out = {
       even: !twists && !GR, same: same && ((!GR && !HO) || both), held: Z.held, dark: !!GR, lost: !!o.surface && (!GR || GR.lost), lines: linesOf(o, Z, GR, first), fine: GR || HO ? fine : null, openings: info,
       // For cadshape.js: how far inside the sunk ground a place is and how high it is there, and the raised flowers among engraved scrolls.
       ground: GR && !scroll ? (s, y, side) => (on(side) ? [HO ? Math.min(panel(s, y), clearOf(s, y)) : panel(s, y), GR.at(s, y)] : null) : null, flowers: scroll ? (s, y, side) => (on(side) ? ground(side).at(s, y) : null) : null,
       // Leaves out what a logo's badge would touch, B(s, y) being how far a place is from it, and says how much. Asked once, before anything is drawn.
       drop: (B, side) => { const H = holesAt(side); if (H) { const n = H.drop(B, 2.6); if (side !== 'back') { info.logo = n; info.got = H.got; } } if (scroll && on(side)) ground(side).drop(B); },
+      /* Lays the face out again round a logo: d(s, y) is how far a place is from the logo's own place, x half its width, y0 to y1 where it stands, c its middle. Openings
+       * keep to its sides, plants grow round it, and nothing is left half hidden. The other face, if it is the same without a logo, stays as it was. */
+      clear: (sides, q) => {
+        if (both && sides.length === 1) out.same = false; const was = GR;
+        sides.forEach((side) => { if (side === 'back' && !both) return; let H = holesAt(side);
+          if (H && o.holes === 'panel') { if (!q.panel || !H.trim(q.x)) { H.drop(q.d, 2.6); if (side !== 'back' || sides.length === 1) info.logo = 1; } if (side !== 'back') { info.got = H.got; info.bars = H.bars; } }
+          else if (H && K === 'throat' && o.holes === 'windows') { const L2 = OP.lay(o, Object.assign({}, space, { badge: q })); if (L2.got) { HO[side] = H = L2; if (side !== 'back') Object.assign(info, { asked: L2.asked, got: L2.got, rim: L2.rim }); } else { const n = H.drop(q.d, 2.6); if (side !== 'back') Object.assign(info, { logo: n, got: H.got }); } }
+          else if (H) { const n = H.drop(q.d, 2.6); if (side !== 'back') { if (H.got) info.asked = H.got; else info.logo = n; info.got = H.got; } }
+          if (scroll) { SC[side] = OP.scrolls(o, space, H && H.got ? H : null); SC[side].drop(q.d); if (side !== 'back') GR = SC.front; } else if (relaid) { const g = relaid(q, H && H.got ? H : null); if (side === 'back') GB = g; else GR = g; } });
+        if (!scroll && both && !sides.includes('back')) GB = was; out.lines = linesOf(o, Z, GR, HO && HO.front && HO.front.got ? HO.front : null);
+      }, panel: HO && o.holes === 'panel' && K !== 'chape' ? HO.front : null, deep: GR && !scroll ? SU.GROUND : 0,
       near: (s, y, side) => { const H = holesAt(side); return !!H && !!H.got && H.near(s, y); }, room: { y0: Math.min(Z.up + 0.5, 0.3 * long), y1: long - Math.min(Z.down + 0.5, 0.3 * long), low: K === 'throat' ? long - D : long, top: K === 'throat' ? 0 : D },
       at: (s, y, side) => {
         const [q, d0, w0, d1, w1, x] = read(s, y, side), H = holesAt(side), dh = H && H.got ? H.d(s, y, d0, d1) : 99, p = Math.max(q.a.flat ? -9 : -d0, q.b.flat ? -9 : -d1, -dh); if (p > 0.6) return [p, base]; const lift = dh < 98 ? H.up(s, y, dh) : 0;
@@ -22131,6 +22188,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       // Below 0 on a raised or cut line, for the jeweller's drawings.
       sunk: (s, y, side) => { const [q, d0, w0, d1, w1] = read(s, y, side), v = -Math.max(q.up(d0, w0)[2], T && y > T.foot ? -9 : q.low(d1, w1)[2]); const H = holesAt(side), z = on(side) ? SU.cross(v, -ground(side).edge(s, y)) : v, dh = H && H.got ? H.d(s, y, d0, d1) : 99; return dh < 98 ? SU.cross(z, H.edge(s, y, dh)) : z; },
     };
+    return out;
   }
   // The narrowest raised and cut lines of a shape of your own, by what they are: { mm, what, key }.
   function linesOf(o, Z, GR, H) {
@@ -22146,7 +22204,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     // Work that runs to the scabbard's edge on the front dies away into the plain back over the last 1.4 mm.
     const over = (s, y) => step((T.q(y) - Math.abs(s)) / 1.4);
     return {
-      even: !F.woven, same, shut: !same, held: false,
+      even: !F.woven, same, shut: !same, held: false, deep: patterned(o.look) ? SINK : 0, body: F.from,
       at: (s, y, side) => { const [p, z] = (side === 'back' ? B : F).at(s, y); let h = Math.max(low, z); const k = side === 'back' || same || p > 0.6 ? 1 : over(s, y); if (k < 1) { const b = Math.max(low, B.at(s, y)[1]); h = b + k * (h - b); } return [p, h]; },
       sunk: (s, y, side) => { const q = side === 'back' ? B : F; return q.sunk ? q.sunk(s, y) : 9; },
     };
@@ -22389,10 +22447,42 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     if (!o.logo) return D;
     const kind = kindOf({ open: o }), u = clamp(Math.min(E / 40, L / 80), 0.35, 1.6), hc = Math.max(8.5, 13.1 * u), wide = (y) => 1.7 * (T ? T.q(y) : E);
     const room = kind === 'band' ? { y0: 0.3, y1: L - 0.3, wide, c: L / 2, w: 1.2 * E, h: 0.9 * L } : kind === 'chape' ? { y0: 1, y1: T.foot - 1, wide, c: 0.4 * T.foot, w: 1.05 * T.q(0.4 * T.foot), h: 0.5 * T.foot } : o.plain ? { y0: 1, y1: L - 0.5, wide, c: L / 2, w: 1.1 * E, h: 0.72 * L } : D.room ? { y0: 1, y1: L - 0.5, wide, c: (D.room.y0 + D.room.low) / 2, w: 0.96 * E, h: 0.8 * (D.room.low - D.room.y0) } : { y0: 1, y1: L - 0.5, wide, c: (hc + D.sill) / 2, w: 0.96 * E, h: 0.86 * (D.sill - hc) };
+    if (o.logo.fit === 'clear' && !o.plain) { const q = roomy(D, o, E, L, base, T, u, room); if (q) return q; }
     const B = LG.badge(o.logo, base, badgeBar(o), room), on = (face) => o.logo.face === 'both' || o.logo.face === face;
     if (D.drop) ['front', 'back'].forEach((face) => { if (on(face)) D.drop((s, y) => B.d(s, y), face); }); // a window or a panel it would touch is left closed
     const stamp = (q, s, y, face) => { if (!on(face)) return q; const d = B.d(s, y); if (d > 0.6) return q; const [p, h] = B.at(s, y); if (d > 0) return [Math.min(q[0], p), q[0] < 0 ? q[1] : h, q[0] < 0 ? q[2] : h]; return [d > -0.5 && q[0] < 0 ? Math.min(q[0], p) : p, h, h]; };
     return Object.assign({}, D, { ring: true, under: D, badge: B, on, stamp, at: (s, y, face = 'front') => stamp(D.at(s, y, face), s, y, face) });
+  }
+  /* The same with the design laid out round the logo. Where it has no plain place for one it gets a `bay`: a smooth panel inside a roll, in the middle of a throat or a band and
+   * right across a chape, which takes the place of what was there. On a band and a chape it ends where the pattern has least going on, so nothing is cut through that needn't be.
+   * bay(s, y) is how far a place is from it, below 0 inside. Null when there is no room for one: the badge then lies on the design. */
+  function roomy(D, o, E, L, base, T, u, plainRoom) {
+    const kind = kindOf({ open: o }), own = isSolid(o) && !SO.isKept(o) && !o.look, r = 0.62 * clamp(u, 0.6, 1.3), inn = 2 * r + 0.7, lg = o.logo, on = (face) => lg.face === 'both' || lg.face === face, side = lg.face === 'back' ? 'back' : 'front', at = (s, y) => D.at(s, y, side), tall = LG.tall(lg), rise = 0.75 * clamp(num(o.rise, 1), 0.4, 1.5);
+    // Where the pattern has least going on across a line, from a to b, going up it at `n` places: v(t, i) gives the metal there.
+    const quiet = (a, b, n, v) => { let best = [1e9, a]; const N = Math.max(1, Math.round(Math.abs(b - a) / 0.25)); for (let i = 0; i <= N; i++) { const t = a + ((b - a) * i) / N; let sum = 0, last = null; for (let j = 0; j <= n; j++) { const [p, h] = v(t, j / n), z = p < 0 ? h : base - 1.2; if (last !== null) sum += Math.abs(z - last); last = z; } sum /= base; sum += (0.8 * i) / N; if (sum < best[0]) best = [sum, t]; } return best[1]; };
+    let room = plainRoom, bay = null, q = null; const full = (w, y0, y1) => ({ y0: y0 + inn, y1: y1 - inn, wide: () => w, c: (y0 + y1) / 2, w: 0.97 * w, h: 0.97 * (y1 - y0 - 2 * inn) });
+    const make = (rm) => LG.badge(lg, base, badgeBar(o), rm); let B;
+    if (kind === 'throat') {
+      if (own) {
+        const P = D.panel; if (P) { const [a, b] = P.box(0.5 * E), x1 = P.wide - 4.6; if (x1 > 8 && b - a > 12) { room = full(2 * (x1 - inn), a - 1, b + 1); B = make(room); const x = B.w / 2 + inn, [y0, y1] = P.box(x); bay = (s, y) => Math.max(Math.abs(s) - x, y0 - 1 - y, y - y1 - 1); q = { x, panel: true }; } }
+        if (!bay) { const beside = ['oak', 'vine', 'willow'].includes(o.surface) || o.holes === 'windows'; if (beside) room = Object.assign({}, room, { w: 0.8 * E, h: 0.86 * (D.room.low - D.room.y0) }); }
+      } else { const hc = Math.max(8.5, 13.1 * u), low = D.room ? D.room.low : D.sill, x = 0.5 * E - 0.2 * u, y0 = hc + 0.9 * u, y1 = low - u; if (y1 - y0 < 12 || x < 7) return null; room = full(2 * (x - inn), y0, y1); bay = (s, y) => Math.max(Math.abs(s) - x, y0 - y, y - y1); q = { x }; }
+    } else if (kind === 'band') {
+      const ends = [0, 0.12 * E, 0.24 * E].map((s) => { let a = 0, b = L; while (b > (2 * L) / 3 && at(s, b)[0] > 0) b -= 0.1; while (a < L / 3 && at(s, a)[0] > 0) a += 0.1; return [a, b]; }), y0 = Math.max(...ends.map((e) => e[0])), y1 = Math.min(...ends.map((e) => e[1])); if (y1 - y0 - 2 * inn < 7) return null;
+      room = full(1.3 * E, y0, y1); B = make(room); const x0 = B.w / 2 + inn + 0.3, x = Math.min(0.85 * E, own ? x0 : quiet(x0, Math.min(x0 + 6, 0.85 * E), 40, (s, t) => { const y = y0 + t * (y1 - y0), a = at(s, y), b = at(-s, y); return [Math.max(a[0], b[0]), (a[1] + b[1]) / 2]; })); bay = (s, y) => Math.max(Math.abs(s) - x, y0 - y, y - y1); q = { x, panel: true };
+    } else if (own) { const a = D.room.top + 2, H = T.foot - a, w = 1.25 * T.q(a + 0.2 * H), h = Math.min(0.42 * H, w * tall); room = Object.assign({}, room, { y0: a, w, h, c: o.holes === 'windows' ? a + 0.28 * H : a + h / 2 + 1 }); if (o.holes === 'windows') room.c = Math.max(room.c, a + h / 2); }
+    else {
+      const from = (D.body || 0.14 * T.foot) + 0.6, H = T.foot - from, w = 1.3 * T.q(from + 0.2 * H), h = Math.min(0.46 * H, w * tall); if (H < 26) return null; room = { y0: from + inn, y1: T.foot - inn, wide: (y) => 2 * (T.q(y) - 2.4), c: from + inn + h / 2 + 0.6, w, h }; B = make(room);
+      const top = B.c - B.h / 2 - inn, low = B.c + B.h / 2 + inn, row = (y, t) => at((2 * t - 1) * 0.94 * T.q(y), y), ya = top - from < 9 ? from : quiet(top - 0.3, Math.max(from, top - 9), 40, row), yb = T.foot - low < 12 ? T.foot - 0.4 : quiet(low + 0.3, Math.min(T.foot - 8, low + 0.3 * H), 40, row); const flat = Array.from({ length: 24 }, (_, i) => top + 1 + ((low - top - 2) * (i + 0.5)) / 24).every((y) => { const z = [0, 0.15, 0.3, 0.45, 0.6, 0.75].flatMap((t) => [at(t * T.q(y), y), at(-t * T.q(y), y)]); return z.every((p) => p[0] < 0 && Math.abs(p[1] - z[0][1]) < 0.06); });
+      if (!flat) { bay = (s, y) => Math.max(ya - y, y - yb); q = { x: T.q(B.c) }; } // plain metal needs no panel
+    }
+    B = B || make(room); q = Object.assign({ x: B.w / 2, y0: B.c - B.h / 2, y1: B.c + B.h / 2, c: B.c, d: bay ? (s, y) => Math.min(bay(s, y), B.d(s, y)) : B.d }, q); if (bay && kind === 'throat' && D.panel) q.x = B.w / 2 + inn;
+    if (D.clear) D.clear(['front', 'back'].filter(on), q);
+    if (bay) Object.assign(bay, { roll: 2 * r, rise, low: D.deep || 0 }); // for cadshape.js
+    const low = bay && D.deep ? D.deep : 0, dies = kind === 'chape' && isSolid(o) && o.back !== 'same', sunk = D.sunk;
+    const panel = (p, s, y) => { const d = bay(s, y); if (d >= 0) return p; const t = (-d - r) / r; let h = Math.abs(t) < 1 ? rise * Math.sqrt(1 - t * t) : 0; if (-d > 2 * r) h -= low * clamp((-d - 2 * r) / 0.5, 0, 1); if (dies) h *= clamp((T.q(y) - Math.abs(s)) / 1.4, 0, 1); return [Math.min(p[0], d), base + h, base + h]; };
+    const stamp = (p, s, y, face) => { if (!on(face)) return p; const v = bay ? panel(p, s, y) : p, d = B.d(s, y); if (d > 0.6) return v; const [e, h] = B.at(s, y); if (d > 0) return [Math.min(v[0], e), v[0] < 0 ? v[1] : h, v[0] < 0 ? v[2] : h]; return [d > -0.5 && v[0] < 0 ? Math.min(v[0], e) : e, h, h]; };
+    return Object.assign({}, D, { ring: true, under: D, badge: B, bay, sits: true, on, stamp, at: (s, y, face = 'front') => stamp(D.at(s, y, face), s, y, face) }, bay && sunk ? { sunk: (s, y, face = 'front') => { const d = on(face) ? bay(s, y) : 9; return d < 0 ? -d - 2 * r : sunk(s, y, face); } } : {});
   }
   // T: only for a chape, { k(y) the scale at y, drop } (see onTaper).
   function draw(E, L, set, base, T) {
@@ -22947,10 +23037,12 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
         if (!(a % 2) && !(b % 2)) { const k = (b >> 1) * N + (a >> 1); P2[k] = Math.abs(p) < 1e-3 ? (p < 0 ? -1e-3 : 1e-3) : p; h[k] = z; }
       }
       const soft = soften(hh, on, N2, M2, turn || ring);
-      for (let y = R; y >= 0; y--) { const from = row(y); for (let i = 0; i <= C; i++) { const k = from * N + i, j = 2 * from * N2 + 2 * i; phi[y * N + i] = P2[k]; h[y * N + i] = on[j] ? soft[j] : h[k]; if (sunk) { const s = ring ? (i > 2 * Nq ? i - 3 * Nq : i - Nq) : wide ? i - Nq : i, y1 = T ? T.ys[from] : (from * L) / R0, E = T ? T.qs[from] : E0; sunk[y * N + i] = -D.sunk((s * E) / Nq, y1, ring && i > 2 * Nq ? 'back' : 'front') || -1e-3; if (ring && D.on(i > 2 * Nq ? 'back' : 'front')) sunk[y * N + i] = Math.min(sunk[y * N + i], D.badge.d((s * E) / Nq, y1) || -1e-3); } } }
+      // A logo is averaged only over its own place on the grid, or its thin lines would sink into each other: how far to go by that, and the height there.
+      const crisp = (i, y, s, y1) => { const d = D.badge.d(s, y1), a = 2 * i, b = 2 * y; if (d > -0.1) return null; let v = 0, w = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const x = a + p, z = b + q; if (x < 0 || x >= N2 || z < 0 || z >= M2 || !on[z * N2 + x]) continue; const g = (2 - Math.abs(p)) * (2 - Math.abs(q)); v += g * hh[z * N2 + x]; w += g; } return w ? [clamp((-d - 0.1) / 0.3, 0, 1), v / w] : null; };
+      for (let y = R; y >= 0; y--) { const from = row(y); for (let i = 0; i <= C; i++) { const k = from * N + i, j = 2 * from * N2 + 2 * i; phi[y * N + i] = P2[k]; h[y * N + i] = on[j] ? soft[j] : h[k]; if (D.badge && !D.badge.pierced && on[j] && D.on(i > 2 * Nq ? 'back' : 'front')) { const c = crisp(i, from, ((i > 2 * Nq ? i - 3 * Nq : i - Nq) * (T ? T.qs[from] : E0)) / Nq, T ? T.ys[from] : (from * L) / R0); if (c) h[y * N + i] += c[0] * (c[1] - soft[j]); } if (sunk) { const s = ring ? (i > 2 * Nq ? i - 3 * Nq : i - Nq) : wide ? i - Nq : i, y1 = T ? T.ys[from] : (from * L) / R0, E = T ? T.qs[from] : E0; sunk[y * N + i] = -D.sunk((s * E) / Nq, y1, ring && i > 2 * Nq ? 'back' : 'front') || -1e-3; if (ring && D.on(i > 2 * Nq ? 'back' : 'front')) sunk[y * N + i] = Math.min(sunk[y * N + i], D.badge.d((s * E) / Nq, y1) || -1e-3); } } }
       // What is finer than that averaging: stippling, veins and engraved lines, taken off at the grid's own places. `cut` is how deep, to darken them.
       const fine = D.under && D.under.fine, cut = fine || cuts ? new Float32Array(phi.length) : null;
-      if (cut) for (let y = 0; y <= R; y++) { const from = row(y), y1 = T ? T.ys[from] : (from * L) / R0, q = T ? T.qs[from] : E0; for (let i = 0; i <= C; i++) { const k = y * N + i; if (phi[k] >= 0) continue; const back = i > 2 * Nq, s = ((back ? i - 3 * Nq : i - Nq) * q) / Nq, face = back ? 'back' : 'front'; if (D.badge && D.on(face) && D.badge.d(s, y1) < 0.2) continue; const v = Math.max(fine ? fine(s, y1, face) : 0, cuts ? cuts.at(i / Nq, cuts.place(y, i), q) : 0); if (v > 0) { cut[k] = v; h[k] -= v; } } }
+      if (cut) for (let y = 0; y <= R; y++) { const from = row(y), y1 = T ? T.ys[from] : (from * L) / R0, q = T ? T.qs[from] : E0; for (let i = 0; i <= C; i++) { const k = y * N + i; if (phi[k] >= 0) continue; const back = i > 2 * Nq, s = ((back ? i - 3 * Nq : i - Nq) * q) / Nq, face = back ? 'back' : 'front'; if (D.badge && D.on(face) && (D.badge.d(s, y1) < 0.2 || (D.bay && D.bay(s, y1) < 0.1))) continue; const v = Math.max(fine ? fine(s, y1, face) : 0, cuts ? cuts.at(i / Nq, cuts.place(y, i), q) : 0); if (v > 0) { cut[k] = v; h[k] -= v; } } }
       const area = (E / Nq) * (L / R0), cell = T ? (y) => (T.qs[y] / Nq) * T.dl[y] : () => area, place = (p) => { const y = (p / N) | 0; return T ? [((p % N) / Nq - (wide ? 1 : 0)) * T.qs[y], T.ys[y]] : [((p % N) * E) / Nq - (wide ? E : 0), (row(y) * L) / R0]; }, label = new Int32Array(N * (R + 1)).fill(-1), parts = [];
       const scan = () => { label.fill(-1); parts.length = 0; for (let s = 0; s < phi.length; s++) { if (label[s] >= 0) continue; const metal = phi[s] < 0, id = parts.length, st = [s], all = []; let left = false, right = false, end = false; label[s] = id; while (st.length) { const k = st.pop(), y = (k / N) | 0, i = k % N; all.push(k); if (i === 0) left = true; if (i === C) right = true; if (kind === 'chape' ? y === 0 : y === R || (kind === 'band' && y === 0)) end = true; const go = (q) => { if (label[q] < 0 && phi[q] < 0 === metal) { label[q] = id; st.push(q); } }; if (i < C) go(k + 1); if (i) go(k - 1); if (y < R) go(k + N); if (y) go(k - N); } parts.push({ metal, all, left, right, end, area: (T ? all.reduce((a, k) => a + cell((k / N) | 0), 0) : all.length * area) * (left || right ? 2 : 1) }); } };
       scan();
@@ -22959,7 +23051,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       parts.forEach((q) => { if (q.metal ? q.all.length < most : !q.end && (q.area < 0.5 || cutOff(q))) { if (q.metal) { lost += q.area; if (q.area > 0.3) loose.push(place(q.all[q.all.length >> 1])); } q.all.forEach((k) => { phi[k] = q.metal ? 0.05 : -0.05; if (!q.metal) h[k] = Math.max(h[k], base); }); } });
       scan();
       let top = 0, low = 0, first = R; for (let k = 0; k < phi.length; k++) if (phi[k] < 0) { if (h[k] > top) top = h[k]; low = Math.max(low, (k / N) | 0); first = Math.min(first, (k / N) | 0); }
-      return { cut, base, lines: (D.under && D.under.lines) || null, measure: !!(D.under && D.under.measure), unfit: !!(D.under && D.under.lost), cutOut: (D.under && D.under.openings) || null, phi, h, sunk, label, parts: parts.map(({ all, ...q }) => q), N, Nq, C, wide, turn, ring, two: !!D.two, held: !!(D.under && D.under.held), badge: D.badge, on: D.on, loose, laid: D.laid, partAt: D.partAt, copies: ring ? 1 : wide ? 2 : 4, R, R0, more, kc, E, L, area, cell, place, T, lost, high: top - base, reach: T ? L - T.ys[first] : (row(low) * L) / R0 };
+      return { cut, base, lines: (D.under && D.under.lines) || null, measure: !!(D.under && D.under.measure), unfit: !!(D.under && D.under.lost), cutOut: (D.under && D.under.openings) || null, phi, h, sunk, label, parts: parts.map(({ all, ...q }) => q), N, Nq, C, wide, turn, ring, two: !!D.two, held: !!(D.under && D.under.held), badge: D.badge, bay: D.bay || null, sits: !!D.sits, on: D.on, loose, laid: D.laid, partAt: D.partAt, copies: ring ? 1 : wide ? 2 : 4, R, R0, more, kc, E, L, area, cell, place, T, lost, high: top - base, reach: T ? L - T.ys[first] : (row(low) * L) / R0 };
     });
   }
   // The column of a field for column i of K = 4 Nq going right round from the back seam: the back mirrors the front, at each edge.
@@ -23061,7 +23153,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   // On solid plate, the inner edges of the raised frame, the same way; on a solid chape, the edges of raised work.
   const frames = (m, f) => { const o = settings(itemOf(m, f)); return (isSolid(o) || (isPlate(o) && o.frame > 0.05)) && fieldOf(m, f).sunk ? keep(whole('frames', m, f), () => trace(m, f, true)) : []; };
   // A raised or sunk logo and its badge, for the jeweller to see: nothing is cut on these lines.
-  const logoLines = (m, f) => { const o = settings(itemOf(m, f)); return o.logo ? keep(whole('logo', m, f), () => { const F = fieldOf(m, f), B = F.badge, over = (fn) => Float64Array.from(F.phi, (_, k) => { const i = k % F.N, back = i > 2 * F.Nq; if (!F.on(back ? 'back' : 'front')) return -1; const [s, y] = F.place(k), Q1 = F.T ? F.T.qs[(k / F.N) | 0] : F.E; return fn(back ? s - 2 * Q1 : s, y) || -1e-3; }); return trace(m, f, over((s, y) => -B.d(s, y))).concat(B.pierced ? [] : trace(m, f, over((s, y) => Math.min(-B.d(s, y), -B.ink(s, y))))); }) : []; };
+  const logoLines = (m, f) => { const o = settings(itemOf(m, f)); return o.logo ? keep(whole('logo', m, f), () => { const F = fieldOf(m, f), B = F.badge, over = (fn) => Float64Array.from(F.phi, (_, k) => { const i = k % F.N, back = i > 2 * F.Nq; if (!F.on(back ? 'back' : 'front')) return -1; const [s, y] = F.place(k), Q1 = F.T ? F.T.qs[(k / F.N) | 0] : F.E; return fn(back ? s - 2 * Q1 : s, y) || -1e-3; }); return trace(m, f, over((s, y) => -B.d(s, y))).concat(F.bay ? trace(m, f, over((s, y) => -F.bay(s, y))) : [], B.pierced ? [] : trace(m, f, over((s, y) => Math.min(-B.d(s, y), -B.ink(s, y))))); }) : []; };
   function trace(m, f, given, places) { // places: the grid's own ones too, for cadshape.js
     const F = fieldOf(m, f), { N, Nq, R } = F, phi = given === true ? F.sunk : given || F.phi;
     const K = 4 * Nq, P = (i, y) => { if (i < 0 || i > K || y < 0 || y > R) return -0.001; return phi[y * N + column(F, i)]; };
@@ -23121,7 +23213,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   // T: a chape's shape (onTaper). It is narrower than the picture lower down, and what is beside it is left clear.
   function paint(set, E, L, W, cut, back = [92, 34, 34], T = null, side = 'front', tone = [226, 228, 232], cuts = null) {
     const D = dress(T ? onTaper(set, 1, T) : draw(E, L, set, 1), settings({ open: set }), E, L, 1, T), mirror = side === 'back' && D.wide && !D.woven ? -1 : 1, [s0, y0, s1, y1] = cut || [-E, 0, E, L], k = W / (s1 - s0), H = Math.round((y1 - y0) * k), z = new Float32Array((W + 2) * (H + 2)), ph = new Float32Array(z.length), z2 = D.woven ? new Float32Array(z.length) : z, px = new Uint8ClampedArray(4 * W * H), fine = D.under && D.under.fine, dark = (D.under && D.under.dark) || cuts ? new Float32Array(z.length) : null; // sunk grounds and cut lines are darkened
-    const half = cut || D.wide || D.ring ? 0 : 1; for (let y = 0; y < H + 2; y++) for (let x = 0; x < W + 2; x++) { const j = y * (W + 2) + x; if (half && x > (W + 1) / 2) { const q = y * (W + 2) + (W + 1 - x); z[j] = z2[q]; ph[j] = ph[q]; continue; } const S0 = s0 + (x - 0.5) / k, Y0 = y0 + (y - 0.5) / k; if (T && (Y0 >= T.L || Math.abs(S0) > T.q(clamp(Y0, 0, T.L)))) { ph[j] = 1e4; continue; } const [p, h, h2] = D.ring ? D.stamp(D.under.at(mirror * S0, Y0, side), S0, Y0, side) : D.at(mirror * S0, Y0); ph[j] = p; z[j] = p < 0 ? h : 0; if (dark && p < 0 && !(D.badge && D.on(side) && D.badge.d(S0, Y0) < 0.2)) { const q = T ? T.q(clamp(Y0, 0, T.L)) : E, v = Math.max(fine ? fine(S0, Y0, side) : 0, cuts ? cuts.at((side === 'back' ? 3 : 1) + S0 / q, Y0, q) : 0); z[j] -= v; dark[j] = Math.min(0.55, 0.3 * clamp(D.under.dark ? (1 - h) / 0.3 : 0, 0, 1) + 0.5 * clamp(v / 0.3, 0, 1)); } if (D.woven) z2[j] = p < 0 ? h2 : 0; }
+    const half = cut || D.wide || D.ring ? 0 : 1; for (let y = 0; y < H + 2; y++) for (let x = 0; x < W + 2; x++) { const j = y * (W + 2) + x; if (half && x > (W + 1) / 2) { const q = y * (W + 2) + (W + 1 - x); z[j] = z2[q]; ph[j] = ph[q]; continue; } const S0 = s0 + (x - 0.5) / k, Y0 = y0 + (y - 0.5) / k; if (T && (Y0 >= T.L || Math.abs(S0) > T.q(clamp(Y0, 0, T.L)))) { ph[j] = 1e4; continue; } const [p, h, h2] = D.ring ? D.stamp(D.under.at(mirror * S0, Y0, side), S0, Y0, side) : D.at(mirror * S0, Y0); ph[j] = p; z[j] = p < 0 ? h : 0; if (dark && p < 0 && !(D.badge && D.on(side) && (D.badge.d(S0, Y0) < 0.2 || (D.bay && D.bay(S0, Y0) < 0.1)))) { const q = T ? T.q(clamp(Y0, 0, T.L)) : E, v = Math.max(fine ? fine(S0, Y0, side) : 0, cuts ? cuts.at((side === 'back' ? 3 : 1) + S0 / q, Y0, q) : 0); z[j] -= v; dark[j] = Math.min(0.55, 0.3 * clamp(D.under.dark ? (1 - h) / 0.3 : 0, 0, 1) + 0.5 * clamp(v / 0.3, 0, 1)); } if (D.woven) z2[j] = p < 0 ? h2 : 0; }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const j = (y + 1) * (W + 2) + x + 1, o = 4 * (y * W + x), gx = ((z[j + 1] - z[j - 1]) * k) / 2, gy = ((z[j + W + 2] - z[j - W - 2]) * k) / 2, l = Math.hypot(gx, gy, 1), m = clamp(0.5 - ph[j] * k, 0, 1), b = Math.min(1.25, Math.max(0.12, (0.5 * gx + 0.6 * gy + 0.85) / l)) * (0.5 + 0.3 * (z[j] ? z[j] - 0.7 : 0.3)), sh = ph[j - 1] < 0 || ph[j - W - 2] < 0 ? 0.6 : 1;
       if (ph[j] === 1e4) { [244, 245, 240, 0].forEach((c, i) => { px[o + i] = c; }); continue; }
@@ -23130,8 +23222,33 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     return { W, H, px };
   }
   const picture = (m, f, W = 420, side = 'front', tone) => { if (!has(m, f)) return null; const { E, L, T, cuts } = gridOf(m, f), set = settings(itemOf(m, f)); return keep(JSON.stringify(['picture', short(set), E, L, W, T && T.key, side, tone].concat(cuts ? [cuts.key] : [])), () => paint(set, E, T ? T.L : L, W, null, undefined, T, side, tone, cuts)); };
+  // The fitting as it would look with its logo set another way, for the chooser.
+  const logoPic = (m, f, logo, side = 'front', W = 170) => { if (!has(m, f)) return ''; const { E, L, T } = gridOf(m, f), set = settings(Object.assign({}, itemOf(m, f), { logo })); return svgOf(keep(JSON.stringify(['sits', short(set), E, L, W, T && T.key, side]), () => paint(set, E, T ? T.L : L, W, null, undefined, T, side))); };
   // A logo's badge close up on plain metal, for choosing how it is made.
   const badgePic = (logo, W = 170) => { const o = LG.clean(Object.assign({}, logo, { size: 30, at: null, face: 'front' })); return o ? svgOf(keep(JSON.stringify(['badge', byId(o), W]), () => paint({ logo: o, plain: true }, 40, 50, W, [-18, 5, 18, 45]))) : ''; };
+  /* The logo close up, W pixels across. `metal` is lit from the field its casting file is made from, so what is lost there is lost here; the low ground is shaded, as a
+   * darkened finish would. `art` is the logo as it was brought in, black, at the same place and size: `more` is where metal was added to make it castable, `less` where it was
+   * taken away. mm: how many mm the picture shows across; changed: the share of the logo that differs. */
+  function closeUp(m, f, side = 'front', W = 360) {
+    const F = fieldOf(m, f), B = F.badge, o = settings(itemOf(m, f)).logo; if (!B || !F.on(side)) return null;
+    return keep(whole(`close ${side} ${W}`, m, f), () => {
+      const gap = 1.2, wide = B.w + 2 * gap, k = W / wide, H = Math.round((B.h + 2 * gap) * k), metal = new Uint8ClampedArray(4 * W * H), art = new Uint8ClampedArray(4 * W * H), z = new Float32Array((W + 2) * (H + 2)), ph = new Float32Array(z.length), c0 = (side === 'back' ? 3 : 1) * F.Nq, T = F.T, high = Math.max(0.3, o.high);
+      const rowOf = (y) => { if (!T) return clamp((y * F.R0) / F.L, 0, F.R0 - 1e-6); let a = 0, b = F.R0; while (b - a > 1) { const c = (a + b) >> 1; if (T.ys[c] <= y) a = c; else b = c; } return a + clamp((y - T.ys[a]) / Math.max(1e-9, T.ys[b] - T.ys[a]), 0, 1 - 1e-6); }, real = (j) => (j <= F.kc ? j : j + F.more);
+      for (let y = 0; y < H + 2; y++) { const r = rowOf(B.c - B.h / 2 - gap + (y - 0.5) / k), j = Math.floor(r), v = r - j, A = real(j) * F.N, C = real(Math.min(F.R0, j + 1)) * F.N, q = T ? T.qs[j] + v * (T.qs[Math.min(F.R0, j + 1)] - T.qs[j]) : F.E;
+        for (let x = 0; x < W + 2; x++) { const u = clamp(c0 + ((-wide / 2 + (x - 0.5) / k) * F.Nq) / q, 0, F.C - 1e-6), i = Math.floor(u), t = u - i, get = (l) => (1 - v) * ((1 - t) * l[A + i] + t * l[A + i + 1]) + v * ((1 - t) * l[C + i] + t * l[C + i + 1]), n = y * (W + 2) + x; ph[n] = get(F.phi); z[n] = ph[n] < 0 ? get(F.h) : 0; } }
+      const loops = root.SQ.points(o.loops), ink = [226, 228, 232]; let base = 0, diff = 0;
+      for (let y = 0; y < H; y++) {
+        const Y = B.c - B.h / 2 - gap + (y + 0.5) / k, V = (Y - B.c - B.drop) / B.wide + o.ar / 2, xs = []; loops.forEach((l) => { for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const [a, c] = l[j], [d, e] = l[i]; if (c > V !== e > V) xs.push(((a + ((V - c) / (e - c)) * (d - a) - 0.5) * B.wide + wide / 2) * k); } }); xs.sort((a, b) => a - b); let at = 0;
+        for (let x = 0; x < W; x++) {
+          const j = (y + 1) * (W + 2) + x + 1, n = 4 * (y * W + x), gx = ((z[j + 1] - z[j - 1]) * k) / 2, gy = ((z[j + W + 2] - z[j - W - 2]) * k) / 2, b = Math.min(1.25, Math.max(0.1, (0.5 * gx + 0.6 * gy + 0.85) / Math.hypot(gx, gy, 1))) * (0.5 + 0.42 * clamp((z[j] - F.base) / high, 0, 1)), cut = ph[j] >= 0;
+          for (let i = 0; i < 3; i++) metal[n + i] = cut ? [92, 34, 34][i] : ink[i] * b; metal[n + 3] = 255;
+          while (at < xs.length && xs[at] <= x + 0.5) at++; const S = -wide / 2 + (x + 0.5) / k, d = B.d(S, Y), inner = d < -(B.rim + 0.15), was = at % 2 === 1, own = o.work === 'hole' ? !was : was, p = inner ? B.ink(S, Y) : 0, more = inner && !own && p < -0.07, less = inner && own && p > 0.07;
+          if (was) base++; if (more || less) diff++; const col = more ? [214, 132, 24] : less ? [44, 110, 196] : was ? [32, 34, 38] : d > 0 ? [236, 236, 232] : [255, 255, 255]; for (let i = 0; i < 3; i++) art[n + i] = col[i]; art[n + 3] = 255;
+        }
+      }
+      return { W, H, metal, art, k, mm: wide, changed: base ? diff / base : 0 };
+    });
+  }
   // As a data URL, so the same picture works in an SVG with or without a page around it.
   function toURL({ W, H, px }) {
     const row = (3 * W + 3) & ~3, n = 54 + row * H, b = new Uint8Array(n), v = new DataView(b.buffer); b[0] = 66; b[1] = 77; v.setUint32(2, n, true); v.setUint32(10, 54, true); v.setUint32(14, 40, true); v.setInt32(18, W, true); v.setInt32(22, H, true); v.setUint16(26, 1, true); v.setUint16(28, 24, true); v.setUint32(34, row * H, true);
@@ -23318,7 +23435,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     if (o.look && f.type !== 'chape' && len < KINDS[f.type].good - (f.type === 'throat' ? 8 : 0)) push('info', `${f.name}: at ${mm(len)} long this design loses its finer detail. ${KINDS[f.type].full} mm shows every part properly.`);
     if (q.unfit) push('warn', `${f.name}: there is no room between its mouldings for ${SU.RAISED[o.surface] ? `${SU.RAISED[o.surface].out}, so only the ground is drawn` : o.surface === 'scroll' ? 'the engraved scrolls, so they are left off' : 'a sunk ground, so it is left plain'}. Make the fitting longer, its edge less deep, or its mouldings smaller.`);
     const c = q.cutOut, win = o.holes === 'windows', one = win ? 'a window' : o.holes === 'cross' ? 'the cross window' : 'an open panel', many = (n) => `${n} window${n === 1 ? '' : 's'}`;
-    if (c && c.logo) push('warn', `${f.name}: the logo's badge is where ${win ? `${many(c.logo)} would be, so ${c.logo === 1 ? 'it is' : 'they are'}` : `${o.holes === 'cross' ? 'the cross window' : 'the open panel'} would be, so it is`} left closed. Move the logo or make its badge smaller to have ${win && c.logo > 1 ? 'them' : 'it'} back.`);
+    if (c && c.logo) push('warn', `${f.name}: the logo's badge is where ${win ? `${many(c.logo)} would be, so ${c.logo === 1 ? 'it is' : 'they are'}` : `${o.holes === 'cross' ? 'the cross window' : 'the open panel'} would be, so it is`} left closed. ${o.logo.fit !== 'clear' && f.type !== 'chape' && o.holes !== 'cross' ? `Set How it sits to The design makes room for it to have ${o.holes === 'panel' ? 'an opening' : 'one'} on each side of it.` : `Move the logo or make its badge smaller to have ${win && c.logo > 1 ? 'them' : 'it'} back.`}`, o.logo.fit !== 'clear' && f.type !== 'chape' && o.holes !== 'cross' ? sitClear(f) : undefined);
     else if (c && !c.got) push('warn', `${f.name}: there is no room between its mouldings for ${one}, so it is left closed. Make the fitting longer, its edge less deep, or its mouldings smaller.`);
     else if (c && c.got < c.asked) push('info', `${f.name}: there is room for ${many(c.got)} at this size, not ${c.asked}. Make the fitting longer, or its mouldings smaller, for the rest.`);
     if (c && c.leaves && c.got) push('info', `${f.name}: ${SU.RAISED[o.surface].out} ${/leaves$/.test(SU.RAISED[o.surface].out) ? 'are' : 'is'} left out beside its openings, so the ground there is only ${SU.groundFor(o.surface, f.type, true) === 'sunk' ? 'smooth' : 'stippled'}. Set Openings to None to have ${/leaves$/.test(SU.RAISED[o.surface].out) ? 'them' : 'it'} back.`);
@@ -23328,12 +23445,19 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     if (it.rim && it.rim.on) push('info', `${f.name}: the engraved lines round its ends are left off solid metal. Choose a moulding with cut lines instead.`);
     if ((it.art || []).some((a) => a && !a.hidden && a.work === 'pierce')) push('info', `${f.name}: shapes set to Cut right through are left off solid metal. Set them to Engraved to keep them${f.type === 'chape' || !o.look ? ', or use Openings on its card' : ''}.`, it.art.flatMap((a, i) => (a && !a.hidden && a.work === 'pierce' ? [[`fittings.items.${f.i}.art.${i}.work`, 'engrave', `"${a.name}"`]] : [])));
   }
+  const sitClear = (f) => [[`fittings.items.${f.i}.logo.fit`, 'clear', `how the logo sits on the ${f.name.toLowerCase()}`]];
   // How a logo comes out in metal at this size.
   function logoCheck(m, f, o, q, push) {
     const B = fieldOf(m, f).badge, lg = o.logo, n = f.name, pierced = lg.work === 'cut' || lg.work === 'hole', k = root.SMT ? root.SMT.strength(m.p) : 1, w = q.bends.find((b) => b.force * k < SOFT_N), E = fieldOf(m, f).E, on = w && (o.plain || B.d(Math.abs(w.at[0]) > E ? w.at[0] - 2 * E * Math.sign(w.at[0]) : w.at[0], w.at[1]) < 0.3);
     if (B.short) push('warn', `${n}: a badge ${mm(lg.size)} wide doesn't fit there, so the logo is drawn ${mm(B.w)} wide. Set its width to ${mm(B.most)} or less, or move it.`);
     if (B.wide < 12) push('warn', `${n}: the logo comes out only ${mm(B.wide)} wide, too small to read in metal. Make the badge or the fitting bigger.`);
-    if (B.thickened > 0.02) push('info', `${n}: some lines in the logo were too thin to make, so they are thickened to ${mm(pierced ? badgeBar(o) : LG.FINE)}. Look at it close up before it goes to the jeweller. A bigger badge or a simpler logo keeps it truer.`);
+    if (B.thickened || B.opened) {
+      const need = B.slim > 0.02 && !pierced ? Math.ceil((B.w * LG.FINE) / B.slim) : 0, room = need && need <= B.most;
+      push('info', `${n}: some ${B.thickened && B.opened ? 'lines and gaps' : B.opened ? 'gaps' : 'lines'} in the logo are too thin to cast at this size, so ${B.thickened ? `lines are thickened to ${mm(pierced ? badgeBar(o) : LG.FINE)}` : ''}${B.thickened && B.opened ? ' and ' : ''}${B.opened ? `gaps are opened to ${mm(LG.GAP)}` : ''}. Compare it with your logo on its card before it goes to the jeweller. ${room ? `A badge about ${mm(need)} wide would keep them nearly as drawn.` : 'A bigger badge or a simpler logo keeps it truer.'}`);
+    }
+    const F = fieldOf(m, f), own = isSolid(o) && !SO.isKept(o) && !o.look;
+    if (lg.fit !== 'clear' && !o.plain && !(F.cutOut && F.cutOut.logo && f.type !== 'chape' && o.holes !== 'cross') && (!own || f.type === 'band' || o.holes || ['oak', 'vine', 'willow', 'crosses'].includes(o.surface))) push('info', `${n}: the logo's badge lies on top of the design, so cut-off parts of it can show round the edge. Set How it sits to The design makes room for it.`, sitClear(f));
+    if (lg.fit === 'clear' && !o.plain && !F.sits) push('info', `${n}: there is no room for a panel round the logo at this length, so its badge lies on top of the design. Make the fitting longer, or its badge will hide part of the pattern.`);
     if (pierced && B.bars) push('info', `${n}: ${B.held === 1 ? 'a loose piece' : `${B.held} loose pieces`} of the logo ${B.held === 1 ? 'is' : 'are'} held by ${B.bars === 1 ? 'an added bar' : `${B.bars} added bars`}. Raised or Sunk needs none.`);
     if (on) push('warn', `${n}: part of the cut-out logo would bend at a pull of about ${pull(w.force * k)}. Make the badge bigger, or choose Raised or Sunk, which keep solid metal behind it.`);
   }
@@ -23370,11 +23494,11 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   function onMetal(m, f) {
     const set = settings(itemOf(m, f)), by = bare1.get(m) || bare1.set(m, new Map()).get(m); if (by.has(f.i)) return by.get(f.i);
     const { E, L } = sizeOf(m, f, baseOf(f)), chape = f.type === 'chape', T = chape ? (() => { const flat = m.capStart - m.z0 - f.x0, R = m.fittingData(f).tipR + baseOf(f), turn = (R * Math.PI) / 2; return { len: L, L: flat + turn, foot: flat - 1, q: (y) => round(m, f, clamp(f.x0 + y, f.x0 + 0.01, m.capStart - m.z0), baseOf(f)) }; })() : null, D = dress(T ? onTaper(set, 1, T) : draw(E, L, set, 1), set, E, L, 1, T), from = chape ? f.x0 : f.x1 - L;
-    const v = (x, v0) => { const y = Math.max(0, x - from), a = ((v0 + 2) % 4 + 4) % 4 - 2, back = Math.abs(a) > 1, face = back ? 'back' : 'front', s = (back ? (a > 0 ? 2 - a : -2 - a) : -a) * (T ? T.q(y) : E); if (T && y > T.foot) return true; return D.under.at(s, y, face)[0] < -0.4 && !(D.under.near && D.under.near(s, y, face)) && !(D.badge && D.on(face) && D.badge.d(s, y) < 0.3); };
+    const v = (x, v0) => { const y = Math.max(0, x - from), a = ((v0 + 2) % 4 + 4) % 4 - 2, back = Math.abs(a) > 1, face = back ? 'back' : 'front', s = (back ? (a > 0 ? 2 - a : -2 - a) : -a) * (T ? T.q(y) : E); if (T && y > T.foot) return true; return D.under.at(s, y, face)[0] < -0.4 && !(D.under.near && D.under.near(s, y, face)) && !(D.badge && D.on(face) && (D.badge.d(s, y) < 0.3 || (D.bay && D.bay(s, y) < 0.3))); };
     by.set(f.i, v); return v;
   }
 
-  const W = { traced: (m, f, given) => trace(m, f, given, true), columnOf: column, onMetal, etched, chapeFor, barsIn, isSolid, solidPic, isPlate, logoLines, badgePic, dress, fieldOf, kitOf, rebuilt, thicken, frames, plateT: PL.T, OWN: { where: Q.WHERE, fit: Q.FIT }, whereOf, fitOf, matchAll, DEF, PARTS, NAMES, KINDS, kindOf, goneFor, pull, match, readyFor, STYLES, forKind, fullEnd, onTaper, SHOWN, show, has, settings, draw, field, sizeOf, baseOf, gridOf, rowsOf, facts, standsUp, outlines, solid, forView, paint, redrawn, picture, toURL, svgOf, sample, thumb, READY, describe, warnings, strip, designs, saveDesign, removeDesign };
+  const W = { traced: (m, f, given) => trace(m, f, given, true), columnOf: column, onMetal, etched, chapeFor, barsIn, isSolid, solidPic, isPlate, logoLines, badgePic, logoPic, closeUp, dress, fieldOf, kitOf, rebuilt, thicken, frames, plateT: PL.T, OWN: { where: Q.WHERE, fit: Q.FIT }, whereOf, fitOf, matchAll, DEF, PARTS, NAMES, KINDS, kindOf, goneFor, pull, match, readyFor, STYLES, forKind, fullEnd, onTaper, SHOWN, show, has, settings, draw, field, sizeOf, baseOf, gridOf, rowsOf, facts, standsUp, outlines, solid, forView, paint, redrawn, picture, toURL, svgOf, sample, thumb, READY, describe, warnings, strip, designs, saveDesign, removeDesign };
   if (node) module.exports = W; else root.SW = W;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -25546,20 +25670,22 @@ ${fig('chapeends', 'Every end. All but the plain rounded one are solid metal pas
 <p>An end adds to the scabbard's length and weight, and takes the knocks. The jeweller's sheet gives its length and the length over everything. Its shape comes as
 the <b>Solid STL</b> in the pack, to cast or to work from.</p>
 <h4>A logo or arms</h4>
-<p>Put your own mark, or a customer's logo or arms, in the middle of any metal fitting. It sits on the metal and any surface round it keeps clear. On older openwork or solid plate
-it takes the place of the window. Open <b>Surface</b> on the fitting's card, then <b>Logo or arms</b>, and press <b>Bring in a logo</b>. A plain black logo on white, or an SVG, comes in cleanest.</p>
-${fig('logos', 'The four ways to make it, the four badges, and one in an openwork throat.')}
+<p>Put your own mark, or a customer's logo or arms, in the middle of any metal fitting. The design is laid out round it. Open <b>Surface</b> on the fitting's card, then <b>Logo or arms</b>, and press <b>Bring in a logo</b>. A plain black logo on white, or an SVG, comes in cleanest.</p>
+${fig('logos', 'The four ways to make it, the four badges, and a throat and band laid out round one.')}
 ${fields([
+  ['How it sits', '<b>The design makes room for it</b> moves windows and leaves to its sides, leaves out whole any flower or cross it would touch, and gives it a plain, framed panel where a pattern has no plain place. A long pattern on a chape is cut shorter by the panel. <b>On top of the design</b> lays the badge over whatever is there. Logos added before this choice stay on top until you change them.'],
+  ['Compare with your logo', 'Your logo and the cast one side by side, at the same size. Orange is metal added and blue metal taken away, so that it casts.'],
   ['How it is made', '<b>Raised</b> shows the most detail. <b>Sunk</b> can be blackened or filled with enamel. <b>Background cut away</b> and <b>Logo cut out</b> let the leather show, so loose pieces are held with bars and the metal is weaker.'],
   ['Shape of the badge', 'Round, oval, plaque or shield. The logo is made as large as fits inside it.'],
   ['Which side', 'Front, back or both. On the back it makes a quiet maker\'s mark.'],
-  ['Width of the badge', 'From 8 mm. Empty suits the fitting. The space there is shows under the picture.'],
+  ['Width of the badge', 'From 8 mm. Empty suits the fitting. The space there is shows under the picture of the fitting.'],
   ['Middle, from the top edge', 'Empty puts it in the middle, or where the window was.'],
   ['Height of the logo', 'How far a raised logo stands up, or a sunk one goes in: 0.3 to 2 mm.'],
   ['Raised rim round the badge', 'A roll of metal round it. Untick it for a plain edge.'],
   ['Save this logo', 'Keeps it for every scabbard, under <b>Saved logos</b> on any metal fitting. Saved logos go in the workshop file.'],
 ])}
-<p>Lines under 0.5 mm can't be cast or cut clean, so they are thickened, and Checks says so. Look at the logo in <b>3D</b> before it goes to the jeweller, and ask before
+<p>The large picture at the top of the card is drawn from the casting file itself, so what you see there is what gets cast. Raised or sunk lines under 0.6 mm don't come out clean, so they are thickened,
+and gaps between them are opened to 0.5 mm. The card and Checks say so. A bigger badge keeps fine lines truer. Look at it before it goes to the jeweller, and ask before
 you use a mark that isn't yours or your customer's.</p>
 <h4>Belt loops and rings</h4>
 <p>A metal throat or band can carry the belt. Open <b>Belt loops and rings</b> on its card and tick an edge: it gets a loop with
@@ -27240,10 +27366,10 @@ ${fields([
     const put = (html, x, y, w) => b.push(`<g transform="translate(${x} ${y})">${html.replace(/^<img /, '<image ').replace(/ src=/, ' href=').replace(/width="[^"]*"/, `width="${w}"`).replace(/height="[^"]*"/, `height="${w}"`).replace(/ alt="[^"]*"/, '')}</g>`);
     ways.forEach((k, i) => { put(S.badgePic(Object.assign({}, M, { work: k })), 14 + i * 100, 14, 86); b.push(text(57 + i * 100, 118, L.WORK[k].label.replace(' cut', '\ncut'), { a: 'middle', size: 12.5 })); });
     shapes.forEach((k, i) => { put(S.badgePic(Object.assign({}, M, { shape: k })), 14 + i * 100, 160, 86); b.push(text(57 + i * 100, 264, L.SHAPE[k].label, { a: 'middle', size: 12.5 })); });
-    const p = G.defaultProject(), f = p.fittings.items.find((q) => q.type === 'throat'); Object.assign(f, { length: 80, open: Object.assign({ on: true }, S.readyFor('throat')[0].open), logo: M });
-    const m = G.compute(p), q = S.picture(m, m.fittings.find((x) => x.type === 'throat'), 230), w = 230;
-    b.push(`<image x="436" y="14" width="${w}" height="${(w * q.H) / q.W}" href="${S.toURL(q)}"/>`, text(551, 34 + (w * q.H) / q.W, 'In place of the window', { a: 'middle' }));
-    return svg(W, Math.max(280, 46 + (w * q.H) / q.W), 'A mark made four ways, on four shapes of badge, and in the middle of an openwork throat', b);
+    const p = G.defaultProject(), f = p.fittings.items.find((q) => q.type === 'throat'); const g = p.fittings.items.find((q) => q.type === 'band'), Z = root.SSO.SETS, on = (it, k, len, shape) => { it.length = len; it.t = 1.8; it.solid = Object.assign({ on: true }, Z[k].solid[it.type]); it.logo = Object.assign({}, M, { fit: 'clear', shape }); }; on(f, 'windows', 62, 'shield'); on(g, 'oak', 24, 'round');
+    const m = G.compute(p), q = S.picture(m, m.fittings.find((x) => x.type === 'throat'), 230), r = S.picture(m, m.fittings.find((x) => x.type === 'band'), 230), w = 230, h1 = (w * q.H) / q.W, h2 = (w * r.H) / r.W;
+    b.push(`<image x="436" y="10" width="${w}" height="${h1}" href="${S.toURL(q)}"/><image x="436" y="${18 + h1}" width="${w}" height="${h2}" href="${S.toURL(r)}"/>`, text(551, 38 + h1 + h2, 'The design makes room for it', { a: 'middle', size: 12.5 }));
+    return svg(W, Math.max(280, 46 + h1 + h2), 'A mark made four ways, on four shapes of badge, and on a throat and a band laid out round it', b);
   };
   FIG.chapeends = () => {
     const W = 700, b = [], F = root.SFN, all = Object.keys(F.KINDS), w = 100, step = W / 6;
@@ -30927,7 +31053,7 @@ ${fields([
   function logoEditor(i, redrawCards) {
     const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), kind = it.type;
     const n = h('span', { class: 'n' }), body = h('div', { class: 'eng-body' }), det = h('details', { class: 'eng', open: !!(ui.logoOpen || {})[i] }, h('summary', {}, 'Logo or arms ', n), body);
-    const put = (d) => { const had = SG.logoOn(it); it.logo = Object.assign({}, SLG.DEF, it.logo, { on: true, name: d.name, ar: d.ar, loops: d.loops }); ui.logoOpen = Object.assign({}, ui.logoOpen, { [i]: true }); update(); if (had) build(); else redrawCards(); };
+    const put = (d) => { const had = SG.logoOn(it); it.logo = Object.assign({}, SLG.DEF, had ? { fit: undefined } : {}, it.logo, { on: true, name: d.name, ar: d.ar, loops: d.loops }); ui.logoOpen = Object.assign({}, ui.logoOpen, { [i]: true }); update(); if (had) build(); else redrawCards(); };
     const bring = () => pickFile('image/*,.svg', (file) => { const f = fit(); drawingDialog(file, f ? SW.sizeOf(model, f, SW.baseOf(f)).E : 40, put, true); });
     const saved = () => {
       let dlg = null; const box = h('div', {}), fill = () => box.replaceChildren(h('div', { class: 'pick-grid' }, SLG.list().map((q) => h('div', { class: 'pick-mine' }, h('button', { type: 'button', class: 'pick-card', onclick: () => { dlg.close(null); put(q); } }, h('span', { class: 'pic', html: SLG.thumb(q) }), h('span', { class: 'pick-name' }, q.name)),
@@ -30946,21 +31072,32 @@ ${fields([
     function build() {
       n.textContent = SG.logoOn(it) ? '(on)' : ''; body.innerHTML = ''; openSync.delete(`logo ${i}`); if (!det.open) return;
       const any = SLG.list().length > 0;
-      if (!SG.logoOn(it)) { body.append(h('div', { class: 'hint' }, `Your own mark or a customer's, in the middle of this ${kind}. It takes the place of the window in a pattern, or sits alone on plain metal.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: bring }, 'Bring in a logo'), any ? h('button', { type: 'button', class: 'small', onclick: saved }, 'Saved logos') : null)); return; }
+      if (!SG.logoOn(it)) { body.append(h('div', { class: 'hint' }, `Your own mark or a customer's, in the middle of this ${kind}. The design is laid out round it.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: bring }, 'Bring in a logo'), any ? h('button', { type: 'button', class: 'small', onclick: saved }, 'Saved logos') : null)); return; }
       const o = SLG.clean(it.logo), set = (k, v) => { it.logo[k] = v; update(); }, side = o.face === 'back' ? 'back' : 'front', plain = !SG.patternOn(it) && !SG.solidOn(it);
       const cv = h('canvas', { class: `piece-pic${kind === 'chape' ? ' tall' : ''}`, role: 'img', 'aria-label': `The logo on the ${side} of the ${it.name}, laid flat` }), say = h('div', { class: 'hint', 'aria-live': 'polite' });
+      const near = h('canvas', { class: 'piece-pic', role: 'img', 'aria-label': `The logo close up, as it is in the casting file` }), told = h('div', { class: 'hint', 'aria-live': 'polite' }), drawIn = (c, W, H, px) => { c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0); };
+      // What had to change for it to cast, in a sentence.
+      const change = (B, q) => { const o = SLG.clean(it.logo), cut = o.work === 'cut' || o.work === 'hole', set = SW.settings(it), need = !cut && B.slim > 0.02 ? Math.ceil((B.w * SLG.FINE) / B.slim) : 0; if (!B.thickened && !B.opened && !B.bars) return 'Comes out as drawn: every line in it is thick enough to cast.';
+        return `${[B.thickened ? `thin lines are thickened to ${f1(cut ? (set.bar || 1.2) : SLG.FINE)} mm` : '', B.opened ? `thin gaps are opened to ${f1(SLG.GAP)} mm` : '', B.bars ? `${B.bars === 1 ? 'a bar is' : 'bars are'} added to hold loose pieces` : ''].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase())}. About ${Math.max(1, Math.round(100 * q.changed))}% of the logo changes.${need > B.w && need <= B.most ? ` A badge about ${need} mm wide would keep it nearly as drawn.` : ''}`; };
+      const compare = () => {
+        const f = fit(), q = f && SW.has(model, f) ? SW.closeUp(model, f, side, 640) : null; if (!q) return; const B = SW.fieldOf(model, f).badge, a = h('canvas', { class: 'piece-pic', role: 'img', 'aria-label': 'Your logo, with what changes marked' }), b = h('canvas', { class: 'piece-pic', role: 'img', 'aria-label': 'The logo as it will be cast' }); drawIn(a, q.W, q.H, q.art); drawIn(b, q.W, q.H, q.metal);
+        modal(`The logo on the ${it.name.toLowerCase()}`, h('div', {}, h('div', { class: 'logo-pair' }, h('figure', {}, a, h('figcaption', {}, 'Your logo. ', h('span', { class: 'key-more' }, 'Orange'), ' is metal added, ', h('span', { class: 'key-less' }, 'blue'), ' is metal taken away, so that it casts.')), h('figure', {}, b, h('figcaption', {}, 'As it will be cast, read from the casting file. The low ground is shaded so the logo stands out.'))),
+          h('p', {}, `The badge is ${f1(B.w)} x ${f1(B.h)} mm and the logo ${f1(B.wide)} mm wide. ${change(B, q)}`)), [{ label: 'Close', value: null }], { wide: true });
+      };
       const pick = (k, label, options, intro) => h('div', { class: 'mini' }, h('span', {}, label), pickField({ options, get: () => SLG.clean(it.logo)[k], set: (v) => { it.logo[k] = v; }, pic: (v) => SW.badgePic(Object.assign({}, it.logo, { [k]: v })), title: `Choose: ${label.toLowerCase()}`, intro, pick: () => setTimeout(build, 0) }, `f-logo-${i}-${k}`));
       const box = (k, label, min, max, step, auto) => { const e = h('input', { type: 'number', step, min, max, value: o[k] === null ? '' : o[k], placeholder: auto || '', 'aria-label': `${label}, ${it.name}`, oninput: () => { const v = parseFloat(e.value); if (auto && e.value === '') set(k, null); else if (v >= min && v <= max) set(k, v); },
         onchange: () => { const v = parseFloat(e.value); if (Number.isFinite(v) && (v < min || v > max)) { toast(`${label} goes from ${min} to ${max} mm`); set(k, SG.clamp(v, min, max)); e.value = it.logo[k]; } else if (!Number.isFinite(v) && !auto) e.value = SLG.clean(it.logo)[k]; } }); return h('label', { class: 'mini' }, label, h('div', { class: 'inwrap' }, e, h('span', { class: 'unit' }, 'mm'))); };
       const rim = h('input', { type: 'checkbox', onchange: () => set('rim', rim.checked) }); rim.checked = o.rim;
       const faces = h('div', { class: 'seg', role: 'group', 'aria-label': 'Which side' }, Object.entries(SLG.FACE).map(([k, q]) => h('button', { type: 'button', 'aria-pressed': String(o.face === k), onclick: () => { set('face', k); build(); } }, q.label)));
-      body.append(cv, say, pick('work', 'How it is made', SLG.WORK, 'Your logo on a small badge, as it comes out in metal.'), pick('shape', 'Shape of the badge', SLG.SHAPE, 'The logo is made as large as fits inside.'), h('div', { class: 'mini' }, h('span', {}, 'Which side'), h('div', {}, faces)),
+      const sits = plain ? null : h('div', { class: 'mini' }, h('span', {}, 'How it sits'), pickField({ options: SLG.FIT, get: () => (SLG.clean(it.logo).fit === 'clear' ? 'clear' : 'over'), set: (v) => { it.logo.fit = v; }, pic: (v) => { const f = fit(); return f ? SW.logoPic(model, f, Object.assign({}, it.logo, { fit: v }), side) : ''; }, title: 'Choose: how it sits', intro: 'The logo on this fitting, both ways.', pick: () => setTimeout(build, 0) }, `f-logo-${i}-fit`));
+      body.append(near, told, h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: compare }, 'Compare with your logo')), cv, say, sits, pick('work', 'How it is made', SLG.WORK, 'Your logo on a small badge, as it comes out in metal.'), pick('shape', 'Shape of the badge', SLG.SHAPE, 'The logo is made as large as fits inside.'), h('div', { class: 'mini' }, h('span', {}, 'Which side'), h('div', {}, faces)),
         h('div', { class: 'fit-grid' }, box('size', 'Width of the badge', SLG.LEAST, 200, 0.5, 'to suit'), box('at', 'Middle, from the top edge', 0, 600, 1, 'to suit'), o.work === 'raised' || o.work === 'sunk' ? box('high', o.work === 'sunk' ? 'Depth of the logo' : 'Height of the logo', 0.3, 2, 0.1) : null), h('label', { class: 'tog' }, rim, 'Raised rim round the badge'),
         h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: bring }, 'Replace the logo'), any ? h('button', { type: 'button', class: 'small', onclick: saved }, 'Saved logos') : null, h('button', { type: 'button', class: 'small', onclick: keepIt }, 'Save this logo'),
           h('button', { type: 'button', class: 'small', onclick: () => seeIn3D(i) }, 'See it in 3D'), h('button', { type: 'button', class: 'small', onclick: () => { delete it.logo; update(); redrawCards(); toast('Logo removed. Undo brings it back.'); } }, 'Remove the logo')));
       const show = () => {
-        const f = fit(); if (!f || !SG.logoOn(it)) return; cv.hidden = !SW.has(model, f); if (cv.hidden) { say.textContent = 'There is no room for a logo at this length, so the metal is left plain. See Checks.'; return; }
-        const q = SW.picture(model, f, undefined, side), B = SW.fieldOf(model, f).badge; if (show.last !== q) { show.last = q; cv.width = q.W; cv.height = q.H; cv.getContext('2d').putImageData(new ImageData(q.px, q.W, q.H), 0, 0); }
+        const f = fit(); if (!f || !SG.logoOn(it)) return; cv.hidden = near.hidden = told.hidden = !SW.has(model, f); if (cv.hidden) { say.textContent = 'There is no room for a logo at this length, so the metal is left plain. See Checks.'; return; }
+        const q = SW.picture(model, f, undefined, side), B = SW.fieldOf(model, f).badge; if (show.last !== q) { show.last = q; drawIn(cv, q.W, q.H, q.px); }
+        const c = SW.closeUp(model, f, side, 480); if (c && show.near !== c) { show.near = c; drawIn(near, c.W, c.H, c.metal); } told.textContent = c ? `Close up, from the casting file. ${change(B, c)}` : '';
         say.textContent = `Badge ${f1(B.w)} x ${f1(B.h)} mm, the logo ${f1(B.wide)} mm wide in it. There is room for ${f1(B.most)} mm.${plain ? ' On plain metal with a rolled edge.' : ''} About ${Math.round(SMT.weigh(model, f))} g in ${SMT.inWords(project)}.`;
       };
       openSync.set(`logo ${i}`, () => { if (body.isConnected) show(); else openSync.delete(`logo ${i}`); }); show();
@@ -31781,6 +31918,7 @@ ${fields([
     const f = fieldOf(path) || {};
     if (typeof v === 'boolean') return v ? 'on' : 'off';
     if (/\.work$/.test(path)) return SE.WORK[v] || 'Engraved';
+    if (/\.logo\.fit$/.test(path)) return `"${SLG.FIT[v === 'clear' ? 'clear' : 'over'].label}"`;
     if (f.options) return (typeof f.options === 'function' ? f.options(project) : f.options)[v] || v;
     return v === undefined || v === null || v === '' ? 'not set' : /\.repeat$/.test(path) ? `${v}` : `${+(+v).toFixed(2)} ${f.unit || 'mm'}`;
   }
