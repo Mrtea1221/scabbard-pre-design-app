@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-cewbMV/8/3TUJNK/1dLyeyTX31/rbtk3/sY+c/V0Naw=' 'sha256-e5hgtPdjVAqfws7YcuC87FsAxJvfEww/TS0n7Ukge0w=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-okn9JwbaADtYNZWs71qUOL4AvPNaVG3erM7D0MC8J7Q=' 'sha256-ZQ3prulWd+0ycAQr5MfS3FfriELZ4zu77+Wv8fl8tfQ=' 'sha256-n12fvETLH2ik2JVPIK4w3m/6oTELp8dClfNkgfjW4Gc=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-/dreDOfPrStYXjukmkwaUcfk9PQNHKoBh1DDhOgnIkw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-YLAoD7ooUPATIygcPksCDivlOh20WrjJeg9ok9sgeks=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-4DEXzHexKDvYGaJcPwr1zO65IslUh024EPhq9eShlXY=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-yQTmmp4LOtkpFK1JwXqM+3B0BywhwOA9/o/NewppnQs=' 'sha256-dqaEqpAm+PCTUAiqBmPwWAexNCz2nQkLY54BEhGnVVU=' 'sha256-JSDr2pvBz/3yom71qfJksl7braFfyOxPQuCp05m+yHQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-YtdKj50xrYVnlUHFfyY8YZoXpT4ERb6SxIS84O1hPmU=' 'sha256-hF5N6LeRydCo9Nw9gk9HCPmmMZNoGty0gRhPSaPuy9U=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-okn9JwbaADtYNZWs71qUOL4AvPNaVG3erM7D0MC8J7Q=' 'sha256-LZQepsy9QfoVjybe1TgxR0xIb+9hncDwD0jLs5zzxnE=' 'sha256-n12fvETLH2ik2JVPIK4w3m/6oTELp8dClfNkgfjW4Gc=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-/dreDOfPrStYXjukmkwaUcfk9PQNHKoBh1DDhOgnIkw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-4DEXzHexKDvYGaJcPwr1zO65IslUh024EPhq9eShlXY=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-BESDPIFDDJK/NjlU833p9ko3PsxoMMSgb0Qx5KhPaaU=' 'sha256-u1ExSyppd13B8YX6qaO7ye5+KBVvuH8VidzaO/IEwhw=' 'sha256-PzUHMpiJW+5mWw66x7KGtjm76ES3QG7DS+6SYaT7qi8=' 'sha256-C5dOr6lk/zUKhRuqF/keLQHMAbT6JBRdjVzcPlI3psk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -73,6 +73,10 @@ if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostn
   --fs-body: 14px;         /* body text, inputs, Guide text */
   --fs-head: 16px;         /* panel and section headings, glyph buttons */
   --fs-title: 20px;        /* dialog and Guide titles, the first step, the name */
+  /* Bench mode only: read from arm's length. */
+  --fs-bench: 20px;        /* its text and buttons */
+  --fs-bench-size: 28px;   /* the sizes */
+  --fs-bench-title: 34px;  /* the step's name */
   --ui: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
   --cond: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", var(--ui);
   --r: 6px;
@@ -808,6 +812,74 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
 .price .sums { max-width: 560px; }
 .price .sums td:nth-child(2) { text-align: left; color: var(--ink-3); }
 
+/* ---------- bench mode ---------- */
+dialog.bench { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--card); color: var(--ink); font-size: var(--fs-bench); line-height: 1.4; }
+dialog.bench[open] { display: flex; flex-direction: column; }
+.b-head { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--hide-2); color: var(--text); }
+.b-name { flex: 1; min-width: 0; }
+.b-name h2 { margin: 0; font-family: var(--cond); font-weight: 600; font-size: var(--fs-bench); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-count { margin: 0; font-size: var(--fs-body); color: var(--muted); }
+.b-bar { height: 6px; background: var(--hide); flex-shrink: 0; }
+.b-bar i { display: block; height: 100%; background: var(--brass); }
+.b-body { flex: 1; min-height: 0; overflow-y: auto; padding: 24px max(24px, calc((100vw - 1080px) / 2)) 48px; }
+.b-body h3 { font-family: var(--cond); font-weight: 600; outline: none; }
+.b-foot { display: flex; align-items: center; gap: 12px; padding: 12px max(24px, calc((100vw - 1080px) / 2)); background: var(--card-2); border-top: 1px solid var(--line); }
+.b-btn { min-height: 56px; padding: 8px 20px; font-size: var(--fs-bench); white-space: normal; }
+.b-body .b-btn, .b-foot .b-btn:not(.primary) { background: var(--paper); color: var(--ink); border-color: var(--line-2); }
+.b-body .b-btn:hover, .b-foot .b-btn:not(.primary):hover { background: var(--paper-2); border-color: var(--line-hi); }
+.b-foot .primary { margin-left: auto; min-width: 280px; min-height: 64px; }
+.b-all { margin: 0 0 0 auto; font-weight: 600; color: var(--ok-ink); }
+.bench :focus-visible { outline: 3px solid var(--brass-ink); }
+.b-head :focus-visible { outline-color: var(--brass-hi); }
+.b-where { margin: 0; color: var(--ink-3); }
+.b-title { margin: 0 0 8px; font-size: var(--fs-bench-title); line-height: 1.15; }
+.b-text { margin: 0 0 20px; max-width: 60ch; }
+.b-sizes { margin: 0 0 24px; border-top: 1px solid var(--line-2); }
+.b-sizes > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 20px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+.b-sizes dt { color: var(--ink-2); }
+.b-sizes dd { margin: 0; font-size: var(--fs-bench-size); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.b-sizes .long dd { font-size: var(--fs-bench); font-weight: 400; }
+.b-places { margin: 0 0 24px; }
+.b-places svg { display: block; width: 100%; height: auto; font-family: var(--ui); }
+.b-places figcaption, .b-pics .hint { font-size: var(--fs-body); color: var(--ink-3); }
+.b-how { margin: 0 0 24px; padding-left: 1.6em; max-width: 60ch; }
+.b-how li { margin-bottom: 10px; }
+.b-pics { margin-top: 24px; }
+.b-pics figure { margin: 0 0 16px; padding: 12px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r); }
+.b-pics svg { display: block; width: 100%; height: auto; font-family: var(--ui); }
+.b-warn { margin: 0 0 20px; padding: 14px 18px; background: var(--brass-wash); border: 2px solid var(--error-ink); border-radius: var(--r); }
+.b-warn p { margin: 0 0 8px; }
+.b-warn ul { margin: 0 0 12px; padding-left: 1.2em; }
+.b-notes p { white-space: pre-wrap; margin: 0 0 20px; }
+.b-notes h3, .b-part h3 { margin: 0 0 6px; font-size: var(--fs-bench); }
+.b-part { margin-bottom: 24px; }
+.b-part ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
+.b-part li { display: flex; border-bottom: 1px solid var(--line-2); }
+.b-tick { display: grid; place-items: center; width: 56px; flex-shrink: 0; cursor: pointer; }
+.b-tick input { width: 28px; height: 28px; margin: 0; accent-color: var(--brass-ink); cursor: pointer; }
+.b-row { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 56px; padding: 13px 8px; text-align: left; white-space: normal; background: none; border: 0; border-radius: 0; color: var(--ink); }
+.b-row:hover { background: var(--card-2); }
+.b-no { min-width: 1.6em; color: var(--ink-3); }
+.b-what { flex: 1; min-width: 0; }
+.b-part li.on .b-what { color: var(--ink-3); }
+.b-when, .b-late { font-size: var(--fs-body); color: var(--ink-3); }
+.b-late { color: var(--error-ink); font-weight: 600; }
+.b-stage select { min-height: 56px; min-width: min(320px, 100%); padding: 8px 12px; font-size: var(--fs-bench); color: var(--ink); background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r); }
+/* The app itself needs a wide window; the bench doesn't. */
+body.benching { min-width: 0; }
+@media (max-width: 1079px) { body.benching > :not(dialog):not(.toasts) { display: none; } }
+@media (max-width: 700px) {
+  .b-head, .b-foot { padding: 10px 14px; gap: 8px; }
+  .b-body { padding: 16px 14px 32px; }
+  .b-btn { padding: 8px 12px; }
+  .b-sizes > div { grid-template-columns: minmax(0, 1fr); }
+  .b-places > div { overflow-x: auto; }
+  .b-places svg { min-width: 640px; }
+  .b-foot { flex-wrap: wrap; }
+  .b-foot .b-btn:not(.primary) { flex: 1; }
+  .b-foot .primary { order: -1; width: 100%; margin: 0; }
+}
+
 </style>
 </head>
 <body>
@@ -825,6 +897,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     <button type="button" id="btnGuide">Guide</button>
     <button type="button" id="btnNew">New scabbard</button>
     <button type="button" id="btnJobs">My scabbards</button>
+    <button type="button" id="btnBench" title="The making steps one at a time, in large text, to tick off as you work">Bench mode</button>
     <button type="button" id="btnSave" class="primary">Save project</button>
   </div>
 </header>
@@ -1768,8 +1841,8 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
       hide: { more: [], at: 0, source: 'photo', src: null, pw: 0, ph: 0, name: '', method: 'rect', preset: 'custom', rectW: 1000, rectH: 500, rulerMM: 1000, calibPts: [], scaleAdj: 1, w: 1200, h: 600, edge: [], back: [], flaws: [], gap: 8, use: {}, place: {} },
       // proofs: each client proof saved from this project and its approval; stamps: which of your stamps it uses (records.js).
       // quotes: each quote saved for the customer, with its price and look (quote.js).
-      // cost: what is special to this scabbard's price (price.js), an open list, empty until used.
-      job: { id: '', stage: '', customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], packs: [], quotes: [], stamps: [], cost: {} },
+      // cost: what is special to this scabbard's price (price.js), an open list, empty until used. bench: the steps ticked at the bench (bench.js), the same.
+      job: { id: '', stage: '', customer: '', ref: '', due: '', notes: '', proofNote: '', proofs: [], packs: [], quotes: [], stamps: [], cost: {}, bench: {} },
       belt: { on: true, style: 'two', beltW: 40, beltT: 4, drop: 60, angle: 30, upper: 80, lower: 300, strapW: 20, strapT: 3, bandW: 25, closure: 'laced', join: 'front', lacePitch: 6, attach: 25, laces: 2, laceW: 4, slitGap: 5, tie: 120,
         // Tooling on the belt (engrave.js): art as on the scabbard, with on: belt, straps or bands; border: lines along the edges.
         art: [], border: { on: false, where: 'all', inset: 4, second: false, gap: 4, fill: 'none' },
@@ -4048,7 +4121,7 @@ dialog.pop.jobs-dlg { width: min(1080px, 96vw); }
     return lines;
   }
 
-  const D = { dimH, dimV, breakLine, sampleXs, thinLine, edgeRowOf, crossOutline, lipHoles, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, metalXs, specScale, frontFrac, specPages, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, riserPlacing, laminateLayers, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
+  const D = { dimH, dimV, breakLine, sampleXs, thinLine, edgeRowOf, crossOutline, lipHoles, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, metalXs, specScale, frontFrac, specPages, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, riserPlacing, laminateLayers, dowelPositions, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -13192,53 +13265,58 @@ ${groups}
   }
 
   /* ---------- job sheet ---------- */
+  // Every step has an id, so it can be ticked at the bench (bench.js) and still be known when its words change with the design.
   const STEP_SETS = {
-    early: ['Agree a price and a date for the metal with the jeweller; the sizes follow once the finished scabbard is measured', 'Cut a test strip, wet it, wrap it and log the seam result'],
-    laminate: ['Cut the core layers on the laser', 'Glue up the core on the pins and clamp', 'Sand flush; check the blade goes in with even play'],
-    carved: ['Glue the templates to the blanks', 'Carve both halves to the lines; check against the section gauges', 'Glue up; check the blade goes in with even play'],
-    printed: ['Print the core pieces', 'Join the pieces; check the blade goes in with even play'],
-    leather: ['Cut the leather piece (red line); mark the fit and stitch lines', 'Engrave or trace the design (ART layer)', 'Case the leather, wrap the core and close the back seam', 'Tool and carve while damp; let it dry on the core', 'Punch and stitch the back seam', 'Dye and finish', 'Fit the throat, bands and chape', 'Final check with the sword; log the seam result'],
+    early: [['price', 'Agree a price and a date for the metal with the jeweller; the sizes follow once the finished scabbard is measured'], ['strip', 'Cut a test strip, wet it, wrap it and log the seam result']],
+    laminate: [['cut-core', 'Cut the core layers on the laser'], ['glue-core', 'Glue up the core on the pins and clamp'], ['check-core', 'Sand flush; check the blade goes in with even play']],
+    carved: [['templates', 'Glue the templates to the blanks'], ['carve', 'Carve both halves to the lines; check against the section gauges'], ['check-core', 'Glue up; check the blade goes in with even play']],
+    printed: [['print-core', 'Print the core pieces'], ['check-core', 'Join the pieces; check the blade goes in with even play']],
+    leather: [['cut-leather', 'Cut the leather piece (red line); mark the fit and stitch lines'], ['engrave', 'Engrave or trace the design (ART layer)'], ['wrap', 'Case the leather, wrap the core and close the back seam'], ['tool', 'Tool and carve while damp; let it dry on the core'], ['stitch', 'Punch and stitch the back seam'], ['finish', 'Dye and finish'], ['fit', 'Fit the throat, bands and chape'], ['final', 'Final check with the sword; log the seam result']],
     belt: ['Cut and stitch the suspension straps and bands; lace them on and adjust on the belt'],
     wrap: ['Cut the lace slits in the belt; lace the scabbard on and tie off on the front'],
   };
-  function jobSteps(p, belt, m) {
-    const method = p.core.method;
-    let core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved;
+  /* The steps for this scabbard in order, as { id, text }. The job sheet prints them and bench.js shows them one at a time. */
+  function stepList(p, belt, m) {
+    const method = p.core.method, out = [], add = (id, text) => out.push({ id, text });
+    const core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved, rods = method === 'printed' && p.core.joint === 'rods';
     const metal = m ? m.fittings.length > 0 : true, pieces = m ? (m.pieces || []).length > 0 : false, ridges = !!(m && m.ridges), risers = m ? (m.risers || []).length > 0 || ridges : false;
     const plan = G.toolPlan(p.design);
-    const signed = ((p.job || {}).proofs || []).some((q) => q && q.approved);
-    if (method === 'printed' && p.core.joint === 'rods') core = core.map((t) => (t.startsWith('Join the pieces') ? 'Glue the rods into the core pieces and join them on a flat surface; check the blade goes in with even play' : t));
-    const steps = (signed ? [] : ['Send the customer the proof sheet and get it signed']).concat(metal ? STEP_SETS.early : STEP_SETS.early.slice(1), core);
+    if (!((p.job || {}).proofs || []).some((q) => q && q.approved)) add('proof', 'Send the customer the proof sheet and get it signed');
+    STEP_SETS.early.forEach(([id, t]) => { if (metal || id !== 'price') add(id, t); });
+    core.forEach(([id, t]) => add(id, rods && id === 'check-core' ? 'Glue the rods into the core pieces and join them on a flat surface; check the blade goes in with even play' : t));
     const thin = m && root.SV ? root.SV.plan(m) : [], strips = thin.some((z) => z.kind === 'strip');
-    if (risers) steps.push(`${strips ? 'Skive the long edges of the riser strips by the skiving sheet. ' : ''}${ridges ? 'Mark the riser lines on the core through the riser placing sheet and glue the risers along them' : 'Mark the riser lines on the core and glue the risers round it'}; let them set hard`);
+    if (risers) add('risers', `${strips ? 'Skive the long edges of the riser strips by the skiving sheet. ' : ''}${ridges ? 'Mark the riser lines on the core through the riser placing sheet and glue the risers along them' : 'Mark the riser lines on the core and glue the risers round it'}; let them set hard`);
     const fills = m && m.relief && m.relief.fillers.length;
-    if (fills) steps.push('Cut the raised relief fillers, bevel their top edges and glue them to the core through the placing sheet; let them set hard');
-    if ([p.hide || {}].concat((p.hide || {}).more || []).some((q) => q && Object.keys(q.place || {}).length)) steps.push('Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
-    STEP_SETS.leather.forEach((t) => {
-      if (t.startsWith('Case the leather') && risers) steps.push('Case the leather, wrap the core, line up the riser marks and bring the back seam together', 'Work the leather down hard either side of each riser with a creaser, then trim the back seam in place and close it');
-      else if (t.startsWith('Fit the throat')) {
-        if (pieces) steps.push('Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges');
-        if (metal) steps.push('Measure the finished scabbard where each metal fitting goes and enter it under Final size check', 'Save the jeweller pack once the check passes, and send it', 'Try the metal on, then fit it');
-      } else if (t.startsWith('Engrave or trace')) {
-        if (plan.flat.length || !plan.scabbard.length) steps.push('Engrave or trace the design (ART layer); tool and carve it flat');
-      } else if (t.startsWith('Tool and carve')) {
-        if (plan.flat.length) steps.push('While it is still damp, sharpen any cuts and bevels that softened in the wrapping');
+    if (fills) add('fillers', 'Cut the raised relief fillers, bevel their top edges and glue them to the core through the placing sheet; let them set hard');
+    if ([p.hide || {}].concat((p.hide || {}).more || []).some((q) => q && Object.keys(q.place || {}).length)) add('hide', 'Lay the patterns on the hide by the hide layout sheet; feel for thin spots and check both sides for flaws before cutting');
+    STEP_SETS.leather.forEach(([id, t]) => {
+      if (id === 'wrap' && risers) { add('wrap', 'Case the leather, wrap the core, line up the riser marks and bring the back seam together'); add('trim', 'Work the leather down hard either side of each riser with a creaser, then trim the back seam in place and close it'); }
+      else if (id === 'fit') {
+        if (pieces) add('pieces', 'Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges');
+        if (metal) { add('measure', 'Measure the finished scabbard where each metal fitting goes and enter it under Final size check'); add('pack', 'Save the jeweller pack once the check passes, and send it'); add('fit-metal', 'Try the metal on, then fit it'); }
+      } else if (id === 'engrave') {
+        if (plan.flat.length || !plan.scabbard.length) add('engrave', 'Engrave or trace the design (ART layer); tool and carve it flat');
+      } else if (id === 'tool') {
+        if (plan.flat.length) add('sharpen', 'While it is still damp, sharpen any cuts and bevels that softened in the wrapping');
         if (plan.scabbard.length) {
-          if (metal) steps.push('Mark where each metal fitting starts and stops, so the tooling stays clear of it');
-          if (fills) steps.push('Press the damp leather down round each raised shape with a modelling tool, then cut its window out of the paper wrap');
-          steps.push(`Tape on the paper wrap and trace ${plan.scabbard.length > 3 ? 'the design' : plan.scabbard.join(', ').replace(/, ([^,]*)$/, ' and $1')}`, 'Put a wooden blank in the blade channel; tool the traced lines while the leather is damp');
+          if (metal) add('mark-metal', 'Mark where each metal fitting starts and stops, so the tooling stays clear of it');
+          if (fills) add('press-relief', 'Press the damp leather down round each raised shape with a modelling tool, then cut its window out of the paper wrap');
+          add('trace', `Tape on the paper wrap and trace ${plan.scabbard.length > 3 ? 'the design' : plan.scabbard.join(', ').replace(/, ([^,]*)$/, ' and $1')}`);
+          add('tool', 'Put a wooden blank in the blade channel; tool the traced lines while the leather is damp');
         }
-        steps.push('Let it dry on the core');
-      } else if (t === 'Dye and finish' && ((p.design || {}).fills || []).length) steps.push('Dye, paint and gild by the paint map (test each colour on an offcut first); then finish');
-      else steps.push(t);
-      if (t.startsWith('Cut the leather piece') && thin.some((z) => z.kind !== 'strip')) steps.push('Skive the flesh side by the skiving sheet, testing each cut on an offcut; check with a thickness gauge');
+        add('dry', 'Let it dry on the core');
+      } else add(id, id === 'finish' && ((p.design || {}).fills || []).length ? 'Dye, paint and gild by the paint map (test each colour on an offcut first); then finish' : t);
+      if (id === 'cut-leather' && thin.some((z) => z.kind !== 'strip')) add('skive', 'Skive the flesh side by the skiving sheet, testing each cut on an offcut; check with a thickness gauge');
     });
-    const trims = (when) => (belt && p.belt && root.SBT ? root.SBT.steps(p.belt, when) : []);
-    if (belt) steps.push(...trims('first'), ...(p.belt && H.has(p.belt.style) ? H.stepsFor(p.belt) : p.belt && p.belt.style === 'wrap' ? STEP_SETS.wrap : STEP_SETS.belt));
-    if (belt && p.belt && (p.belt.full || ['laced', 'woven'].includes(p.belt.style))) steps.push('Stitch the buckle to the belt; try it on the wearer before you punch the holes');
-    steps.push(...trims('last'));
-    return steps;
+    const trims = (when) => (belt && p.belt && root.SBT ? root.SBT.steps(p.belt, when) : []), seen = {};
+    // A belt's steps are known by their words: another buckle or strap end is another job to do.
+    const hang = (l) => l.forEach((t) => { const k = `belt-${root.SK ? root.SK.hash(t) : t}`; seen[k] = (seen[k] || 0) + 1; add(seen[k] > 1 ? `${k}-${seen[k]}` : k, t); });
+    if (belt) hang([...trims('first'), ...(p.belt && H.has(p.belt.style) ? H.stepsFor(p.belt) : p.belt && p.belt.style === 'wrap' ? STEP_SETS.wrap : STEP_SETS.belt)]);
+    if (belt && p.belt && (p.belt.full || ['laced', 'woven'].includes(p.belt.style))) hang(['Stitch the buckle to the belt; try it on the wearer before you punch the holes']);
+    hang(trims('last'));
+    return out;
   }
+  const jobSteps = (p, belt, m) => stepList(p, belt, m).map((q) => q.text);
 
   /* A solid metal fitting on the job sheet: what it is, what it is made of, where it goes and what to do with it. */
   function solidRows(m, p, f, fd) {
@@ -13253,6 +13331,24 @@ ${groups}
   }
 
   const { wrapText } = D;
+
+  /* Every piece of the suspension with its size, for the job sheet and the bench. */
+  function beltMats(m, p, P) {
+    const mats = [], o = { beltPlan: P };
+    if (o.beltPlan && o.beltPlan.style === 'wrap') mats.push(['Laces', `${o.beltPlan.items.length} of ${f1(o.beltPlan.laceW)} mm lace: ${o.beltPlan.items.map((it) => `${f1(it.laceLen)} mm`).join(', ')}`]);
+    else if (o.beltPlan && o.beltPlan.more) {
+      o.beltPlan.parts.filter((q) => !q.sample && q.size !== null).forEach((q) => mats.push([q.name, q.size || `${f1(q.w)} x ${f1(q.h)} mm, ${f1(q.t)} mm leather`]));
+      if (o.beltPlan.metal.length) mats.push(['Suspension parts', o.beltPlan.metal.join('; ')]);
+    } else if (o.beltPlan) o.beltPlan.items.forEach((it) => mats.push([it.name, `strap ${f1(it.strapLen)} x ${f1(num(p.belt.strapW))} mm, band ${f1(it.bandLen)} x ${f1(o.beltPlan.bandW)} mm, ${joinWords(p.belt)}`]));
+    if (o.beltPlan && o.beltPlan.belt) mats.push(['Belt', `${f1(o.beltPlan.belt.w)} x ${f1(o.beltPlan.belt.h)} mm, ${f1(o.beltPlan.bT)} mm leather${num(p.belt.round) > 0 ? `, for ${f1(num(p.belt.round))} mm round the wearer` : ' (wearer not measured yet)'}`]);
+    if (o.beltPlan && root.SBU && root.SBU.any(p.belt) && !['laced', 'woven', 'lash', 'rings'].includes(p.belt.style)) mats.push(['Belt metal', H.beltMetal(p.belt, Math.max(10, num(p.belt.beltW, 40))).join('; ')]);
+    const trims = root.SBT && o.beltPlan ? root.SBT.metal(m) : []; if (trims.length) mats.push(['On the belt', `${trims.join('; ')}. About ${Math.round(root.SBT.total(m))} g of ${root.SBT.metalIn(m)} in all`]);
+    if (o.beltPlan && o.beltPlan.also && o.beltPlan.also.length) o.beltPlan.also.forEach((q) => mats.push([q.name, `${f1(q.w)} x ${f1(q.h)} mm, ${f1(q.t)} mm leather`]));
+    const beltArt = root.SE && p.belt.on ? root.SE.describeBelt(p.belt) : [];
+    if (o.beltPlan && beltArt.length) mats.push(['Belt tooling', `${beltArt.join('; ')}`]);
+    const look = root.SBV && p.belt.on ? root.SBV.describe(m, p) : []; if (o.beltPlan && look.length) mats.push(['Belt finish', look.join('; ')]);
+    return mats;
+  }
 
   /* Pages of an A4 (or the chosen paper) job sheet. o: { suggest, beltPlan, paper } */
   function jobSheet(m, p, o = {}) {
@@ -13408,18 +13504,7 @@ ${groups}
     if (m.laminate && m.combo && m.combo.sheets) mats.push(['Core sheets', `spacer stack ${m.combo.sheets.join(' + ')} mm plus ${f1(num(p.core.faceT))} mm faces`]);
     const rod = m.printed && root.SM && root.SM.rodPlan(m);
     if (rod && rod.count) mats.push(['Core rods', `${rod.count} metal rods, ${rod.D} mm across and ${rod.len.toFixed(0)} mm long`]);
-    if (o.beltPlan && o.beltPlan.style === 'wrap') mats.push(['Laces', `${o.beltPlan.items.length} of ${f1(o.beltPlan.laceW)} mm lace: ${o.beltPlan.items.map((it) => `${f1(it.laceLen)} mm`).join(', ')}`]);
-    else if (o.beltPlan && o.beltPlan.more) {
-      o.beltPlan.parts.filter((q) => !q.sample && q.size !== null).forEach((q) => mats.push([q.name, q.size || `${f1(q.w)} x ${f1(q.h)} mm, ${f1(q.t)} mm leather`]));
-      if (o.beltPlan.metal.length) mats.push(['Suspension parts', o.beltPlan.metal.join('; ')]);
-    } else if (o.beltPlan) o.beltPlan.items.forEach((it) => mats.push([it.name, `strap ${f1(it.strapLen)} x ${f1(num(p.belt.strapW))} mm, band ${f1(it.bandLen)} x ${f1(o.beltPlan.bandW)} mm, ${joinWords(p.belt)}`]));
-    if (o.beltPlan && o.beltPlan.belt) mats.push(['Belt', `${f1(o.beltPlan.belt.w)} x ${f1(o.beltPlan.belt.h)} mm, ${f1(o.beltPlan.bT)} mm leather${num(p.belt.round) > 0 ? `, for ${f1(num(p.belt.round))} mm round the wearer` : ' (wearer not measured yet)'}`]);
-    if (o.beltPlan && root.SBU && root.SBU.any(p.belt) && !['laced', 'woven', 'lash', 'rings'].includes(p.belt.style)) mats.push(['Belt metal', H.beltMetal(p.belt, Math.max(10, num(p.belt.beltW, 40))).join('; ')]);
-    const trims = root.SBT && o.beltPlan ? root.SBT.metal(m) : []; if (trims.length) mats.push(['On the belt', `${trims.join('; ')}. About ${Math.round(root.SBT.total(m))} g of ${root.SBT.metalIn(m)} in all`]);
-    if (o.beltPlan && o.beltPlan.also && o.beltPlan.also.length) o.beltPlan.also.forEach((q) => mats.push([q.name, `${f1(q.w)} x ${f1(q.h)} mm, ${f1(q.t)} mm leather`]));
-    const beltArt = root.SE && p.belt.on ? root.SE.describeBelt(p.belt) : [];
-    if (o.beltPlan && beltArt.length) mats.push(['Belt tooling', `${beltArt.join('; ')}`]);
-    const look = root.SBV && p.belt.on ? root.SBV.describe(m, p) : []; if (o.beltPlan && look.length) mats.push(['Belt finish', look.join('; ')]);
+    if (o.beltPlan) mats.push(...beltMats(m, p, o.beltPlan));
     const cords = (s.risers || []).filter((r) => r.kind === 'cord');
     if (cords.length) mats.push(['Riser cord', `about ${f1(cords.reduce((t, r) => t + r.len + 20 * (r.count || 1), 0))} mm in all (${cords.every((r) => r.round !== false) ? `${cords.length} risers` : `${cords.reduce((t, r) => t + (r.count || 1), 0)} pieces`}, with 20 mm spare each)`]);
     kv(mats, 1);
@@ -13505,7 +13590,7 @@ ${groups}
     return out;
   }
 
-  const L = { JOINS, joinWords, today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, BELT_BLURBS, beltDefaults, beltPlan, beltDrawing, mouthWords, outerPer, jobSteps, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
+  const L = { JOINS, joinWords, today, read, write, PREF_FIELDS, PREF_DEFAULTS, prefs, setPrefs, applyPrefs, prefsDiffer, SUGGEST, suggest, swordEntry, saveSword, removeSword, findSwords, actualStretch, logEntry, addLog, removeLog, suggestion, clearanceAdvice, BELT_STYLES, BELT_BLURBS, beltDefaults, beltPlan, beltDrawing, mouthWords, outerPer, outerHalf, jobSteps, stepList, beltMats, jobSheet, wrapText, exportWorkshop, importWorkshop, median };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else root.SL = L;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -14709,7 +14794,7 @@ ${groups}
   function copyOf(p, name) {
     const c = JSON.parse(JSON.stringify(p));
     c.name = name || `${words(p.name) || 'Scabbard'} copy`;
-    Object.assign(c.job, { id: newId(), proofs: [], packs: [], quotes: [], stage: '', due: '', ref: '' });
+    Object.assign(c.job, { id: newId(), proofs: [], packs: [], quotes: [], bench: {}, stage: '', due: '', ref: '' });
     // The jeweller's quote, the price agreed and what the customer's quote said were for that one. The hours and the maker's own amounts are a fair start for the next.
     if (c.job.cost && typeof c.job.cost === 'object') { delete c.job.cost.quote; delete c.job.cost.agreed; delete c.job.cost.offer; }
     // What was measured on the finished scabbard belongs to that one.
@@ -24210,6 +24295,7 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
   <li><b>Work out the price</b> on the <a href="#g-price">Price tab</a>, from the materials, the jeweller's quote and your hours.</li>
   <li><b>Send the customer a proof</b> from the Workshop tab, and record their approval before you cut.</li>
   <li><b>Export:</b> <b>Everything for this job</b> on the right saves every file at once, or use <b>Export</b> on each tab for just its files.</li>
+  <li><b>Make it.</b> <a href="#g-bench">Bench mode</a> takes you through every step, with its sizes.</li>
   <li><b>Wrap and form the leather,</b> then let it dry on the core. See <a href="#g-forming">Wrapping and wet forming</a> for pictures of each step.</li>
   <li><b>After forming,</b> measure the back seam and log it on the Workshop tab, so the next job's stretch is better.</li>
 </ol>`,
@@ -25489,7 +25575,7 @@ ${fields([
 ${fields([
   ['Customer, Order reference, Due', 'Printed at the top of the job sheet.'],
   ['Progress', 'How far along this scabbard is, as shown in <b>My scabbards</b>. It follows the project by itself until you choose <b>In the making</b>, <b>Finished</b> or <b>Delivered</b>.'],
-  ['Notes for the bench', 'Anything to remember while making it. Printed on the job sheet.'],
+  ['Notes for the bench', 'Anything to remember while making it. Printed on the job sheet, and shown in <a href="#g-bench">Bench mode</a>.'],
 ])}
 <h4>Client proof</h4>
 <p>A PDF for the customer to sign before you cut. It shows the finished scabbard in 3D and flat, front and back, in
@@ -25621,6 +25707,30 @@ ${fields([
 <p>A copy of a scabbard keeps its hours and its own amounts, but not the jeweller\'s quote, the price agreed or anything on the customer\'s quote.</p>`,
     },
     {
+      id: 'bench', title: 'Bench mode',
+      html: `
+<p><b>Bench mode</b>, at the top of the window and on the Workshop tab, is for when you are making the scabbard. It shows the
+job one step at a time over the whole window, in text you can read from arm's length, with only the sizes that step needs. The
+steps are the ones on the job sheet, so the two always match.</p>
+${fig('bench', 'What a step shows under its sizes: where each place falls, in mm from the mouth. This is the step Fit the metal on the example.')}
+${fields([
+  ['All steps', 'The whole list, with a box to tick beside each step. Click a step to open it. Your <b>Notes for the bench</b> are at the top and <b>Progress</b> is at the bottom.'],
+  ['Done, next step', 'Ticks the step with today\'s date and goes on to the next one you haven\'t done. You can do steps in any order: <b>Skip for now</b> leaves one for later. The left and right arrow keys move between steps too.'],
+  ['Not done after all', 'Takes the tick off. Undo never does, so a mistake elsewhere can\'t lose your place.'],
+  ['Sizes have changed since', 'A step that makes something, such as cutting the leather, remembers the sizes you made it to. If a setting changes them later, the step shows the old and new sizes, and Checks warns you. Make the piece again, put the setting back, or press <b>Keep it as done</b> if the piece will still do.'],
+  ['Things to put right', 'Red problems in Checks show here as well, and so does a design that has changed since it was approved or since the jeweller pack went. Settle them before you cut.'],
+  ['Pictures', 'Under the sizes, from this Guide. Any sizes written in them belong to an example sword, so go by the sizes above them.'],
+  ['Open another scabbard', 'Opens <b>My scabbards</b>, to change to another job without leaving the bench.'],
+])}
+<p>The screen stays awake while bench mode is open, where the browser allows it. Escape goes back to the list, then closes it.</p>
+<h4>On a tablet or a phone</h4>
+<p>The rest of the app needs a wide window, but bench mode fits a small one. Open the website with <b>#bench</b> at the end of its address and it starts
+in bench mode. Scabbards are kept on the device you made them on, so use <b>Save project</b> on the computer, send the file to the
+other device, and open it there with <b>Open another scabbard</b>, then <b>Open a project file…</b>. Ticks made there stay there: to bring them back, use
+<b>Back up all</b> on that device and open the file on the computer. That brings the whole scabbard over the older copy, so don't change its
+settings on both in the meantime.</p>`,
+    },
+    {
       id: 'checks', title: 'Key numbers and Checks',
       html: `
 <p><b>Key numbers</b> on the right are the sizes you will reach for most: core length and size at the mouth, the
@@ -25648,7 +25758,7 @@ ${fields([
   ['Page overlap', 'How much neighbouring pages overlap, so you can line them up and tape them together.'],
   ['Client proof', 'The colour proof for the customer to sign, the same as <b>Save proof PDF</b> on the Workshop tab. It joins <b>Everything for this job</b> once you have saved a proof of the design as it is now.'],
   ['Skiving sheet', 'Full size for the flesh side: where each cut starts and ends, how thin to go, and the numbered list. Shown when any skiving is on.'],
-  ['Job sheet', 'Sizes, materials, fittings, skiving, stamps, a step checklist and a calibration record for the bench.'],
+  ['Job sheet', 'Sizes, materials, fittings, skiving, stamps, a step checklist and a calibration record for the bench. <a href="#g-bench">Bench mode</a> shows the same steps on screen.'],
   ['Leather pattern', 'PDF to print and trace, or SVG and DXF for the laser. <b>Include the design</b> adds the art on its own layer.'],
   ['Raised relief fillers', 'Shown when a piece of art is raised. The fillers at full size, as a PDF, SVG or DXF, and a placing sheet with a window for each one, as a PDF or SVG.'],
   ['Paper wrap', 'Shown when part of the design is tooled on the scabbard. Full-size paper to tape round the wrapped leather and trace through, as a PDF to print or an SVG.'],
@@ -25750,7 +25860,7 @@ ${fields([
   ['Progress', 'The bar and the list beside each scabbard. <b>Measuring</b>, <b>Designing</b>, <b>Waiting for approval</b> and <b>Approved, ready to make</b> follow the project by themselves: a saved proof is waiting until you record its approval, and waits again if the design changes. Choose <b>In the making</b>, <b>Finished</b> or <b>Delivered</b> yourself. The first entry in the list hands it back to the app.'],
   ['Due', 'From <b>This job</b> on the Workshop tab. It stands out from 14 days before, and turns red when it is late.'],
   ['Open', 'Opens that scabbard. The one you were on is kept first.'],
-  ['Make a copy', 'The same sword, build, design and customer under a new name, without the proofs, order reference, due date, progress, jeweller\'s quote or agreed price.'],
+  ['Make a copy', 'The same sword, build, design and customer under a new name, without the proofs, order reference, due date, progress, bench ticks, jeweller\'s quote or agreed price.'],
   ['Remove', 'Deletes it from this browser with its photos and proofs. This can\'t be undone. The open scabbard can\'t be removed: open another first.'],
   ['Open a project file…', 'Adds a project file or a backup. If that scabbard is already here and differs, you choose whether to keep both.'],
   ['Load the example', 'The example longsword with art, fittings and a suspension, to explore.'],
@@ -25759,7 +25869,7 @@ ${fields([
 <h4>One scabbard at a time</h4>
 ${fields([
   ['Save project', 'Downloads a <i>.scabbard.json</i> file with everything in it, pictures included, to send to someone or keep with the job. Pictures and fonts have to be inside a file you open: a link to one on the internet is dropped.'],
-  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes you back after starting or opening another scabbard, but never takes back a saved proof, its approval or the progress. It can\'t bring back a scabbard you removed. The history lasts until you close or reload the page.'],
+  ['Undo and Redo', 'Every change to the project can be undone: measurements, settings, fittings, risers, art and photo points. Typing in one field counts as one step. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac). Undo also takes you back after starting or opening another scabbard, but never takes back a saved proof, its approval, the progress or a step ticked at the bench. It can\'t bring back a scabbard you removed. The history lasts until you close or reload the page.'],
   ['Largest sizes', 'Every number box stops at the most its setting can be, far past anything a scabbard needs: 2000 mm for a blade, for example. It catches a slip such as 99999, which would be too big to draw. A message says so, the number isn\'t used, and the box goes back to what it held. In a file you open or readings you paste, a size over its limit is brought down to it and named, so check it before you cut or order anything.'],
   ['Damaged files', 'If part of a project can\'t be read, the rest still opens and a message names what was left out. Check those parts against your own notes before you cut or order anything. If the project kept in this browser is damaged, you can save the damaged copy from the message before you carry on.'],
   ['Workshop file', 'The sword library, build styles, openwork designs, stamp log, calibration log and your workshop settings are shared by every project and saved separately, on the Workshop tab.'],
@@ -26922,6 +27032,10 @@ ${fields([
     return svg(W, H, 'Side view of the example with its throat, band and chape', b);
   };
 
+  FIG.bench = () => {
+    const { m, p } = example(), B = root.SBN || (typeof require !== 'undefined' ? require('./bench.js') : null);
+    return B.places(m, B.STEPS['fit-metal'].marks(m, p));
+  };
   FIG.sizecheck = () => {
     // The example's throat: where along it to measure, and what to measure there.
     const { m } = example(), f = m.fittings[0], F = m.fittingData(f).final, fin = m.p.leather.finish, W = 680, H = 236, b = [], s = 2.3, x0 = 40, cy = 118;
@@ -27242,6 +27356,178 @@ ${fields([
 
 </script>
 <script>
+/* Bench mode: the job's steps one at a time, each with the sizes it needs, to tick off as you work.
+ *
+ * The steps and their words are the job sheet's own (SL.stepList), and every size comes from the model, so a printed sheet and
+ * the bench can't disagree. This file says which sizes go with which step, where they fall along the scabbard, and which picture
+ * helps. A tick is kept in project.job.bench.done as { id: { on, was } }: the day, and for a step that makes something, the sizes
+ * it was made to. When those change later the step says so. Pure: app.js draws the screens. */
+(function (root) {
+  'use strict';
+  const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), X = need('SX', './export.js'), L = need('SL', './shop.js');
+  const { num } = G;
+  const f1 = (v) => String(Math.round(v * 10) / 10), f2 = (v) => String(Math.round(v * 100) / 100), mm = (v) => `${f1(v)} mm`;
+  const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+  const upper = (t) => t.replace(/^./, (c) => c.toUpperCase()), span = (f) => `${f1(f.x0)} to ${mm(f.x1)}`;
+
+  const PARTS = { start: 'Before you start', core: 'The core', cut: 'Cutting the leather', form: 'Wrapping and tooling', sew: 'Stitching and finish', metal: 'Fittings', end: 'Final check', belt: 'Suspension' };
+  const lens = (m, share) => share.map((k) => Math.round((m.coreLen * k) / 10) * 10);
+  // Where the job sheet asks for the seam to be measured.
+  const seamAt = (m) => [0.15, 0.5, 0.8].map((k) => Math.round(m.coreLen * k));
+  const fitMarks = (l) => l.flatMap((f) => [{ x: f.x0, x1: f.x1, name: f.name }]);
+  // The place on the scabbard that lies d mm below the mouth line on the flat leather: risers take some of it up.
+  const onCore = (m, d) => { let a = 0, b = m.coreLen; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (m.u(c) < d) a = c; else b = c; } return (a + b) / 2; };
+
+  /* What each step needs. title: its short name; part: PARTS; made: the step makes something to these sizes, so a later change matters;
+   * sizes(m, p, o): [name, size] rows, with a true after them where a later change doesn't matter; marks(m, p): places along the scabbard; figs: the Guide's pictures (figures.js); go: [button, where it goes in the app]. */
+  const STEPS = {
+    proof: { part: 'start', title: 'Get the proof signed', sizes: (m, p, o) => [['Customer', (p.job || {}).customer || 'Not entered'], ...(o.proof ? [['Proof', o.proof]] : [])], go: ['Go to the client proof', 'proof'] },
+    price: { part: 'start', title: 'Agree the metal with the jeweller', sizes: (m, p) => {
+      const M = root.SMT, k = M && M.keyOf(p); return [['Metal', k ? M.of(p).label : 'Not chosen yet'], ...m.fittings.map((f) => [f.name, `${mm(f.x1 - f.x0)} long, ${f2(f.t)} mm thick`]), ...(M ? [['Weight in all', `about ${Math.round(M.total(m))} g${k ? '' : ' in sterling silver'}`]] : [])];
+    } },
+    strip: { part: 'start', title: 'Test the stretch', figs: ['casing', 'calibrate'], sizes: (m, p, o) => [['Leather', `${p.leather.name ? `${p.leather.name}, ` : ''}${mm(num(p.leather.t))}`], ['Stretch in the pattern', `${f1(num(p.leather.stretch))}%`], ...(o.suggest && o.suggest.n ? [['Your log suggests', `${f1(o.suggest.stretch)}%`]] : [])], go: ['Log the result', 'log'] },
+
+    'cut-core': { part: 'core', title: 'Cut the core layers', made: true, figs: ['coresheets'], sizes: (m, p) => {
+      const l = D.laminateLayers(m), face = l.filter((q) => q.kind === 'face'), sp = l.filter((q) => q.kind === 'spacer');
+      return [['Faces', `${face.length} of ${f1(face[0].t)} mm`], ['Spacers', list(sp.map((q) => `${f1(q.t)} mm`))], ['Core length', mm(m.coreLen)], ['Pieces in all', String(D.laminateSheets(m).pieceCount), true], ['Kerf allowed for', `${f2(num(p.core.kerf))} mm`, true]];
+    } },
+    'glue-core': { part: 'core', title: 'Glue up the core', figs: ['laminate'], sizes: (m, p) => {
+      const l = D.laminateLayers(m), n = D.dowelPositions(m).length; return [['Order', l.map((q) => `${q.label} (${f1(q.t)} mm)`).join(', ')], ...(n ? [['Pins', `${n} of ${f1(num(p.core.dowelD))} mm`]] : [['Pins', 'None: line up the edges by eye']])];
+    } },
+    templates: { part: 'core', title: 'Glue on the templates', made: true, sizes: (m) => {
+      const W = Math.max(...Array.from({ length: 41 }, (_, i) => 2 * m.ho(m.z0 + (m.coreLen * i) / 40))), T = Math.max(...Array.from({ length: 41 }, (_, i) => m.to(m.z0 + (m.coreLen * i) / 40)));
+      return [['Blanks', '2, one for each half'], ['Each at least', `${mm(m.coreLen)} long, ${f1(W)} mm wide and ${f1(T / 2)} mm thick`]];
+    } },
+    carve: { part: 'core', title: 'Carve both halves', made: true, marks: (m) => lens(m, [0, 0.25, 0.5, 0.75]).map((x) => ({ x })), sizes: (m) => lens(m, [0, 0.25, 0.5, 0.75]).map((x) => {
+      const z = x + m.z0; return [x ? `${x} mm down` : 'At the mouth', `${f1(2 * m.ho(z))} wide, ${f1(m.to(z) / 2)} thick each half${x < m.cavLen ? `, channel ${f1(2 * m.hc(z))} wide and ${f1(m.tc(z) / 2)} deep` : ''} (mm)`];
+    }) },
+    'print-core': { part: 'core', title: 'Print the core', made: true, sizes: (m) => {
+      const s = root.SM.printSegments(m), r = root.SM.rodPlan(m); return [['Pieces', String(s.n)], ['Each', `${mm(s.cuts[1])} long${s.jl && s.n > 1 ? `, plus a ${mm(s.jl)} joint` : ''}`], ['Core length', mm(m.coreLen)], ...(r && r.count ? [['Rod holes', `for ${f1(r.D)} mm rods`]] : [])];
+    } },
+    'check-core': { part: 'core', title: 'Check the core on the blade', figs: ['fitsection'], sizes: (m, p) => {
+      const s = m.summary, r = m.printed && root.SM ? root.SM.rodPlan(m) : null;
+      return [...(r && r.count ? [['Rods', `${r.count}, ${f1(r.D)} mm across and ${r.len.toFixed(0)} mm long`]] : []), ['Core at the mouth', `${f1(s.mouthCore[0])} x ${f1(s.mouthCore[1])} mm`], ['Core length', mm(m.coreLen)], ['Play, each edge', `${f2(num(p.fit.clearW))} mm`], ['Play, each face', `${f2(num(p.fit.clearT))} mm`]];
+    } },
+    risers: { part: 'core', title: 'Glue on the risers', made: true, marks: (m) => (m.risers || []).map((r) => ({ x: r.at })), sizes: (m) => (m.summary.risers || []).map((r) => (!r.round ? [r.name, `${root.SN.cutList(r)}`] : [`At ${mm(r.at)}`, `${r.kind === 'cord' ? `${f1(r.size)} mm cord` : `${f1(r.size)} x ${f1(r.width)} mm strip`}, ${mm(r.len)} long`])) },
+    fillers: { part: 'core', title: 'Glue on the raised shapes', made: true, figs: ['relief'], marks: (m) => m.relief.items.filter((q) => q.fillers.length).map((q) => ({ x: q.core.x0, x1: q.core.x1, name: q.name })), sizes: (m) => m.relief.items.filter((q) => q.fillers.length).map((q) => [q.name, `${q.fillers.length} filler${q.fillers.length > 1 ? 's' : ''}, ${mm(q.h)} thick, on the ${q.face}, ${f1(q.core.x0)} to ${mm(q.core.x1)} from the mouth`]).concat([['Cut in', `${mm(m.relief.inset)} from the design's outline`]]) },
+
+    hide: { part: 'cut', title: 'Lay out the hide', figs: ['hide'], sizes: (m) => [['Main piece', `${f1(m.summary.rectNeed[0])} x ${f1(m.summary.maxCut)} mm`], ...m.summary.pieces.map((q) => [q.name, `${f1(q.len)} x ${f1(q.maxCut)} mm`])], go: ['See the hide layout', 'hide'] },
+    'cut-leather': { part: 'cut', title: 'Cut the leather', made: true, sizes: (m, p) => {
+      const s = m.summary, le = p.leather;
+      return [['Leather', mm(num(le.t))], ['Piece', `${f1(s.rectNeed[0])} mm long, ${f1(s.maxCut)} mm at its widest`]].concat(lens(m, [0, 0.25, 0.5, 0.75]).map((d) => [d ? `Width ${d} mm below the mouth line` : 'Width at the mouth line', mm(2 * m.cutHalf(onCore(m, d)))]),
+        [['Stitch holes', `${s.holesPerSide} a side, ${f1(G.stitchPitch(le))} mm apart, ${f1(num(le.holeD))} mm across`]]);
+    } },
+    skive: { part: 'cut', title: 'Skive the flesh side', made: true, figs: ['skive'], sizes: (m) => root.SV.plan(m).map((z) => [`${z.no}. ${z.name}`, z.text]) },
+    engrave: { part: 'cut', title: 'Put the design on, flat', sizes: (m, p) => { const t = G.toolPlan(p.design).flat; return [['Tooled flat', t.length ? upper(list(t)) : 'Nothing: this design is plain']]; } },
+
+    wrap: { part: 'form', title: 'Wrap the core', figs: ['casing', 'wrapping', 'seamcut', 'lacing', 'pressing', 'wrapends'], marks: (m) => seamAt(m).map((x) => ({ x })), sizes: (m, p) => {
+      const le = p.leather, fl = le.seam === 'flange';
+      return [['Seam', fl ? `Flange, ${mm(num(le.flange))} standing up` : 'Butted, cut both edges together'], ...(fl ? [] : [['Spare on each edge', `${mm(num(le.trim))} to trim off`]]), ...(m.lipOn === 'main' ? [] : [['Turn in at the mouth', mm(num(le.topFold))]]),
+        ['Measure the seam gap', `${list(seamAt(m).map(String))} mm from the mouth, before you stitch`]];
+    }, go: ['Log the seam gap', 'log'] },
+    trim: { part: 'form', title: 'Work round the risers and close the seam', figs: ['risers'], marks: (m) => (m.risers || []).map((r) => ({ x: r.at })), sizes: (m, p) => (m.summary.risers || []).map((r) => [!r.round ? r.name : `At ${mm(r.at)}`, `lifts the leather ${mm(r.peak)}`]).concat(p.leather.seam === 'flange' ? [] : [['Spare on each edge', `${mm(num(p.leather.trim))}, more beside a riser`]]) },
+    sharpen: { part: 'form', title: 'Sharpen the tooling', sizes: (m, p) => [['Tooled flat', upper(list(G.toolPlan(p.design).flat))]] },
+    'mark-metal': { part: 'form', title: 'Mark where the metal goes', marks: (m) => fitMarks(m.fittings), sizes: (m) => m.fittings.map((f) => [f.name, span(f)]) },
+    'press-relief': { part: 'form', title: 'Press round the raised shapes', figs: ['relief'], marks: (m) => STEPS.fillers.marks(m), sizes: (m) => m.relief.items.filter((q) => q.fillers.length).map((q) => [q.name, `raised ${mm(q.h)}, on the ${q.face}`]) },
+    trace: { part: 'form', title: 'Trace the design on', figs: ['wrap'], sizes: (m, p) => [['Traced on the scabbard', upper(list(G.toolPlan(p.design).scabbard))]] },
+    tool: { part: 'form', title: 'Tool the scabbard', sizes: (m, p, o) => [['Tooled on the scabbard', upper(list(G.toolPlan(p.design).scabbard))]].concat(o.stamps || []) },
+    dry: { part: 'form', title: 'Let it dry', figs: ['drying'], sizes: () => [['Leave it', 'At least a day, often two for thick leather or a cold room']] },
+
+    stitch: { part: 'sew', title: 'Stitch the back seam', figs: ['seam'], sizes: (m, p) => [['Holes', `${m.summary.holesPerSide} a side`], ['Spacing', mm(G.stitchPitch(p.leather))], ['Hole size', mm(num(p.leather.holeD))], ['Thread', `about ${f1(m.summary.threadM)} m`]] },
+    finish: { part: 'sew', title: 'Dye and finish', sizes: (m, p) => {
+      const by = new Map(), A = root.SA; if (A) A.paintAreas(m, p.design).forEach((a) => by.set(a.paint, (by.get(a.paint) || new Set()).add(a.where)));
+      return [['Leather colour', A ? (A.LEATHER[p.design.color] || A.LEATHER.tan).label : '-'], ...[...by].map(([q, w]) => [q.name, upper(list([...w]))])];
+    } },
+
+    pieces: { part: 'metal', title: 'Fit the leather pieces', made: true, marks: (m) => fitMarks(m.pieces), sizes: (m) => m.pieces.map((f) => [f.name, `${span(f)} from the mouth, ${f1(f.t)} mm leather, cut ${mm(m.pieceFit(f, f.x0))} wide at the top${f.x1 >= m.coreLen - 0.5 ? ' and wrapped over the tip' : ` and ${mm(m.pieceFit(f, f.x1))} at the bottom`}`]) },
+    measure: { part: 'metal', title: 'Measure for the metal', figs: ['sizecheck'], marks: (m, p) => root.SZ.status(m, p).checks.flatMap((c) => c.rows.map((r) => ({ x: r.x }))), sizes: (m, p) => root.SZ.status(m, p).checks.flatMap((c) => [[c.name, c.text]].concat(c.rows.map((r) => [`At ${mm(r.x)}`, `plan ${f1(r.plan.w)} x ${f1(r.plan.t)}, ${f1(r.plan.p)} mm round${r.full ? `; you measured ${f1(r.got.w)} x ${f1(r.got.t)}, ${f1(r.got.p)} mm round` : ''}`]))), go: ['Enter what you measured', 'sizes'] },
+    pack: { part: 'metal', title: 'Send the jeweller pack', sizes: (m, p) => [['Jeweller pack', root.SZ.packLine(m, p)]], go: ['Go to the jeweller pack', 'sizes'] },
+    'fit-metal': { part: 'metal', title: 'Fit the metal', marks: (m) => fitMarks(m.fittings), sizes: (m) => m.fittings.map((f) => [f.name, span(f)]) },
+
+    final: { part: 'end', title: 'Try the sword', sizes: (m, p) => [['Scabbard length', mm(m.coreLen)], ['Finished at the mouth', `${f1(m.summary.mouthFinished[0])} x ${f1(m.summary.mouthFinished[1])} mm`], ['Play, each edge', `${f2(num(p.fit.clearW))} mm`], ['Play, each face', `${f2(num(p.fit.clearT))} mm`]], go: ['Log the seam result', 'log'] },
+  };
+
+  /* A belt's steps are its style's own sentences. Its sizes go with the first one that cuts, and the lean and the wearer's size with the ones that need them. */
+  const clause = (t) => { const c = t.split(/[;:,]/)[0].trim(); return c.length <= 52 ? c : `${c.slice(0, 52).replace(/\s+\S*$/, '')}…`; };
+  function beltStep(q, steps, m, p) {
+    const all = steps.filter((s) => s.id.startsWith('belt-')), first = all.find((s) => /\b(?:cut|cutting|saw)\b/i.test(s.text)) || all[0], b = p.belt, H = root.SY, F = root.SI, own = `hang${b.style}`;
+    const how = /tying steps/.test(q.text) ? 'knot' : /lacing steps/.test(q.text) ? 'lash' : '', pic = F && F.IDS.includes(own) ? own : '';
+    return { part: 'belt', title: clause(q.text), made: q === first, figs: how ? [how] : pic && (q === first || /hang|lean/i.test(q.text)) ? [pic] : [], how: how && H ? H.HOW[how][1] : null,
+      sizes: (m2, p2, o) => [].concat(q === first && o.beltPlan ? L.beltMats(m2, p2, o.beltPlan) : [], /\blean\b|adjust on the belt/i.test(q.text) ? [['Lean', `${f1(num(b.angle, 30))} degrees from upright`]] : [], /wearer|belt fits/i.test(q.text) ? [['Round the wearer', num(b.round) > 0 ? mm(num(b.round)) : 'Not measured yet']] : []) };
+  }
+
+  /* ---------- the steps, and what has been ticked ---------- */
+  const isOn = (d) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
+  // Only what is sound: the ticks may come from a damaged file.
+  function done(p) {
+    const b = (p.job || {}).bench, d = b && typeof b === 'object' && b.done && typeof b.done === 'object' ? b.done : {}, out = {};
+    Object.keys(d).forEach((k) => { const q = d[k]; if (q && isOn(q.on)) out[k] = { on: q.on, was: Array.isArray(q.was) ? q.was.filter((r) => Array.isArray(r) && r.length === 2 && r.every((v) => typeof v === 'string')) : null }; if (out[k] && out[k].was && !out[k].was.length) out[k].was = null; });
+    return out;
+  }
+  const firm = (rows) => rows.filter((q) => !q[2]).map(([k, v]) => [k, v]);
+  // The sizes that no longer match those a step was made to: [name, then, now], either '' where a row came or went.
+  function differ(was, now) {
+    // Two rows can share a name (two bands called the same), so each is known by its name and its turn.
+    const known = (l) => { const n = {}; return new Map(l.map(([k, v]) => [(n[k] = (n[k] || 0) + 1) > 1 ? `${k} (${n[k]})` : k, v])); };
+    const a = known(was), b = known(now), out = [];
+    b.forEach((v, k) => { if (a.get(k) !== v) out.push([k, a.get(k) || '', v]); });
+    a.forEach((v, k) => { if (!b.has(k)) out.push([k, v, '']); });
+    return out;
+  }
+  /* o: { beltPlan, proof, suggest, stamps }, as for the job sheet. Sizes are only worked out when asked for. */
+  function steps(m, p, o = {}) {
+    const all = L.stepList(p, !!p.belt.on, m), ticks = done(p);
+    const oo = Object.assign({}, o, { get beltPlan() { return o.beltPlan || (p.belt.on ? (o.beltPlan = L.beltPlan(m, p.belt)) : null); } });
+    return all.map((q, i) => {
+      const S = STEPS[q.id] || beltStep(q, all, m, p), t = ticks[q.id] || null;
+      let rows = null; const sizes = () => rows || (rows = S.sizes(m, p, oo).map(([k, v, soft]) => (soft ? [String(k), String(v), true] : [String(k), String(v)])));
+      return { id: q.id, no: i + 1, text: q.text, title: S.title, part: S.part, made: !!S.made, figs: S.figs || [], how: S.how || null, go: S.go || null, sizes, marks: () => (S.marks ? S.marks(m, p) : []),
+        on: t ? t.on : '', changed: () => (t && S.made && t.was ? differ(t.was, firm(sizes())) : []) };
+    });
+  }
+  function tick(p, step, on, day) {
+    const d = done(p);
+    if (on) d[step.id] = step.made ? { on: day, was: firm(step.sizes()) } : { on: day }; else delete d[step.id];
+    Object.keys(d).forEach((k) => { if (!d[k].was) delete d[k].was; });
+    p.job.bench = Object.keys(d).length ? { done: d } : {};
+  }
+  // The one to open on: the first not ticked.
+  const next = (all) => all.find((s) => !s.on) || null;
+
+  const changeText = ([k, a, b]) => (a.length > 60 || b.length > 60 ? `${k} has changed` : !a ? `${k}: ${b}, new` : !b ? `${k}: no longer there` : `${k}: made to ${a}, now ${b}`);
+  function warnings(m, p, o) {
+    if (!m.measured || !Object.keys(done(p)).length) return [];
+    return steps(m, p, o).filter((s) => s.on && s.made).map((s) => [s, s.changed()]).filter(([, c]) => c.length).map(([s, c]) => ({ level: 'warn', sent: true, fix: 'bench', id: `bench ${s.id}`,
+      text: `"${s.title}" is ticked as done at the bench, but its sizes have changed since. ${c.slice(0, 2).map(changeText).join('. ')}.${c.length > 2 ? ` And ${c.length - 2} more.` : ''} Make it again, or put the sizes back.` }));
+  }
+
+  /* ---------- where the places fall along the scabbard ----------
+   * The front of the scabbard with the mouth at the left, true to scale, and each place marked with its distance from the mouth. */
+  function places(m, marks) {
+    if (!marks.length || !root.SA) return '';
+    const edge = root.SA.faceOutline(m, 'front'), x0 = Math.min(0, ...edge.map((q) => q[0])), W = 1000, pad = 34, k = (W - 2 * pad) / (m.coreLen - x0), hw = Math.max(...edge.map((q) => Math.abs(q[1]))) * k;
+    const X1 = (x) => pad + (x - x0) * k, r = (v) => v.toFixed(1), wide = (t) => t.length * 13.2;
+    const spots = [...new Map(marks.flatMap((q) => [q.x, q.x1]).filter((x) => x !== undefined).map((x) => [f1(x), x])).entries()].sort((a, b) => a[1] - b[1]);
+    // Labels go on the first row with room, so two close places can both be read.
+    const ends = [], labs = spots.map(([t, x]) => { const w = wide(t), c = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, X1(x))); let i = ends.findIndex((e) => c - w / 2 > e + 8); if (i < 0) i = ends.push(0) - 1; ends[i] = c + w / 2; return { t, x: X1(x), c, i }; });
+    const names = marks.filter((q) => q.name), rows = [], nl = names.map((q) => { const w = wide(q.name) * 0.94, c = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, X1((q.x + (q.x1 === undefined ? q.x : q.x1)) / 2))); let i = rows.findIndex((e) => c - w / 2 > e + 10); if (i < 0) i = rows.push(0) - 1; rows[i] = c + w / 2; return { t: q.name, c, i }; });
+    const cy = 14 + rows.length * 28 + hw, y1 = cy + hw, H = y1 + 22 + ends.length * 28;
+    const text = (x, y, t, bold) => `<text x="${r(x)}" y="${r(y)}" text-anchor="middle" font-size="24"${bold ? ' font-weight="600"' : ''} fill="#23261f">${X.esc(t)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${r(H)}" role="img" aria-label="${X.esc(`The scabbard with the mouth at the left. Marked in mm from the mouth: ${spots.map((q) => q[0]).join(', ')}.`)}">`
+      + `<path d="M${edge.map(([x, y]) => `${r(X1(x))} ${r(cy + y * k)}`).join('L')}Z" fill="#7d2a24" stroke="#4c1713" stroke-width="1.5"/>`
+      + marks.filter((q) => q.x1 !== undefined).map((q) => `<rect x="${r(X1(q.x))}" y="${r(cy - hw - 3)}" width="${r((Math.min(q.x1, m.coreLen) - q.x) * k)}" height="${r(2 * hw + 6)}" fill="#c9a55c" fill-opacity="0.75"/>`).join('')
+      + nl.map((q) => text(q.c, 8 + (q.i + 1) * 28 - 8, q.t)).join('')
+      + labs.map((q) => `<path d="M${r(q.x)} ${r(cy - hw - 5)}L${r(q.x)} ${r(y1 + 8)}L${r(q.c)} ${r(y1 + 16 + q.i * 28)}" fill="none" stroke="#23261f" stroke-width="2"/>${text(q.c, y1 + 38 + q.i * 28, q.t, true)}`).join('') + '</svg>';
+  }
+
+  const B = { PARTS, STEPS, steps, done, tick, next, differ, changeText, warnings, places, seamAt };
+  if (typeof module !== 'undefined' && module.exports) module.exports = B;
+  else root.SBN = B;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — user interface. */
 (function () {
   'use strict';
@@ -27375,12 +27661,12 @@ ${fields([
     hist.restoring = true;
     // A proof that has gone to the customer can't be taken back, so its record and approval outlast undo.
     // Nor does undo touch how far along a job is, even when it steps back into another scabbard.
-    // Nor can a jeweller pack or a quote.
-    const sent = project.job.proofs, gone = project.job.packs, told = project.job.quotes, doc = parseInt(str, 10);
-    jobsUi.kept.set(project.job.id, { proofs: sent, packs: gone, quotes: told, stage: project.job.stage });
+    // Nor can a jeweller pack, a quote or a step ticked at the bench.
+    const sent = project.job.proofs, gone = project.job.packs, told = project.job.quotes, ticks = project.job.bench, doc = parseInt(str, 10);
+    jobsUi.kept.set(project.job.id, { proofs: sent, packs: gone, quotes: told, bench: ticks, stage: project.job.stage });
     project = unsnap(str);
     const mine = jobsUi.kept.get(project.job.id);
-    if (mine) { project.job.stage = mine.stage; project.job.proofs = doc === hist.doc ? sent : SJ.fuller(mine.proofs, project.job.proofs); project.job.packs = doc === hist.doc ? gone : SJ.fuller(mine.packs, project.job.packs); project.job.quotes = doc === hist.doc ? told : SJ.fuller(mine.quotes, project.job.quotes); }
+    if (mine) { project.job.stage = mine.stage; project.job.proofs = doc === hist.doc ? sent : SJ.fuller(mine.proofs, project.job.proofs); project.job.packs = doc === hist.doc ? gone : SJ.fuller(mine.packs, project.job.packs); project.job.quotes = doc === hist.doc ? told : SJ.fuller(mine.quotes, project.job.quotes); project.job.bench = doc === hist.doc ? ticks : mine.bench || project.job.bench; }
     hist.doc = doc;
     if (ui.sel && !project.design.art.some((a) => a.id === ui.sel)) ui.sel = null;
     if (ui.esel && !workOn(ui.esel)) ui.esel = null;
@@ -30207,7 +30493,7 @@ ${fields([
   const content = $('#content');
   function applyVB() { const v = ui.vb; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
   function fitTo(bb) {
-    const r = svg.getBoundingClientRect();
+    const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return; // out of sight behind bench mode on a small screen
     const aspect = r.width / Math.max(1, r.height);
     let w = bb.w, hh = bb.h;
     if (w / hh > aspect) hh = w / aspect; else w = hh * aspect;
@@ -30378,7 +30664,7 @@ ${fields([
   });
   document.addEventListener('keydown', (e) => {
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
-    if (mod && (k === 'z' || k === 'y') && !$('#guide').open) {
+    if (mod && (k === 'z' || k === 'y') && !$('#guide').open && !document.querySelector('dialog.bench[open]')) {
       // Leave typing fields to the browser's own undo while they hold the focus.
       const t = e.target, typing = t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/checkbox|radio|range|button|file/.test(t.type)));
       if (typing) return;
@@ -30780,7 +31066,7 @@ ${fields([
     const open = p === project, extra = [];
     extra.push(...SY.roundCheck(p.belt, (b) => SL.beltPlan(m, b)));
     if (p.belt.on) SL.beltPlan(m, p.belt).warnings.forEach((t) => extra.push({ level: 'warn', text: `Suspension: ${t}`, fix: 'belt' }));
-    if (m.measured) [SM.printWarnings(m), SR.warnings(m), SE.warnings(m), SW.warnings(m), SFN.warnings(m), SMT.warnings(m), SCD.warnings(m), SLP.warnings(m), SCN.warnings(m), SBU.warnings(m), SBT.warnings(m), SV.warnings(m), SY.artWarnings(m), SZ.warnings(m, p), open ? SH.warnings(hideLayouts()) : [], SK.warnings(m, p)].forEach((l) => extra.push(...l));
+    if (m.measured) [SM.printWarnings(m), SR.warnings(m), SE.warnings(m), SW.warnings(m), SFN.warnings(m), SMT.warnings(m), SCD.warnings(m), SLP.warnings(m), SCN.warnings(m), SBU.warnings(m), SBT.warnings(m), SV.warnings(m), SY.artWarnings(m), SZ.warnings(m, p), open ? SH.warnings(hideLayouts()) : [], SK.warnings(m, p), SBN.warnings(m, p, {})].forEach((l) => extra.push(...l));
     const sg = SL.suggestion(SL.read('log'), p.leather.t, p.leather.name);
     if (sg.n && Math.abs(sg.stretch - p.leather.stretch) >= 1) extra.push({ level: sg.n >= 3 ? 'warn' : 'info', text: `Your calibration log suggests ${f1(sg.stretch)}% wet stretch, from ${sg.basis}. This project uses ${f1(p.leather.stretch)}%. The log is on the Workshop tab.`, fix: 'leather.stretch', set: [['leather.stretch', Math.round(10 * sg.stretch) / 10]] });
     const design = m.measured ? SA.warnings(m, p.design) : [];
@@ -30791,6 +31077,7 @@ ${fields([
     const ul = $('#checks');
     ul.innerHTML = '';
     const { design, list } = problems(model, project);
+    ui.found = list;
     // The design checks before cutting also ring each spot on the Design tab.
     const marks = design.filter((w) => w.spot).map((w) => w.spot);
     const markKey = JSON.stringify(marks.map((k) => [k.x, k.y, k.face]));
@@ -30830,7 +31117,7 @@ ${fields([
       return;
     }
     if (got.sent.length) {
-      const doc = project.job.id, yes = await ask(`This changes something already sent out. ${got.sent.map((q) => q.text).join(' ')}`, 'Change it anyway');
+      const doc = project.job.id, yes = await ask(`This changes something already sent out or made. ${got.sent.map((q) => q.text).join(' ')}`, 'Change it anyway');
       if (!yes || project.job.id !== doc) return;
     }
     if (hist.timer) commitChange(); // a step of its own, so one Undo takes back only this
@@ -30854,6 +31141,7 @@ ${fields([
     design: { group: 'Design', name: 'Design' },
     hide: { name: 'Hide layout' },
     proof: { name: 'Client proof' },
+    bench: { name: 'Bench mode' },
   };
   function fixName(fix) {
     if (!fix) return '';
@@ -30864,6 +31152,8 @@ ${fields([
     return it ? it.f.label : '';
   }
   function goFix(fix, w = {}) {
+    if (fix === 'bench') { openBench(w.id ? w.id.replace(/^bench /, '') : ''); return; }
+    if (fix === 'log') { setView('shop'); requestAnimationFrame(() => { const s = $('#logBox'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); return; }
     if (fix === 'proof') { setView('shop'); requestAnimationFrame(() => { const s = $('#proofBox'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); return; }
     if (fix === 'hide') { ui.hideMode = null; ui.hideShowScale = false; ui.hidePanelOff = false; if (w.hide && w.hide - 1 !== HD().at) hideShow(w.hide - 1); ui.hideSel = w.key || null; setView('hide'); return; }
     if (typeof fix === 'object' && (fix.fit || fix.belt)) {
@@ -31498,6 +31788,95 @@ ${fields([
     return rows.length ? rows.flatMap((r, i) => (i < rows.length - 1 ? r.filter(([k]) => k !== 'Not placed yet') : r)) : null;
   }
 
+  /* ---------- Bench mode (bench.js) ----------
+   * The job's steps one at a time over the whole window, in large text. Ticks are records like the proofs: undo never takes one back. */
+  let benchLock = null;
+  async function benchAwake(on) { // the screen stays on while you work, where the browser allows it
+    try {
+      if (on && !benchLock && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (!document.querySelector('dialog.bench')) { l.release(); return; } benchLock = l; l.addEventListener('release', () => { if (benchLock === l) benchLock = null; }); }
+      if (!on && benchLock) { const l = benchLock; benchLock = null; await l.release(); }
+    } catch (e) { /* not allowed here: the screen sleeps as usual */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && document.querySelector('dialog.bench')) benchAwake(true); });
+  const benchPics = new Map();
+  // A Guide picture for the bench. Its ids get their own names, as the Guide's copy may be on the page too.
+  const benchPic = (id) => { if (!benchPics.has(id)) benchPics.set(id, SI.figure(id).replace(/\bid="/g, 'id="bn-').replace(/url\(#/g, 'url(#bn-').replace(/href="#/g, 'href="#bn-')); return benchPics.get(id); };
+  function openBench(id = '') {
+    if (document.querySelector('dialog.bench')) return;
+    let doc = project.job.id, at = id, all = [];
+    const big = (label, fn, cls = '', extra = {}) => h('button', Object.assign({ type: 'button', class: `b-btn ${cls}`.trim(), onclick: fn }, extra), label);
+    const title = h('h2', {}), count = h('p', { class: 'b-count' }), bar = h('i', {});
+    const toList = big('All steps', () => go('')), body = h('div', { class: 'b-body' }), foot = h('div', { class: 'b-foot' });
+    const dlg = h('dialog', { class: 'bench', 'aria-label': 'Bench mode' },
+      h('div', { class: 'b-head' }, h('div', { class: 'b-name' }, title, count), toList, big('Close', () => close())), h('div', { class: 'b-bar', 'aria-hidden': 'true' }, bar), body, foot);
+    const close = () => { openSync.delete('bench'); dlg.close(); dlg.remove(); document.body.classList.remove('benching'); benchAwake(false); ui.fitNext = true; render(); };
+    const leave = (to) => { close(); goFix(to); };
+    const go = (to) => { at = to; show(); body.scrollTop = 0; const t = body.querySelector('h3'); if (t) t.focus({ preventScroll: true }); };
+    const read = () => { all = model.measured ? SBN.steps(model, project, { proof: proofLine(), stamps: SK.stampLines(project), suggest: SL.suggestion(SL.read('log'), project.leather.t, project.leather.name) }) : []; };
+    function mark(s, on) {
+      SBN.tick(project, s, on, SL.today()); persistRecord();
+      if ((ui.found || []).some((w) => w.fix === 'bench')) checks(); // one of them may be settled now
+    }
+    // Trouble that matters before anything is cut: errors, and a design that no longer matches what was approved or sent.
+    const trouble = () => {
+      const l = (ui.found || []).filter((w) => w.level === 'error' || (w.sent && w.fix !== 'bench')); if (!l.length) return null;
+      return h('div', { class: 'b-warn' }, h('p', {}, h('b', {}, l.length > 1 ? `Checks has ${l.length} things to put right before you go on.` : 'Checks has something to put right before you go on.')), l.slice(0, 2).map((w) => h('p', {}, w.text)), big('Go to Checks', () => { close(); const c = $('#checks'); if (ui.hideRight) setPanels(undefined, false); c.scrollIntoView({ block: 'start' }); }));
+    };
+    const dateOf = (s) => `Done ${dayText(s.on)}`;
+    function showList() {
+      const nx = SBN.next(all), notes = String(project.job.notes || '').trim();
+      body.append(...[trouble(), notes ? h('section', { class: 'b-notes' }, h('h3', {}, 'Notes for the bench'), h('p', {}, notes)) : null].filter(Boolean));
+      Object.entries(SBN.PARTS).forEach(([k, name]) => {
+        const l = all.filter((s) => s.part === k); if (!l.length) return;
+        body.append(h('section', { class: 'b-part' }, h('h3', {}, name), h('ul', {}, l.map((s) => {
+          const box = h('input', { type: 'checkbox', 'aria-label': `${s.title}, done`, onchange: () => { mark(s, box.checked); const keep = body.scrollTop; show(); body.scrollTop = keep; const b = body.querySelector(`[data-step="${CSS.escape(s.id)}"] input`); if (b) b.focus({ preventScroll: true }); } }); box.checked = !!s.on;
+          const ch = s.changed();
+          return h('li', { 'data-step': s.id, class: s.on ? 'on' : '' }, h('label', { class: 'b-tick' }, box), h('button', { type: 'button', class: 'b-row', onclick: () => go(s.id) }, h('span', { class: 'b-no' }, s.no), h('span', { class: 'b-what' }, s.title), ch.length ? h('span', { class: 'b-late' }, 'Sizes have changed since') : s.on ? h('span', { class: 'b-when' }, dateOf(s)) : null));
+        }))));
+      });
+      body.append(h('section', { class: 'b-part b-stage' }, h('h3', {}, 'Progress'), stageSelect(SJ.info(model, project), (v) => setStage(project.job.id, v))));
+      foot.append(big('Open another scabbard', openJobs), nx ? big(all.some((s) => s.on) ? `Go on with step ${nx.no}` : 'Start with step 1', () => go(nx.id), 'primary') : h('p', { class: 'b-all' }, 'Every step is done.'));
+    }
+    function showStep(s) {
+      const i = all.indexOf(s), prev = all[i - 1], after = all[i + 1], ch = s.changed(), rows = s.sizes(), marks = s.marks();
+      const text = s.text.replace(/([^.])$/, '$1.');
+      body.append(...[h('p', { class: 'b-where' }, `Step ${s.no} of ${all.length}. ${SBN.PARTS[s.part]}`), h('h3', { tabindex: -1, class: 'b-title' }, s.title), trouble(),
+        ch.length ? h('div', { class: 'b-warn' }, h('p', {}, h('b', {}, `You ticked this on ${dayText(s.on)}. Its sizes have changed since.`)), h('ul', {}, ch.map((c) => h('li', {}, SBN.changeText(c)))), big('Keep it as done', () => { mark(s, true); go(s.id); })) : null,
+        h('p', { class: 'b-text' }, text),
+        rows.length ? h('dl', { class: 'b-sizes' }, rows.map(([k, v]) => h('div', { class: v.length > 60 ? 'long' : '' }, h('dt', {}, k), h('dd', {}, v)))) : null,
+        marks.length ? h('figure', { class: 'b-places' }, h('div', { html: SBN.places(model, marks) }), h('figcaption', {}, 'Mouth at the left. Distances are in mm from the mouth.')) : null,
+        s.how ? h('ol', { class: 'b-how' }, s.how.map((t) => h('li', {}, t))) : null,
+        s.go ? big(s.go[0], () => leave(s.go[1])) : null].filter(Boolean));
+      if (s.figs.length) {
+        const pics = h('div', { class: 'b-pics' }, h('p', { class: 'hint' }, 'From the Guide. Any sizes in these pictures are for an example sword: go by the ones above.')); body.append(pics);
+        // After the step itself is on screen, as some take a moment to draw.
+        s.figs.forEach((f) => setTimeout(() => { if (pics.isConnected) { const g = benchPic(f); if (g) pics.append(h('figure', { html: g })); } }, 30));
+      }
+      const onward = () => { const t = all.slice(i + 1).find((q) => !q.on); go(t ? t.id : ''); };
+      foot.append(big('Back', () => go(prev ? prev.id : '')), s.on ? big('Not done after all', () => { mark(s, false); go(s.id); }) : big('Skip for now', () => go(after ? after.id : '')),
+        s.on ? big(after ? 'Next step' : 'All steps', () => go(after ? after.id : ''), 'primary') : big(after ? 'Done, next step' : 'Done', () => { mark(s, true); toast(`${s.title}: done`); onward(); }, 'primary'));
+    }
+    function show() {
+      if (doc !== project.job.id) { doc = project.job.id; at = ''; }
+      read(); body.innerHTML = ''; foot.innerHTML = '';
+      const s = all.find((q) => q.id === at), n = all.filter((q) => q.on).length; if (!s) at = '';
+      title.textContent = project.name || 'Scabbard with no name';
+      count.textContent = all.length ? `${n} of ${all.length} steps done` : 'Not measured yet';
+      bar.style.width = `${all.length ? (100 * n) / all.length : 0}%`; toList.hidden = !s;
+      if (!all.length) { body.append(h('h3', { tabindex: -1, class: 'b-title' }, 'Nothing to make yet'), h('p', { class: 'b-text' }, 'The steps and their sizes appear once this sword\'s blade is measured. Close bench mode to measure it, or open a scabbard that is ready to make.')); foot.append(big('Open another scabbard', openJobs, 'primary')); } else if (s) showStep(s); else showList();
+    }
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (at) go(''); else close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (!at || e.altKey || e.metaKey || e.ctrlKey || /input|select|textarea/i.test(e.target.tagName)) return;
+      const q = all[all.findIndex((s) => s.id === at) + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] || 0)]; if (q && q.id !== at) { e.preventDefault(); go(q.id); }
+    });
+    document.body.append(dlg); document.body.classList.add('benching'); dlg.showModal();
+    openSync.set('bench', () => { const keep = body.scrollTop; show(); body.scrollTop = keep; });
+    // A scabbard being worked on opens on its next step; a new one on the whole list.
+    read(); if (!at && all.some((s) => s.on)) at = (SBN.next(all) || { id: '' }).id;
+    go(at); benchAwake(true);
+  }
+
   /* ---------- workshop ---------- */
   function jobSheetPDF() {
     if (!model.measured) { toast('Measure the blade first: the job sheet is made from its sizes.'); return; }
@@ -31674,7 +32053,7 @@ ${fields([
       h('div', { class: 'sgrid' }, field('Customer', jobIn('customer')), field('Order reference', jobIn('ref')), field('Due', jobIn('due', 'date')),
         field('Progress', stageSelect(SJ.info(model, project), (v) => setStage(job.id, v)))),
       field('Notes for the bench', h('textarea', { rows: 3, oninput: (e) => { job.notes = e.target.value; persist(); } }, job.notes || '')),
-      h('div', { class: 'row' }, sbtn('Job sheet PDF', jobSheetPDF, true))));
+      h('div', { class: 'row' }, sbtn('Bench mode', () => openBench(), true), sbtn('Job sheet PDF', jobSheetPDF))));
 
     // Client proof
     const ps = model.measured ? SK.proofStatus(model, project) : null;
@@ -31793,7 +32172,7 @@ ${fields([
       : h('p', { class: 'empty' }, log.length ? `No results yet for ${f1(project.leather.t)} mm leather. Results with other thicknesses are not used.` : 'No results yet. After wrapping a test strip or a real job, measure the back seam and log it here. The suggestions get better with every job.');
     const advBox = adv ? h('p', {}, `Sword fit: ${adv.good} good, ${adv.tight} tight, ${adv.loose} loose.` + (Number.isFinite(adv.clearW) ? ` The good ones had a median ${f2(adv.clearW)} mm edge and ${f2(adv.clearT)} mm face clearance (this project: ${f2(project.fit.clearW)} and ${f2(project.fit.clearT)}).` : '') + (Number.isFinite(adv.tightBelowW) ? ` Tight at ${f2(adv.tightBelowW)} mm edge clearance or less.` : '')) : null;
     const numIn = (k, label, unit, step) => field(label, h('div', { class: 'inwrap' }, h('input', { type: 'number', step, value: shopUI[k], 'aria-label': label, oninput: (e) => { shopUI[k] = e.target.value; showLive(); } }), h('span', { class: 'unit' }, unit)));
-    box.append(h('section', {}, h('h3', {}, 'Calibration log'),
+    box.append(h('section', { id: 'logBox' }, h('h3', {}, 'Calibration log'),
       h('p', {}, 'Before stitching, measure the back seam: the gap (+) or the overlap you trimmed (-). Log it with this job\'s project open, so the cut and core sizes match.'),
       sugBox, advBox,
       h('div', { class: 'sgrid' }, numIn('logX', 'From the mouth', 'mm', 1), numIn('gap', 'Gap (+) or overlap (-)', 'mm', 0.1), field('Sword in the scabbard', fitSel)),
@@ -32647,10 +33026,11 @@ ${fields([
   const replaceProject = (p, msg, ms) => {
     if (hist.timer) commitChange();
     keepJob(); // the scabbard being left, before it goes
-    jobsUi.kept.set(project.job.id, { proofs: project.job.proofs, packs: project.job.packs, quotes: project.job.quotes, stage: project.job.stage });
+    jobsUi.kept.set(project.job.id, { proofs: project.job.proofs, packs: project.job.packs, quotes: project.job.quotes, bench: project.job.bench, stage: project.job.stage });
     if (!SJ.goodId(p.job.id)) p.job.id = SJ.newId();
     project = p; jobsUi.json = null; hist.doc = ++hist.docs; ui.fitNext = true; ui.hidePins = null; ui.hideSel = null; hideStop(); buildInputs(); render(); persist(); commitChange(); if (msg) toast(msg.replace(/\.$/, '') + '. Undo takes you back.', ms); };
   $('#btnJobs').addEventListener('click', openJobs);
+  $('#btnBench').addEventListener('click', () => openBench());
   $('#btnNew').addEventListener('click', () => openSetup());
   $('#btnSave').addEventListener('click', () => { SX.download(`${name()}.scabbard.json`, JSON.stringify(project, null, 2), 'application/json'); toast('Project saved'); });
   $('#btnUndo').addEventListener('click', undo);
@@ -32803,7 +33183,8 @@ ${fields([
   setTimeout(connectClaude, 1500);
   let seen = true;
   try { seen = !!localStorage.getItem(GUIDE_SEEN); } catch (e) { /* private window */ }
-  if (!seen) openGuide('start');
+  if (location.hash === '#bench') openBench(); // a bookmark for the bench: it also fits a tablet or a phone
+  else if (!seen) openGuide('start');
   tellDamage();
 })();
 
