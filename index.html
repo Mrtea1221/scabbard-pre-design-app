@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-YtdKj50xrYVnlUHFfyY8YZoXpT4ERb6SxIS84O1hPmU=' 'sha256-hF5N6LeRydCo9Nw9gk9HCPmmMZNoGty0gRhPSaPuy9U=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-FpMrDmVLn0AHrz8DLInPaQGrXxVRtuaZLnB6Vi9M5+0=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-XnDcN1V/6Tq47ow8dh6NuvhGiddJw4+uBxwiK/5qkec=' 'sha256-LIfGRoXRFWQ086AmoEtOaA05MTZvmoHjoBhdmgzrp+8=' 'sha256-8hy4mGmDrJ+Q6xU4PN7Zkhvf1qDeRrN/1SEvf+FJ0uk=' 'sha256-okn9JwbaADtYNZWs71qUOL4AvPNaVG3erM7D0MC8J7Q=' 'sha256-C02tptRw3hh3Ais9+Ha4P42TJY79F41GOUeCpjNe+OA=' 'sha256-n12fvETLH2ik2JVPIK4w3m/6oTELp8dClfNkgfjW4Gc=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-/dreDOfPrStYXjukmkwaUcfk9PQNHKoBh1DDhOgnIkw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-4DEXzHexKDvYGaJcPwr1zO65IslUh024EPhq9eShlXY=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-Qc5+a0vTttuZ0Rfhm8KyrCNXiW80ClKLuaitq+D+kpA=' 'sha256-u1ExSyppd13B8YX6qaO7ye5+KBVvuH8VidzaO/IEwhw=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-5MG2ucn1EvQb3A8G4nWL+gVnDIM+ekhW/u7Y5l6wIg0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-YtdKj50xrYVnlUHFfyY8YZoXpT4ERb6SxIS84O1hPmU=' 'sha256-hF5N6LeRydCo9Nw9gk9HCPmmMZNoGty0gRhPSaPuy9U=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-NVEVl7nWpAdkZgHUCZEmvxJ/T7wh9mynwu7ZXxo1KWU=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-IYNbVh6fJTxb2zv7f8ioPpsQkQUY3C3OkwT2N7u8VUw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-gYnEEa+YSg/OF+oAnopVeyoXRLX9oxXUz/PF7kgcr4Q=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-aFyutLs+BOglame11XvMqKxDdSEgGI3W48YiWLyJVhY=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-4hcjyqsJywj3/EU4KsYkXnT5DLi7YmXjdFyPMhv2AO8=' 'sha256-Nh1GMZ9wAK6trm72sFzgQab8eVtEUg1e+4is0Mvg54I=' 'sha256-koQCC1EghqoycNDJkZxQ+zIdEwPC0bkeCH5e4cY56v4=' 'sha256-T6Eqyr1KhH8hiIm6PZKVhAJKSS/4LGjKfMpsK32PUys=' 'sha256-IDK9uuGMwmVombGae9+lUJBJXDOxK/zWwEtY3SjOJRQ=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-z1acrFO3qvbcpoJi4hg/Pvzi9EL/z7T0fU8AphzgDpA=' 'sha256-TIjKgz4IGNMOcV9LyKRRtvCyITnEHDUlnFas2qq2hN8=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-wIf0vUH2WuNXwb7iM5V89Ghg6z5wXqbLteZ/usYFSnM=' 'sha256-962kSh6ilt4w3TYrXCs5DXNKtQdh3B/cSMyVoxU5JDg=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-aIIhO2oEMNECw2fBOODd5iM1vYjEPhZJmZwSbxJ4CKw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -9742,6 +9742,414 @@ ${groups}
 
 </script>
 <script>
+/* Scabbard Pre-Design — belt metal to match the fitting sets of solid.js: the same mouldings, surfaces and openings on a buckle, its
+ * plate, the belt tip, strap ends, plaques, a keeper, the connectors and the mount.
+ *
+ * Only what the front looks like is here. How a piece is held, hinged and made strong stays with its own file (rings.js, buckle.js,
+ * trims.js, hubs.js), which asks for a design by its key, `s_` and the set's name, and keeps a `face` on the piece: plain numbers and
+ * outlines that say what to draw. Everything else comes from the face:
+ *   field(face)  at(x, y) gives [e, z, dark]: e how far inside the metal (0 or less where there is none), z its height off the flat back
+ *   solid(face)  the closed solid; `view` leaves out its back, for pictures
+ *   openings, lines, facts  what goes right through, the edges of what is raised or sunk, and its thinnest places
+ * The surfaces come from surface.js, solid.js and openwork.js, read when they are needed: this file loads before them. */
+(function (root) {
+  'use strict';
+  const PI = Math.PI, TAU = 2 * PI, { hypot, sqrt, abs, min, max, sin, cos, floor, ceil } = Math;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), ease = (v) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }, dome1 = (t) => sqrt(max(0, 1 - t * t));
+
+  /* edge: how a plate is drawn out over the leather; rim: the moulding round it; cord: what runs round the buckle; front: the buckle's
+   * front, where it isn't the edge; end: the tip's; plaque: the outline of a plaque or connector; g: what is inside. */
+  const SET = {
+    oak: { label: 'Oak leaves', edge: 'point', rim: 'ropeline', cord: 'rope', end: 'ogee', plaque: 'oval', g: 'oak' },
+    windows: { label: 'Three windows', edge: 'wave', rim: 'beadline', cord: 'beads', front: 'curve', end: 'round', plaque: 'foil4', g: 'windows', cut: true },
+    panel: { label: 'Open panel', edge: 'arches', rim: 'double', cord: 'chevron', front: 'point', end: 'ogee', plaque: 'square', g: 'panel', cut: true },
+    plain: { label: 'Plain with rope edges', edge: 'point', rim: 'rope', cord: 'rope', end: 'round', plaque: 'round', g: 'plain' },
+    templar: { label: 'Templar cross', edge: 'point', rim: 'beadline', cord: 'beads', end: 'point', plaque: 'shield', g: 'templar', cut: true },
+    vine: { label: 'Vine scroll', edge: 'curve', rim: 'beadline', cord: 'beads', end: 'round', plaque: 'oval', g: 'vine' },
+    willow: { label: 'Willow leaves', edge: 'curve', rim: 'double', cord: 'twin', end: 'point', plaque: 'leaf', g: 'willow' },
+    stone: { label: 'Cut stone', edge: 'steps', rim: 'lined', cord: 'pyramid', front: 'facet', end: 'steps', plaque: 'diamond', g: 'facets' },
+    scales: { label: 'Dragon scales', edge: 'point', rim: 'lined', cord: 'scales', end: 'point', plaque: 'shield', g: 'scales' },
+    celtic: { label: 'Celtic cross', edge: 'curve', rim: 'ropeline', cord: 'plait', end: 'round', plaque: 'round', g: 'celtic', look: 't14', box: [-18, 15.5, 18, 57.5] },
+    urnes: { label: 'Urnes beasts', edge: 'point', rim: 'ropeline', cord: 'rings', end: 'point', plaque: 'oval', g: 'urnes', look: 't15', box: [-18, 15.5, 18, 57.5] },
+    ribbons: { label: 'Ribbon beasts', edge: 'steps', rim: 'lined', cord: 'studs', front: 'curve', end: 'steps', plaque: 'round', g: 'ribbons', look: 't17', box: [-17.6, 15.5, 17.6, 57.5] },
+    quatrefoil: { label: 'Large quatrefoil', edge: 'point', rim: 'ropeline', cord: 'rope', end: 'ogee', plaque: 'foil4', g: 'quatrefoil', look: 't2', box: [-18.4, 18.6, 18.4, 54.4] },
+    tulips: { label: 'Tulips and carnations', edge: 'curve', rim: 'ropeline', cord: 'triples', end: 'ogee', plaque: 'oval', g: 'tulips', look: 't25', box: [-18, 15.5, 18, 57.5] },
+  };
+  const PRE = 's_', KINDS = Object.keys(SET).map((k) => PRE + k), has = (k) => typeof k === 'string' && k.startsWith(PRE) && Object.prototype.hasOwnProperty.call(SET, k.slice(2)), setOf = (k) => (has(k) ? k.slice(2) : null), keyOf = (set) => PRE + set;
+  const LEAST = 28;     // under this a belt or strap is too narrow for a whole pattern: one motif goes in the middle
+  const CUT = 34;       // and under this what would be cut through is sunk instead
+  const DRAWN = {}; // raise a set's number here when a published shape changes, or approvals and packs won't notice
+  const mark = (k) => (has(k) && DRAWN[setOf(k)] ? [DRAWN[setOf(k)]] : []);
+  const T = 2, DIP = 0.5; // the metal a plate, tip, plaque or keeper starts from, and how deep an opening is where it can't go through
+  // The designs as they go in another file's list. more: what that list needs besides.
+  const GROUP = 'To match the fitting sets', list = (more = {}) => Object.fromEntries(Object.entries(SET).map(([k, s]) => [PRE + k, Object.assign({ label: s.label, blurb: s.say || '', group: GROUP, set: k }, more)]));
+
+  /* ---------- outlines and distances ---------- */
+  const areaOf = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
+  const dense = (p, step = 0.2) => { const o = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length], n = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 0; k < n; k++) o.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }); return o; };
+  const boxOf = (p) => p.reduce((b, [x, y]) => [min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
+  const G = 0.2; // the grid distances are kept on
+  // For each place on a grid, the nearest of a line's points.
+  function nearest(P, b) {
+    const w = ceil((b[2] - b[0]) / G) + 2, h = ceil((b[3] - b[1]) / G) + 2, N = new Int32Array(w * h).fill(-1), D = new Float32Array(w * h).fill(1e9);
+    const put = (i, j, q) => { const d = (P[q][0] - b[0] - i * G) ** 2 + (P[q][1] - b[1] - j * G) ** 2, o = j * w + i; if (d < D[o]) { D[o] = d; N[o] = q; } };
+    P.forEach(([x, y], q) => { const i0 = floor((x - b[0]) / G), j0 = floor((y - b[1]) / G); for (let i = max(0, i0 - 1); i <= min(w - 1, i0 + 2); i++) for (let j = max(0, j0 - 1); j <= min(h - 1, j0 + 2); j++) put(i, j, q); });
+    const look = (i, j, l) => { for (const [a, c] of l) { const u = i + a, v = j + c; if (u >= 0 && v >= 0 && u < w && v < h && N[v * w + u] >= 0) put(i, j, N[v * w + u]); } }, A = [[-1, 0], [0, -1], [-1, -1], [1, -1]], B = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+    for (let r = 0; r < 2; r++) { for (let j = 0; j < h; j++) { for (let i = 0; i < w; i++) look(i, j, A); for (let i = w - 1; i >= 0; i--) look(i, j, [[1, 0]]); } for (let j = h - 1; j >= 0; j--) { for (let i = w - 1; i >= 0; i--) look(i, j, B); for (let i = 0; i < w; i++) look(i, j, [[-1, 0]]); } }
+    return { w, h, N, D };
+  }
+  /* A closed outline: d(x, y) how far inside it, less than 0 outside. */
+  function Shape(poly, m = 1.5) {
+    const P = dense(areaOf(poly) > 0 ? poly : poly.slice().reverse()), b0 = boxOf(P), b = [b0[0] - m, b0[1] - m, b0[2] + m, b0[3] + m], { w, h, D } = nearest(P, b), n = P.length;
+    for (let j = 0; j < h; j++) { const y = b[1] + j * G + 1e-7, X = []; for (let i = 0; i < n; i++) { const A = P[i], B = P[(i + 1) % n]; if ((A[1] > y) !== (B[1] > y)) X.push(A[0] + ((B[0] - A[0]) * (y - A[1])) / (B[1] - A[1])); } X.sort((p, q) => p - q); let k = 0; for (let i = 0; i < w; i++) { const x = b[0] + i * G; while (k < X.length && X[k] < x) k++; const o = j * w + i; D[o] = (k % 2 ? 1 : -1) * sqrt(D[o]); } }
+    const d = (x, y) => { const u = (x - b[0]) / G, v = (y - b[1]) / G; if (u < 0 || v < 0 || u >= w - 1 || v >= h - 1) return -9; const i = u | 0, j = v | 0, p = u - i, q = v - j, o = j * w + i; return (D[o] * (1 - p) + D[o + 1] * p) * (1 - q) + (D[o + w] * (1 - p) + D[o + w + 1] * p) * q; };
+    // The same outline c further in, without the loops a sharp corner would leave.
+    const inset = (c) => P.map((p, i) => { const a = P[(i + n - 1) % n], e = P[(i + 1) % n], l = hypot(e[0] - a[0], e[1] - a[1]) || 1; return [p[0] - ((e[1] - a[1]) / l) * c, p[1] + ((e[0] - a[0]) / l) * c]; }).filter((q) => d(...q) > c - 0.09);
+    return { P, b, d, inset };
+  }
+  /* Places along a closed line: put(u) the place u mm along it, at(x, y) the nearest place on it and how far off. */
+  function track(p0) {
+    const p = dense(p0, 0.25), n = p.length, U = [0]; p.forEach((a, i) => { const b = p[(i + 1) % n]; U.push(U[i] + hypot(b[0] - a[0], b[1] - a[1])); });
+    const long = U[n], b0 = boxOf(p), b = [b0[0] - 6, b0[1] - 6, b0[2] + 6, b0[3] + 6], { w, h, N } = nearest(p, b);
+    return { long,
+      put: (u) => { const v = ((u % long) + long) % long; let a = 0, z = n; while (z - a > 1) { const m = (a + z) >> 1; if (U[m] <= v) a = m; else z = m; } const A = p[a], B = p[(a + 1) % n], t = (v - U[a]) / (U[a + 1] - U[a] || 1); return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; },
+      at: (x, y) => { const i0 = N[clamp(Math.round((y - b[1]) / G), 0, h - 1) * w + clamp(Math.round((x - b[0]) / G), 0, w - 1)]; let best = 1e9, u = 0; for (let s = -2; s <= 1; s++) { const k = (i0 + s + n) % n, A = p[k], B = p[(k + 1) % n], X = B[0] - A[0], Y = B[1] - A[1], t = clamp(((x - A[0]) * X + (y - A[1]) * Y) / (X * X + Y * Y || 1), 0, 1), e = hypot(x - A[0] - t * X, y - A[1] - t * Y); if (e < best) { best = e; u = U[k] + t * (U[k + 1] - U[k]); } } return [u, best]; } };
+  }
+  // A line with its corners taken off, by a spread of s(x, y) mm either way along it.
+  function soften(p0, s) {
+    const p = dense(p0, 0.4), n = p.length;
+    return p.map((a, i) => { const v = s(...a), r = max(1, Math.round((2.2 * v) / 0.4)); let x = 0, y = 0, sum = 0; for (let k = -r; k <= r; k++) { const q = p[(i + k + n * 4) % n], w = Math.exp(-((k * 0.4) ** 2) / (2 * v * v)); x += w * q[0]; y += w * q[1]; sum += w; } return [x / sum, y / sum]; });
+  }
+
+  /* ---------- the outlines of the pieces ---------- */
+  const N = 60, reach = (k, a) => (root.SSO ? root.SSO.EDGES[k].reach(a) : 1 - a) * ((k === 'wave' || k === 'arches') && a > 0.5 ? (k === 'wave' ? 0.45 : 0.4) : 1);
+  // From one edge of the belt to the other, h either side of the middle: how far it is drawn out, up to `rise`.
+  const edgeLine = (k, h, rise) => Array.from({ length: 2 * N + 1 }, (_, i) => { const x = i / N - 1; return [x * h, rise * reach(k, abs(x))]; });
+  const ENDS = { round: (x) => sqrt(1 - x * x), point: (x) => sqrt(max(0, 1.9 ** 2 - (0.9 + x) ** 2)) / sqrt(1.9 ** 2 - 0.81), ogee: (x) => 0.45 * sqrt(1 - x * x) + 0.55 * (0.75 * (1 - x) ** 2.2 + 0.25 * (1 - x)), steps: (x) => { const t = 4 * (1 - x), i = floor(t); return min(1, (i + min(1, (t - i) / 0.12)) / 4); } };
+  // The tip's end: half its width, as a share, u of the way along from where it starts to close.
+  const endAt = (set, u) => { const f = ENDS[SET[set].end]; let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (f(m) >= u) a = m; else b = m; } return a; };
+  const lapOf = (set, w) => clamp((SET[set].edge === 'steps' ? 0.22 : 0.25) * w, 3, 12), capOf = (set, w) => clamp((SET[set].end === 'steps' ? 0.35 : 0.45) * w, 5, 24);
+  const oval = (a, b, n = 120) => Array.from({ length: n }, (_, i) => [a * sin((TAU * i) / n), -b * cos((TAU * i) / n)]);
+  const OUT = {
+    round: () => oval(1, 1), oval: () => oval(0.86, 1.12), square: () => [[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]], diamond: () => [[0, -1.2], [1.05, 0], [0, 1.2], [-1.05, 0]],
+    shield: () => { const side = (t) => [0.92 * (1 - t ** 2.2), -0.1 + 1.22 * t], S = Array.from({ length: 21 }, (_, i) => side(i / 20)); return [[-0.92, -0.95], [0.92, -0.95]].concat(S, S.slice(0, -1).reverse().map(([x, y]) => [-x, y])); },
+    leaf: () => Array.from({ length: 80 }, (_, i) => { const t = i / 40, g = t < 1 ? 1 : -1, u = t < 1 ? t : t - 1; return [g * 0.95 * sin(PI * u) ** 0.8, g * (2.5 * u - 1.25)]; }),
+    foil4: () => Array.from({ length: 240 }, (_, i) => { const a = (TAU * i) / 240; let m = 0; for (let k = 0; k < 4; k++) { const c = cos(a - (k * PI) / 2), s = sin(a - (k * PI) / 2), D = 0.62 ** 2 - (0.44 * s) ** 2; if (D > 0) m = max(m, 0.44 * c + sqrt(D)); } return [m * sin(a), -m * cos(a)]; }),
+  };
+  /* A plaque's or connector's outline and the size its inside is drawn to: w high across the belt, or no further than `far` from its middle. */
+  function outline(set, { w, far }) { const o = OUT[SET[set].plaque](), r = w ? w / (max(...o.map((p) => p[1])) - min(...o.map((p) => p[1]))) : far / max(...o.map((p) => hypot(...p))), my = w ? (max(...o.map((p) => p[1])) + min(...o.map((p) => p[1]))) / 2 : 0; return { out: o.map(([x, y]) => [r * x, r * (y - my)]), r, y0: -r * my }; }
+
+  /* ---------- mouldings ---------- */
+  const mould = (k) => (root.SSO ? root.SSO.MOULDS[k].l : [[1.5, 1.3, 0.9]]), deepOf = (k) => mould(k).reduce((a, [c, r]) => max(a, c + r), 0);
+  // The set's moulding all the way round an outline, u times its size on a throat: how far it stands up and is cut in at a place e from the edge.
+  function border(S, k, u) {
+    const L = mould(k).map(([c, r, z, how]) => { const q = { c: c * u, r: r * u, z: how === 'groove' ? 0.35 * z * min(1, u / 0.8) : z * u, how }; if (how === 'groove') q.r = max(q.r, 0.25); if (how === 'rope' || how === 'beads' || how === 'chevron') { q.t = track(S.inset(q.c)); q.n = max(4, Math.round(q.t.long / (how === 'rope' ? 2.6 * u : how === 'beads' ? 2.35 * q.r : 3.4 * u))); q.gap = q.t.long / q.n; if (how === 'beads') q.C = Array.from({ length: q.n }, (_, i) => q.t.put((i + 0.5) * q.gap)); } return q; });
+    return { deep: deepOf(k) * u, at(x, y, e) {
+      let up = 0, cut = 0;
+      for (const q of L) {
+        const t = (e - q.c) / q.r, v = abs(t); if (v >= 1) continue; const g = sqrt(1 - t * t);
+        if (q.how === 'groove') cut = max(cut, q.z * (1 - t * t)); else if (q.how === 'flat') up = max(up, q.z * ease(((1 - v) * q.r) / 0.5));
+        else if (q.how === 'rope') up = max(up, q.z * g * (0.45 + 0.55 * Math.pow(abs(sin(PI * (q.t.at(x, y)[0] / q.gap + 0.42 * t))), 0.6)));
+        else if (q.how === 'beads') { const i = floor(q.t.at(x, y)[0] / q.gap); for (let j = i - 1; j <= i + 1; j++) { const [X, Y] = q.C[(j + q.n) % q.n], d = hypot(x - X, y - Y) / q.r; if (d < 1) up = max(up, q.z * sqrt(1 - d * d)); } }
+        else if (q.how === 'chevron') { const a = q.t.at(x, y)[0] / q.gap, w = abs(a - Math.round(a)), m = abs(w - (1 + t) / 4) * q.gap; up = max(up, q.z * clamp(1 - m / u, 0, 1)); } else up = max(up, q.z * g);
+      }
+      return [up, cut];
+    } };
+  }
+  /* A smooth swelling over the inside of an outline, the shape a soap film would take, so it has no creases. */
+  function swell(f, b, high) {
+    const g = 0.6, w = ceil((b[2] - b[0]) / g) + 1, h = ceil((b[3] - b[1]) / g) + 1, Z = new Float32Array(w * h), I = []; for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) if (f(b[0] + i * g, b[1] + j * g) > 0) I.push(j * w + i);
+    for (let n = 0; n < 300; n++) for (const o of I) Z[o] += 1.85 * ((Z[o - 1] + Z[o + 1] + Z[o - w] + Z[o + w] + 1) / 4 - Z[o]); const m = I.reduce((a, o) => max(a, Z[o]), 1e-6);
+    return (x, y) => { const u = clamp((x - b[0]) / g, 0, w - 1.001), v = clamp((y - b[1]) / g, 0, h - 1.001), i = u | 0, j = v | 0, p = u - i, q = v - j, o = j * w + i; return high * Math.pow(max(0, ((Z[o] * (1 - p) + Z[o + 1] * p) * (1 - q) + (Z[o + w] * (1 - p) + Z[o + w + 1] * p) * q) / m), 0.75); };
+  }
+
+  /* ---------- what goes inside ----------
+   * Each is made with pd(x, y), how far a place is inside the moulding, and gives f(x, y, p) = null for plain metal, or
+   * [o, h, c, dark]: o how far from an opening (less than 0 in one), h its height off plain, c engraved off that. */
+  const NO = 99, seg = (x, y, a, c) => { const p = c[0] - a[0], q = c[1] - a[1], t = clamp(((x - a[0]) * p + (y - a[1]) * q) / (p * p + q * q || 1), 0, 1); return hypot(x - a[0] - t * p, y - a[1] - t * q); };
+  // A surface from surface.js, over any outline.
+  const ground = (k, kind, y0, y1, half) => (pd) => { const R = root.SSU.onGround(k, kind, 1, pd, half, y0, y1); return (x, y) => { const h = R.at(x, y); if (h === null) return null; const c = max(0, R.fine(x, y) || 0); return [NO, h, c, 0.5 * clamp(-h / 0.3, 0, 1) + 0.5 * clamp(c / 0.3, 0, 1)]; }; };
+  // Part of a finished throat (its middle, at full size) or chape, k times as big; what lies round it is sunk ground.
+  const kept = new Map(), fine = new Map(), keep = (key, make, most = 60, m = kept) => { if (!m.has(key)) { if (m.size > most) m.delete(m.keys().next().value); m.set(key, make()); } return m.get(key); };
+  // The height most of a finished design is at, so what is put round it meets it.
+  const levelOf = (D, box) => { const n = new Map(); for (let i = 1; i < 60; i++) for (let j = 1; j < 60; j++) { const v = Math.round(50 * (D.under.at(box[0] + ((box[2] - box[0]) * i) / 60, box[1] + ((box[3] - box[1]) * j) / 60, 'front')[1] - 1)) / 50; if (v <= 0) n.set(v, (n.get(v) || 0) + 1); } return [...n].sort((a, b) => b[1] - a[1])[0][0]; };
+  const crop = (look, cx, cy, k, box) => { const D = keep(`throat ${look}`, () => root.SW.draw(40, 80, root.SSO.settings({ look }, 'throat'), 1)), lv = levelOf(D, box) * max(0.8, k), dl = look === 't2' ? 0 : 0.45; return () => (x, y, p) => { if (p <= 0) return null; const s = (x - cx) / k, t = (box[1] + box[3]) / 2 + (y - cy) / k, m = min(p, k * min(s - box[0], box[2] - s, t - box[1], box[3] - t)); if (m <= 0) return [NO, lv * ease(p / 0.4), 0, dl]; const z = (D.under.at(s, t, 'front')[1] - 1) * max(0.8, k), v = ease((m - 0.35) / 0.5); return [NO, z * v + lv * (1 - v), 0, 0.45 * clamp(-z / 0.3, 0, 1)]; }; };
+  const chape = (look, len, cx, cy, k, box) => { const D = keep(`chape ${look} ${len}`, () => { const q = root.SW.onTaper(root.SSO.settings({ look, shut: true }, 'chape'), 1, { len, L: len, foot: len - 8, q: () => 20 }); return q.under || q; }); return () => (x, y, p) => { if (p <= 0) return null; const s = (x - cx) / k, t = (box[1] + box[3]) / 2 + (y - cy) / k, m = min(p, k * min(s - box[0], box[2] - s, t - box[1], box[3] - t)), g = -0.3 * ease(p / 0.4); if (m <= 0) return [NO, g, 0, 0.45]; const [a, h] = D.at(s, t, 'front'), z = a >= 0 ? 0 : (h - 1) * clamp(k, 0.85, 1.25) * ease(m / 0.3); return [NO, g + max(0, z), 0, 0.45 * clamp(1 - z / 0.12, 0, 1)]; }; };
+  // An opening of distance f (less than 0 inside it) in a raised rim r wide.
+  const hole = (f, r = 1.5, z = 1) => () => (x, y) => { const d = f(x, y); return d < r ? [d, z * dome1((2 * max(0, d)) / r - 1), 0, 0] : d < 6 ? [d, null] : null; };
+  const many = (...l) => (pd) => { const F = l.map((f) => f(pd)); return (x, y, p) => { let o = NO, got = null; for (const f of F) { const q = f(x, y, p); if (q) { o = min(o, q[0]); if (!got && q[1] !== null) got = q; } } return got ? [o, got[1], got[2], got[3]] : o < NO ? [o, null] : null; }; };
+  const at0 = (X, Y, f) => (pd) => { const g = f((x, y) => pd(x + X, y + Y)); return (x, y, p) => g(x - X, y - Y, p); };
+  // Drawn k times as big: distances with it, heights as far as they should.
+  const scaled = (k, f) => (pd) => { const g = f((x, y) => pd(x * k, y * k) / k), z = clamp(k, 0.75, 1.15); return (x, y, p) => { const q = g(x / k, y / k, p / k); return q && [q[0] >= NO ? NO : q[0] * k, q[1] === null ? null : q[1] * z, (q[2] || 0) * z, q[3]]; }; };
+  const foil = (X, Y, r) => (x, y) => min(...[0, 1, 2].map((i) => { const a = -PI / 2 + (TAU * i) / 3; return hypot(x - X - 0.58 * r * cos(a), y - Y - 0.58 * r * sin(a)) - 0.52 * r; }), hypot(x - X, y - Y) - 0.42 * r);
+  const foil4 = (X, Y, r) => (x, y) => min(...[0, 1, 2, 3].map((i) => hypot(x - X - 0.46 * r * cos((i * PI) / 2), y - Y - 0.46 * r * sin((i * PI) / 2)) - 0.54 * r), hypot(x - X, y - Y) - 0.5 * r);
+  const flower = (X, Y, r) => () => (x, y) => { const a = Math.atan2(y - Y, x - X), d = hypot(x - X, y - Y), w = r * (0.72 + 0.28 * cos(6 * a)); if (d < 0.26 * r) return [NO, 0.35 + 0.6 * dome1(d / (0.26 * r)), 0, 0]; return d < w ? [NO, 0.75 * dome1(d / w) * (0.55 + 0.45 * abs(cos(3 * a))), 0, 0] : null; };
+  const crossD = (X, Y, r) => { const S = keep(`cross ${r.toFixed(2)}`, () => Shape(root.SSU.shapes.crossLine(0, 0, r).map((q) => [q[0], q[1]]), 3)); return (x, y) => -S.d(x - X, y - Y); };
+  const scroll = (X, Y, r, g, up = 1) => () => (x, y) => { const s = g * (x - X), t = up * (y - Y); if (hypot(s, t) > r + 1) return null; let d = 1e9; for (let i = 0; i <= 40; i++) { const a = (i / 40) * 1.7 * TAU, q = r * (1 - (0.8 * i) / 40); d = min(d, hypot(s - q * cos(a), t - q * sin(a))); } return d < 0.38 ? [NO, 0, 0.35 * dome1(d / 0.38), 0.45 * dome1(d / 0.38)] : null; };
+  // One opening in a heavy frame `fr` wide, crossed by bars b wide that meet at a flower rb across.
+  // end(Y): how far a place is from where the leather behind stops, which no opening goes past.
+  const barred = (X, Y, arms, fr, b, rb, end) => () => { const fl = flower(X, Y, 0.72 * rb)(); return (x, y, p0) => {
+    const p = end ? min(p0, end(y) + 0.7 * fr) : p0; if (p <= -0.2) return null; const r = hypot(x - X, y - Y), m = min(...arms.map((l) => min(...l.slice(1).map((c, i) => seg(x, y, l[i], c))))), o = p - fr, open = -min(o, m - b / 2, r - rb);
+    if (r < rb) { const q = fl(x, y); return [open, 0.35 + max(r > 0.8 * rb ? 0.9 * dome1((r - 0.9 * rb) / (0.1 * rb)) : 0, q ? 0.8 * q[1] : 0), 0, 0]; } if (o <= 0) return [open, 1.08 * min(1, 1 - abs((2 * clamp(-o / fr, 0, 1)) - 1)), 0, 0]; return m < b / 2 ? [open, 0.25 + 0.85 * (1 - (2 * m) / b), 0, 0] : [open, 0, 0, 0]; }; };
+  /* Cords woven across a width 2A, n of them, going over and under in turn; they run in under the moulding all round. wide: half a cord. flat: a ribbon with two lines along it. */
+  const woven = (A, n, long, wide, flat) => () => { const c0 = Math.asin(0.96), tri = (v) => Math.asin(0.96 * sin(v)) / c0, B = A - wide; return (x, y, p) => {
+    if (p <= 0) return null; const g = -0.4 * ease(p / 0.4); let h = null, line = 0;
+    for (let k = 0; k < n; k++) { const v = (TAU * y) / long + (TAU * k) / n, s = B * tri(v), slope = (B * 0.96 * cos(v) * (TAU / long)) / sqrt(1 - (0.96 * sin(v)) ** 2) / c0, d = (abs(x - s) / hypot(1, slope)) / wide; if (d >= 1) continue; const over = 0.26 * cos(PI * n * (x / B + 1) / 2) * (slope > 0 ? 1 : -1), z = 0.34 + over + (flat ? 0.5 * ease((1 - d) * 4) : 0.62 * sqrt(1 - d * d)); if (h === null || z > h) { h = z; line = flat && abs(d - 0.45) < 0.17 ? 0.25 * (1 - abs(d - 0.45) / 0.17) : 0; } }
+    const f = ease(p / 0.5); return h === null ? [NO, g, 0, 0.45] : [NO, g + (h - g) * f, line * f, line]; }; };
+  // Raised rims in the shape of foils, on a sunk ground, with something in the middle of each.
+  const foils = (l) => (pd) => { const F = l.map(([f, r]) => [f, r]), M = l.map((q) => (q[2] ? q[2](pd) : null)); return (x, y, p) => { if (p <= 0) return null; const g = -0.4 * ease(p / 0.4); let h = g, near = 9; F.forEach(([f, r], i) => { const d = f(x, y), t = (d - r / 2) / (r / 2), q = M[i] && d < 0 ? M[i](x, y, p) : null; near = min(near, abs(d)); if (abs(t) < 1) h = max(h, g + 1.25 * sqrt(1 - t * t)); if (q) h = max(h, g + q[1]); }); return [NO, h, 0, h <= g + 0.02 ? 0.45 : 0]; }; };
+
+  const lay = (sets, k) => (pd) => { const base = ground(k, 'throat', -60, 60, 60)(pd); return (x, y, p) => { if (p <= 0) return null; let h = null, c = 0; for (const S of sets) { const z = S(x, y); if (z && (h === null || z[0] > h)) { h = z[0]; c = z[1] || 0; } } return h === null ? base(x, y, p) : [NO, h - 0.3, 0, 0.5 * clamp(c / 0.3, 0, 1)]; }; };
+  const blob = (l, z, soft) => (x, y) => { let d = 1e9; for (const [a, b, r] of l) d = min(d, hypot(x - a, y - b) - r); if (d >= 0) return null; const t = clamp(-d / soft, 0, 1); return [z * sqrt(1 - (1 - t) ** 2)]; };
+  const cutBy = (f, segs, w) => (x, y) => { const q = f(x, y); if (!q) return null; let c = 0; for (const [a, b, p, e] of segs) { const d = seg(x, y, [a, b], [p, e]); if (d < w) c = max(c, 0.3 * (1 - d / w)); } return [q[0] - c, c]; };
+  function leafy(r) {
+    const k = r / 15, one = (X, Y, a, m) => { const F = (u, v) => [X + m * (u * cos(a) - v * sin(a)), Y + m * (u * sin(a) + v * cos(a))], b = [[1.5, 0, 1.1], [3.6, 1.5, 1.35], [3.6, -1.5, 1.35], [6.3, 2.05, 1.5], [6.3, -2.05, 1.5], [8.8, 1.5, 1.35], [8.8, -1.5, 1.35], [10.6, 0, 1.5], [3.6, 0, 1.4], [6, 0, 1.7], [8.4, 0, 1.6]].map(([u, v, q]) => F(u, v).concat(q * m)), sg = [[[0, 0], [10.8, 0]], [[2.4, 0], [4, 1.8]], [[2.4, 0], [4, -1.8]], [[4.8, 0], [6.8, 2.4]], [[4.8, 0], [6.8, -2.4]], [[7.2, 0], [9, 1.7]], [[7.2, 0], [9, -1.7]]].map(([p, q]) => F(...p).concat(F(...q))); return cutBy(blob(b, 1.15, 1.1 * m), sg, max(0.22, 0.35 * min(1, k))); };
+    const nut = (X, Y, m) => blob([[X, Y + 0.9 * m, 1.25 * m], [X, Y + 1.6 * m, 1.05 * m]], 1.2, 1.1 * m), cup = (X, Y, m) => (x, y) => { const u = (x - X) / (1.75 * m), v = (y - Y + 0.4 * m) / (1.05 * m), q = u * u + v * v; return q < 1 ? [1.35 * sqrt(1 - q) + 0.12] : null; };
+    return lay([one(0, 4.6 * k, -PI / 2, 1.12 * k), one(-0.8 * k, 5.2 * k, -PI / 2 - 1.05, 0.72 * k), one(0.8 * k, 5.2 * k, -PI / 2 + 1.05, 0.72 * k), cup(-2.6 * k, 8.2 * k, 1.05 * k), nut(-2.6 * k, 8.4 * k, 1.05 * k), cup(2.6 * k, 8.2 * k, 1.05 * k), nut(2.6 * k, 8.4 * k, 1.05 * k)], 'stipple');
+  }
+  function grapes(r) {
+    const k = r / 15, g = []; [4, 3, 2, 1].forEach((n, j) => { for (let i = 0; i < n; i++) g.push([(i - (n - 1) / 2) * 2.7 * k, (-0.2 + 2.35 * j) * k]); });
+    const balls = (x, y) => { let h = null; for (const [a, b] of g) { const d = hypot(x - a, y - b) / (1.45 * k); if (d < 1) { const z = 1.35 * sqrt(1 - d * d) + 0.05; if (h === null || z > h) h = z; } } return h === null ? null : [h]; };
+    const leaf = (s) => cutBy(blob([[3.2 * s, -5.2, 2.1], [5.7 * s, -4, 1.7], [4.9 * s, -7.2, 1.7], [2.6 * s, -7.7, 1.4], [3.6 * s, -3, 1.4]].map((q) => q.map((v) => v * k)), 1.05, 1.2 * k), [[0.6, -4.2, 6.3, -5.8], [2.6, -4.8, 4.8, -2.9], [2.6, -4.8, 3.4, -8.2]].map(([a, b, c, d]) => [s * a * k, b * k, s * c * k, d * k]), max(0.22, 0.35 * min(1, k)));
+    return lay([balls, leaf(1), leaf(-1), blob([[-2.4, 0.6], [-3.4, 0.6], [-4.4, 0.62], [-5.4, 0.62], [-6.4, 0.65], [-7.4, 0.68], [-8.4, 0.72]].map(([y, q]) => [0, y * k, q * k]), 0.9, 0.6 * k)], 'stipple');
+  }
+  function sprig(r) {
+    const k = r / 15, lf = (X, Y, a, L, w) => (x, y) => { const u = ((x - X) * cos(a) + (y - Y) * sin(a)) / L, v = -(x - X) * sin(a) + (y - Y) * cos(a); if (u <= 0 || u >= 1) return null; const q = w * sin(PI * Math.pow(u, 0.8)), t = 1 - abs(v) / q; return t > 0 ? [min(1.25, 0.35 + 1.1 * t * min(1, q))] : null; };
+    const stem = (x, y) => (y > -4 * k && y < 11.5 * k && abs(x) < 0.6 * k ? [0.9 * dome1(x / (0.6 * k))] : null), l = [lf(0, -1.5 * k, -PI / 2, 12.5 * k, 1.9 * k), stem]; [[3.2, 0.86, 9.4], [7.8, 0.72, 7.4]].forEach(([y, a, L]) => [1, -1].forEach((g) => l.push(lf(0, y * k, -PI / 2 + g * a, L * k, 1.75 * k)))); return lay(l, 'sunk');
+  }
+  // A three-looped knot whose one cord goes over and under in turn, with a ring through it.
+  function knot(r) {
+    const n = 240, k = r / 15, P = Array.from({ length: n }, (_, i) => { const t = (TAU * i) / n; return [2.75 * k * (sin(t) + 2 * sin(2 * t)), -2.75 * k * (cos(t) - 2 * cos(2 * t)) - 0.2 * k, -sin(3 * t)]; }), w = 1.25 * k;
+    return lay([(x, y) => { let h = null; if (hypot(x, y) < 10.5 * k) for (const [a, b, z] of P) { const d = hypot(x - a, y - b) / w; if (d < 1) { const v = 0.55 + 0.85 * sqrt(1 - d * d) + 0.38 * z; if (h === null || v > h) h = v; } } const g = abs(hypot(x, y + 0.2 * k) - 5.2 * k) / (0.8 * k); if (g < 1) { const v = 0.35 + 0.75 * sqrt(1 - g * g); if (h === null || v > h) h = v; } return h === null ? null : [h]; }], 'sunk');
+  }
+  const jewel = (r) => { const k = r / 15; return lay([(x, y) => { const d = hypot(x, y), t = (d - 7 * k) / (1.9 * k), c = d / (4.1 * k); if (abs(t) < 1) { const a = (Math.atan2(y, x) * 12) / TAU, w = (((a - Math.round(a)) * TAU) / 12) * 7 * k, b = hypot(w, d - 7 * k) / (0.75 * k); return [max(0.95 * sqrt(1 - t * t), b < 1 ? 0.95 + 0.5 * sqrt(1 - b * b) : 0)]; } return c < 1 ? [1.35 * sqrt(1 - c * c) + 0.1] : null; }], 'sunk'); };
+  const raisedCross = (Y, r, z, half) => (pd) => { const a = ground('stipple', 'throat', -60, 60, half)(pd), f = crossD(0, Y, r); return (x, y, p) => { const d = f(x, y); return d < 0 ? [NO, -0.3 + min(z, -0.92 * d), 0, 0] : a(x, y, p); }; };
+
+  // A plate as wide as a 40 mm belt: Y from the buckle end, L long, the last `drop` of it drawn out over the leather.
+  function onPlate(s, L, drop, nose = 0) {
+    const h = 20, m = L - drop, c = 0.53 * m + 0.12 * drop;
+    if (s.g === 'windows') return many(hole(foil(0, c + 0.5, 5.6)), hole((x, y) => { const X = abs(x) - 11.2, Y = y - c, w = 2, r = (49 + w * w) / (2 * w); return hypot(abs(X) + r - w, Y) - r; }, 1.4), scroll(4.6, c - 12.4, 1.5, 1), scroll(-4.6, c - 12.4, 1.5, -1), scroll(5, c + 11.6, 1.6, 1, -1), scroll(-5, c + 11.6, 1.6, -1, -1));
+    if (s.g === 'panel') { const Y = nose ? nose + 0.58 * (m - 5 - nose) : 0.6 * m; return barred(0, Y, [[[0, Y], [-6, Y - 7.5], [-9, Y - 40]], [[0, Y], [6, Y - 7.5], [9, Y - 40]], [[0, Y], [0, Y + 40]]], 3.2, 3, 3.6, (y) => y - nose); }
+    if (s.g === 'templar') return many(hole(crossD(0, c + 1, 10.4), 1.8, 1.1), ground('stipple', 'throat', 4, L - 4, h - 5));
+    const k = (h - 4.7) / 18, b = s.box; return crop(s.look, 0, c + 0.5, k, b);
+  }
+  // A tip the same width: Y from where it is drawn out over the leather, L long, the last `cap` of it closing.
+  function onTip(s, L, drop, cap, end = 99) {
+    const h = 20, c = 0.5 * (L + drop) - 2, lens = 0.5 * (L - cap + drop);
+    if (s.g === 'windows') return many(hole(foil(0, c - 3, 6.4)), flower(0, c + 13, 3.4), scroll(5.6, c + 9.4, 1.9, 1, -1), scroll(-5.6, c + 9.4, 1.9, -1, -1), scroll(9.6, c - 9.5, 1.7, 1), scroll(-9.6, c - 9.5, 1.7, -1));
+    if (s.g === 'panel') { const Y = c + 2; return barred(0, Y, [[[0, Y], [-6, Y - 8], [-8.5, Y - 40]], [[0, Y], [6, Y - 8], [8.5, Y - 40]], [[0, Y], [0, Y + 40]]], 3.2, 3, 3.6, (y) => end - y); }
+    if (s.g === 'templar') return many(hole(crossD(0, c - 3, 10.4), 1.8, 1.1), raisedCross(c + 14.5, 4.4, 1.1, h - 5));
+    if (s.g === 'celtic') return woven(h - 4.9, 5, 27, 1.35); if (s.g === 'ribbons') return woven(h - 4.6, 4, 30, 1.75, true);
+    if (s.g === 'urnes') return chape('c17', 110, 0, c + 1.5, 0.79, [-19.8, 39, 19.8, 100]); if (s.g === 'tulips') return chape('c22', 80, 0, c - 1, 0.8, [-19.8, 27.9, 19.8, 70.3]);
+    const Y = lens; return foils([[foil4(0, Y, 11.6), 1.5, at0(0, Y, foils([[foil4(0, 0, 6.6), 1.2, flower(0, 0, 4.4)]]))], [foil(0, Y + 19.5, 5), 1.2, flower(0, Y + 19.5, 2.6)], [foil(0, Y - 18, 3.6), 1.1], ...[1, -1].flatMap((g) => [[foil(g * 9.8, Y + 12.6, 3), 1], [foil(g * 9.8, Y - 12.6, 3), 1]])]);
+  }
+  // Something for the middle of a plaque or a connector, r the size it is drawn to.
+  function onPlaque(s, r) {
+    const k = r / 15;
+    switch (s.g) {
+      case 'windows': return hole(foil(0, k, 0.46 * r), 1.4 * clamp(k, 0.7, 1.3)); case 'panel': return barred(0, 0, [[[-40, -40], [40, 40]], [[-40, 40], [40, -40]]], 1.9 * k, max(2.6 * min(1, 1.15 * k), 2.6 * k), 3.2 * k);
+      case 'templar': return raisedCross(-0.04 * r, 0.56 * r, 1.35, r); case 'oak': return leafy(r); case 'vine': return grapes(r); case 'willow': return sprig(r); case 'facets': case 'scales': return ground(s.g, 'throat', -1.05 * r, 1.05 * r, r);
+      case 'celtic': return knot(r); case 'urnes': return chape('c17', 110, 0, 0.5, (1.12 * r) / 15, [-8.6, 0.2, 8.6, 19.4]); case 'ribbons': return jewel(r); case 'tulips': return chape('c22', 80, 0, 0, (0.98 * r) / 15, [-7, 28.4, 7, 45.6]);
+      default: return foils([[foil4(0, 0, 0.62 * r), 1.5 * clamp(k, 0.7, 1.3), at0(0, 0, foils([[foil4(0, 0, 0.36 * r), 1.1 * clamp(k, 0.7, 1.3), flower(0, 0, 0.24 * r)]]))]]);
+    }
+  }
+
+  /* ---------- a piece's face ----------
+   * set, what ('plate', 'tip', 'plaque', 'hub', 'mount', 'keeper' or 'frame'), out: the outline of the metal, rim: the outline the moulding
+   * follows (absent when it is the same), t: the plain face's height, w: the belt's width, r: a plaque's size, seats: flats left for rivets
+   * [x, y, r], holes: for rivets or pins, the same,
+   * far: where the leather inside a plate or a tip stops, keep: places [x, y, r] no opening may come into, for what holds the piece on, shut: nothing goes right through. */
+  const fields = new Map(), seen = new WeakMap();
+  function field(face) {
+    if (seen.has(face)) return seen.get(face); const key = JSON.stringify(face); let F = fields.get(key);
+    if (!F) { F = make(face); if (face.holes) { const at = F.at, H = face.holes; F = Object.assign({}, F, { at: (x, y) => { const q = at(x, y); for (const [a, b, r] of H) q[0] = min(q[0], hypot(x - a, y - b) - r); return q; } }); } if (fields.size > 90) fields.delete(fields.keys().next().value); fields.set(key, F); } seen.set(face, F); return F;
+  }
+  const rolled = (e) => 0.5 * (1 - sqrt(1 - (1 - clamp(e / 0.5, 0, 1)) ** 2)); // the edge taken off all round
+  function make(f) {
+    const s = SET[f.set]; if (f.what === 'frame') return frame(f, s); if (f.what === 'keeper' || f.what === 'mount') return banded(f, s);
+    const S = Shape(f.out), R = f.rim ? Shape(f.rim) : S, plaque = f.what === 'plaque' || f.what === 'hub', w = f.w || 2.4 * f.r, u = plaque ? clamp((s.rim === 'rope' ? 0.55 : 0.62) * (f.r / 16.5), 0.42, 0.95) : clamp((s.rim === 'rope' ? 0.7 : 0.78) * (w / 40), 0.42, 1.05);
+    const B = border(R, s.rim, u), gap = plaque ? 0.6 : 0.9 * clamp(w / 40, 0.5, 1), pd = (x, y) => R.d(x, y) - B.deep - gap, small = !plaque && w < LEAST, bare = (plaque ? f.r < 6 : w < 16) || !root.SSU || !root.SW;
+    // How a place on the piece falls on the design: Y down the plate from the buckle, or down the tip from its drawn out edge.
+    const [bx0, , bx1] = boxOf(f.rim || f.out), L = bx1 - bx0, to = f.what === 'plate' ? (x, y) => [y, bx1 - x] : f.what === 'tip' ? (x, y) => [y, x - bx0] : (x, y) => [x, y - (f.y0 || 0)], back = f.what === 'plate' ? (X, Y) => pd(bx1 - Y, X) : f.what === 'tip' ? (X, Y) => pd(bx0 + Y, X) : (X, Y) => pd(X, Y + (f.y0 || 0));
+    const h = w / 2, k = w / 40; let inn = null;
+    if (!bare && s.g !== 'plain') {
+      if (plaque) inn = onPlaque(s, f.r);
+      else if (['facets', 'scales'].includes(s.g)) inn = ground(s.g, 'throat', B.deep + gap, L - B.deep - gap, h - B.deep - gap);
+      else if (small) { const mid = f.what === 'plate' ? (L - f.lap) / 2 + 0.2 * f.lap : f.lap + (L - f.lap - f.cap) / 2 + 0.1 * f.cap, r = 1.12 * (h - B.deep - gap); inn = at0(0, mid, onPlaque(s, r)); }
+      else if (['oak', 'vine', 'willow'].includes(s.g)) inn = ground(s.g, f.what === 'plate' && s.g !== 'vine' ? 'throat' : 'chape', B.deep + gap, L - B.deep - gap, h - B.deep - gap);
+      else inn = scaled(k, f.what === 'plate' ? onPlate(s, L / k, f.lap / k, (bx1 - (f.far || bx1)) / k) : onTip(s, L / k, f.lap / k, f.cap / k, ((f.far || bx1) - bx0) / k));
+    }
+    const I = inn && inn(back), high = s.g === 'plain' ? (plaque ? 1.5 : 1.1) * clamp(w / 40, 0.5, 1) : 0, D = high && !bare ? swell(pd, R.b, high) : null, seats = f.seats || [];
+    const at = (x, y) => {
+      const e0 = S.d(x, y), r = f.rim ? R.d(x, y) : e0; let e = e0, z = 0, dk = 0, o = NO;
+      if (r > 0) {
+        const p = pd(x, y); let [a, c] = r < B.deep + 0.1 ? B.at(x, y, r) : [0, 0]; z = a - (a > 0 ? 0 : c); dk = c > 0 ? 0.5 * clamp(c / 0.3, 0, 1) : 0; const q = I && p > -1 ? I(...to(x, y), p) : null;
+        if (q) { o = q[0]; for (const [a, b, m] of f.keep || []) o = max(o, m - hypot(x - a, y - b)); if (q[1] !== null && a <= 0) { z = q[1] - (q[2] || 0); dk = q[3] || 0; } } if (D && p > 0) z += D(x, y);
+      }
+      let t = NO; for (const [a, b, m] of seats) t = min(t, hypot(x - a, y - b) - m); if (t < 0.4) { const v = ease(t / 0.4); z *= v; dk *= v; }
+      if (o < 0) { if (f.shut) { z = -DIP * ease(-o / 0.4); dk = 0.5; } else e = min(e, o); } else if (!f.shut) e = min(e, o);
+      return [e, f.t + z - rolled(max(0, e)), dk, o];
+    };
+    return { b: S.b, at, S, step: 1 };
+  }
+  // A band from the set, round a keeper or along a mount: x along the belt on a keeper, along the mount on a mount.
+  function banded(f, s) {
+    const S = Shape(f.out), b = boxOf(f.out), long = f.what === 'mount', E = long ? (b[2] - b[0]) / 2 - f.ends : (b[3] - b[1]) / 2, L = f.band, y0 = long ? f.y0 : b[0];
+    const D = root.SW && root.SSO ? keep(`band ${f.set} ${E.toFixed(2)} ${L.toFixed(2)}`, () => root.SW.draw(E, L, root.SSO.settings(root.SSO.SETS[f.set].solid.band, 'band'), 1)) : null, U = D && (D.under || D), seats = f.seats || [];
+    const at = (x, y) => {
+      let e = S.d(x, y), z = 0, dk = 0, o = NO; const s0 = long ? x : y, v = (long ? y : x) - y0;
+      if (U && v > 0 && v < L && abs(s0) < E) { const [p, h] = U.at(s0, v, 'front'), c = U.fine ? max(0, U.fine(s0, v, 'front') || 0) : 0; o = -p; z = p < 0 ? h - 1 - c : 0; dk = 0.45 * clamp((1 - h) / 0.3, 0, 1) + 0.5 * clamp(c / 0.3, 0, 1); if (min(v, L - v) < 1.2) o = NO; }
+      if (long && abs(x) > E) { const t = (min(e, abs(x) - E) - 1.3) / 1.2; z = abs(t) < 1 ? 0.85 * sqrt(1 - t * t) : 0; dk = 0; o = NO; } // each end is a small framed panel with its rivet in it
+      let t = NO; for (const [a, c, m] of seats) t = min(t, hypot(x - a, y - c) - m); if (t < 0.4) { const q = ease(t / 0.4); z *= q; dk *= q; o = max(o, 0.4 - t); }
+      if (o < 0 && f.shut) { z = -DIP * ease(-o / 0.4); dk = 0.5; } else if (!f.shut) e = min(e, o);
+      return [e, f.t + z - (long ? rolled(max(0, e)) : 1.4 * rolled(max(0, min(e, E - abs(s0)) / 3))), dk, o];
+    };
+    return { b: S.b, at, S, step: 1 };
+  }
+
+  /* ---------- the buckle's frame ----------
+   * The front of a frame, h either side of the middle inside: x out from the pin, y across. bar: its width all round. The corners are taken off enough for the cord to run round them evenly. */
+  function frameLine(set, ho, len, bar, rise) {
+    const s = SET[set], k = s.front || s.edge, X = len + bar, c = 0.95 * bar, far = -4 * bar; if (k === 'facet') return [[far, -ho], [X - 0.9 * bar, -ho], [X, -ho + 0.9 * bar], [X, ho - 0.9 * bar], [X - 0.9 * bar, ho], [far, ho]];
+    const front = edgeLine(k, ho, rise).map(([y, x]) => [X + x, y]); return soften([[far, -ho]].concat(front, [[far, ho]]), (x, y) => (0.4 + 0.55 * ease((abs(y) / ho - 0.35) / 0.4)) * c).filter(([x]) => x > -2.5 * bar);
+  }
+  function frame(f, s) {
+    const S = Shape(f.line), bar = f.bar, u0 = bar / 8, mid = track(S.inset(bar / 2)), long = mid.long, b = 4, even = (p) => { const n = max(8, 2 * Math.round(long / u0 / p / 2)); return long / u0 / n; }, cord = s.cord, P = even({ rope: 2.5, beads: 2.5, chevron: 3.2, pyramid: 4.6, scales: 3.3, plait: 7.4, rings: 4.3, studs: 6.4, triples: 7, twin: 5 }[cord]);
+    const roll = (t, c, r, q) => { const v = (t - c) / r; return abs(v) < 1 ? q * sqrt(1 - v * v) : 0; };
+    const shape = (x, y) => { // as on an 8 mm bar
+      const e = S.d(x, y) / u0, t = e - b, m = min(e, 8 - e); if (cord === 'twin') { const v = abs(t) < 0.5 ? 0.35 * dome1(t / 0.5) : 0; return [1.5 + max(roll(t, 1.75, 1.7, 2.3), roll(t, -1.75, 1.7, 2.3)), v]; }
+      if (abs(t) >= b - 1.95 && cord !== 'pyramid' || abs(t) > b - 1) return [1.6 + ease(m / 0.5) + max(roll(t, b - 1.05, 0.95, 0.75), roll(t, 1.05 - b, 0.95, 0.75)) * (cord === 'pyramid' ? 0 : 1), 0];
+      const v = mid.at(x, y)[0] / u0 / P, a = (v - floor(v) - 0.5) * P, w = b - 1.95; let q = 0;
+      if (cord === 'rope') q = 1.15 * dome1(t / w) * (0.4 + 0.6 * Math.pow(abs(sin(PI * (v + (0.35 * t) / w))), 0.6)); else if (cord === 'beads') q = 1.2 * dome1(min(1, hypot(a, t) / 1.2));
+      else if (cord === 'chevron') q = 0.95 * clamp(1 - (abs(abs(a / P) - (1 + t / w) / 4) * P) / 0.95, 0, 1); else if (cord === 'pyramid') q = 1.5 * (1 - max(abs(a) / (P / 2), abs(t) / (b - 1)));
+      else if (cord === 'scales') { for (let k = 1; k >= -1; k--) { const c = (floor(v) + k) * P, d = hypot((v * P - c) * 0.8, t) / (w * 1.25); if (d < 1) { q = 0.3 + 0.75 * (1 - 0.5 * d) - (1 - d < 0.12 ? 0.4 : 0); break; } } }
+      else if (cord === 'plait') { const A = w - 0.75; [0, 1, 2].forEach((k) => { const g = TAU * v + (k * TAU) / 3, d = (abs(t - A * sin(g)) / hypot(1, ((A * TAU) / P) * cos(g))) / 0.78; if (d < 1) q = max(q, 0.75 * sqrt(1 - d * d) + 0.35 * (0.5 + 0.5 * cos(2 * g))); }); }
+      else if (cord === 'rings') { for (let k = -1; k <= 1; k++) { const d = abs(hypot(a - k * P, t) - 1.12 * (w - 0.62)) / 0.6; if (d < 1) q = max(q, 0.85 * sqrt(1 - d * d) + ((floor(v) + k) & 1 ? 0.18 : 0)); } }
+      else if (cord === 'studs') { const d = hypot(a, t), r = abs(d - 1.55) / 0.5, c = d / 0.75, g = hypot(abs(a) - P / 2, t) / 0.6; q = c < 1 ? 1.1 * sqrt(1 - c * c) : r < 1 ? 0.8 * sqrt(1 - r * r) : g < 1 ? 0.8 * sqrt(1 - g * g) : 0; }
+      else { const g = floor(v) & 1 ? 1 : -1; [[-1.05, 0.6], [1.05, 0.6], [0, -0.95]].forEach(([p, r]) => { const d = hypot(a - p, t - g * r) / 0.95; if (d < 1) q = max(q, 1.05 * sqrt(1 - d * d)); }); }
+      return [2.25 + q, 0.4 * ease((0.3 - q) / 0.3)];
+    };
+    let top = 0; for (let i = 0; i < 600; i++) { const [x, y] = mid.put((long * i) / 600); for (let j = -3; j <= 3; j++) top = max(top, shape(x, y + j * 0.5 * u0)[0]); } const zk = clamp(u0, 0.55, 1); top *= zk;
+    const at = (x, y) => { const d = S.d(x, y), e = min(d, bar - d, x - f.x0); if (e < -1.5) return [e, f.t, 0, NO]; const [z, dk] = shape(x, y); return [e, f.t - top + zk * z - 0.6 * rolled(max(0, min(d, bar - d))), dk, NO]; };
+    return { b: [f.x0 - 1, S.b[1], S.b[2], S.b[3]], at, S, step: 1, low: f.t - top + zk * 1.9 };
+  }
+
+  /* ---------- solids, lines and checks ---------- */
+  // Where a face is closed metal, on a grid: every square's corners, and where the edge crosses its sides.
+  function grid(F, step) {
+    const { b } = F, nx = ceil((b[2] - b[0]) / step) + 1, ny = ceil((b[3] - b[1]) / step) + 1, x0 = (b[0] + b[2] - (nx - 1) * step) / 2, y0 = (b[1] + b[3] - (ny - 1) * step) / 2, E = new Float32Array(nx * ny), Z = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = F.at(x0 + i * step, y0 + j * step), o = j * nx + i; E[o] = i && j && i < nx - 1 && j < ny - 1 ? q[0] : -1; Z[o] = q[1]; }
+    return { nx, ny, x0, y0, E, Z, step };
+  }
+  function cells(g, value, each) { // goes round every square that has metal: each(points, cut), points as [key, x, y, node or -1]
+    const { nx, ny, x0, y0, step } = g, cross = (a, b, ka) => { const va = value(a), vb = value(b), t = clamp(va / (va - vb), 0.03, 0.97), ax = a % nx, ay = (a / nx) | 0, bx = b % nx, by = (b / nx) | 0; return [ka, x0 + step * (ax + (bx - ax) * t), y0 + step * (ay + (by - ay) * t), -1]; };
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const o = j * nx + i, c = [o, o + 1, o + nx + 1, o + nx], on = c.map((q) => value(q) > 0); if (!on[0] && !on[1] && !on[2] && !on[3]) continue; const p = [];
+      for (let k = 0; k < 4; k++) { const a = c[k], b = c[(k + 1) % 4]; if (on[k]) p.push([`${a}`, x0 + step * (a % nx), y0 + step * ((a / nx) | 0), a]); if (on[k] !== on[(k + 1) % 4]) { const lo = min(a, b), hi = max(a, b); p.push(cross(lo, hi, `${lo}${hi === lo + 1 ? 'x' : 'y'}`)); } }
+      each(p);
+    }
+  }
+  /* The closed solid, its flat back at 0, as triangles of [x, y, z]. o.step: how fine; o.view: no back, for pictures. */
+  function solid(face, o = {}) {
+    const F = field(face), step = o.step || 0.3; return keep(`solid ${step} ${!!o.view} ${JSON.stringify(face)}`, () => {
+      const g = grid(F, step), T = [], V = new Map(), top = (p) => { let v = V.get(p[0]); if (!v) { v = [p[1], p[2], max(0.3, p[3] >= 0 ? g.Z[p[3]] : F.at(p[1], p[2])[1])]; V.set(p[0], v); } return v; };
+      cells(g, (q) => g.E[q], (p) => {
+        const t = p.map(top), l = t.map(([x, y]) => [x, y, 0]); for (let i = 1; i < p.length - 1; i++) { T.push([t[0], t[i], t[i + 1]]); if (!o.view) T.push([l[0], l[i + 1], l[i]]); }
+        p.forEach((q, i) => { const j = (i + 1) % p.length; if (q[3] < 0 && p[j][3] < 0) T.push([l[i], l[j], t[j]], [l[i], t[j], t[i]]); });
+      });
+      return T;
+    }, step < 0.5 ? 1 : 40, step < 0.5 ? fine : kept); // a casting file's shape is up to 15 MB, so only the last two are kept
+  }
+  // Closed lines round everything where value is above 0.
+  function rings(g, value) {
+    const next = new Map(), at = new Map(), out = []; cells(g, value, (p) => p.forEach((q, i) => { const r = p[(i + 1) % p.length]; if (q[3] < 0 && r[3] < 0) { next.set(q[0], r[0]); at.set(q[0], [q[1], q[2]]); at.set(r[0], [r[1], r[2]]); } }));
+    while (next.size) { const from = next.keys().next().value, l = []; let k = from; while (next.has(k)) { l.push(at.get(k)); const n = next.get(k); next.delete(k); k = n; } if (l.length > 3) out.push(l); } return out;
+  }
+  // Fewer points, none more than tol from where the line was.
+  function lighter(l, tol) {
+    const cut = (p) => { if (p.length < 3) return p; const a = p[0], b = p[p.length - 1]; let m = 0, at = 0; for (let i = 1; i < p.length - 1; i++) { const d = seg(p[i][0], p[i][1], a, b); if (d > m) { m = d; at = i; } } return m > tol ? cut(p.slice(0, at + 1)).slice(0, -1).concat(cut(p.slice(at))) : [a, b]; }, h = l.length >> 1; return cut(l.slice(0, h + 1)).slice(0, -1).concat(cut(l.slice(h).concat([l[0]])).slice(0, -1));
+  }
+  const round = (l) => l.map(([x, y]) => [Math.round(1e3 * x) / 1e3, Math.round(1e3 * y) / 1e3]);
+  // What goes right through the metal, inside its outline.
+  const openings = (face) => (face.shut || (!SET[face.set].cut && face.what !== 'keeper' && face.what !== 'mount') || face.what === 'frame' ? [] : keep(`open ${JSON.stringify(face)}`, () => { const F = field(face), g = grid(F, 0.25), O = new Float32Array(g.nx * g.ny); for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const x = g.x0 + i * g.step, y = g.y0 + j * g.step; O[j * g.nx + i] = F.S.d(x, y) > 0.5 ? -F.at(x, y)[3] : -1; } return rings(g, (q) => O[q]).filter((l) => abs(areaOf(l)) > 0.5).map((l) => round(lighter(l, 0.03))); }, 90));
+  // The edges of what stands up or is sunk, for the drawings: the texture of a ground is left out.
+  const lines = (face) => keep(`lines ${JSON.stringify(face)}`, () => { const F = field(face), g = grid(F, 0.3), out = [], n = g.nx * g.ny, Z = new Float32Array(n), base = face.what === 'frame' ? F.low + 0.45 : face.t; for (let i = 0; i < n; i++) Z[i] = g.E[i] > 0.4 ? g.Z[i] - base : -1; [0.28].forEach((z) => rings(g, (q) => Z[q] - z).forEach((l) => { const w = boxOf(l); if (hypot(w[2] - w[0], w[3] - w[1]) > 1.1) out.push(round(lighter(l, 0.06))); })); return out; }, 90);
+  /* thin: its thinnest metal in mm; bar: the least between openings; edge: from an opening to the edge; net: the least metal across a keeper, less its openings. */
+  const facts = (face) => keep(`facts ${JSON.stringify(face)}`, () => {
+    const F = field(face), g = grid(F, 0.3), O = openings(face); let thin = 99, high = 0; for (let i = 0; i < g.E.length; i++) if (g.E[i] > 0.7) { thin = min(thin, g.Z[i]); high = max(high, g.Z[i]); }
+    const near = (A, B) => min(...A.map((p) => B.reduce((m, a, i) => min(m, seg(p[0], p[1], a, B[(i + 1) % B.length])), 1e9))); let bar = NO, edge = NO; O.forEach((a, i) => { edge = min(edge, ...a.map((p) => F.S.d(...p))); O.slice(i + 1).forEach((b) => { bar = min(bar, near(a, b), near(b, a)); }); });
+    let net = NO; if (face.what === 'keeper') for (let j = 0; j < g.ny; j++) { let c = 0; for (let i = 0; i < g.nx; i++) if (g.E[j * g.nx + i] > 0) c += g.step; if (c > 1) net = min(net, c); }
+    return { thin, high, bar, edge, net, holes: O.length };
+  }, 90);
+  // The first of these places clear of every opening and the edge, r the radius that must be.
+  const clear = (face, l, r, edge = r) => { const F = field(face); return l.filter(([x, y]) => { if (face.shut) return F.S.d(x, y) > edge; for (let a = 0; a < 8; a++) if (F.at(x + r * cos((a * PI) / 4), y + r * sin((a * PI) / 4))[3] <= 0.2) return false; const q = F.at(x, y); return q[3] > 0.2 && F.S.d(x, y) > edge; }); };
+
+  // Where a plaque is held: out from the middle each way, as far as leaves `edge` to the rim and r to an opening.
+  const PINS = { diamond: [0, 90, 180, 270], leaf: [0, 90, 180, 270], foil4: [0, 90, 180, 270], shield: [218, 322, 90] };
+  const pins = (face, r, edge) => (PINS[SET[face.set].plaque] || [45, 135, 225, 315]).flatMap((a) => { const c = cos((a * PI) / 180), s = sin((a * PI) / 180); for (let d = 1.4 * face.r; d > 0.25 * face.r; d -= 0.2) if (clear(face, [[d * c, d * s]], r, edge).length) return [[d * c, d * s]]; return []; });
+
+  /* What the workshop's limits (solid.js) say about a face: { by: how much thicker it must be } or { tight: words }, or null. */
+  function short(face) {
+    const now = root.SSO && root.SSO.least ? root.SSO.least() : { t: 1.2, bar: 2.5, edge: 4 }, q = facts(face); if (q.thin < now.t - 0.03) return { by: Math.ceil(10 * (now.t - q.thin) - 0.3) / 10, thin: q.thin, least: now.t };
+    if (q.bar < now.bar - 0.1) return { tight: `only ${q.bar.toFixed(1)} mm of metal between two openings, and the least is ${now.bar} mm` }; return q.edge < now.edge - 0.1 ? { tight: `only ${q.edge.toFixed(1)} mm from an opening to its edge, and the least is ${now.edge} mm` } : null;
+  }
+
+  // That as a check on one piece: what it is called, the setting for its thickness, and that thickness now. A press of Fix it makes it as thick as it needs.
+  function check(face, what, path, t, most = 6) {
+    const q = face && short(face); if (!q) return null; if (q.tight) return { level: 'warn', fix: 'belt', hold: true, text: `The ${what}: ${q.tight}. Choose another design, or make the piece bigger.` };
+    const to = Math.ceil(10 * (t + q.by) - 1e-6) / 10, can = path && to <= most; return { level: 'warn', fix: 'belt', hold: true, text: `The ${what} is only ${q.thin.toFixed(1)} mm thick under its design, and the least is ${q.least} mm. ${can ? `Make it ${to} mm thick.` : 'Choose a plainer design.'}`, set: can ? [[path, to]] : undefined };
+  }
+
+  /* ---------- pictures ---------- */
+  const tilt = (T, a, b) => T.map((t) => t.map(([x, y, z]) => { const u = x * cos(a) - y * sin(a), v = x * sin(a) + y * cos(a); return [u, v * cos(b) - z * sin(b), v * sin(b) + z * cos(b)]; }));
+  // Metal and leather lit from the top left, as big as fits: parts [{ tris, rgb }], x to the right, y down.
+  function picture(parts, W = 170, high = 0.8) {
+    const S = root.SLP, all = parts.flatMap((q) => q.tris), b = [1e9, 1e9, -1e9, -1e9]; all.forEach((t) => t.forEach(([x, y]) => { b[0] = min(b[0], x); b[1] = min(b[1], y); b[2] = max(b[2], x); b[3] = max(b[3], y); }));
+    const k = min((W - 8) / (b[2] - b[0]), (high * W - 8) / (b[3] - b[1])), H = Math.round((b[3] - b[1]) * k + 8), ox = (W / k - b[2] + b[0]) / 2 - b[0], oy = 4 / k - b[1]; return root.SW ? root.SW.svgOf(S.lit(W, H, k, parts.map((q) => ({ rgb: q.rgb, tris: q.tris.map((t) => t.map(([x, y, z]) => [x + ox, y + oy, z])) })))) : '';
+  }
+
+  const HIDE = [122, 78, 47], shots = new Map(), slip = (T, x, y = 0, z = 0) => T.map((t) => t.map((p) => [p[0] + x, p[1] + y, p[2] + z]));
+  /* Each belt piece as triangles of [x, y, height], lying flat: what goes on the pictures. b: the belt it is made for. */
+  const shown = {
+    plate: (Q) => slip(root.SLP.plateSolid(Q, false, true).map((t) => t.map(([x, h, y]) => [x, y, h])), 0, -Q.w / 2 - Q.over), tip: (Q) => shown.plate(Q),
+    frame: (F) => root.SBU.frameSolid(F, true).concat(root.SLP.slab(root.SBU.tongueTop(F).slice().reverse(), [], 0.3 * F.t, 0.3 * F.t + 2)),
+    hub: (L) => root.SCN.solid(L, true, true).map((t) => t.map(([x, y, z]) => [x, -y, z]).reverse()),
+  };
+  const BELT = (k, o) => Object.assign({}, root.SG.defaultProject().belt, root.SBU.DEFAULTS, { on: true, full: true, beltW: 40, beltT: 4, buckle: k, buckEnd: 'plate', look: k, lookL: 40, lookT: T, plate: k, plateL: 34, plateT: T, lookFix: 'clinch', endFix: 'clinch', tipEnd: 'metal', plaques: k, keeper: k, plaqFix: 'prongs' }, o);
+  /* One piece of a set, lit, for the choosers. what: buckle, look (the tip), plate (a strap end), hub3, hub4, mount, or all (the set together). */
+  function shot(what, key, W = 150) {
+    const id = `${what} ${key} ${W}`; if (shots.has(id)) return shots.get(id); const { SBU: U, SBT: Z, SCN: N, SLP: S } = root, b = root.SBU.start(BELT(key)), hide = (x0, x1, y0, y1, x = 0, y = 0) => ({ rgb: HIDE, tris: slip(S.slab([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [], -2, 2), x, y) }), parts = [], put = (tris, x = 0, y = 0) => parts.push({ tris: slip(tris, x, y) });
+    const buckle = (x, y) => { const L = U.spec(b); put(shown.frame(L.frame), x, y); put(shown.plate(L.plate), x - L.plate.hook, y); };
+    if (what === 'buckle') { const L = U.spec(b); parts.push(hide(-L.plate.hook - 16, L.plate.L - L.plate.hook, -19.5, 19.5)); buckle(0, 0); }
+    else if (what === 'look' || what === 'plate') { const L = what === 'look' ? U.spec(b).tip : S.plate(b, 40, S.sizes(S.DEF)); parts.push(hide(-18, L.L, -19.5, 19.5)); put(shown.plate(L)); }
+    else if (N.SETS[what]) { const c = N.start(Object.assign(b, { style: 'rings', ringsOn: what, [N.SETS[what].key]: key })); if (what === 'mount') parts.push(hide(-64, 64, -20, 20)); put(slip(shown.hub(N.spec(c)), 0, 0, what === 'mount' ? 2 : 0)); }
+    else { const L = U.spec(b), K = Z.spec(b), c = N.spec(N.start(Object.assign({}, b, { style: 'rings', ringsOn: 'hub3', hub3: key }))); buckle(48, 28); put(shown.tip(L.tip), 92, 28); put(K.plaque.body(true), 18, 80); put(K.keeper.body(true), 56, 80); put(shown.hub(c), 106, 78); }
+    const svg = picture(parts, W, 0.75); shots.set(id, svg); return svg;
+  }
+
+  /* Every piece this belt uses, changed to one set at a press. What it doesn't have yet but every belt can (a made buckle, its plate, a tip, a keeper) is
+   * put on; plaques, a connector, strap ends and strap buckles only change where they are in use. Gives the names of what it did. */
+  function wear(p, set) {
+    const { SBU: U, SBT: Z, SCN: N } = root, b = p.belt, k = keyOf(set), did = [], thick = (q) => { if (!(parseFloat(b[q]) >= T)) b[q] = T; };
+    if (U.whole(b)) { Object.assign(b, { buckle: k, buckEnd: 'plate', look: k, tipEnd: 'metal', keeper: k }); thick('lookT'); U.start(b); did.push('buckle', 'plate', 'belt tip', 'keeper'); if (Z.on(b, 'plaques')) { b.plaques = k; did.push('plaques'); } }
+    if (b.style === 'rings') { b.plate = k; thick('plateT'); did.push('strap ends'); if (N.isOn(b)) { b[N.SETS[b.ringsOn].key] = k; N.start(b); did.push(b.ringsOn === 'mount' ? 'belt mount' : 'connector'); } }
+    if (U.buckling(b)) { Object.assign(b, { sBuckle: k, sBuckEnd: 'plate', sLook: k, sTip: 'metal' }); thick('sLookT'); U.startStrap(b); did.push('strap buckles', 'strap tips'); }
+    return did;
+  }
+  // The set all the belt's metal is in now, or ''.
+  function worn(b) {
+    const { SBU: U, SBT: Z, SCN: N } = root, l = []; if (U.whole(b)) { l.push(b.buckle); if (U.plated(b) || U.tipped(b)) l.push(b.look); if (b.keeper !== 'leather' && Z.on(b, 'keeper')) l.push(b.keeper); if (Z.on(b, 'plaques')) l.push(b.plaques); }
+    if (b.style === 'rings') { l.push(b.plate); if (N.isOn(b)) l.push(N.kindOf(b)); } if (U.buckling(b)) { l.push(b.sBuckle); if (b.sBuckEnd !== 'fold' || b.sTip === 'metal') l.push(b.sLook); }
+    return l.length && l.every((k) => k === l[0]) ? setOf(l[0]) || '' : '';
+  }
+
+  const API = { SET, KINDS, GROUP, shot, wear, worn, LEAST, CUT, T, mark, has, setOf, keyOf, list, Shape, track, edgeLine, lapOf, capOf, endAt, outline, frameLine, field, solid, openings, lines, facts, clear, pins, short, check, picture, tilt, areaOf, soften, lighter };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.SBS = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Scabbard Pre-Design — loops and rings on the metal fittings, and the riveted metal strap ends that hang from them.
  *
  * A loop is an eye on a throat's or a band's edge, with its hole running along the scabbard, so the ring through it lies flat with
@@ -9757,7 +10165,7 @@ ${groups}
 (function (root) {
   'use strict';
   const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
-  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js');
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), B = need('SBS', './beltset.js');
   const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const f1 = (v) => num(v).toFixed(1), f2 = (v) => num(v).toFixed(2), PI = Math.PI;
@@ -9974,6 +10382,7 @@ ${groups}
     plain: { label: 'Plain' }, line: { label: 'Engraved line' }, foil: { label: 'Pierced quatrefoils' }, crest: { label: 'Crested edge' }, trinity: { label: 'Pierced trinity knot' }, whirl: { label: 'Pierced whirl' }, steps: { label: 'Pierced stepped cross' }, hexes: { label: 'Pierced six-sided cells' }, lily: { label: 'Pierced lily' }, leaf: { label: 'Pierced leaf' }, heart: { label: 'Pierced heart' }, arches: { label: 'Pierced round arches' }, cross: { label: 'Pierced splayed cross' }, lis: { label: 'Pierced fleur-de-lis' }, petals: { label: 'Pierced petals' }, star: { label: 'Pierced eight-pointed star' }, tulip: { label: 'Pierced tulip' }, boteh: { label: 'Pierced boteh' }, lotus: { label: 'Pierced lotus' }, rose: { label: 'Pierced rose' }, shell: { label: 'Pierced scallop shell' }, slits: { label: 'Slanting slashes' }, trefoil: { label: 'Pierced trefoil' }, palmette: { label: 'Pierced palmette' }, ankh: { label: 'Pierced ankh' }, sunrise: { label: 'Pierced sunrise' }, gear: { label: 'Pierced gear' }, blossom: { label: 'Pierced cherry blossom' }, cloud: { label: 'Pierced cloud head' }, moon: { label: 'Pierced moon and star' }, claw: { label: 'Pierced claw marks' }, eye: { label: 'Pierced eye' }, sunburst: { label: 'Pierced rays of glory' }, scroll: { label: 'Pierced scroll' },
     flared: { label: 'Flared' }, rounded: { label: 'Rounded, pierced trefoil' }, lancets: { label: 'Square, pierced lancets' },
   };
+  Object.assign(PLATES, B.list()); // to match the fitting sets (beltset.js)
   const RIVET = 1.6; // radius of a rivet hole
   /* How a metal piece is held on leather. Rivets go through holes in both plates. The other two are hollow behind, with walls round the
    * leather's edges and prongs cast on inside: bent over on the back, or taken through a thin plate and hammered flat on it. */
@@ -9992,20 +10401,20 @@ ${groups}
   const prongLen = (t, fix) => (fix === 'clinch' ? t + THIN + 2.4 * PRONG : t + 4);
   const through2 = (P) => { const o = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, c, d] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]]; for (let j = 0; j < 8; j++) { const u = j / 8; o.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u))); } } o.push(P[P.length - 1]); return o; }; // a smooth line through points
   function plate(b, w, q, style = b.plate) {
-    const kind = Object.prototype.hasOwnProperty.call(PLATES, style) ? style : 'line', half = w / 2, fix = fixOf(b.endFix);
-    const L = Math.max(18, num(b.plateL, 45)), t = clamp(num(b.plateT, 1.2), 0.5, 4), kl = Math.min(q.len, w), sh = kind === 'lancets' ? clamp(0.2 * (w - kl), 4, 7) : clamp((kind === 'rounded' ? 0.5 : 0.45) * (w - kl), 4, 24), xk = L + sh + q.out, n = 14;
+    const kind = Object.prototype.hasOwnProperty.call(PLATES, style) ? style : 'line', half = w / 2, fix = fixOf(b.endFix), set = B.setOf(kind), end = set && q.tip, oval = kind === 'rounded' || (!!set && !end); // a set's plate has a rounded nose, its tip the set's own end
+    const L = Math.max(18, num(b.plateL, 45)), t = clamp(num(b.plateT, 1.2), 0.5, 4), kl = Math.min(q.len, w), sh = end ? B.capOf(set, w) : kind === 'lancets' ? clamp(0.2 * (w - kl), 4, 7) : clamp((oval ? 0.5 : 0.45) * (w - kl), 4, 24), xk = L + sh + q.out, n = 14;
     const nose = (inset = 0) => Array.from({ length: n + 1 }, (_, i) => [L + (sh * i) / n, kl / 2 + (half - kl / 2) * Math.pow(1 - i / n, 1.7) - inset]);
     // Half the width at x. Flared spreads all the way to the inner edge, a little past the strap; rounded is a quarter of an ellipse; lancets has square shoulders.
-    const wide = half + 1.5, across0 = Math.min(n * 2, 28), shaped = { flared: (x) => kl / 2 + (wide - kl / 2) * Math.pow(clamp(1 - x / (L + sh), 0, 1), 1.25), rounded: (x) => (x <= L ? half : kl / 2 + (half - kl / 2) * root0(1 - clamp((x - L) / sh, 0, 1) ** 2)), lancets: (x) => (x <= L + 1 ? half : kl / 2 + (half - kl / 2) * clamp(1 - (x - L - 1) / (sh - 1), 0, 1)) }[kind];
-    const stops = kind === 'flared' ? Array.from({ length: across0 + 1 }, (_, i) => ((L + sh) * i) / across0) : kind === 'lancets' ? [L, L + 1, L + sh] : Array.from({ length: n + 1 }, (_, i) => L + sh * Math.sin((PI * i) / (2 * n))), profile = shaped ? stops.map((x) => [x, shaped(x)]) : null;
+    const wide = half + 1.5, across0 = Math.min(n * 2, 28), shaped = { flared: (x) => kl / 2 + (wide - kl / 2) * Math.pow(clamp(1 - x / (L + sh), 0, 1), 1.25), rounded: (x) => (x <= L ? half : kl / 2 + (half - kl / 2) * root0(1 - clamp((x - L) / sh, 0, 1) ** 2)), lancets: (x) => (x <= L + 1 ? half : kl / 2 + (half - kl / 2) * clamp(1 - (x - L - 1) / (sh - 1), 0, 1)), end: (x) => (x <= L ? half : Math.max(kl / 2, half * B.endAt(set, clamp((x - L) / sh, 0, 1)))) }[end ? 'end' : oval ? 'rounded' : kind];
+    const stops = kind === 'flared' ? Array.from({ length: across0 + 1 }, (_, i) => ((L + sh) * i) / across0) : kind === 'lancets' ? [L, L + 1, L + sh] : end ? Array.from({ length: 65 }, (_, i) => L + sh * (i / 64)).concat([1, 2, 3].map((i) => L + sh * (i / 4 + 0.002))).sort((x, y) => x - y) : Array.from({ length: n + 1 }, (_, i) => L + sh * Math.sin((PI * i) / (2 * n))), profile = shaped ? stops.map((x) => [x, shaped(x)]) : null;
     const notch = { flared: [[0, wide], [2.4, 0.56 * half], [4.4, 0.28 * half], [5.6, 0]], rounded: [[0, half], [-3.6, 0.66 * half], [-0.4, 0.33 * half], [-2.8, 0]] }[kind];
-    const teeth = kind === 'crest' ? Math.max(2, Math.round(w / 8)) : 0, inner = notch ? notch.map(([x, y]) => [x, -y]).concat(notch.slice(0, -1).reverse()) : teeth ? Array.from({ length: teeth * 12 + 1 }, (_, i) => { const k = (i / 12) % 1, u = Math.abs(2 * k - 1); return [-4 * Math.pow(1 - u, 1.5) - 0.8 * Math.sin((PI * i) / (teeth * 12)), -half + (w * i) / (teeth * 12)]; }) : [[0, -half], [0, half]];
+    const teeth = kind === 'crest' ? Math.max(2, Math.round(w / 8)) : 0, inner = set ? B.edgeLine(B.SET[set].edge, half, B.lapOf(set, w)).map(([y, d]) => [-d, y]) : notch ? notch.map(([x, y]) => [x, -y]).concat(notch.slice(0, -1).reverse()) : teeth ? Array.from({ length: teeth * 12 + 1 }, (_, i) => { const k = (i / 12) % 1, u = Math.abs(2 * k - 1); return [-4 * Math.pow(1 - u, 1.5) - 0.8 * Math.sin((PI * i) / (teeth * 12)), -half + (w * i) / (teeth * 12)]; }) : [[0, -half], [0, half]];
     const xn = xk - q.rh - 0.3; // the plates stop in the eye's wall, clear of its hole
     // The eye end. slot: open in the middle for a buckle's tongue, so the eye is two; tip: no eye, a belt's own end.
     const xs = xk - num(q.deep), butt = q.slot ? [[xn, kl / 2], [xn, q.slot / 2], [xs, q.slot / 2], [xs, -q.slot / 2], [xn, -q.slot / 2], [xn, -kl / 2]] : [[xn, kl / 2], [xn, -kl / 2]];
     const sides = profile ? () => profile.slice(kind === 'flared' ? 1 : 0) : nose;
     const body = (edge) => edge.concat(sides(), butt, sides().reverse().map(([x, y]) => [x, -y]));
-    const pierced0 = [], across = w < 18 ? 1 : w < 30 ? 2 : 3, rows = Array.from({ length: across }, (_, i) => (across === 1 ? 0 : -(half - 6) + ((w - 12) * i) / (across - 1))), cols = [6, L - 7], rivets = kind === 'flared' ? (w < 18 ? [[8.5, 0]] : [1, -1].map((g) => [7, g * Math.min(0.62 * half, shaped(7) - RIVET - 1.8)])).concat(w < 18 && L < 24 ? [] : [[L - 7, 0]]) : kind === 'lancets' ? (w < 18 ? [0] : rows).map((y) => [6, y]) : kind === 'rounded' ? (w < 18 ? [0] : rows).map((y) => [6, y]).concat(w >= 18 && w < 26 ? [] : w >= 18 ? [[L - 6, half - 6], [L - 6, 6 - half]] : [[L - 6, 0]]) : cols.flatMap((x) => rows.map((y) => [x, y]));
+    const pierced0 = [], across = w < 18 ? 1 : w < 30 ? 2 : 3, rows = Array.from({ length: across }, (_, i) => (across === 1 ? 0 : -(half - 6) + ((w - 12) * i) / (across - 1))), cols = [6, L - 7], rivets = set ? [] : kind === 'flared' ? (w < 18 ? [[8.5, 0]] : [1, -1].map((g) => [7, g * Math.min(0.62 * half, shaped(7) - RIVET - 1.8)])).concat(w < 18 && L < 24 ? [] : [[L - 7, 0]]) : kind === 'lancets' ? (w < 18 ? [0] : rows).map((y) => [6, y]) : kind === 'rounded' ? (w < 18 ? [0] : rows).map((y) => [6, y]).concat(w >= 18 && w < 26 ? [] : w >= 18 ? [[L - 6, half - 6], [L - 6, 6 - half]] : [[L - 6, 0]]) : cols.flatMap((x) => rows.map((y) => [x, y]));
     const clearOfRivets = (l) => l.every(([x, y]) => rivets.every(([a, c]) => Math.hypot(x - a, y - c) > RIVET + 1.8));
     if (kind === 'rounded') { // one trefoil, its point to the ring, as big as leaves metal round it and the rivets
       for (let r = half - 4; r > 2.6; r -= 0.25) { const x0 = Math.max(9.6 + 0.93 * r, (8.6 + L) / 2 - 0.035 * r), l = Array.from({ length: 96 }, (_, i) => { const a = (2 * PI * i) / 96, k = ((((a + PI / 3) % (2 * PI / 3)) + 2 * PI / 3) % (2 * PI / 3)) - PI / 3, v = r * (0.5 * Math.cos(k) + root0(0.25 - (0.5 * Math.sin(k)) ** 2)); return [x0 + v * Math.cos(a), v * Math.sin(a)]; }); if (clearOfRivets(l) && l.every(([x, y]) => x < L - 1 && x > 9 && Math.abs(y) < shaped(x) - 3)) { pierced0.push(l); break; } }
@@ -10092,14 +10501,24 @@ ${groups}
     if (kind === 'lancets') lines.push([[9.2, 2.2 - half], [9.2, half - 2.2], [8.7, half - 2.2], [8.7, 2.2 - half]]);
     // Behind a hollow piece: how much of its width the walls take, and the leather's half width at x. A flared end narrows whatever holds it.
     const tw = fix === 'rivets' ? 0 : Math.max(1, t), sideAt = shaped || ((x) => (x <= L ? half : kl / 2 + (half - kl / 2) * Math.pow(clamp(1 - (x - L) / sh, 0, 1), 1.7))), slant = (x) => { const e = 0.05, d = (sideAt(x + e) - sideAt(Math.max(0, x - e))) / (x < e ? x + e : 2 * e); return Math.hypot(1, d); };
-    const insideAt = (x) => (kind === 'rounded' && x > L ? Math.max(0.5, kl / 2 - tw) + (half - tw - Math.max(0.5, kl / 2 - tw)) * root0(1 - ((x - L) / Math.max(1, sh - tw)) ** 2) : sideAt(x) - tw * Math.min(3, slant(x))), leatherAt = (x) => Math.min(half, tw ? insideAt(x) - SLIP : sideAt(x) - (kind === 'flared' ? 0.6 : 0)), trim = tw || kind === 'flared' ? (kind === 'flared' ? Array.from({ length: 13 }, (_, i) => [(L * i) / 12, leatherAt((L * i) / 12)]) : [[0, leatherAt(0)], [L, leatherAt(L)]]) : null;
+    const insideAt = (x) => (oval && x > L ? Math.max(0.5, kl / 2 - tw) + (half - tw - Math.max(0.5, kl / 2 - tw)) * root0(1 - ((x - L) / Math.max(1, sh - tw)) ** 2) : sideAt(x) - tw * Math.min(3, slant(x))), leatherAt = (x) => Math.min(half, tw ? insideAt(x) - SLIP : sideAt(x) - (kind === 'flared' ? 0.6 : 0)), trim = tw || kind === 'flared' ? (kind === 'flared' ? Array.from({ length: 13 }, (_, i) => [(L * i) / 12, leatherAt((L * i) / 12)]) : [[0, leatherAt(0)], [L, leatherAt(L)]]) : null;
     let wall = null;
-    if (tw) { const X = [0].concat(sides().map((p) => p[0]).filter((x) => x > 0.2)), out = X.map((x) => [x, sideAt(x)]), ins = (q.slot || q.tip ? X.filter((x) => x < L - 0.01).concat(L) : X).map((x) => [x, insideAt(x)]).filter(([x, y]) => x < L + sh - (kind === 'rounded' ? tw : 0.5) && y > 1), end = ins[ins.length - 1]; wall = out.concat(butt, out.slice().reverse().map(([x, y]) => [x, -y]), ins.map(([x, y]) => [x, -y]), [[end[0] + 0.6, 0.5 - end[1]], [end[0] + 0.6, end[1] - 0.5]], ins.slice().reverse()); }
+    if (tw) { const X = [0].concat(sides().map((p) => p[0]).filter((x) => x > 0.2)), out = X.map((x) => [x, sideAt(x)]), ins = (q.slot || q.tip ? X.filter((x) => x < L - 0.01).concat(L) : X).map((x) => [x, insideAt(x)]).filter(([x, y]) => x < L + sh - (oval ? tw : 0.5) && y > 1), end = ins[ins.length - 1]; wall = out.concat(butt, out.slice().reverse().map(([x, y]) => [x, -y]), ins.map(([x, y]) => [x, -y]), [[end[0] + 0.6, 0.5 - end[1]], [end[0] + 0.6, end[1] - 0.5]], ins.slice().reverse()); }
     // For a buckle or a tip, solid metal past the leather's end, just inside the plates' own edges.
     const nosed = q.slot || q.tip ? (() => { const t = [L + 0.5].concat(sides().map((p) => p[0]).filter((x) => x > L + 0.6 && x < xn)).map((x) => [x, sideAt(x) - 0.02]); return t.concat(butt.map(([x, y]) => [x, y + (Math.abs(y) > num(q.slot) / 2 + 0.01 ? -0.02 : 0.02) * Math.sign(y)]), t.slice().reverse().map(([x, y]) => [x, -y])); })() : null;
     if (q.slot) lines.forEach((l) => l.forEach((p) => { p[0] = Math.min(p[0], xs - 1.6); }));
+    // One of the sets: its face, with the moulding round what is over the leather, and rivets or prongs wherever they miss its openings.
+    let face = null; const front = body(inner);
+    if (set) {
+      const lap = B.lapOf(set, w), stop = q.slot ? xs - 1 : xk - q.out - 0.8, side = sides().filter(([x]) => x > 0 && x < stop), rim = end ? null : inner.concat(side, [[stop, shaped(stop)], [stop, -shaped(stop)]], side.slice().reverse().map(([x, y]) => [x, -y]));
+      face = Object.assign({ set, what: end ? 'tip' : 'plate', t, w, lap, cap: end ? sh : 0, out: front }, rim ? { rim } : {}, w < B.CUT ? { shut: true } : {});
+      const y = half - 5.6, corners = [5.6, L - 5.6].flatMap((x) => [[x, y], [x, -y]]); if (B.SET[set].cut && !face.shut) { face.keep = corners.map(([x, v]) => [x, v, 3.4]); face.far = L; }
+      const at = w < 18 ? [[6, 0], [L - 6, 0]] : corners.concat(w >= 30 && L >= 36 ? [[L / 2, y], [L / 2, -y]] : []); rivets.push(...B.clear(face, at, fix === 'rivets' ? RIVET + 2 : PRONG + 1.4, 2.4));
+      if (fix === 'rivets') face = Object.assign({}, face, { seats: rivets.map(([x, v]) => [x, v, RIVET + 1.4]), holes: rivets.map(([x, v]) => [x, v, RIVET]) });
+      pierced.push(...B.openings(face));
+    }
     // From the end of the leather to the middle of the ring's wire, pulled tight.
-    return Object.assign(nosed ? { slot: num(q.slot), tip: !!q.tip, nosed } : {}, { kind, w, L, t, kl, sh, xk, rh: q.rh, out: q.out, base: q.base, proud: q.proud, eye: q.eye, hook: xk + q.rh - q.wire / 2, reach: xk + q.rh - q.wire / 2 - L, end: xk + q.out, front: body(inner), back: body(kind === 'flared' ? [[0, -wide], [0, wide]] : [[0, -half], [0, half]]), rivets, pierced, lines, lap: teeth ? 4.8 : kind === 'rounded' ? 3.6 : 0, belt: num(b.beltT, 4), fix, tw, trim, wall, punch: fix === 'rivets' ? RIVET : PUNCH, prong: fix === 'rivets' ? 0 : prongLen(num(b.beltT, 4), fix), over: kind === 'flared' ? 1.5 : 0 });
+    return Object.assign(nosed ? { slot: num(q.slot), tip: !!q.tip, nosed } : {}, face ? { set, face } : {}, { kind, w, L, t, kl, sh, xk, rh: q.rh, out: q.out, base: q.base, proud: q.proud, eye: q.eye, hook: xk + q.rh - q.wire / 2, reach: xk + q.rh - q.wire / 2 - L, end: xk + q.out, front, back: body(kind === 'flared' ? [[0, -wide], [0, wide]] : [[0, -half], [0, half]]), rivets, pierced, lines, lap: set ? face.lap : teeth ? 4.8 : kind === 'rounded' ? 3.6 : 0, belt: num(b.beltT, 4), fix, tw, trim, wall, punch: fix === 'rivets' ? RIVET : PUNCH, prong: fix === 'rivets' ? 0 : prongLen(num(b.beltT, 4), fix), over: kind === 'flared' ? 1.5 : 0 });
   }
   /* A plate as seen from the front. to(x, y) places its points; leather shows through what is pierced. */
   function drawPlate(d, P, to, o = {}) {
@@ -10107,12 +10526,13 @@ ${groups}
     const l = o.layer || 'view', M = (p) => p.map(([x, y]) => to(x, y)), half = lugLine(Object.assign({}, P, { len: P.kl })), eyeBox = half.map(([y, r]) => [P.xk + r, y]).concat(half.slice().reverse().map(([y, r]) => [P.xk - r, y])), eyes = P.tip ? [] : P.slot ? [1, -1].map((g) => [[P.xk - P.out, g * P.slot / 2], [P.xk + P.out, g * P.slot / 2], [P.xk + P.out, g * P.kl / 2], [P.xk - P.out, g * P.kl / 2]]) : [eyeBox];
     if (o.lines) {
       d.poly(M(P.front), { layer: 'cut', closed: true }); eyes.forEach((e) => d.poly(M(e), { layer: 'mark', closed: true }));
-      P.rivets.forEach(([x, y]) => d.circle(...to(x, y), P.prong ? PRONG : RIVET, { layer: P.prong ? 'guide' : 'cut' })); if (P.wall) d.poly(M(P.wall), { layer: 'guide', closed: true, dash: [1, 0.8] }); P.pierced.forEach((p) => d.poly(M(p), { layer: 'cut', closed: true })); P.lines.forEach((p) => d.poly(M(p), { layer: 'art', closed: true }));
+      P.rivets.forEach(([x, y]) => d.circle(...to(x, y), P.prong ? PRONG : RIVET, { layer: P.prong ? 'guide' : 'cut' })); if (P.wall) d.poly(M(P.wall), { layer: 'guide', closed: true, dash: [1, 0.8] }); P.pierced.forEach((p) => d.poly(M(p), { layer: 'cut', closed: true })); P.lines.concat(P.face ? B.lines(P.face) : []).forEach((p) => d.poly(M(p), { layer: 'art', closed: true }));
       return;
     }
     d.items.push({ type: 'area', layer: l, closed: true, loops: [M(P.front)].concat(P.pierced.map(M)), fill: '#dfc077', stroke: EDGE, w: 0.8 });
     eyes.forEach((e) => d.poly(M(e), { layer: l, closed: true, fill: GOLD, stroke: EDGE, w: 0.8 }));
     P.lines.forEach((p) => d.poly(M(p), { layer: l, closed: true, stroke: EDGE, w: 0.7 }));
+    if (P.face) B.lines(P.face).forEach((p) => d.poly(M(p), { layer: l, closed: true, stroke: EDGE, w: 0.5 }));
     if (!P.prong) P.rivets.forEach(([x, y]) => d.circle(...to(x, y), RIVET + 0.9, { layer: l, fill: '#f0dba4', stroke: EDGE, w: 0.7 }));
   }
   /* Pictures for the two choosers: the shapes themselves, seen from the front and lit from the top left. `at(i, j)` gives a place on
@@ -10212,15 +10632,16 @@ ${groups}
   }
   /* A strap end to print or cast, stood on its long edge so its hole is upright and nothing needs supports. The slot is the belt's
    * own thickness and 0.2 mm; engraved lines are left to the graver. A hollow one has walls instead of a back, open where the leather
-   * goes in, and prongs; to print and try (trial) it has holes for 2 mm pins, because printed prongs snap. */
-  function plateSolid(P, trial) {
+   * goes in, and prongs; to print and try (trial) it has holes for 2 mm pins, because printed prongs snap. rough: a coarser face, for the 3D views. */
+  function plateSolid(P, trial, rough) {
     const h = P.belt / 2 + 0.1, round = (r, k = 48) => Array.from({ length: k }, (_, i) => [r * Math.cos((2 * PI * i) / k), r * Math.sin((2 * PI * i) / k)]), rivets = P.rivets.map(([x, y]) => round(RIVET, 24).map(([a, b]) => [x + a, y + b])), T = [];
-    const lay = (tris, f) => T.push(...flip(tris.map((t) => t.map(f)))), stand = ([x, y, z]) => [x, z, y + P.w / 2 + P.over];
+    const lay = (tris, f) => flip(tris.map((t) => t.map(f))).forEach((t) => T.push(t)), stand = ([x, y, z]) => [x, z, y + P.w / 2 + P.over];
+    const top = (holes) => (P.face ? B.solid(P.prong && trial ? Object.assign({}, P.face, { holes: P.rivets.map(([x, y]) => [x, y, PUNCH]) }) : P.face, rough ? { step: 0.5 } : {}).map((t) => t.map(([x, y, z]) => [x, y, z + h])) : slab(P.front, holes, h, h + P.t));
     if (P.wall) {
       const pins = trial ? P.rivets.map(([x, y]) => round(PUNCH, 24).map(([a, b]) => [x + a, y + b])) : [], deep = P.fix === 'clinch' ? THIN : 0;
-      lay(slab(P.front, pins.concat(P.pierced), h, h + P.t), stand); lay(slab(P.wall, [], -h - deep, h + 0.1), stand);
+      lay(top(pins.concat(P.pierced)), stand); lay(slab(P.wall, [], -h - deep, h + 0.1), stand);
       if (!trial) P.rivets.forEach(([x, y]) => lay(slab(round(PRONG, 20).map(([a, b]) => [x + a, y + b]), [], h - P.prong, h + 0.3), stand));
-    } else { lay(slab(P.front, rivets.concat(P.pierced), h, h + P.t), stand); lay(slab(P.back, rivets, -h - P.t, -h), stand); }
+    } else { lay(top(rivets.concat(P.pierced)), stand); lay(slab(P.back, rivets, -h - P.t, -h), stand); }
     if (P.nosed) {
       lay(slab(P.nosed, [], -h - 0.1, h + 0.1), stand);
       if (P.slot) [1, -1].forEach((g) => { const n = (P.kl - P.slot) / 2; lay(tube(Object.assign({}, P, { len: n }), n), ([x, z, y]) => [P.xk + x, z, y - n / 2 + (g * (P.kl + P.slot)) / 4 + P.w / 2 + P.over]); });
@@ -10430,7 +10851,7 @@ ${groups}
 (function (root) {
   'use strict';
   const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
-  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), S = need('SLP', './rings.js'), M = need('SCH', './hubs.js');
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), S = need('SLP', './rings.js'), M = need('SCH', './hubs.js'), B = need('SBS', './beltset.js');
   const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI, RAD = PI / 180, f1 = (v) => num(v).toFixed(1), mm = (v) => `${f1(v).replace('.0', '')} mm`;
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -10449,12 +10870,15 @@ ${groups}
   // The hangs that use one (belt.ringsOn), the setting that keeps the design, and the designs there are for it.
   const SETS = { hub3: { key: 'hub3', kinds: ['trefoil', 'ring'], ways: 3 }, hub4: { key: 'hub4', kinds: ['wheel', 'quatrefoil'], ways: 4 }, mount: { key: 'hubM', kinds: ['windows', 'bar'], ways: 2 } };
   if (M) { ['hub3', 'hub4'].forEach((k) => SETS[k].kinds.push(...Object.keys(M.HUB))); SETS.mount.kinds.push(...Object.keys(M.BAR)); }
+  // To match the fitting sets (beltset.js): one design each for all three.
+  Object.values(SETS).forEach((s) => s.kinds.push(...B.KINDS)); const RANGE = { size: 38, t: 3, least: 30, most: 60 }, ALONG = { size: 106, t: 2.5, least: 84, most: 170 };
+  const designOf = (k, on) => HUBS[k] || Object.assign({}, B.list()[k], on === 'mount' ? ALONG : RANGE);
   const DEFAULTS = { hub3: 'trefoil', hub4: 'wheel', hubM: 'windows', hubSize: 30, hubT: 3, link: 12, linkW: 3, hubAt: 240, hubDrop: 160, balance: 150, endFix: 'rivets', mountFix: 'rivets' };
   const isOn = (b) => !!b && b.style === 'rings' && has(SETS, b.ringsOn);
   const kindOf = (b) => { const s = SETS[b.ringsOn]; return s.kinds.includes(b[s.key]) ? b[s.key] : s.kinds[0]; };
-  const choices = (on) => Object.fromEntries(SETS[on].kinds.map((k) => [k, HUBS[k]]));
+  const choices = (on) => Object.fromEntries(SETS[on].kinds.map((k) => [k, designOf(k, on)]));
   // Sets a design's own starting sizes. Call it when the hang or the design is picked, so a mount never starts at a connector's size.
-  function start(b) { if (isOn(b)) { const H = HUBS[kindOf(b)]; b.hubSize = H.size; b.hubT = H.t; } return b; }
+  function start(b) { if (isOn(b)) { const H = designOf(kindOf(b), b.ringsOn); b.hubSize = H.size; b.hubT = H.t; } return b; }
 
   /* ---------- shapes ---------- */
   const turn = (a, r, x = 0, y = 0) => [x + r * Math.cos(a), y + r * Math.sin(a)];
@@ -10487,7 +10911,7 @@ ${groups}
   const kept = new Map(), USES = ['ringsOn', 'hub3', 'hub4', 'hubM', 'hubSize', 'hubT', 'link', 'linkW', 'beltW', 'beltT', 'mountFix'];
   function spec(b0) {
     const key = JSON.stringify(USES.map((k) => b0[k])); if (kept.has(key)) return kept.get(key);
-    const b = Object.assign({}, G.defaultProject().belt, b0), on = has(SETS, b.ringsOn) ? b.ringsOn : 'hub3', kind = kindOf(Object.assign({}, b, { ringsOn: on })), H = HUBS[kind], mount = on === 'mount';
+    const b = Object.assign({}, G.defaultProject().belt, b0), on = has(SETS, b.ringsOn) ? b.ringsOn : 'hub3', kind = kindOf(Object.assign({}, b, { ringsOn: on })), H = designOf(kind, on), mount = on === 'mount', set = B.setOf(kind);
     const size = clamp(num(b.hubSize, H.size), H.least, H.most), ringed = kind === 'ring', t = ringed ? clamp(num(b.hubT, H.t), 2, 10) : clamp(num(b.hubT, H.t), 1.5, 6);
     const q = ringed ? S.sizes({ ring: size - 2 * t, wire: t, len: 8, wall: 2.5 }) : S.sizes({ ring: num(b.link, 12), wire: num(b.linkW, 3), len: 7, wall: 2 });
     const L = { on, kind, mount, ringed, size, t, q, ways: SETS[on].ways, label: H.label, fix: mount ? S.fixOf(b.mountFix) : null, holes: [], lines: [], balls: [], rivets: [], weak: [] };
@@ -10500,10 +10924,11 @@ ${groups}
     } else if (!mount) {
       const r = size / 2, re = r + q.c, x1 = re - q.rh - 0.3, A = (on === 'hub3' ? [['front', 200], ['back', -20], ['down', 90]] : [['front', 205], ['back', -25], ['throat', 115], ['band', 65]]).map(([k, a]) => [k, a * RAD]);
       L.eyes = A.map(([k, a]) => eye(k, a, ...turn(a, re)));
-      const arms = A.map(([, a]) => arm(a, x1, q.len / 2)), corners = A.flatMap(([, a]) => [-1, 1].map((g) => a + g * Math.atan2(q.len / 2, x1))), own = M && M.HUB[kind], tip = kind === 'trefoil' ? 0.24 * size : own ? (own.tip || 0) * size : 0, rim = hoop(size), inside = r - rim - (own ? (own.inset || 0) * size : 0), made = own ? own.make({ s: size, r, R: inside, rim, w: Math.max(0.9, 0.03 * size), k: Math.max(1.2, 0.05 * size) }) : null;
+      const arms = A.map(([, a]) => arm(a, x1, q.len / 2)), corners = A.flatMap(([, a]) => [-1, 1].map((g) => a + g * Math.atan2(q.len / 2, x1))), own = M && M.HUB[kind], shape = set ? B.outline(set, { far: r }) : null, sh = set ? B.Shape(shape.out, 6) : null, tip = kind === 'trefoil' ? 0.24 * size : own ? (own.tip || 0) * size : 0, rim = hoop(size), inside = r - rim - (own ? (own.inset || 0) * size : 0), made = own ? own.make({ s: size, r, R: inside, rim, w: Math.max(0.9, 0.03 * size), k: Math.max(1.2, 0.05 * size) }) : set ? { edge: (x, y) => -sh.d(x, y) } : null;
       const point = (x, y) => { const v = -y - r + 2, w = 0.19 * size * (1 - v / (tip + 2)) + 0.5; return Math.max(Math.abs(x) - w, v - tip - 2, -v - 4); }, body = (x, y) => { let d = made && made.edge ? made.edge(x, y) : Math.hypot(x, y) - r; arms.forEach((f) => { d = smin(2.5, d, f(x, y)); }); return tip ? smin(4, d, point(x, y)) : d; };
       L.outline = trace(body, r + tip + 8, corners.concat(tip ? [-PI / 2] : []), made && made.edge ? 480 : 160); if (made && made.edge) L.outline = M.thin(L.outline);
-      if (made) { L.holes = M.openings(made.open, size / 150); L.balls = (made.balls || []).filter((p) => L.eyes.every((e) => { const c = Math.cos(e.a), s = Math.sin(e.a), u = Math.abs((p.x - e.x) * c + (p.y - e.y) * s) - q.out, v = Math.abs((p.y - e.y) * c - (p.x - e.x) * s) - q.len / 2; return Math.hypot(Math.max(0, u), Math.max(0, v)) > p.r + 0.4; })); L.lines = (made.lines || []).map((l) => Object.assign(l.p, { open: !!l.open })); L.weak.push({ where: 'the hoop', force: flat(inside + rim / 2, rim, t) }); }
+      if (set) { L.face = { set, what: 'hub', t, r: shape.r, y0: shape.y0, out: L.outline, rim: shape.out }; L.holes = B.openings(L.face); L.lines = B.lines(L.face); const q1 = B.facts(L.face); if (L.holes.length) L.weak.push({ where: 'the metal round its opening', force: flat(r - q1.edge / 2, q1.edge, q1.thin) }); }
+      else if (made) { L.holes = M.openings(made.open, size / 150); L.balls = (made.balls || []).filter((p) => L.eyes.every((e) => { const c = Math.cos(e.a), s = Math.sin(e.a), u = Math.abs((p.x - e.x) * c + (p.y - e.y) * s) - q.out, v = Math.abs((p.y - e.y) * c - (p.x - e.x) * s) - q.len / 2; return Math.hypot(Math.max(0, u), Math.max(0, v)) > p.r + 0.4; })); L.lines = (made.lines || []).map((l) => Object.assign(l.p, { open: !!l.open })); L.weak.push({ where: 'the hoop', force: flat(inside + rim / 2, rim, t) }); }
       else if (kind === 'trefoil') { const rim = Math.max(3.2, 0.115 * size); L.holes = [foil(3, r - rim, PI / 2)]; L.balls = [{ x: 0, y: -r - 0.2, r: Math.min(1.6, 0.05 * size) }]; L.weak.push({ where: 'the metal round the trefoil', force: flat(r - rim / 2, rim, t) }); }
       else if (kind === 'quatrefoil') { const rim = Math.max(3.2, 0.12 * size); L.holes = [foil(4, r - rim, 0)]; L.weak.push({ where: 'the metal round the quatrefoil', force: flat(r - rim / 2, rim, t) }); }
       else {
@@ -10520,8 +10945,9 @@ ${groups}
       L.outline = P.concat(eyeTab(ex), eyeTab(-ex), P.slice(1).reverse().map(([x, y]) => [-x, y]), [[-X1 - 5 * k, 0], [-X1, -6 * h], [-X1 + 4 * k, -6.5 * h]], top);
       L.rivets = [[-X1 + 1.5 * k, 0], [X1 - 1.5 * k, 0], [0, -11.9 * h]];
       const own = M && M.BAR[kind];
-      if (own) {
-        const made = own.make({ k, h, w: Math.max(0.8, 0.95 * Math.min(k, h)), c: 1.5 * Math.min(k, h) }); L.holes = M.openings(made.open, 0.2 * Math.min(1.2, k)); L.balls = made.balls || []; L.lines = [];
+      if (set) { let face = { set, what: 'mount', t, band: 22 * h, y0: -11 * h, ends: 11 * k, out: L.outline, seats: L.rivets.map(([x, y]) => [x, y, S.RIVET + (S.fixOf(b.mountFix) === 'rivets' ? 1.4 : 0.6)]) }; if (S.fixOf(b.mountFix) === 'rivets') face = Object.assign({ holes: L.rivets.map(([x, y]) => [x, y, S.RIVET]) }, face); L.face = face; L.holes = B.openings(face); L.lines = B.lines(face); }
+      if (own || set) {
+        const made = set ? null : own.make({ k, h, w: Math.max(0.8, 0.95 * Math.min(k, h)), c: 1.5 * Math.min(k, h) }); if (made) { L.holes = M.openings(made.open, 0.2 * Math.min(1.2, k)); L.balls = made.balls || []; L.lines = []; }
         // The strip under an opening carries the eye hung below it, like a short beam as long as the opening is wide.
         const over = L.holes.map((l) => { const y = Math.max(...l.map((p) => p[1])), low = l.filter((p) => p[1] > y - 1.5).map((p) => p[0]); return { y, a: Math.min(...low), b: Math.max(...low) }; }).filter((o) => o.b > ex - n - web && o.a < ex + n + web);
         L.weak.push({ where: 'the metal under the openings', force: Math.min(999, ...over.map((o) => (8 * S.SOFT * t * (bot - o.y) ** 2) / 6 / Math.max(2, o.b - o.a))) });
@@ -10585,11 +11011,11 @@ ${groups}
     return one;
   }
   /* The piece to print or cast, flat back down. The front's edges are taken off by 0.5 mm. trial: holes for 2 mm pins instead of prongs. */
-  function solid(L, trial) {
+  function solid(L, trial, rough) {
     if (L.ringed) return S.ringSolid(L.q);
-    const T = [], { q, t } = L, z = L.raised ? q.out : t / 2, lift = L.raised ? 0 : Math.max(0, q.out - t / 2), up = ([x, y, h]) => [x, -y, h + lift], lay = (l) => T.push(...S.flip(l.map((v) => v.map(up)))), cut = Math.min(0.5, 0.25 * t, L.least / 4);
+    const T = [], { q, t } = L, z = L.raised ? q.out : t / 2, lift = L.raised ? 0 : Math.max(0, q.out - t / 2), up = ([x, y, h]) => [x, -y, h + lift], lay = (l) => S.flip(l.map((v) => v.map(up))).forEach((v) => T.push(v)), cut = Math.min(0.5, 0.25 * t, L.least / 4);
     const drill = !L.rivets.length ? 0 : L.fix === 'rivets' ? S.RIVET : trial ? S.PUNCH : 0, ccw = (l, k) => (areaOf(l) * k > 0 ? l : l.slice().reverse()), out = ccw(L.outline, 1), holes = L.holes.concat(drill ? L.rivets.map(([x, y]) => circle(drill, 24, x, y)) : []).map((l) => ccw(l, -1));
-    lay(bevelled(out, holes, t, cut));
+    lay(L.face ? B.solid(L.fix && L.fix !== 'rivets' && trial ? Object.assign({}, L.face, { holes: L.rivets.map(([x, y]) => [x, y, S.PUNCH]) }) : L.face, rough ? { step: 0.5 } : {}) : bevelled(out, holes, t, cut));
     L.eyes.forEach((e) => { const u = [Math.cos(e.a), Math.sin(e.a)], n = [-u[1], u[0]]; lay(S.tube(Object.assign({}, q, { len: q.len }), q.len).map((v) => v.map(([a, h, s]) => [e.x + a * u[0] + (s - q.len / 2) * n[0], e.y + a * u[1] + (s - q.len / 2) * n[1], z + h]))); });
     if (L.raised) L.eyes.forEach((e) => { const w = q.len / 2 - 0.02, y0 = e.y - q.rh - 1.2; lay(S.slab([[e.x - w, y0], [e.x + w, y0], [e.x + w, e.y], [e.x - w, e.y]], [], 0, Math.min(t, q.wall) - 0.1)); }); // the neck carries on under the eye
     L.balls.forEach((p) => { const n = 28, k = 7, at = (i, j) => { const a = (2 * PI * i) / n, v = (PI / 2) * (j / k); return [p.x + p.r * Math.cos(v) * Math.cos(a), p.y + p.r * Math.cos(v) * Math.sin(a), t - 0.4 + p.r * 0.9 * Math.sin(v)]; }, l = []; for (let i = 0; i < n; i++) { const i2 = (i + 1) % n; for (let j = 0; j < k; j++) { l.push([at(i, j), at(i2, j), at(i2, j + 1)]); if (j < k - 1) l.push([at(i, j), at(i2, j + 1), at(i, j + 1)]); } l.push([[p.x, p.y, t - 0.4], at(i2, 0), at(i, 0)]); } lay(l.map((v) => v.map((c, i) => (Math.abs(c[0] - p.x) < 1e-9 && Math.abs(c[1] - p.y) < 1e-9 ? [p.x, p.y, c[2]] : c)))); });
@@ -10610,15 +11036,17 @@ ${groups}
     const add = (text, more) => out.push(Object.assign({ level: 'warn', text, fix: 'belt' }, more)), ends = S.fixOf(b.endFix), over = 'The sword hangs from these, and a pull can straighten a bent prong. Use rivets, or prongs and a back plate.';
     if (ends === 'prongs') add(`The metal strap ends are held by bent prongs. ${over}`);
     const prongs = ends !== 'rivets' && num(b.plateT, 1.2) < 1; if (prongs) add('Prongs cast on a plate under 1 mm thick can show through on the front. Make the strap end plate 1 mm or more.', { set: [['belt.plateT', 1]] });
+    if (B.has(b.plate) && root.SY) { const thin = root.SY.endPlates(m, b).map(({ P }) => B.check(P.face, 'metal strap end', 'belt.plateT', P.t, 4)).find(Boolean); if (thin) out.push(thin); }
     if (!isOn(b)) return out;
     const L = spec(b), w = bends(L), kg = (v) => Math.floor(v / 9.81), pull = root.SY && root.SY.pullOf ? root.SY.pullOf(m, b) : 1, ask = S.LOAD * Math.max(1, pull);
     if (L.mount && L.fix === 'prongs') add(`The belt mount is held by bent prongs. ${over}`);
-    const H = HUBS[L.kind], set = num(b.hubSize), thick = num(b.hubT), lo = L.ringed ? 2 : 1.5, hi = L.ringed ? 10 : 6;
+    const H = designOf(L.kind, L.on), set = num(b.hubSize), thick = num(b.hubT), lo = L.ringed ? 2 : 1.5, hi = L.ringed ? 10 : 6;
     if (Math.abs(set - L.size) > 0.01) add(`The ${what(L)} goes from ${H.least} to ${H.most} mm, so it is drawn at ${mm(L.size)} and not ${mm(set)}. Change its ${L.mount ? 'length' : 'size'}.`, { hold: true, set: [['belt.hubSize', L.size]] });
     if (Math.abs(thick - L.t) > 0.01) add(`The ${what(L)} is made from ${mm(lo)} to ${mm(hi)} metal, so it is drawn at ${mm(L.t)} and not ${mm(thick)}. Change its thickness.`, { hold: true, set: [['belt.hubT', L.t]] });
     // The least thickness, by halves, that takes the pull.
     const stronger = () => { if (w.where === 'the links') return {}; for (let t = Math.floor(2 * L.t) / 2 + 0.5; t <= hi; t += 0.5) if (bends(spec(Object.assign({}, b, { hubT: t }))).force >= ask) return { set: [['belt.hubT', t]] }; return {}; };
     if (w.force < ask) add(`The ${what(L)}: ${w.where} would start to bend at about ${kg(w.force)} kg of pull, and it needs to take ${Math.ceil(ask / 9.81)} kg. ${w.where === 'the links' ? 'Use thicker link wire or smaller links.' : w.where === 'the ring' ? 'Use thicker wire or a smaller ring.' : 'Use thicker metal.'}`, Object.assign({ hold: true }, stronger()));
+    const thin = B.check(L.face, what(L), 'belt.hubT', L.t); if (thin) out.push(thin);
     if (L.least < 1.2 && !L.ringed) add(`The ${what(L)} has only ${f1(L.least)} mm of metal between its openings. Make it bigger, or choose a plainer one.`, { hold: true });
     if (!L.ringed && L.q.ring < 2 * L.q.wall + 4) add(`${mm(L.q.ring)} links are too small to turn in their eyes. Use ${mm(2 * L.q.wall + 4)} inside or more.`, { hold: true, set: [['belt.link', 2 * L.q.wall + 4]] });
     if (!L.ringed && L.q.wire < 2) add('Link wire under 2 mm wears through quickly. Use 2 mm or more.', { set: [['belt.linkW', 2]] });
@@ -10626,7 +11054,7 @@ ${groups}
     return out;
   }
 
-  const API = { HUBS, SETS, DEFAULTS, isOn, kindOf, choices, start, spec, draw, ringAt, pic, solid, bevelled, what, words, bends, warnings, circle, foil, shift, between };
+  const API = { HUBS, SETS, DEFAULTS, designOf, isOn, kindOf, choices, start, spec, draw, ringAt, pic, solid, bevelled, what, words, bends, warnings, circle, foil, shift, between };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.SCN = API;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -10648,7 +11076,7 @@ ${groups}
 (function (root) {
   'use strict';
   const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
-  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), S = need('SLP', './rings.js'), N = need('SCN', './connect.js');
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), S = need('SLP', './rings.js'), N = need('SCN', './connect.js'), B = need('SBS', './beltset.js');
   const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), f1 = (v) => num(v).toFixed(1), mm = (v) => `${f1(v).replace('.0', '')} mm`;
 
@@ -10659,6 +11087,7 @@ ${groups}
     gothic: { label: 'Gothic frame', blurb: 'A pointed front with a ball on the point and at each corner.' },
     ring: { label: 'Ring buckle', blurb: 'A soldered ring with a tongue on it.' },
   };
+  Object.assign(FRAMES, B.list()); // to match the fitting sets (beltset.js)
   const ENDS = {
     fold: { label: 'Folded round it and stitched', blurb: 'No plate: only the leather holds the buckle.' },
     plate: { label: 'In a metal plate', blurb: 'The belt stops in a plate that turns on the buckle.' },
@@ -10721,18 +11150,22 @@ ${groups}
         L.weak.push({ where: 'the ring', force: S.holds(F.ring, F.t) });
       } else {
         F.t = clamp(num(b.buckT, 4), Z.thin, Z.thick); F.pin = w < 22 ? 3 : w > 50 ? 5 : 4; F.rh = F.pin / 2 + PLAY; F.out = F.rh + Z.wall; F.q = { ring: 0, wire: F.pin, len: kl, wall: Z.wall, rh: F.rh, out: F.out, base: F.out, proud: 0, eye: 'plain', R: 0 };
-        const fb = Math.max(Z.bar, 0.125 * w), sb = 0.9 * fb, hi = w / 2 + ROOM + (tipped(b) && b.look === 'flared' ? 1 : 0), // a flared tip stands out past the belt's edges and has to go through too
+        const set = B.setOf(F.kind), fb = Math.max(Z.bar, (set ? 0.2 : 0.125) * w), sb = set ? fb : 0.9 * fb, hi = w / 2 + ROOM + (tipped(b) && b.look === 'flared' ? 1 : 0), // a flared tip stands out past the belt's edges and has to go through too
           ho = hi + sb, len = clamp((F.kind === 'dee' ? 0.74 : 0.62) * w, Z.deep, 40), X1 = len + fb, x0 = F.rh + 0.3, up = (l) => l.map(([x, y]) => [x, -y]).reverse(); let o, n;
         const round = (x, y, r) => steps(8, (u) => [x - r + r * Math.sin((PI / 2) * u), y - r + r * Math.cos((PI / 2) * u)]);
         F.balls = [];
-        if (F.kind === 'square') { o = [[x0, ho]].concat(round(X1, ho, Z.round)); n = [[x0, hi]].concat(round(len, hi, 1.5)); }
+        if (set) { // the same width all the way round, for its cord to run along
+          const line = B.frameLine(set, ho, len, fb, (B.SET[set].front || B.SET[set].edge) === 'facet' ? 0 : 0.16 * w), s = B.Shape(line), cut = (l, y) => [[x0, -y]].concat(l.filter(([x]) => x > x0 + 0.05), [[x0, y]]); o = cut(line, ho); n = cut(B.lighter(s.inset(fb), 0.02), hi);
+          F.face = { set, what: 'frame', line, bar: fb, x0, t: F.t };
+        } else if (F.kind === 'square') { o = [[x0, ho]].concat(round(X1, ho, Z.round)); n = [[x0, hi]].concat(round(len, hi, 1.5)); }
         else if (F.kind === 'dee') { const bow = (x, y, from) => [[x0, y]].concat(steps(24, (u) => [from + (x - from) * Math.sin((PI / 2) * u), y * Math.cos((PI / 2) * u)]).slice(0, -1), [[x, 0]]); o = bow(X1, ho, 0.4 * len); n = bow(len, hi, 0.4 * len); }
         else { const rise = 0.2 * w, og = (x, y, h) => steps(16, (u) => [x + h * Math.pow(u, 2.3), y * (1 - u)]); o = [[x0, ho]].concat(og(X1, ho, rise)); n = [[x0, hi]].concat(og(len, hi, 0.42 * rise)); const r = 0.62 * fb; F.balls = [[X1 - 0.6, ho - 0.6, r], [X1 - 0.6, 0.6 - ho, r], [X1 + rise + 0.2, 0, 0.5 * fb]]; }
         // Two arms and the front between them, open at the pin: down the outside of one side, round the front, back up the inside.
-        const half = (l) => (Math.abs(l[l.length - 1][1]) < 1e-9 ? l.concat(up(l).slice(1)) : l.concat(up(l)));
+        const half = (l) => (set ? l : Math.abs(l[l.length - 1][1]) < 1e-9 ? l.concat(up(l).slice(1)) : l.concat(up(l)));
         F.outline = half(o).concat(half(n).reverse()); F.arm = sb; F.hi = hi; F.ho = ho; F.bar = fb; F.len = len; F.w = 2 * ho; F.rod = 2 * ho; F.across = 2 * hi;
-        F.far = Math.max(...n.map((p) => p[0])) + (Math.max(...o.map((p) => p[0])) - Math.max(...n.map((p) => p[0]))) / 2; F.front = Math.max(...o.map((p) => p[0]), ...F.balls.map(([x, , r]) => x + r));
-        L.weak.push({ where: 'the front of the frame', force: (4 * S.SOFT * F.t * fb * fb) / 6 / (2 * hi) });
+        const mid = (l) => l.reduce((m, p, i) => { const q = l[i + 1]; return q && (p[1] <= 0) !== (q[1] <= 0) ? Math.max(m, p[0] + ((q[0] - p[0]) * -p[1]) / (q[1] - p[1])) : m; }, 0);
+        F.far = set ? (mid(o) + mid(n)) / 2 : Math.max(...n.map((p) => p[0])) + (Math.max(...o.map((p) => p[0])) - Math.max(...n.map((p) => p[0]))) / 2; F.front = Math.max(...o.map((p) => p[0]), ...F.balls.map(([x, , r]) => x + r));
+        L.weak.push({ where: 'the front of the frame', force: (4 * S.SOFT * (set ? B.field(F.face).low : F.t) * fb * fb) / 6 / (2 * hi) });
         L.weak.push({ where: 'the pin', force: (8 * ROD * PI * F.pin ** 3) / 32 / (2 * hi) });
       }
       // The tongue, from the side: x along it, z up. Its loop goes round the bar; its point rests on the front.
@@ -10742,7 +11175,7 @@ ${groups}
       L.weak.push({ where: 'the tongue', force: (12 * S.SOFT * Z.tw * tt * tt) / 6 / F.far }, { where: 'the tongue\'s loop', force: (S.SOFT * PI * Z.loop * Z.wall * Z.wall) / (6 * (F.rh + Z.wall / 2)) });
       if (plated(b)) { L.plate = S.plate(as(b), w, Object.assign({}, F.q, { len: kl, slot, deep: ro + 0.6 })); const each = (kl - slot) / 2, wl = F.q.out - F.q.rh; L.weak.push({ where: 'the eyes of the buckle plate', force: (2 * S.SOFT * PI * each * wl * wl) / (6 * (F.q.rh + wl / 2)) }); }
     }
-    if (tipped(b)) { const kl = Math.min(4.4, 0.3 * w), T = S.plate(as(b), w, { len: kl, wire: 0, rh: -0.3, out: 0, base: 0, proud: 0, eye: 'plain', tip: true }); T.ball = clamp(0.055 * w, 1.6, 2.6); T.long = T.xk + 1.6 * T.ball; L.tip = T; }
+    if (tipped(b)) { const set = B.has(b.look), kl = set ? 1 : Math.min(4.4, 0.3 * w), T = S.plate(as(b), w, { len: kl, wire: 0, rh: -0.3, out: 0, base: 0, proud: 0, eye: 'plain', tip: true }); T.ball = set ? 0 : clamp(0.055 * w, 1.6, 2.6); T.long = T.xk + 1.6 * T.ball; L.tip = T; }
     L.weak.sort((x, y) => x.force - y.force);
     // From the bar to the end of the leather, and how far the metal tip goes past its leather.
     L.gap = L.plate ? L.plate.reach : 0; L.past = L.tip ? L.tip.long - L.tip.L : 0;
@@ -10760,20 +11193,20 @@ ${groups}
     const loop = box(-F.tongue.ro, F.tongue.ro, -F.tongue.loop / 2, F.tongue.loop / 2), tongue = tongueTop(F);
     if (o.lines) {
       if (F.ringed) [F.R + F.t / 2, F.R - F.t / 2].forEach((r) => d.poly(M(ring(r)), { layer: 'cut', closed: true }));
-      else { d.poly(M(F.outline), { layer: 'cut', closed: true }); ears.forEach((e) => d.poly(M(e), { layer: 'mark', closed: true })); F.balls.forEach(([x, y, r]) => d.circle(...to(x, y), r, { layer: 'mark' })); if (!o.bare) d.poly(M(box(-F.pin / 2, F.pin / 2, -F.ho, F.ho)), { layer: 'guide', closed: true, dash: [1, 0.8] }); }
+      else { d.poly(M(F.outline), { layer: 'cut', closed: true }); if (F.face) B.lines(F.face).forEach((e) => d.poly(M(e), { layer: 'art', closed: true })); ears.forEach((e) => d.poly(M(e), { layer: 'mark', closed: true })); F.balls.forEach(([x, y, r]) => d.circle(...to(x, y), r, { layer: 'mark' })); if (!o.bare) d.poly(M(box(-F.pin / 2, F.pin / 2, -F.ho, F.ho)), { layer: 'guide', closed: true, dash: [1, 0.8] }); }
       if (!o.bare) { d.poly(M(tongue), { layer: 'mark', closed: true }); d.poly(M(loop), { layer: 'mark', closed: true }); if (P) S.drawPlate(d, P, (x, y) => to(x - P.hook, y), { lines: true }); }
       return;
     }
     if (!F.ringed) solid(box(-F.pin / 2, F.pin / 2, -F.ho + 0.5, F.ho - 0.5), '#b99a55');
     if (F.ringed) d.items.push({ type: 'area', layer: l, closed: true, loops: [M(ring(F.R + F.t / 2)), M(ring(F.R - F.t / 2))], fill: GOLD, stroke: EDGE, w: 0.9 });
-    else { solid(F.outline, PALE, 0.9); ears.forEach((e) => solid(e, GOLD)); F.balls.forEach(([x, y, r]) => d.circle(...to(x, y), r, { layer: l, fill: LIGHT, stroke: EDGE, w: 0.8 })); }
+    else { solid(F.outline, PALE, 0.9); if (F.face) B.lines(F.face).forEach((e) => d.poly(M(e), { layer: l, closed: true, stroke: EDGE, w: 0.5 })); ears.forEach((e) => solid(e, GOLD)); F.balls.forEach(([x, y, r]) => d.circle(...to(x, y), r, { layer: l, fill: LIGHT, stroke: EDGE, w: 0.8 })); }
     if (P) S.drawPlate(d, P, (x, y) => to(x - P.hook, y));
     solid(tongue, LIGHT); solid(loop, LIGHT);
   }
   /* The tip from the front, x from its inner edge. */
   function drawTip(d, T, to = (x, y) => [x, y], o = {}) {
     if (d.take) { d.take('tip', T, to, o); return; }
-    S.drawPlate(d, T, to, o); const [x, y] = to(T.xk + 0.6 * T.ball, 0);
+    S.drawPlate(d, T, to, o); if (!T.ball) return; const [x, y] = to(T.xk + 0.6 * T.ball, 0);
     d.circle(x, y, T.ball, o.lines ? { layer: 'mark' } : { layer: o.layer || 'view', fill: LIGHT, stroke: EDGE, w: 0.8 });
   }
   const LEATHER = { layer: 'view', fill: '#6b4a2e', stroke: '#4a3220' };
@@ -10805,10 +11238,10 @@ ${groups}
   const ground = (T) => { const lo = Math.min(...T.map((t) => Math.min(t[0][2], t[1][2], t[2][2]))); return T.map((t) => t.map(([x, y, z]) => [x, y, z - lo])); };
   const ringed = (F) => S.ringSolid({ ring: F.ring, wire: F.t, R: F.R, len: F.tongue.loop, rh: F.rh });
   // The frame, flat back down, on two ears that stand below it by as much as they do above.
-  function frameSolid(F) {
+  function frameSolid(F, rough) {
     if (F.ringed) return ringed(F);
-    const T = [], area = (l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), lay = (l, f = (p) => p) => T.push(...S.flip(l.map((t) => t.map(f)))), q = { rh: F.rh, base: F.out, proud: 0, eye: 'plain' };
-    lay(N.bevelled(area(F.outline) > 0 ? F.outline : F.outline.slice().reverse(), [], F.t, 0.5), ([x, y, z]) => [x, y, z - F.t / 2]);
+    const T = [], area = (l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), lay = (l, f = (p) => p) => S.flip(l.map((t) => t.map(f))).forEach((t) => T.push(t)), q = { rh: F.rh, base: F.out, proud: 0, eye: 'plain' };
+    lay(F.face ? B.solid(F.face, rough ? { step: 0.5 } : {}) : N.bevelled(area(F.outline) > 0 ? F.outline : F.outline.slice().reverse(), [], F.t, 0.5), ([x, y, z]) => [x, y, z - F.t / 2]);
     [1, -1].forEach((g) => lay(S.tube(q, F.arm), ([x, z, y]) => [x, g * F.hi + g * y, z])); F.balls.forEach(([x, y, r]) => T.push(...ball(x, y, r - F.t / 2, r)));
     return ground(T);
   }
@@ -10817,7 +11250,7 @@ ${groups}
     const g = F.tongue, T = S.flip(S.tube({ rh: F.rh, base: g.ro, proud: 0, eye: 'plain' }, g.loop)); T.push(...S.flip(S.slab(g.side, [], (g.loop - g.w) / 2, (g.loop + g.w) / 2)));
     return ground(T);
   }
-  function tipSolid(P, trial) { return S.plateSolid(P, trial).concat(ball(P.xk + 0.6 * P.ball, 0, P.w / 2 + P.over, P.ball)); }
+  function tipSolid(P, trial, rough) { const T = S.plateSolid(P, trial, rough); return !P.ball ? T : T.concat(ball(P.xk + 0.6 * P.ball, 0, P.w / 2 + P.over, P.ball)); }
   /* Every piece to print or cast: [name, triangles]. trial: pin holes instead of prongs. */
   function solids(L, trial) {
     const F = L.frame, on = (s) => (L.strap ? `Strap ${s}` : s[0].toUpperCase() + s.slice(1));
@@ -10838,8 +11271,9 @@ ${groups}
   }
   // For the client's proof: ' with a gothic frame buckle in a metal plate and a metal tip'.
   const brief = (b) => says(b) + (strapOf(b) ? `, with ${onStrap(strapOf(b), straps(b))}` : '');
-  const onStrap = (q, n) => { const s = n > 1 ? 's' : '', a = (t) => (n > 1 ? t : `a ${t}`); return [].concat(own(q) ? [`${a(`${{ square: 'plain square ', dee: 'round fronted ', gothic: 'gothic ', ring: 'ring ' }[q.buckle]}buckle${s}`)}${plated(q) ? ` in ${n > 1 ? 'metal plates' : 'a metal plate'}` : ''}`] : [], tipped(q) ? [a(`metal tip${s}`)] : []).join(' and ') + ` on the hanging strap${s}`; };
-  const says = (b) => { const l = [].concat(own(b) ? [`a ${b.buckle === 'ring' ? 'ring buckle' : `${{ square: 'plain square', dee: 'round fronted', gothic: 'gothic' }[b.buckle]} buckle`}${plated(b) ? ' in a metal plate' : ''}`] : [], tipped(b) ? ['a metal tip'] : []); return l.length ? ` with ${l.join(' and ')}` : ''; };
+  const setName = (k) => `${FRAMES[k].label.toLowerCase()} `;
+  const onStrap = (q, n) => { const s = n > 1 ? 's' : '', a = (t) => (n > 1 ? t : `a ${t}`); return [].concat(own(q) ? [`${a(`${{ square: 'plain square ', dee: 'round fronted ', gothic: 'gothic ', ring: 'ring ' }[q.buckle] || setName(q.buckle)}buckle${s}`)}${plated(q) ? ` in ${n > 1 ? 'metal plates' : 'a metal plate'}` : ''}`] : [], tipped(q) ? [a(`metal tip${s}`)] : []).join(' and ') + ` on the hanging strap${s}`; };
+  const says = (b) => { const l = [].concat(own(b) ? [`a ${b.buckle === 'ring' ? 'ring buckle' : `${{ square: 'plain square', dee: 'round fronted', gothic: 'gothic' }[b.buckle] || setName(b.buckle).trim()} buckle`}${plated(b) ? ' in a metal plate' : ''}`] : [], tipped(b) ? ['a metal tip'] : []); return l.length ? ` with ${l.join(' and ')}` : ''; };
   const bends = (L) => L.weak[0] || null;
   function warnings(m) {
     const b = m.p.belt; return !b || !b.on ? [] : each(b).flatMap((q) => checks(q.b));
@@ -10868,6 +11302,7 @@ ${groups}
       if (!b.strap && L.w < 20) add(`A ${mm(L.w)} belt is narrow for a made buckle: the tongue and its slot take ${mm(LOOP + 0.8)} of it. Use a belt of 20 mm or more.`);
     }
     if (P && P.fix !== 'rivets' && P.t < 1) add(`Prongs cast on a plate under 1 mm thick can show through on the front. Make the ${b.strap ? 'strap ' : ''}plate and tip 1 mm or more.`, to('lookT', 1));
+    const thin = [[L.plate, 'buckle plate'], [L.tip, 'tip']].map(([q, n]) => q && B.check(q.face, `${b.strap ? 'strap ' : 'belt '}${n}`.replace('belt buckle', 'buckle'), to('lookT', 0).set[0][0], q.t, 4)).find(Boolean); if (thin) out.push(thin);
     if (L.plate && P.fix === 'prongs') add(`The ${b.strap ? 'strap ' : ''}buckle plate is held by bent prongs, and a hard pull on the ${on} can straighten them. Use rivets, or prongs and a back plate.`);
     if (L.tip && !b.strap && num(b.tail, 150) < L.tip.long + 15) add(`The metal tip is ${mm(L.tip.long)} long, but the belt has only ${mm(num(b.tail, 150))} past its last hole. Make Belt past the last hole ${mm(Math.ceil(L.tip.long + 15))} or more.`, to('tail', Math.ceil(L.tip.long + 15)));
     return out;
@@ -10883,7 +11318,7 @@ ${groups}
     d.line(x0 + P.L, c - h, x0 + P.L, c + h, { layer: 'cut' });
   }
   const plateWords = (P, name) => {
-    const cut = P.pierced.length ? ` What is pierced goes ${P.prong ? 'right through it' : 'through the front plate only'}.` : '', art = P.lines.length ? ' Magenta is engraved.' : '';
+    const cut = P.pierced.length ? ` What is pierced goes ${P.prong ? 'right through it' : 'through the front plate only'}.` : '', art = P.set ? ' Magenta is the edge of what stands up: the casting file has its shape.' : P.lines.length ? ' Magenta is engraved.' : '';
     return P.prong ? [`${name}: one plate of ${f1(P.t)} mm metal, hollow behind over the first ${f1(P.L)} mm for the leather, solid past it. Walls ${f1(P.tw)} mm thick and ${f1(P.belt + (P.fix === 'clinch' ? S.THIN : 0))} mm deep (grey, broken line), open at the inner end.${cut}${art}`,
       `${P.rivets.length} prongs, ${f1(2 * S.PRONG)} mm across and ${f1(P.prong)} mm long from the inside of the plate, at the grey circles. Leave them soft: they are ${P.fix === 'clinch' ? 'hammered flat on the back plate' : 'bent over on the back of the leather'}.`].concat(P.fix === 'clinch' ? [`Back plate: ${f1(S.THIN)} mm metal, to the blue line, with a ${f1(2 * S.PUNCH)} mm hole for each prong.`] : [])
       : [`${name}: two plates of ${f1(P.t)} mm metal with a ${f1(P.belt)} mm slot between them for the leather, ${f1(P.L)} mm deep, solid past it. ${P.rivets.length} rivet holes, ${f1(2 * S.RIVET)} mm, through both.${cut}${art}`];
@@ -10896,8 +11331,8 @@ ${groups}
     if (which === 'tip') {
       const c = 26 + L.w / 2 + P.over, s = c + L.w / 2 + P.over + 25; drawTip(d, P, (x, v) => [x0 + x, c + v], { lines: true }); lid((x, v) => [x0 + x, c + v]);
       D.dimH(d, x0, x0 + P.L, c + L.w / 2 + 8, `${f1(P.L)} mm over the leather`); D.dimV(d, x0 + P.long + 8, c - L.w / 2 - P.over, c + L.w / 2 + P.over, `${f1(L.w + 2 * P.over)} mm`);
-      say(x0, s - 9, 'From the side'); plateSide(d, P, x0, s, P.xk); d.circle(x0 + P.xk + 0.6 * P.ball, s, P.ball, { layer: 'mark' });
-      y = s + 14; plateWords(P, 'Tip').forEach(put); put(`${f1(P.long)} mm long over all. A ${f1(2 * P.ball)} mm ball ends it. It must slide through a buckle with ${f1(L.w + 2 * P.over + 1)} mm between its sides.`); return d;
+      say(x0, s - 9, 'From the side'); plateSide(d, P, x0, s, P.xk); if (P.ball) d.circle(x0 + P.xk + 0.6 * P.ball, s, P.ball, { layer: 'mark' });
+      y = s + 14; plateWords(P, 'Tip').forEach(put); put(`${f1(P.long)} mm long over all${P.set ? `, and ${f1(P.long + P.lap)} mm with its inner edge` : ''}.${P.ball ? ` A ${f1(2 * P.ball)} mm ball ends it.` : ''} It must slide through a buckle with ${f1(L.w + 2 * P.over + 1)} mm between its sides.`); return d;
     }
     const lead = P ? P.hook : 0, X = x0 + lead + (P ? 0 : 8), hw = Math.max(F.w / 2, L.w / 2 + (P ? P.over : 0)), c = 24 + hw, s = c + hw + 27, T = F.tongue, g = s + 16 + F.t;
     draw(d, L, (x, v) => [X + x, c + v], { lines: true }); lid((x, v) => [X + x - P.hook, c + v]);
@@ -10913,7 +11348,7 @@ ${groups}
     y = gu + (long ? 8 : 10);
     if (F.ringed) put(`Ring: ${f1(F.t)} mm wire, ${f1(F.ring)} mm inside and ${f1(F.w)} mm across. Solder it shut with the tongue${P ? ' and the plate' : ''} on it, before any leather is near.`);
     else {
-      put(`Frame: one piece, ${f1(F.t)} mm thick with a flat back. ${f1(2 * F.hi)} mm between its arms and ${f1(F.w)} mm across. The arms are ${f1(F.arm)} mm wide and the front ${f1(F.bar)} mm.${F.balls.length ? ' Black circles are balls, level with the back.' : ''}`);
+      put(`Frame: one piece, ${f1(F.t)} mm thick with a flat back. ${f1(2 * F.hi)} mm between its arms and ${f1(F.w)} mm across. The arms are ${f1(F.arm)} mm wide and the front ${f1(F.bar)} mm.${F.balls.length ? ' Black circles are balls, level with the back.' : ''}${F.face ? ' Magenta is the edge of the cord round it: the casting file has its shape.' : ''}`);
       put(`An ear on the end of each arm, ${f1(2 * F.out)} mm across, with a ${f1(2 * F.rh)} mm hole. Pin: ${f1(F.pin)} mm hard drawn rod, ${f1(F.rod)} mm long and a little over to spread at each end. Do not heat it.`);
     }
     put(`Tongue: ${f1(T.w)} mm wide and ${f1(T.t)} mm thick, its loop ${f1(T.loop)} mm wide and ${f1(2 * T.ro)} mm across with a ${f1(2 * F.rh)} mm hole. ${f1(T.X)} mm from the middle of the hole to the point, which rests on the front.`);
@@ -10926,8 +11361,8 @@ ${groups}
   /* Everything the jeweller is told, as numbers: any change to it is a different piece. */
   const marks = (b) => each(b).flatMap((q) => (q.strap ? mark(q.b).map(([k, v]) => [{ 'Belt buckle': 'Strap buckle', 'Buckle plate': 'Strap buckle plate', 'Belt tip': 'Strap tip' }[k], v.concat(q.n)]) : mark(q.b)));
   function mark(b) {
-    const L = spec(b), F = L.frame, r = (v) => Math.round(v * 100) / 100, pl = (P) => [P.kind, r(P.w), r(P.L), P.t, r(P.belt), r(P.kl), r(P.rh), P.fix, r(P.prong)];
-    return [].concat(F ? [['Belt buckle', [F.kind, r(F.t), r(F.w), r(F.front), r(F.far), F.pin, r(F.rh)]]] : [], L.plate ? [['Buckle plate', pl(L.plate)]] : [], L.tip ? [['Belt tip', pl(L.tip)]] : []);
+    const L = spec(b), F = L.frame, r = (v) => Math.round(v * 100) / 100, pl = (P) => [P.kind, r(P.w), r(P.L), P.t, r(P.belt), r(P.kl), r(P.rh), P.fix, r(P.prong)].concat(B.mark(P.kind));
+    return [].concat(F ? [['Belt buckle', [F.kind, r(F.t), r(F.w), r(F.front), r(F.far), F.pin, r(F.rh)].concat(B.mark(F.kind))]] : [], L.plate ? [['Buckle plate', pl(L.plate)]] : [], L.tip ? [['Belt tip', pl(L.tip)]] : []);
   }
 
   const API = { FRAMES, ENDS, TIPS, DEFAULTS, STRAP, buckling, strapOf, straps, startStrap, each, made, seenStrap, onStrap, PULL, ROOM, whole, own, plated, tipped, any, start, spec, draw, drawTip, stub, pic, solids, frameSolid, tongueSolid, tipSolid, metal, bends, brief, warnings, marks, sheets, sheet, NAMES, lookName, tongueTop, box, LOOP, TW };
@@ -10950,7 +11385,7 @@ ${groups}
 (function (root) {
   'use strict';
   const need = (g, f) => root[g] || (typeof require !== 'undefined' ? require(f) : null);
-  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), S = need('SLP', './rings.js'), U = need('SBU', './buckle.js');
+  const G = need('SG', './geometry.js'), D = need('SD', './drawing.js'), S = need('SLP', './rings.js'), U = need('SBU', './buckle.js'), B = need('SBS', './beltset.js');
   const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI, TAU = 2 * PI, f1 = (v) => num(v).toFixed(1), mm = (v) => `${f1(v).replace('.0', '')} mm`;
   const { sqrt, abs, sin, cos, pow, max, min, hypot } = Math, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -11067,16 +11502,24 @@ ${groups}
       return { l, out, holes: [], t, raised: [-1, 1].map((g) => [box(0.252 * w, 0.044 * w, 0.4, 0, g * 0.215 * w), [], 0, T0 + 1.4]), beads: [-1, 1].map((g) => [0, g * e, 1.6, 0.07 * w]), extra: () => polar(petal(4, 0.19 * w), (u, a) => h(u, a) + 0.6, { n: 216, k: 36 }), show: [ringOf(petal(4, 0.19 * w), 120), circle(0.057 * w)], pins: [[0, 0.3 * w], [0, -0.3 * w]] };
     } },
   };
+  Object.assign(PLAQUES, B.list()); // to match the fitting sets (beltset.js)
   const inside = (l, x, y) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const [p, q] = l[i], [r, t] = l[j]; if ((q > y) !== (t > y) && x < ((r - p) * (y - q)) / (t - q) + p) c = !c; } return c; };
   // How hard the middle can be pressed before the plate bends at its narrowest place, leaving out what is raised on it.
   function press(P) {
     const holes = P.holes.concat(P.riv ? P.pins.map(([x, y]) => circle(RIV, x, y, 16)) : []), N = 160, step = (span) => span / N; let worst = Infinity;
     [[P.l, P.w, (a, b) => [a, b]], [P.w, P.l, (a, b) => [b, a]]].forEach(([len, wide, to]) => {
-      for (let i = 1; i < 40; i++) { const a = -len / 2 + (len * i) / 40; if (abs(a) > 0.42 * len) continue; let net = 0; for (let j = 0; j < N; j++) { const [x, y] = to(a, -wide / 2 + (j + 0.5) * step(wide)); if (inside(P.out, x, y) && !holes.some((h) => inside(h, x, y))) net += step(wide); } if (net) worst = min(worst, (4 * S.SOFT * net * P.t * P.t) / 6 / (0.8 * max(P.l, P.w))); }
+      for (let i = 1; i < 40; i++) { const a = -len / 2 + (len * i) / 40; if (abs(a) > 0.42 * len) continue; let net = 0; for (let j = 0; j < N; j++) { const [x, y] = to(a, -wide / 2 + (j + 0.5) * step(wide)); if (inside(P.out, x, y) && !holes.some((h) => inside(h, x, y))) net += step(wide); } if (net) worst = min(worst, (4 * S.SOFT * net * (P.thin || P.t) ** 2) / 6 / (0.8 * max(P.l, P.w))); }
     });
     return worst;
   }
+  // One of the sets: its outline and its field (beltset.js), solid behind. Made thicker, a tenth at a time, until it takes PRESS.
+  function setPlaque(kind, w, riv, T = B.T) {
+    const o = B.outline(B.setOf(kind), { w }); let face = { set: B.setOf(kind), what: 'plaque', t: T, r: o.r, y0: o.y0, out: o.out }; const pins = B.pins(face, riv ? RIV + 2 : S.PRONG + 1.2, riv ? 3.1 : 2.6), xs = o.out.map((p) => p[0]);
+    if (riv) face = Object.assign({}, face, { seats: pins.map(([x, y]) => [x, y, HEAD + 0.3]), holes: pins.map(([x, y]) => [x, y, RIV]) });
+    const P = { kind, label: PLAQUES[kind].label, l: 2 * max(...xs), w, riv, t: T, thin: B.facts(face).thin, face, out: o.out, holes: B.openings(face), back: [], beads: [], lines: B.lines(face), pins, body: (rough) => B.solid(face, rough ? { step: 0.5 } : {}) }; return press(P) < PRESS && T < 3 ? setPlaque(kind, w, riv, +(T + 0.1).toFixed(1)) : P;
+  }
   function plaque(kind, w, fix) {
+    if (B.has(kind)) return setPlaque(kind, w, fix === 'rivets');
     const q = PLAQUES[kind], riv = fix === 'rivets', P = Object.assign({ t: T0, back: [], beads: [], show: [], extra: () => [] }, q.make(w, riv), { kind, label: q.label, w, riv });
     P.body = () => { const drill = riv ? P.pins.map(([x, y]) => circle(RIV, x, y, 24)) : []; return slab(P.out, P.holes.concat(P.back, drill), 0, P.t).concat(...P.raised.map(([o, h, a, b]) => slab(o, h, a, b)), P.extra(), ...P.beads.map((p) => ball(...p))); };
     P.lines = P.raised.map(([o, h]) => (h.length ? h[0] : o)).concat(P.show); return P;
@@ -11091,13 +11534,17 @@ ${groups}
     pointed: { label: 'Pointed', blurb: 'Swept to a ball at each side, with a flower.' },
     pierced: { label: 'Pierced', blurb: 'A 12 mm band with four-lobed openings.' },
   };
+  Object.assign(KEEPERS, B.list());
   /* A keeper with iw x ih inside, its middle at z = 0. The metal is thickened until its front takes SQUEEZE. */
   function keeper(kind, iw, ih) {
-    const L = { leather: 12, pointed: 8, pierced: 12 }[kind] || 9, n = max(2, Math.round(iw / 14)), eyes = kind === 'pierced' ? Array.from({ length: n }, (_, i) => ringOf(lobes(4, 2.05, 1.95), 72, 0, ((i - (n - 1) / 2) * iw) / n)) : [];
-    const hold = (t) => (8 * S.SOFT * (kind === 'pierced' ? (1.2 * t * t + 2.8 * (t + 0.7) ** 2) / 6 : (L * t * t) / 6)) / iw; let t = kind === 'leather' ? 2.4 : 1.6; if (kind !== 'leather') while (hold(t) < SQUEEZE && t < 3) t = +(t + 0.1).toFixed(1);
+    const set = B.setOf(kind), L = set ? (B.SET[set].look ? 18 : 15) : { leather: 12, pointed: 8, pierced: 12 }[kind] || 9, n = max(2, Math.round(iw / 14)), eyes = kind === 'pierced' ? Array.from({ length: n }, (_, i) => ringOf(lobes(4, 2.05, 1.95), 72, 0, ((i - (n - 1) / 2) * iw) / n)) : [];
+    const front = (t) => ({ set, what: 'keeper', t, band: L, out: box(L, iw + 2 * t, 0.8) }), at = set ? B.facts(front(B.T)) : null; // its thinnest metal and the least across it, at the starting thickness
+    const hold = (t) => (8 * S.SOFT * (set ? (min(at.net, L) * (at.thin + t - B.T) ** 2) / 6 : kind === 'pierced' ? (1.2 * t * t + 2.8 * (t + 0.7) ** 2) / 6 : (L * t * t) / 6)) / iw; let t = kind === 'leather' ? 2.4 : set ? B.T : 1.6; if (kind !== 'leather') while (hold(t) < SQUEEZE && t < 3) t = +(t + 0.1).toFixed(1);
     const W = iw + 2 * t, top = ih / 2 + t, K = { kind, label: KEEPERS[kind].label, iw, ih, t, L, l: L, w: W, holes: eyes, force: kind === 'leather' ? null : hold(t), out: box(L, W, 0.8), lines: [], beads: [] };
     const across = (T, x) => S.flip(T.map((q) => q.map(([y, z, u]) => [u + x, y, z]))), loop = () => across(slab(box(W, ih + 2 * t, kind === 'leather' ? 3 : 2.4), [box(iw, ih, kind === 'leather' ? 1.4 : 1)], 0, L), -L / 2);
-    if (kind === 'beaded') { const m = Math.floor((iw + 1) / 2.6); [-1, 1].forEach((g) => { for (let i = 0; i < m; i++) K.beads.push([g * (L / 2 - 1.4), ((i - (m - 1) / 2) * (iw + 1)) / m, top, 1.25]); }); K.lines.push(box(1.6, W - 1, 0.3)); K.body = () => loop().concat(...K.beads.map((p) => ball(...p)), slab(box(1.6, W - 1, 0.3), [], top - 0.3, top + 0.6)); }
+    const cup = () => across(slab([[-W / 2, -top], [W / 2, -top], [W / 2, top - t + 0.3], [iw / 2, top - t + 0.3], [iw / 2, -ih / 2], [-iw / 2, -ih / 2], [-iw / 2, top - t + 0.3], [-W / 2, top - t + 0.3]], [], 0.2, L - 0.2), -L / 2);
+    if (set) { K.face = front(t); K.holes = B.openings(K.face); K.lines = B.lines(K.face); K.body = (rough) => cup().concat(move(B.solid(K.face, rough ? { step: 0.5 } : {}), 0, 0, top - t)); }
+    else if (kind === 'beaded') { const m = Math.floor((iw + 1) / 2.6); [-1, 1].forEach((g) => { for (let i = 0; i < m; i++) K.beads.push([g * (L / 2 - 1.4), ((i - (m - 1) / 2) * (iw + 1)) / m, top, 1.25]); }); K.lines.push(box(1.6, W - 1, 0.3)); K.body = () => loop().concat(...K.beads.map((p) => ball(...p)), slab(box(1.6, W - 1, 0.3), [], top - 0.3, top + 0.6)); }
     else if (kind === 'pointed') {
       const e = Array.from({ length: 25 }, (_, i) => { const v = -1 + i / 12; return [L / 2 - 0.2 + 7 * pow(1 - abs(v), 2.1), (v * W) / 2]; }), f = 4.6, h = flowerH(4, 2, 0.3); K.out = e.concat(e.slice().reverse().map(([x, y]) => [-x, y])); K.l = L + 17; K.beads = [-1, 1].map((g) => [g * (L / 2 + 7.2), 0, top - 0.2, 1.7]); K.lines = [ringOf(petal(4, f), 96), circle(0.3 * f)];
       K.body = () => loop().concat(slab(K.out, [], top - t, top + 0.4), ...K.beads.map((p) => ball(...p)), move(polar(petal(4, f), h, { n: 216, k: 30 }), 0, 0, top - 0.4));
@@ -11270,6 +11717,7 @@ ${groups}
       if (!P) add(`A plaque needs a belt ${LEAST + 2 * IN} mm wide or more, and this one is ${mm(L.w)}. Use a wider belt, or studs.`, { hold: true });
       else { drawn('Between the plaques', b.plaqGap, P.gap, 'plaqGap'); if (!n.plaque) add('There is no room on the belt for any plaques. Put them closer together, or let them go everywhere there is room.', { hold: true }); if (P.force < PRESS) add(`The ${low(P.label)} plaque would start to bend at about ${Math.floor(P.force / 9.81)} kg pressed in the middle.`, { hold: true }); }
     }
+    [[P && n.plaque && P.face, 'belt plaque'], [K && n.keeper && K.face, 'belt keeper']].forEach(([f, name]) => { const thin = f && B.check(f, name); if (thin) out.push(thin); });
     if (n.over) add('Tooling or border lines on the belt run under its studs or plaques. Move the tooling clear, or space them to miss it.');
     if (E) {
       drawn('The hole inside each eyelet', b.eyeIn, 2 * E.ri, 'eyeIn');
@@ -11300,7 +11748,7 @@ ${groups}
       const c = 33 + P.w / 2, X = x0 + P.l / 2, E = x0 + P.l + 30 + P.w / 2, s = 33 + P.w / 2; say(x0, 26, 'From the front'); draw(d, P, (x, v) => [X + x, c + v], { lines: true }); D.dimH(d, X - P.L / 2, X + P.L / 2, c + P.w / 2 + 8, `${f1(P.L)} mm`);
       say(E - P.w / 2, 26, 'From the end'); d.poly(box(P.w, P.ih + 2 * P.t, 2.4, E, s), Object.assign({ closed: true }, cut)); d.poly(box(P.iw, P.ih, 1, E, s), Object.assign({ closed: true }, cut)); D.dimH(d, E - P.iw / 2, E + P.iw / 2, s + P.ih / 2 + P.t + 8, `${f1(P.iw)} mm inside`); D.dimV(d, E + P.w / 2 + 8, s - P.ih / 2, s + P.ih / 2, `${f1(P.ih)} mm inside`);
       y = c + P.w / 2 + 20; put(`A closed loop in ${f1(P.t)} mm metal, soldered shut. The inside is what matters: ${f1(P.iw)} x ${f1(P.ih)} mm, so the belt and its loose end go through together${b.tipEnd === 'metal' ? ', metal tip and all' : ''}.`);
-      if (P.kind === 'beaded') put(`${P.beads.length} beads, 2.5 mm across, half sunk in the front along both edges, and a raised bar 1.6 mm wide between them.`); if (P.kind === 'pointed') put('The front plate is 0.4 mm proud of the loop, swept out to a 3.4 mm ball each side, with a small flower 9.2 mm across in the middle.'); if (P.kind === 'pierced') put(`${P.holes.length} four-lobed openings through the front only, 8 mm across, and a raised bar 1.4 mm wide along each edge.`);
+      if (P.kind === 'beaded') put(`${P.beads.length} beads, 2.5 mm across, half sunk in the front along both edges, and a raised bar 1.6 mm wide between them.`); if (P.face) put(`The front is ${f1(P.t)} mm thick with its pattern standing on it and cut into it. Black lines are the edges of what stands up: the casting file has its shape.${P.holes.length ? ' What is blue goes right through the front only.' : ''}`); if (P.kind === 'pointed') put('The front plate is 0.4 mm proud of the loop, swept out to a 3.4 mm ball each side, with a small flower 9.2 mm across in the middle.'); if (P.kind === 'pierced') put(`${P.holes.length} four-lobed openings through the front only, 8 mm across, and a raised bar 1.4 mm wide along each edge.`);
       put(`Strength: in ${root.SMT ? root.SMT.inSoft(m.p) : 'soft brass or silver'} the front would start to bend at about ${Math.floor((root.SMT ? root.SMT.holds(m.p, P.force) : P.force) / 9.81)} kg pressed in the middle.`);
     } else {
       // Full size, and a small one again two or three times as big, if that fits the page.
@@ -11315,7 +11763,7 @@ ${groups}
       y = end + 9;
       if (which === 'studs') { put(`${f1(P.l)} x ${f1(P.w)} mm and ${f1(high)} mm high, with a ${f1(EDGE)} mm edge. ${P.hollow ? `Hollow behind, about ${f1(SHELL)} mm of metal all over.` : 'Solid, with a flat back.'}`); put(`Post: ${f1(2 * POST)} mm across and ${f1(P.post)} mm long from the back, for ${f1(L.belt)} mm leather, a washer and ${f1(SPREAD)} mm to spread over it. Leave it soft.`); put(`Washers: ${n}, ${f1(2 * WASH)} mm across, ${f1(S.THIN)} mm thick, with a ${f1(2 * POST + 0.2)} mm hole.`); }
       if (which === 'plaques') {
-        put(`Plate ${f1(P.t)} mm thick, ${f1(P.l)} x ${f1(P.w)} mm${P.holes.length ? '. Blue openings go right through' : ''}. Black lines are the edges of what is raised, up to ${f1(high)} mm from the back.`.replace('Blue openings', 'The openings'));
+        put(`Plate ${f1(P.t)} mm thick, ${f1(P.l)} x ${f1(P.w)} mm${P.holes.length ? '. Blue openings go right through' : ''}. Black lines are the edges of what ${P.face ? 'stands up: the casting file has its shape' : 'is raised'}, up to ${f1(high)} mm from the back.`.replace('Blue openings', 'The openings'));
         if (P.back.length) put(`Hollow behind the middle: ${f1(SHELL)} mm of metal left, through a round opening ${f1(P.back[0].reduce((s, p) => max(s, 2 * p[0]), 0))} mm across in the back. The solid has it.`);
         put(P.riv ? `${P.pins.length} rivet holes, ${f1(2 * RIV)} mm, for 2 mm rivets with heads up to ${f1(2 * HEAD)} mm across.` : `${P.pins.length} prongs, ${f1(2 * S.PRONG)} mm across and ${f1(P.prong)} mm long from the back, at the grey circles. Leave them soft: they go through ${f1(L.belt)} mm of leather and bend over flat.`); put(`Strength: in soft brass or silver it would start to bend at about ${Math.floor(P.force / 9.81)} kg pressed in the middle.`);
       }
@@ -11326,8 +11774,8 @@ ${groups}
   /* Everything the jeweller is told, as numbers: any change to it is a different piece. */
   function marks(m) {
     const b = m.p.belt; if (!b || !b.on || !made(b)) return []; const L = spec(b), n = tally(m), r = (v) => Math.round(v * 100) / 100, out = [];
-    if (L.stud) out.push(['Belt studs', [L.stud.kind, L.stud.d, r(L.belt), n.stud]]); if (L.plaque) out.push(['Belt plaques', [L.plaque.kind, r(L.plaque.w), L.plaque.riv, r(L.belt), n.plaque]]);
-    if (L.keeper && L.keeper.kind !== 'leather') out.push(['Belt keeper', [L.keeper.kind, r(L.keeper.iw), r(L.keeper.ih), L.keeper.t]]); if (L.eyelet) out.push(['Belt eyelets', [L.eyelet.kind, r(L.eyelet.ri), L.eyelet.f, r(L.belt), n.eyelet]]); return out;
+    if (L.stud) out.push(['Belt studs', [L.stud.kind, L.stud.d, r(L.belt), n.stud]]); if (L.plaque) out.push(['Belt plaques', [L.plaque.kind, r(L.plaque.w), L.plaque.riv, r(L.belt), n.plaque].concat(L.plaque.face ? [L.plaque.t] : [], B.mark(L.plaque.kind))]);
+    if (L.keeper && L.keeper.kind !== 'leather') out.push(['Belt keeper', [L.keeper.kind, r(L.keeper.iw), r(L.keeper.ih), L.keeper.t].concat(B.mark(L.keeper.kind))]); if (L.eyelet) out.push(['Belt eyelets', [L.eyelet.kind, r(L.eyelet.ri), L.eyelet.f, r(L.belt), n.eyelet]]); return out;
   }
   // What counts in an approval (records.js), only once it is there.
   const seen = (b) => [].concat(on(b, 'studs') ? ['studs', 'studD', 'studRows', 'studGap'] : [], on(b, 'plaques') ? ['plaques', 'plaqGap', 'plaqFix'] : [], on(b, 'studs') || on(b, 'plaques') ? ['trimOn'] : [], on(b, 'keeper') ? ['keeper'] : [], on(b, 'eyelets') ? ['eyelets', 'eyeIn'] : []);
@@ -12325,7 +12773,7 @@ ${groups}
     let y = 20;
     all.filter((e, i) => o.page === undefined || Math.floor(i / perPage(b)) === o.page).forEach(({ P, n, name, where }) => {
       say(0, y, `${name}: make ${n}`, { size: 3.6, bold: true }); if (where) { const l = D.breakLine(`For the ${where.join('; the ')}.`, 165); l.forEach((v) => { y += 4.4; say(0, y, v); }); }
-      const c = y + 8 + P.over + P.w / 2, x0 = 8, sx = x0 + P.end + G.clamp(177 - 2 * P.end, 18, 32), mid = c; // the side view beside the front one
+      const c = y + 8 + P.over + P.w / 2, lap = P.face ? P.face.lap : 0, x0 = Math.max(8, lap), sx = x0 + P.end + G.clamp(177 - 2 * P.end, 18, 32) - lap, mid = c; // the side view beside the front one
       S.drawPlate(d, P, (x, v) => [x0 + x, c + v], { lines: true }); if (P.fix === 'clinch') d.poly(S.lidOf(P).map(([x, v]) => [x0 + x, c + v]), { layer: 'fit', closed: true });
       D.dimH(d, x0, x0 + P.L, c + P.w / 2 + 8, `${f1(P.L)} mm over the leather`); D.dimV(d, x0 + P.end + 6, c - P.w / 2, c + P.w / 2, `${f1(P.w)} mm`);
       const h = P.belt / 2, xn = P.xk - P.rh - 0.3, bar = (z0, z1, x1) => d.poly([[sx, mid + z0], [sx + x1, mid + z0], [sx + x1, mid + z1], [sx, mid + z1]], { layer: 'cut', closed: true });
@@ -12334,12 +12782,12 @@ ${groups}
       d.circle(sx + P.xk, mid, P.out, { layer: 'cut' }); d.circle(sx + P.xk, mid, P.rh, { layer: 'cut' });
       d.poly([[sx + P.L, mid - h], [sx + P.L, mid + h]], { layer: 'cut' }); say(sx, mid - P.out - 5, 'From the side'); say(x0, y + 5, 'From the front');
       y = c + P.w / 2 + 18;
-      const cutIn = P.pierced.length ? { flared: ' The slot goes through the front plate only.', rounded: ' The trefoil goes through the front plate only.', lancets: ' The windows go through the front plate only.' }[P.kind] || ' The quatrefoils go through the front plate only.' : '';
+      const raised = ' Magenta is the edge of what stands up on the front: the casting file has its shape.', cutIn = P.face ? (P.pierced.length ? ' What is blue inside the outline goes through the front plate only.' : '') : P.pierced.length ? { flared: ' The slot goes through the front plate only.', rounded: ' The trefoil goes through the front plate only.', lancets: ' The windows go through the front plate only.' }[P.kind] || ' The quatrefoils go through the front plate only.' : '';
       (P.prong ? [`One plate of ${f1(P.t)} mm metal, hollow behind: walls ${f1(P.tw)} mm thick and ${f1(P.belt + (P.fix === 'clinch' ? S.THIN : 0))} mm deep round the edge (grey, broken line), open at the end where the leather goes in.`,
         `Loop: ${f1(P.kl)} mm wide, ${f1(2 * P.out)} mm across${P.proud ? ` (design: ${S.EYES[P.eye].label.toLowerCase()})` : ''}, with a ${f1(2 * P.rh)} mm hole running across the belt, ${f1(P.xk - P.L)} mm past the end of the leather.`,
-        `${P.rivets.length} prongs, ${f1(2 * S.PRONG)} mm across and ${f1(P.prong)} mm long from the inside of the plate, at the grey circles. Leave them soft: they are ${P.fix === 'clinch' ? 'hammered flat on the back plate' : 'bent over on the back of the leather'}.${cutIn.replace(' through the front plate only', ' right through the plate')}${P.lines.length ? ' Magenta is engraved.' : ''}`].concat(P.fix === 'clinch' ? [`Back plate: ${f1(S.THIN)} mm metal, to the blue line, with a ${f1(2 * S.PUNCH)} mm hole for each prong.`] : []) : [`Two plates of ${f1(P.t)} mm metal with a ${f1(P.belt)} mm slot between them for the leather, joined at the loop.`,
+        `${P.rivets.length} prongs, ${f1(2 * S.PRONG)} mm across and ${f1(P.prong)} mm long from the inside of the plate, at the grey circles. Leave them soft: they are ${P.fix === 'clinch' ? 'hammered flat on the back plate' : 'bent over on the back of the leather'}.${cutIn.replace(' through the front plate only', ' right through the plate')}${P.face ? raised : P.lines.length ? ' Magenta is engraved.' : ''}`].concat(P.fix === 'clinch' ? [`Back plate: ${f1(S.THIN)} mm metal, to the blue line, with a ${f1(2 * S.PUNCH)} mm hole for each prong.`] : []) : [`Two plates of ${f1(P.t)} mm metal with a ${f1(P.belt)} mm slot between them for the leather, joined at the loop.`,
         `Loop: ${f1(P.kl)} mm wide, ${f1(2 * P.out)} mm across${P.proud ? ` (design: ${S.EYES[P.eye].label.toLowerCase()})` : ''}, with a ${f1(2 * P.rh)} mm hole running across the belt, ${f1(P.xk - P.L)} mm past the end of the leather.`,
-        `${P.rivets.length} rivet holes, ${f1(2 * S.RIVET)} mm, through both plates.${cutIn}${P.lines.length ? ' Magenta is engraved, on the front plate.' : ''}`]).forEach((s) => D.breakLine(s, 165).forEach((l) => { say(0, y, l); y += 4.4; }));
+        `${P.rivets.length} rivet holes, ${f1(2 * S.RIVET)} mm, through both plates.${cutIn}${P.face ? raised : P.lines.length ? ' Magenta is engraved, on the front plate.' : ''}`]).forEach((s) => D.breakLine(s, 165).forEach((l) => { say(0, y, l); y += 4.4; }));
       y += 9;
     });
     if (!last) return d;
@@ -12368,7 +12816,7 @@ ${groups}
     y += 10; const put = (t) => { D.breakLine(t, 165).forEach((l) => { say(0, y, l); y += 4.4; }); y += 1.4; }, weak = N.bends(L);
     if (L.ringed) put(`One ring of ${f1(L.t)} mm wire, ${f1(q.ring)} mm inside and ${f1(L.size)} mm across. The strap ends go on it before it is soldered shut.`);
     else {
-      put(`One piece in ${f1(L.t)} mm metal, ${L.mount ? `${f1(2 * w)} mm long` : `${f1(L.size)} mm across the body and ${f1(L.w)} mm across the eyes`}. ${L.mount ? 'Its back is flat and lies on the belt.' : 'Its back is flat.'}${L.balls.length ? ' Black circles are domes on the front.' : ''}${L.lines.length ? ' Magenta is engraved.' : ''}`);
+      put(`One piece in ${f1(L.t)} mm metal, ${L.mount ? `${f1(2 * w)} mm long` : `${L.face ? `${f1(2 * w)} mm wide without its eyes` : `${f1(L.size)} mm across the body`} and ${f1(L.w)} mm across the eyes`}. ${L.mount ? 'Its back is flat and lies on the belt.' : 'Its back is flat.'}${L.balls.length ? ' Black circles are domes on the front.' : ''}${L.face ? ' Magenta is the edge of what stands up on the front: the casting file has its shape.' : L.lines.length ? ' Magenta is engraved.' : ''}`);
       put(`${L.eyes.length} eyes, ${f1(q.len)} mm wide and ${f1(2 * q.out)} mm across, each with a ${f1(2 * q.rh)} mm hole running along the ${L.mount ? 'mount' : 'edge it stands on'}. ${L.raised ? `Their middles are ${f1(z)} mm in front of the back, so nothing stands behind it.` : `Their middles are half way through the metal, so each stands ${f1(Math.max(0, q.out - L.t / 2))} mm out at the front and back.`}`);
       if (L.fix === 'rivets') put(`${L.rivets.length} rivet holes, ${f1(2 * S.RIVET)} mm.`);
       if (L.prong) put(`${L.rivets.length} prongs on the back, ${f1(2 * S.PRONG)} mm across and ${f1(L.prong)} mm long, at the grey circles. Leave them soft: they are ${L.fix === 'clinch' ? 'hammered flat on the back plate' : 'bent over behind the belt'}.`);
@@ -12806,7 +13254,7 @@ ${groups}
     'leather.tipExtra': { why: 'Leather left past the end of the core, to close over the tip.' },
     'belt.angle': { why: 'About 20 to 40 degrees suits wearing it on foot. Over 55 it rides almost flat, which suits horseback.' },
     'belt.plateL': { why: 'Room for two rows of rivets, each about 6 mm in from an edge.' },
-    'belt.plateT': { why: 'Stiff enough in brass or silver to rivet through without bowing. Under 1 mm bends easily.' },
+    'belt.plateT': { why: 'Stiff enough in brass or silver to rivet through without bowing. Under 1 mm bends easily. A design from a fitting set starts at 2 mm, as it is cut into the metal.' },
     'belt.hubAt': { why: 'Far enough back for the short piece of belt and the hanging strap to have room for their metal ends and holes.' },
     'belt.hubDrop': { why: 'Leaves a throat strap long enough for a metal end at each end, with the hilt within reach.' },
     'belt.balance': { why: 'A first guess. Sheathe the sword, balance the scabbard on one finger, and measure from the mouth.' },
@@ -12817,7 +13265,7 @@ ${groups}
     'belt.buckT': { why: 'Takes a hard tug, about 16 kg, in soft brass or silver without bending. Checks works it out for your belt.' },
     'belt.ringIn': { why: 'Lets the belt through with room to spare. A smaller ring is a stronger one.' },
     'belt.lookL': { why: 'Room for two rows of rivets, each about 6 mm in from an edge.' },
-    'belt.lookT': { why: 'Stiff enough in brass or silver to rivet through without bowing. Under 1 mm bends easily.' },
+    'belt.lookT': { why: 'Stiff enough in brass or silver to rivet through without bowing. Under 1 mm bends easily. A design from a fitting set starts at 2 mm, as it is cut into the metal.' },
     'belt.sBuckT': { why: 'Carries its share of the sword, about 8 kg a strap, in soft brass or silver without bending. Checks works it out for your strap.' },
     'belt.sRingIn': { why: 'Lets the strap through with room to spare. A smaller ring is a stronger one.' },
     'belt.sLookL': { why: 'Room for two rows of rivets on a narrow strap.' },
@@ -13658,14 +14106,14 @@ ${groups}
   // A rivet's head.
   const dome = (x, y, r, z) => { const n = 16, k = 4, at = (i, j) => { const u = (2 * Math.PI * i) / n, v = (Math.PI * j) / (2 * k); return [x + r * Math.cos(v) * Math.cos(u), y + r * Math.cos(v) * Math.sin(u), z + 0.6 * r * Math.sin(v)]; }, T = []; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) T.push([at(i, j), at(i + 1, j), at(i + 1, j + 1)], [at(i, j), at(i + 1, j + 1), at(i, j + 1)]); return T; };
   // The lines engraved on a piece, each { pts, closed }.
-  const cutsOn = (kind, L) => (kind === 'buckle' ? (L.plate ? cutsOn('plate', L.plate).map((l) => ({ pts: l.pts.map(([x, y]) => [x - L.plate.hook, y]), closed: l.closed })) : []) : kind === 'ring' ? [] : (L.lines || []).map((l) => ({ pts: l, closed: !l.open })).concat((L.rays || []).map((l) => ({ pts: l, closed: false }))));
+  const cutsOn = (kind, L) => (kind === 'buckle' ? (L.plate ? cutsOn('plate', L.plate).map((l) => ({ pts: l.pts.map(([x, y]) => [x - L.plate.hook, y]), closed: l.closed })) : []) : kind === 'ring' ? [] : (L.face ? [] : L.lines || []).map((l) => ({ pts: l, closed: !l.open })).concat((L.rays || []).map((l) => ({ pts: l, closed: false }))));
   // A metal piece's own solid as triangles of [x, y, height above the middle of the leather]; t is how thick the leather is.
   function solidOf(kind, L, t) {
-    const S = root.SLP, B = root.SBU, plate = (Q, dx = 0) => S.plateSolid(Q, false).map((f) => f.map(([x, h, y]) => [x + dx, y - Q.w / 2 - Q.over, h])).concat(Q.prong ? [] : Q.rivets.flatMap(([x, y]) => dome(x + dx, y, S.RIVET + 0.9, Q.belt / 2 + 0.1 + Q.t))), up = (T, h) => T.map((f) => f.map(([x, y, z]) => [x, y, z + h])), ring = (r) => { const { V, I } = S.ringShape(Object.assign({ style: 'plain' }, r)), T = []; for (let i = 0; i < I.length; i += 3) T.push([V[I[i]], V[I[i + 1]], V[I[i + 2]]].map((p) => p.slice(0, 3))); return T; };
-    if (kind === 'plate') return plate(L); if (kind === 'ring') return up(ring(L), t / 2 + 2); if (kind === 'trim') return up(L.body(), t / 2);
-    if (kind === 'tip') { const n = 12, r = L.ball, at = (i, j) => { const u = (Math.PI * i) / n, v = (Math.PI * j) / n - Math.PI / 2; return [L.xk + 0.6 * r + r * Math.cos(v) * Math.cos(u), r * Math.cos(v) * Math.sin(u), r * Math.sin(v)]; }, T = plate(L); for (let i = 0; i < 2 * n; i++) for (let j = 0; j < n; j++) T.push([at(i, j), at(i + 1, j), at(i + 1, j + 1)], [at(i, j), at(i + 1, j + 1), at(i, j + 1)]); return T; }
-    if (kind === 'hub') return up(root.SCN.solid(L, false).map((f) => f.map(([x, y, h]) => [x, -y, h])).concat(L.prong ? [] : L.rivets.flatMap(([x, y]) => dome(x, y, S.RIVET + 0.9, L.t))), t / 2);
-    if (kind !== 'buckle' || !L.frame) return []; const F = L.frame, h = F.t / 2, T = F.ringed ? ring({ R: F.R, wire: F.t }).map((f) => f.map(([x, y, z]) => [x + F.R, y, z])) : B.frameSolid(F), mid = (low(T, 2) + high(T, 2)) / 2, tongue = B.tongueTop(F), loop = box(-F.tongue.ro, F.tongue.ro, -F.tongue.loop / 2, F.tongue.loop / 2);
+    const S = root.SLP, B = root.SBU, plate = (Q, dx = 0) => S.plateSolid(Q, false, true).map((f) => f.map(([x, h, y]) => [x + dx, y - Q.w / 2 - Q.over, h])).concat(Q.prong ? [] : Q.rivets.flatMap(([x, y]) => dome(x + dx, y, S.RIVET + 0.9, Q.belt / 2 + 0.1 + Q.t))), up = (T, h) => T.map((f) => f.map(([x, y, z]) => [x, y, z + h])), ring = (r) => { const { V, I } = S.ringShape(Object.assign({ style: 'plain' }, r)), T = []; for (let i = 0; i < I.length; i += 3) T.push([V[I[i]], V[I[i + 1]], V[I[i + 2]]].map((p) => p.slice(0, 3))); return T; };
+    if (kind === 'plate') return plate(L); if (kind === 'ring') return up(ring(L), t / 2 + 2); if (kind === 'trim') return up(L.body(true), t / 2);
+    if (kind === 'tip') { if (!L.ball) return plate(L); const n = 12, r = L.ball, at = (i, j) => { const u = (Math.PI * i) / n, v = (Math.PI * j) / n - Math.PI / 2; return [L.xk + 0.6 * r + r * Math.cos(v) * Math.cos(u), r * Math.cos(v) * Math.sin(u), r * Math.sin(v)]; }, T = plate(L); for (let i = 0; i < 2 * n; i++) for (let j = 0; j < n; j++) T.push([at(i, j), at(i + 1, j), at(i + 1, j + 1)], [at(i, j), at(i + 1, j + 1), at(i, j + 1)]); return T; }
+    if (kind === 'hub') return up(root.SCN.solid(L, false, true).map((f) => f.map(([x, y, h]) => [x, -y, h])).concat(L.prong ? [] : L.rivets.flatMap(([x, y]) => dome(x, y, S.RIVET + 0.9, L.t))), t / 2);
+    if (kind !== 'buckle' || !L.frame) return []; const F = L.frame, h = F.t / 2, T = F.ringed ? ring({ R: F.R, wire: F.t }).map((f) => f.map(([x, y, z]) => [x + F.R, y, z])) : B.frameSolid(F, true), mid = (low(T, 2) + high(T, 2)) / 2, tongue = B.tongueTop(F), loop = box(-F.tongue.ro, F.tongue.ro, -F.tongue.loop / 2, F.tongue.loop / 2);
     return up(T, -mid).concat(S.slab(tongue.slice().reverse(), [], h * 0.6, h * 0.6 + 2), S.slab(loop, [], -h, h + 1), L.plate ? plate(L.plate, -L.plate.hook) : []);
   }
   // What a function draws, as solids placed on the piece: [{ T, leather }].
@@ -14397,7 +14845,7 @@ ${groups}
   // The connector or mount, as one more piece of the jeweller's work.
   function hubPart(b0) {
     const N = root.SCN; if (!N || !N.isOn(b0)) return [];
-    const r = (v) => Math.round(v * 100) / 100, L = N.spec(b0); return [{ name: L.mount ? 'Belt mount' : 'Belt connector', key: K.hash([L.on, L.kind, L.size, L.t, L.q.ring, L.q.wire, L.links, r(L.up), r(L.down)].concat(L.mount ? [L.fix, L.prong] : [])) }];
+    const r = (v) => Math.round(v * 100) / 100, L = N.spec(b0); return [{ name: L.mount ? 'Belt mount' : 'Belt connector', key: K.hash([L.on, L.kind, L.size, L.t, L.q.ring, L.q.wire, L.links, r(L.up), r(L.down)].concat(L.mount ? [L.fix, L.prong] : [], root.SBS ? root.SBS.mark(L.kind) : [])) }];
   }
   // The belt's own buckle, its plate and the tip, once one of them is made.
   const beltMade = (b) => !!(b && b.on && ((root.SBU && root.SBU.made(b)) || (root.SBT && root.SBT.made(b))));
@@ -14407,7 +14855,7 @@ ${groups}
   function parts(m) {
     const r = (v) => Math.round(v * 100) / 100, S = root.SLP, b = m.p.belt;
     // The metal strap ends are the jeweller's work too, once the belt hangs on rings.
-    const ends = S && root.SY && b.on && b.style === 'rings' ? [{ name: 'Strap ends', key: K.hash(root.SY.endPlates(m, b).map(({ P, n }) => [n, P.kind, r(P.w), r(P.L), P.t, r(P.belt), P.rh, P.out, r(P.kl)].concat(P.proud ? [P.eye] : [], P.prong ? [P.fix, r(P.prong), r(P.tw)] : [], root.SLP.single(P)))) }].concat(hubPart(b)) : [];
+    const ends = S && root.SY && b.on && b.style === 'rings' ? [{ name: 'Strap ends', key: K.hash(root.SY.endPlates(m, b).map(({ P, n }) => [n, P.kind, r(P.w), r(P.L), P.t, r(P.belt), P.rh, P.out, r(P.kl)].concat(P.proud ? [P.eye] : [], P.prong ? [P.fix, r(P.prong), r(P.tw)] : [], root.SLP.single(P), root.SBS ? root.SBS.mark(P.kind) : []))) }].concat(hubPart(b)) : [];
     const k = root.SMT ? root.SMT.keyOf(m.p) : '', metal = k ? [['metal', k]] : [];
     return m.fittings.map((f) => {
       const d = m.fittingData(f), it = m.p.fittings.items[f.i] || {}, size = (e) => [r(e.inW), r(e.inT), r(e.inPer)];
@@ -23038,21 +23486,21 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const flatBox = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const topAt = (c, ph) => { const up = laid.reduce((v, q) => (q.top > v && c[0] >= q.box[0] - 0.5 && c[0] <= q.box[1] + 0.5 && c[1] >= q.box[2] - 0.5 && c[1] <= q.box[3] + 0.5 && inside(q.line, c) ? q.top : v), 0); return height(ph, up)(c); };
     // A plate has the leather inside it, so its middle goes at the middle of the leather there.
-    const plate = (Q, to, ph) => { const c = back(to(Math.min(0.5 * Q.L, 6), 0)), h = Q.belt / 2, T = body(Q, 'plate', () => S.plateSolid(Q, true)); solidPlate(T, Q, to, topAt(c, ph) - h); };
+    const plate = (Q, to, ph) => { const c = back(to(Math.min(0.5 * Q.L, 6), 0)), h = Q.belt / 2, T = body(Q, 'plate', () => S.plateSolid(Q, true, true)); solidPlate(T, Q, to, topAt(c, ph) - h); };
     const solidPlate = (T, Q, to, z) => solid(T.map((t) => t.map(([x, h, y]) => [x, y - Q.w / 2 - Q.over, h])), to, 'over', () => z, { mid: [0, 0] });
     // A mount lies flat on the belt: how high the middle of its eyes comes.
     const onBelt = (q) => { const L = q.obj; return topAt(back(q.to(0, 0)), 'over') + (L.raised ? L.q.out : L.t / 2 + Math.max(0, L.q.out - L.t / 2)); };
     const KIND = {
       sleeve: (q) => sleeve(q.obj, q.phase), plate: (q) => plate(q.obj, q.to, q.phase),
-      tip: (q) => { const Q = q.obj; const c = back(q.to(Math.min(0.5 * Q.L, 6), 0)); solidPlate(body(Q, 'tip', () => S.plateSolid(Q, true)), Q, q.to, topAt(c, q.phase) - Q.belt / 2); const r = Q.ball, n = 10, B = []; const at2 = (i, j) => { const u = (2 * PI * i) / 16, v = -PI / 2 + (PI * j) / n; return [Q.xk + 0.6 * r + r * Math.cos(v) * Math.cos(u), r * Math.cos(v) * Math.sin(u), r * Math.sin(v)]; }; for (let i = 0; i < 16; i++) for (let j = 0; j < n; j++) B.push([at2(i, j), at2(i + 1, j), at2(i + 1, j + 1)], [at2(i, j), at2(i + 1, j + 1), at2(i, j + 1)]); solid(B, q.to, q.phase, () => topAt(c, q.phase) - Q.belt / 2, { mid: [0, 0] }); },
+      tip: (q) => { const Q = q.obj; const c = back(q.to(Math.min(0.5 * Q.L, 6), 0)); solidPlate(body(Q, 'tip', () => S.plateSolid(Q, true, true)), Q, q.to, topAt(c, q.phase) - Q.belt / 2); if (!Q.ball) return; const r = Q.ball, n = 10, B = []; const at2 = (i, j) => { const u = (2 * PI * i) / 16, v = -PI / 2 + (PI * j) / n; return [Q.xk + 0.6 * r + r * Math.cos(v) * Math.cos(u), r * Math.cos(v) * Math.sin(u), r * Math.sin(v)]; }; for (let i = 0; i < 16; i++) for (let j = 0; j < n; j++) B.push([at2(i, j), at2(i + 1, j), at2(i + 1, j + 1)], [at2(i, j), at2(i + 1, j + 1), at2(i, j + 1)]); solid(B, q.to, q.phase, () => topAt(c, q.phase) - Q.belt / 2, { mid: [0, 0] }); },
       buckle: (q) => {
-        const L = q.obj, F = L.frame; if (!F) return; const c = back(q.to(0, 0)), z = topAt(c, q.phase) - t / 2 + (L.plate ? 0 : 0.6), low = (T) => { let v = Infinity; T.forEach((s) => s.forEach((p) => { v = Math.min(v, p[2]); })); return v; }, frame = body(L, 'frame', () => { const T = F.ringed ? ringFlat({ R: F.R, wire: F.t, style: 'plain' }).map((s) => s.map(([x, y, h]) => [x + F.R, y, h])) : root.SBU.frameSolid(F), lo = low(T); let hi = -Infinity; T.forEach((s) => s.forEach((p) => { hi = Math.max(hi, p[2]); })); return T.map((s) => s.map(([x, y, h]) => [x, y, h - (lo + hi) / 2])); });
-        solid(frame, q.to, q.phase, () => z, { mid: [0, 0] }); if (L.plate) solidPlate(body(L.plate, 'plate', () => S.plateSolid(L.plate, true)), L.plate, (x, y) => q.to(x - L.plate.hook, y), z);
+        const L = q.obj, F = L.frame; if (!F) return; const c = back(q.to(0, 0)), z = topAt(c, q.phase) - t / 2 + (L.plate ? 0 : 0.6), low = (T) => { let v = Infinity; T.forEach((s) => s.forEach((p) => { v = Math.min(v, p[2]); })); return v; }, frame = body(L, 'frame', () => { const T = F.ringed ? ringFlat({ R: F.R, wire: F.t, style: 'plain' }).map((s) => s.map(([x, y, h]) => [x + F.R, y, h])) : root.SBU.frameSolid(F, true), lo = low(T); let hi = -Infinity; T.forEach((s) => s.forEach((p) => { hi = Math.max(hi, p[2]); })); return T.map((s) => s.map(([x, y, h]) => [x, y, h - (lo + hi) / 2])); });
+        solid(frame, q.to, q.phase, () => z, { mid: [0, 0] }); if (L.plate) solidPlate(body(L.plate, 'plate', () => S.plateSolid(L.plate, true, true)), L.plate, (x, y) => q.to(x - L.plate.hook, y), z);
         const tongue = root.SBU.tongueTop(F), lp = flatBox(-F.tongue.ro, F.tongue.ro, -F.tongue.loop / 2, F.tongue.loop / 2), h = F.t / 2; solid(S.slab(tongue.slice().reverse(), [], h * 0.6, h * 0.6 + 2).concat(S.slab(lp, [], -h, h + 1)), q.to, q.phase, () => z, { mid: [0, 0] });
       },
-      hub: (q) => { const L = q.obj, T = body(L, 'hub', () => root.SCN.solid(L, true).map((s) => s.map(([x, y, h]) => [x, -y, h - (L.ringed ? L.t / 2 : L.raised ? L.q.out : L.t / 2 + Math.max(0, L.q.out - L.t / 2))]))), c = back(q.to(0, 0)), z = L.mount ? onBelt(q) : Math.max(plane + t / 2, ...[[0, 0], [L.w / 4, 0], [-L.w / 4, 0]].map((p) => { const e = back(q.to(...p)), f = face.at(...e); return f > plane + t ? f + L.t : plane + t / 2; })); solid(T, q.to, q.phase, () => z, { mid: [0, 0] }); },
+      hub: (q) => { const L = q.obj, T = body(L, 'hub', () => root.SCN.solid(L, true, true).map((s) => s.map(([x, y, h]) => [x, -y, h - (L.ringed ? L.t / 2 : L.raised ? L.q.out : L.t / 2 + Math.max(0, L.q.out - L.t / 2))]))), c = back(q.to(0, 0)), z = L.mount ? onBelt(q) : Math.max(plane + t / 2, ...[[0, 0], [L.w / 4, 0], [-L.w / 4, 0]].map((p) => { const e = back(q.to(...p)), f = face.at(...e); return f > plane + t ? f + L.t : plane + t / 2; })); solid(T, q.to, q.phase, () => z, { mid: [0, 0] }); },
       ring: (q) => { const c = back(q.to(0, 0)), f = Math.max(face.at(...c), plane + t / 2), M = got.find((v) => v.q.kind === 'hub' && v.q.obj.mount); solid(body(q.obj, 'ring', () => ringFlat(q.obj)), q.to, q.phase, () => (M ? onBelt(M.q) : hung ? Math.min(f, 0) : topAt(c, q.phase) - q.obj.wire / 2), { mid: [0, 0] }); },
-      trim: (q) => { const c = back(q.to(0, 0)); solid(body(q.obj, 'trim', () => q.obj.body()), q.to, q.phase, () => topAt(c, q.phase), { mid: [0, 0] }); },
+      trim: (q) => { const c = back(q.to(0, 0)); solid(body(q.obj, 'trim', () => q.obj.body(true)), q.to, q.phase, () => topAt(c, q.phase), { mid: [0, 0] }); },
     };
     const ringFlat = (r) => { const { V, I } = S.ringShape(Object.assign({ style: 'plain' }, r)), T = []; for (let i = 0; i < I.length; i += 3) T.push([V[I[i]], V[I[i + 1]], V[I[i + 2]]].map((p) => p.slice(0, 3))); return T; };
     let wire = 0;
@@ -24815,6 +25263,21 @@ ${fig('hangslide', 'Wooden slide with the belt behind it, and its pieces.')}
 <h4>One-piece frog</h4>
 <p>A sleeve that closes at the front, with a tongue that loops over the belt.</p>
 ${fig('hangfrog', 'One-piece frog, and its pieces.')}
+<h4>Belt metal to match the fittings</h4>
+<p>All 14 sets on the <b>Fittings</b> tab come as belt metal too: a buckle and its plate, a belt tip, a plaque, a keeper, strap ends, a 3 way and a 4 way connector, and a belt mount.</p>
+${fig('beltsets', 'Four of the 14 sets, each with its buckle and plate, tip, plaque, keeper and 3 way connector.')}
+<ol>
+  <li>On the <b>Suspension</b> tab, choose how it hangs. Tick <b>Pattern for the whole belt</b> if you want a buckle and tip and it is there to tick.</li>
+  <li>Open <b>Belt metal to match</b> and pick a set, or press <b>Match the fittings</b> to use the one your throat and chape are in.</li>
+  <li>Change any piece by itself afterwards. The sets are at the end of every chooser, under <b>To match the fitting sets</b>.</li>
+</ol>
+<p>One press puts on the buckle, plate, tip and keeper. Plaques, strap ends, a connector or mount, and strap buckles change too if you already use them. It doesn't add plaques, as they are heavy and there are many of them.</p>
+<ul>
+  <li><b>Solid metal, 2 mm thick.</b> The design stands up from it and is cut into it. Only Three windows, Open panel and Templar cross have openings. On a belt under 34 mm wide those are sunk instead of cut through.</li>
+  <li><b>On narrow leather</b>, under 28 mm, a plate or tip shows the plaque's design by itself. Under 16 mm it is plain with a border.</li>
+  <li><b>Checks</b> holds the jeweller pack if any piece comes out thinner than the least on your <b>Workshop</b> tab.</li>
+</ul>
+<p>The sheets show the outline and the edges of the raised work. The shape itself is in the casting STL, so always send both.</p>
 <h4>The belt's own buckle and tip</h4>
 <p>The belt can use a buckle you buy, or one your jeweller makes to fit it. <b>Belt buckle</b> and <b>Belt tip</b> show whenever the whole belt is drawn.</p>
 ${fig('buckles', 'The buckles, each on a 40 mm belt, and a belt tip.')}
@@ -24839,7 +25302,7 @@ ${fig('strapbuckles', 'Made buckles on the hanging straps.')}
 <p>Each strap buckle must take about 8 kg in soft brass or silver, the same as each hanging ring, or the jeweller pack is held. The sheets say how many to make. Print one set of STLs from <b>Suspension straps</b> and try them on a scrap strap first.</p>
 <h4>Studs, plaques, a keeper and eyelets</h4>
 <p>These dress the belt and show whenever the whole belt is drawn. Your jeweller makes them. The leather keeper you cut yourself.</p>
-${fig('belttrims', 'Every stud, plaque, keeper and eyelet, on a 40 mm belt.')}
+${fig('belttrims', 'The studs, plaques, keepers and eyelets, on a 40 mm belt. The fitting sets have plaques and keepers of their own.')}
 <ul>
   <li><b>Studs</b> go in one row, pairs or threes, at the spacing you choose. Each has a post through the belt.</li>
   <li><b>Plaques</b> sit 3 mm in from each edge, on a belt 34 mm wide or more. They are held by prongs bent over behind, or 2 mm rivets. Have both, and the studs go between the plaques.</li>
@@ -24856,6 +25319,7 @@ ${fields([
   ['Rings and connectors', 'Belt on rings: which fittings carry the belt, and whether it goes through a connector or a mount. Choosing one puts the loops and rings on your fittings, and adds a metal throat or band if you have none.'],
   ['Connector', '3 way and 4 way: the design, chosen from pictures. Choosing one sets its starting size.'],
   ['Belt mount', 'Belt mount: the design, chosen from pictures. On a belt under 40 mm wide it is made lower to fit.'],
+  ['Belt metal to match', 'Changes all the belt\'s metal to one of the 14 fitting sets at once, chosen from pictures. <b>Match the fittings</b> uses the set your fittings are in.'],
   ['Metal strap ends', 'Belt on rings: the plates riveted to the ends of the belt, chosen from pictures. Plain, with an engraved line, pierced with quatrefoils, pierced with a crested edge, or pierced to go with an openwork design: a trinity knot for Celtic, a whirl of three drops for Viking, a stepped cross for Anglo-Saxon, six-sided cells for Dwarven, a lily for Art Nouveau, a leaf for Elven, a heart for Arts and Crafts, round arches for Romanesque, a splayed cross for Templar and crusader, a fleur-de-lis for heraldic, four petals for Byzantine, an eight-pointed star for Moorish, a tulip for Ottoman, a boteh for Persian and Mughal, a lotus for Indian, a rose for Tudor and Elizabethan, a scallop shell for Renaissance, slanting slashes for Landsknecht, a trefoil for Victorian Gothic Revival, a palmette for Greek and Roman, an ankh for Ancient Egyptian, a sunrise for Art Deco, a gear for Steampunk, a cherry blossom for Japanese, a cloud head for Chinese, a moon and star for Infernal and celestial, claw marks for Draconic, an eye for Eldritch, rays of glory for Baroque, and a scroll for Rococo. Three more have their own outline: flared, with sides that sweep in to the ring; rounded, with a pierced trefoil; and square, with pierced lancet windows. On a narrow belt (under about 25 mm for the fleur-de-lis, 20 mm for some others) they are left out, because the holes would be too small to saw.'],
   ['Strap ends held by', 'Belt on rings: rivets, bent prongs, or prongs and a back plate. See <b>Rivets or prongs</b> above.'],
   ['Mount held by', 'Belt mount: the same three ways, chosen on its own.'],
@@ -24923,7 +25387,7 @@ ${fields([
   ['Belt holes and the space between them', 'Whole belt: an odd number puts one in the middle.'],
   ['Belt past the last hole', 'Whole belt: from the last hole to the tip.'],
   ['Belt folded round the buckle', 'Whole belt: turned back round the buckle bar and stitched. Not needed when the buckle is in a metal plate.'],
-  ['Belt buckle', 'Whole belt: one you buy, or a plain, round fronted, Gothic or ring buckle made to fit the belt. Chosen from pictures. Choosing one sets its starting size.'],
+  ['Belt buckle', 'Whole belt: one you buy, or a plain, round fronted, Gothic or ring buckle made to fit the belt, or one from any fitting set. Chosen from pictures. Choosing one sets its starting size.'],
   ['Belt at the buckle', 'Made buckle: whether the belt ends in a metal plate, or folds round the buckle and is stitched.'],
   ['Belt tip', 'Whole belt: cut to a point, or a metal tip.'],
   ['Plate and tip design', 'Buckle plate and belt tip: the same designs as the metal strap ends, so the whole belt can match.'],
@@ -24947,7 +25411,7 @@ ${fields([
   ['Stud size', 'Across the belt, 5 to 25 mm. A diamond is half as long again along it. From 14 mm they are hollow behind, to save weight.'],
   ['Studs across the belt', 'One down the middle, pairs, or threes. If they don\'t fit your belt, Checks says so and the app uses fewer.'],
   ['Between the studs', 'Along the belt, from the middle of one to the middle of the next.'],
-  ['Belt plaques', 'Whole belt: bigger plates, chosen from pictures: pierced quatrefoil, rosette, twin windows, round boss or bar mount. They are made to suit the belt\'s width.'],
+  ['Belt plaques', 'Whole belt: bigger plates, chosen from pictures: pierced quatrefoil, rosette, twin windows, round boss, bar mount, or one from any fitting set. They are made to suit the belt\'s width.'],
   ['Between the plaques', 'Along the belt, from the middle of one to the middle of the next.'],
   ['Plaques held by', 'Prongs bent over behind, so nothing shows in front, or 2 mm rivets right through.'],
   ['Studs and plaques go', 'Clear of the loose end keeps them off the front of the belt, where the end lies over it when it is buckled. Everywhere there is room puts them there too.'],
@@ -26865,14 +27329,14 @@ ${fields([
     all.forEach(([on, k, name], i) => { const x = 10 + (i % 3) * 230, y = 10 + Math.floor(i / 3) * 218; put(N.pic(on, k), x, y, 220, 160); b.push(text(x + 110, y + 180, `${N.HUBS[k].label}\n${name || { hub3: '3 way', hub4: '4 way', mount: 'belt mount' }[on]}`, { a: 'middle', size: 12.5 })); });
     return svg(W, 4 + 218 * Math.ceil(all.length / 3), `${words}: ` + all.map(([, k]) => N.HUBS[k].label).join('; '), b);
   };
-  FIG.connectors = () => { const N = root.SCN, own = root.SCH ? Object.assign({}, root.SCH.HUB, root.SCH.BAR) : {}; return joined(root, Object.keys(N.SETS).flatMap((on) => N.SETS[on].kinds.filter((k) => !own[k]).map((k) => [on, k])), 'The connectors and mounts'); };
+  FIG.connectors = () => { const N = root.SCN, own = root.SCH ? Object.assign({}, root.SCH.HUB, root.SCH.BAR) : {}; return joined(root, Object.keys(N.SETS).flatMap((on) => N.SETS[on].kinds.filter((k) => !own[k] && !root.SBS.has(k)).map((k) => [on, k])), 'The connectors and mounts'); };
   // The other styles: each connector, 3 way and 4 way in turn, and the mount that goes with it.
   FIG.connectorstyles = () => { const M = root.SCH; return joined(root, Object.keys(M.HUB).map((k, i) => [i % 2 ? 'hub4' : 'hub3', k, M.HUB[k].style]), 'Connectors in other styles'); };
   FIG.mountstyles = () => { const M = root.SCH; return joined(root, Object.keys(M.BAR).map((k) => ['mount', k, M.BAR[k].style]), 'Belt mounts in other styles'); };
   // The belt's own metal: the four buckles, a fold beside a plate, and a tip.
   FIG.buckles = () => {
     const W = 700, b = [], { SBU: U, SX: X } = root, put = (pic, x, y, w, h) => { const q = pic.bbox(2); b.push(`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${[q.x, q.y, q.w, q.h].map((v) => v.toFixed(1)).join(' ')}">${X.screenSVG(pic)}</svg>`); };
-    const all = Object.keys(U.FRAMES).filter((k) => k !== 'bought').map((k) => [U.pic('buckle', k), U.FRAMES[k].label]).concat([[U.pic('buckEnd', 'fold', { buckle: 'square' }), 'No plate: folded and stitched'], [U.pic('look', 'lancets'), 'Belt tip']]);
+    const all = Object.keys(U.FRAMES).filter((k) => k !== 'bought' && !root.SBS.has(k)).map((k) => [U.pic('buckle', k), U.FRAMES[k].label]).concat([[U.pic('buckEnd', 'fold', { buckle: 'square' }), 'No plate: folded and stitched'], [U.pic('look', 'lancets'), 'Belt tip']]);
     all.forEach(([pic, name], i) => { const x = 10 + (i % 3) * 230, y = 10 + Math.floor(i / 3) * 170; put(pic, x, y, 220, 120); b.push(text(x + 110, y + 140, name, { a: 'middle', size: 12.5 })); });
     return svg(W, 345, 'The made buckles in their plates, one folded and stitched with no plate, and a belt tip', b);
   };
@@ -26888,8 +27352,13 @@ ${fields([
   // Everything that dresses the belt: the studs, plaques, keepers and eyelets, as in their pickers.
   FIG.belttrims = () => {
     const W = 700, b = [], { SBT: T } = root, rows = [['studs', T.STUDS, 'Studs'], ['plaques', T.PLAQUES, 'Plaques'], ['keeper', T.KEEPERS, 'Keepers'], ['eyelets', T.EYELETS, 'Eyelets']];
-    rows.forEach(([what, all, name], j) => { const y = 8 + j * 134; b.push(text(8, y + 12, name, { size: 13, bold: true })); Object.keys(all).filter((k) => k !== 'none').forEach((k, i) => { const x = 8 + i * 115; b.push(T.shot(what, k).replace('<svg ', `<svg x="${x}" y="${y + 18}" `).replace('width="150" height="122"', 'width="108" height="88"'), text(x + 54, y + 121, all[k].label, { a: 'middle', size: 12 })); }); });
-    return svg(W, 540, 'The belt studs, plaques, keepers and eyelets: ' + rows.flatMap(([, all]) => Object.entries(all).filter(([k]) => k !== 'none').map(([, o]) => o.label)).join('; '), b);
+    rows.forEach(([what, all, name], j) => { const y = 8 + j * 134; b.push(text(8, y + 12, name, { size: 13, bold: true })); Object.keys(all).filter((k) => k !== 'none' && !root.SBS.has(k)).forEach((k, i) => { const x = 8 + i * 115; b.push(T.shot(what, k).replace('<svg ', `<svg x="${x}" y="${y + 18}" `).replace('width="150" height="122"', 'width="108" height="88"'), text(x + 54, y + 121, all[k].label, { a: 'middle', size: 12 })); }); });
+    return svg(W, 540, 'The belt studs, plaques, keepers and eyelets: ' + rows.flatMap(([, all]) => Object.entries(all).filter(([k]) => k !== 'none' && !root.SBS.has(k)).map(([, o]) => o.label)).join('; '), b);
+  };
+  // Four of the belt metal sets, as in their chooser.
+  FIG.beltsets = () => {
+    const W = 700, b = [], B = root.SBS; ['oak', 'templar', 'willow', 'plain'].forEach((k, i) => { const x = 10 + (i % 2) * 345, y = 6 + Math.floor(i / 2) * 285; b.push(B.shot('all', B.keyOf(k), 330).replace('<svg ', `<svg x="${x}" y="${y}" `), text(x + 165, y + 262, B.SET[k].label, { a: 'middle', size: 13, bold: true })); });
+    return svg(W, 570, 'Belt metal in four sets, each with a buckle and plate, a tip, a plaque, a keeper and a 3 way connector: oak leaves, Templar cross, willow leaves, and plain with rope edges', b);
   };
   // How a stud and an eyelet are held, and what goes through a keeper, cut through at their real sizes.
   FIG.belttrimfix = () => {
@@ -28066,9 +28535,9 @@ ${fields([
       { p: 'belt.upper', key: true, label: 'Frog, from the mouth', unit: 'mm', hint: 'Middle of the sleeve', when: hung('frog') },
       { p: 'belt.upper', key: true, label: 'Belt crosses at, from the mouth', unit: 'mm', hint: 'Where the middle of the belt crosses the scabbard', when: hung('wrap', 'laced', 'woven') },
       { p: 'belt.ringsOn', key: true, label: 'Rings and connectors', type: 'pick', wide: true, options: SY.RINGS_ON, pic: ringsPic, title: 'Choose how the belt meets the scabbard', intro: 'Choosing one puts the loops and rings on your fittings, and adds a metal throat or band if you have none.', pick: () => { hubStart(); ringUp(); }, when: onRings },
-      ...Object.entries(SCN.SETS).map(([on, s]) => ({ p: `belt.${s.key}`, key: true, label: on === 'mount' ? 'Belt mount' : 'Connector', type: 'pick', wide: true, options: SCN.choices(on), pic: (k) => svgOf(SCN.pic(on, k)), title: on === 'mount' ? 'Choose the belt mount' : `Choose the ${s.ways} way connector`, intro: 'Any strap end goes with any of these. Choosing one sets its starting size.', pick: () => hubStart(), when: hubOn(on) })),
+      ...Object.entries(SCN.SETS).map(([on, s]) => ({ p: `belt.${s.key}`, key: true, label: on === 'mount' ? 'Belt mount' : 'Connector', type: 'pick', wide: true, options: SCN.choices(on), lazy: true, pic: (k) => (SBS.has(k) ? SBS.shot(on, k) : svgOf(SCN.pic(on, k))), title: on === 'mount' ? 'Choose the belt mount' : `Choose the ${s.ways} way connector`, intro: 'Any strap end goes with any of these. Choosing one sets its starting size.', pick: () => hubStart(), when: hubOn(on) })),
       { ringNote: true },
-      { p: 'belt.plate', key: true, label: 'Metal strap ends', type: 'pick', wide: true, options: SLP.PLATES, pic: (k) => svgOf(SLP.platePic(k)), title: 'Choose the metal strap ends', intro: 'The metal on the end of each strap, with a loop for the ring. They fit your belt\'s own width.', when: onRings },
+      { p: 'belt.plate', key: true, label: 'Metal strap ends', type: 'pick', wide: true, options: SLP.PLATES, lazy: true, pic: (k) => (SBS.has(k) ? SBS.shot('plate', k) : svgOf(SLP.platePic(k))), title: 'Choose the metal strap ends', intro: 'The metal on the end of each strap, with a loop for the ring. They fit your belt\'s own width.', pick: (k) => setThick(k, 'plateT'), when: onRings },
       { p: 'belt.endFix', key: true, label: 'Strap ends held by', type: 'pick', wide: true, options: SLP.FIXES, pic: (k) => svgOf(SLP.fixPic(k)), title: 'Choose how the strap ends are held on', intro: 'Each is cut through from the side: metal, leather, then what holds them.', when: onRings },
       { p: 'belt.mountFix', key: true, label: 'Mount held by', type: 'pick', wide: true, options: MOUNT_FIX, pic: (k) => svgOf(SLP.fixPic(k, true)), title: 'Choose how the mount is held on', intro: 'Each is cut through from the side: the mount, the belt, then what holds them.', when: hubOn('mount') },
       { p: 'belt.points', key: true, label: 'Number of bands', type: 'select', options: { 1: 'One', 2: 'Two' }, when: ringed },
@@ -28129,20 +28598,21 @@ ${fields([
       { p: 'belt.holePitch', label: 'Between the belt holes', unit: 'mm', when: wholeBelt },
       { p: 'belt.tail', label: 'Belt past the last hole', unit: 'mm', when: wholeBelt },
       { p: 'belt.fold', label: 'Belt folded round the buckle', unit: 'mm', when: (p) => wholeBelt(p) && !SBU.plated(p.belt) },
-      { p: 'belt.buckle', key: true, label: 'Belt buckle', type: 'pick', wide: true, options: SBU.FRAMES, pic: (k) => svgOf(SBU.pic('buckle', k)), title: 'Choose the belt buckle', intro: 'Bought, or made by your jeweller to fit this belt. Choosing one sets its starting size.', pick: () => buckleStart(), when: wholeBelt },
+      { beltSet: true, label: 'Belt metal to match', key: true, when: (p) => p.belt.on && (SBU.whole(p.belt) || p.belt.style === 'rings' || SBU.buckling(p.belt)) },
+      { p: 'belt.buckle', key: true, label: 'Belt buckle', type: 'pick', wide: true, options: SBU.FRAMES, lazy: true, pic: (k) => (SBS.has(k) ? SBS.shot('buckle', k) : svgOf(SBU.pic('buckle', k))), title: 'Choose the belt buckle', intro: 'Bought, or made by your jeweller to fit this belt. Choosing one sets its starting size.', pick: () => buckleStart(), when: wholeBelt },
       { p: 'belt.buckEnd', key: true, label: 'Belt at the buckle', type: 'pick', wide: true, options: SBU.ENDS, pic: (k) => svgOf(SBU.pic('buckEnd', k, { buckle: project.belt.buckle, look: project.belt.look })), title: 'Choose how the belt holds the buckle', intro: 'The belt pattern changes to suit.', when: madeBuckle },
       { p: 'belt.tipEnd', key: true, label: 'Belt tip', type: 'pick', wide: true, options: SBU.TIPS, pic: (k) => svgOf(SBU.pic('tipEnd', k, { look: project.belt.look })), title: 'Choose the end of the belt', intro: 'The belt stays the same length either way.', when: wholeBelt },
-      { p: 'belt.look', key: true, label: 'Plate and tip design', type: 'pick', wide: true, options: SLP.PLATES, pic: (k) => svgOf(SBU.pic('look', k)), title: 'Choose the buckle plate and belt tip', intro: 'The same designs as the metal strap ends, so they can match. Each is drawn as a tip.', when: beltPlates },
+      { p: 'belt.look', key: true, label: 'Plate and tip design', type: 'pick', wide: true, options: SLP.PLATES, lazy: true, pic: (k) => (SBS.has(k) ? SBS.shot('look', k) : svgOf(SBU.pic('look', k))), title: 'Choose the buckle plate and belt tip', intro: 'The same designs as the metal strap ends, so they can match. Each is drawn as a tip.', pick: (k) => setThick(k, 'lookT'), when: beltPlates },
       { p: 'belt.lookFix', key: true, label: 'Plate and tip held by', type: 'pick', wide: true, options: SLP.FIXES, pic: (k) => svgOf(SLP.fixPic(k)), title: 'Choose how the plate and tip are held on', intro: 'Each is cut through from the side: metal, leather, then what holds them.', when: beltPlates },
       { p: 'belt.buckT', label: 'Buckle thickness', unit: 'mm', step: 0.5, hint: '2.5 to 8 mm', when: (p) => madeBuckle(p) && !ringBuckle(p) },
       { p: 'belt.ringIn', label: 'Ring buckle, inside', unit: 'mm', step: 1, when: ringBuckle },
       { p: 'belt.buckT', label: 'Ring buckle wire', unit: 'mm', step: 0.5, hint: '3 to 10 mm', when: ringBuckle },
       { p: 'belt.lookL', label: 'Plate and tip over the leather', unit: 'mm', when: beltPlates },
       { p: 'belt.lookT', label: 'Plate and tip thickness', unit: 'mm', step: 0.1, when: beltPlates },
-      { p: 'belt.sBuckle', key: true, label: 'Strap buckles', type: 'pick', wide: true, options: SBU.FRAMES, pic: (k) => svgOf(SBU.pic('buckle', k, { strap: true })), title: 'Choose the strap buckles', intro: 'For the hanging straps. Bought, or made by your jeweller to fit the straps. Choosing one sets its starting size.', pick: () => strapBuckleStart(), when: strapped },
+      { p: 'belt.sBuckle', key: true, label: 'Strap buckles', type: 'pick', wide: true, options: SBU.FRAMES, lazy: true, pic: (k) => (SBS.has(k) ? SBS.shot('buckle', k) : svgOf(SBU.pic('buckle', k, { strap: true }))), title: 'Choose the strap buckles', intro: 'For the hanging straps. Bought, or made by your jeweller to fit the straps. Choosing one sets its starting size.', pick: () => strapBuckleStart(), when: strapped },
       { p: 'belt.sBuckEnd', key: true, label: 'Strap at the buckle', type: 'pick', wide: true, options: SBU.ENDS, pic: (k) => svgOf(SBU.pic('buckEnd', k, { strap: true, buckle: project.belt.sBuckle, look: project.belt.sLook })), title: 'Choose how each strap holds its buckle', intro: 'The strap patterns change to suit.', when: strapBuck },
       { p: 'belt.sTip', key: true, label: 'Strap tips', type: 'pick', wide: true, options: SBU.TIPS, pic: (k) => svgOf(SBU.pic('tipEnd', k, { strap: true, look: project.belt.sLook })), title: 'Choose the ends of the hanging straps', intro: 'A metal tip makes each strap a little longer, so the holes stay clear of it.', when: strapped },
-      { p: 'belt.sLook', key: true, label: 'Strap plate and tip design', type: 'pick', wide: true, options: SLP.PLATES, pic: (k) => svgOf(SBU.pic('look', k, { strap: true })), title: 'Choose the strap buckle plates and tips', intro: 'The same designs as the belt\'s own plate and tip, so they can match. Each is drawn as a tip.', when: strapPlates },
+      { p: 'belt.sLook', key: true, label: 'Strap plate and tip design', type: 'pick', wide: true, options: SLP.PLATES, lazy: true, pic: (k) => (SBS.has(k) ? SBS.shot('look', k) : svgOf(SBU.pic('look', k, { strap: true }))), title: 'Choose the strap buckle plates and tips', intro: 'The same designs as the belt\'s own plate and tip, so they can match. Each is drawn as a tip.', pick: (k) => setThick(k, 'sLookT'), when: strapPlates },
       { p: 'belt.sLookFix', key: true, label: 'Strap plate and tip held by', type: 'pick', wide: true, options: SLP.FIXES, pic: (k) => svgOf(SLP.fixPic(k)), title: 'Choose how the strap plates and tips are held on', intro: 'Each is cut through from the side: metal, leather, then what holds them.', when: strapPlates },
       { p: 'belt.sBuckT', label: 'Strap buckle thickness', unit: 'mm', step: 0.5, hint: '2 to 6 mm', when: (p) => strapBuck(p) && !strapRing(p) },
       { p: 'belt.sRingIn', label: 'Strap ring buckle, inside', unit: 'mm', step: 1, when: strapRing },
@@ -28153,11 +28623,11 @@ ${fields([
       { p: 'belt.studD', key: true, label: 'Stud size', unit: 'mm', step: 0.5, hint: '5 to 25 mm', when: trimmed('studs') },
       { p: 'belt.studRows', key: true, label: 'Studs across the belt', type: 'select', options: SBT.ROWS, when: trimmed('studs') },
       { p: 'belt.studGap', key: true, label: 'Between the studs', unit: 'mm', step: 1, hint: 'Middle to middle', when: trimmed('studs') },
-      { p: 'belt.plaques', key: true, label: 'Belt plaques', type: 'pick', wide: true, options: SBT.PLAQUES, pic: (k) => SBT.shot('plaques', k, { fix: project.belt.plaqFix }), title: 'Choose the belt plaques', intro: 'Made by your jeweller, 3 mm in from each edge of the belt. Studs fill the gaps between them if you have both.', when: wholeBelt },
+      { p: 'belt.plaques', key: true, label: 'Belt plaques', type: 'pick', wide: true, options: SBT.PLAQUES, lazy: true, pic: (k) => SBT.shot('plaques', k, { fix: project.belt.plaqFix }), title: 'Choose the belt plaques', intro: 'Made by your jeweller, 3 mm in from each edge of the belt. Studs fill the gaps between them if you have both.', when: wholeBelt },
       { p: 'belt.plaqGap', key: true, label: 'Between the plaques', unit: 'mm', step: 1, hint: 'Middle to middle', when: trimmed('plaques') },
       { p: 'belt.plaqFix', key: true, label: 'Plaques held by', type: 'select', wide: true, options: SBT.FIXES, when: trimmed('plaques') },
       { p: 'belt.trimOn', key: true, label: 'Studs and plaques go', type: 'select', wide: true, options: SBT.WHERE, when: trimmed('studs', 'plaques') },
-      { p: 'belt.keeper', key: true, label: 'Belt keeper', type: 'pick', wide: true, options: SBT.KEEPERS, pic: (k) => SBT.shot('keeper', k), title: 'Choose the belt keeper', intro: 'A loop that slides on the belt and holds its loose end down.', when: wholeBelt },
+      { p: 'belt.keeper', key: true, label: 'Belt keeper', type: 'pick', wide: true, options: SBT.KEEPERS, lazy: true, pic: (k) => SBT.shot('keeper', k), title: 'Choose the belt keeper', intro: 'A loop that slides on the belt and holds its loose end down.', when: wholeBelt },
       { p: 'belt.eyelets', key: true, label: 'Belt eyelets', type: 'pick', wide: true, options: SBT.EYELETS, pic: (k) => SBT.shot('eyelets', k), title: 'Choose the belt eyelets', intro: 'A metal face round each belt hole, on a tube closed over a washer behind. The pattern\'s holes get bigger to take them.', when: wholeBelt },
       { p: 'belt.eyeIn', key: true, label: 'Hole inside each eyelet', unit: 'mm', step: 0.1, hint: '4 to 9 mm. The buckle\'s tongue goes through it', when: trimmed('eyelets') },
       { p: 'belt.border.on', key: true, label: 'Border lines on the belt', type: 'check', when: (p) => p.belt.on },
@@ -28247,7 +28717,7 @@ ${fields([
     fieldEls.length = 0;
     GROUPS.forEach((g) => {
       const box = h('div', { class: 'fields' });
-      const make = (f) => (f.stations ? stationsEditor() : f.crossRows ? crossField(f) : f.fittings ? fittingsEditor() : f.fitSet ? fitSetEditor(f) : f.sizeCheck ? sizeCheckEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.ringNote ? ringNote() : f.metalNote ? metalNote() : f.beltArt ? beltArtEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
+      const make = (f) => (f.stations ? stationsEditor() : f.crossRows ? crossField(f) : f.fittings ? fittingsEditor() : f.fitSet ? fitSetEditor(f) : f.sizeCheck ? sizeCheckEditor() : f.risers ? risersEditor() : f.art ? artEditor() : f.ringNote ? ringNote() : f.beltSet ? beltSetEditor(f) : f.metalNote ? metalNote() : f.beltArt ? beltArtEditor() : f.paints ? paintEditor() : f.photoLink ? photoLink() : fieldEl(f));
       // The fields a first build needs stay in view; the rest, already filled in, fold under More settings.
       const more = g.fields.filter((f) => f.p && !f.key);
       const moreBox = h('div', { class: 'fields' });
@@ -28346,6 +28816,22 @@ ${fields([
     const say = h('div', { class: 'hint', 'aria-live': 'polite' }), box = h('div', { class: 'field wide' }, say);
     openSync.set('metal', () => { const l = model.measured ? model.fittings : []; box.hidden = !l.length; if (l.length) say.textContent = `About ${Math.round(SMT.total(model))} g of ${SMT.inWords(project)} in all: ${l.map((f) => `${f.name.toLowerCase()} ${Math.round(SMT.weigh(model, f))} g`).join(', ')}.`; });
     return box;
+  }
+  // A set's design is cut into the metal, so its plate starts thicker.
+  function setThick(k, key) { if (SBS.has(k) && !(+project.belt[key] >= SBS.T)) { project.belt[key] = SBS.T; syncBelt(); toast(`Its thickness is now ${SBS.T} mm, so there is metal enough under the design.`, 5000); } }
+  /* All the belt's metal in one of the fitting sets, chosen from pictures. */
+  function beltSetEditor(f) {
+    const say = h('div', { class: 'hint', 'aria-live': 'polite' }), btn = h('button', { type: 'button', id: 'f-belt-metal-set', class: 'pick-now', 'aria-haspopup': 'dialog' }); let had = null, one = '';
+    const fits = () => { const l = metalItems().filter((it) => !SG.broughtIn(it)).map(setNow); return l.length && l.every((k) => k && k === l[0]) ? l[0] : ''; }, about = (k) => SSO.SETS[k].label.toLowerCase();
+    const same = h('button', { type: 'button', class: 'small', onclick: () => go(fits()) }), wrap = h('div', { class: 'field wide' }, h('div', { class: 'sub-title' }, f.label), btn, same, say);
+    const go = (k) => { if (!k) return; const did = SBS.wear(project, k); syncBelt(); syncVisibility(); update(); fieldEls.forEach(({ f: q, el }) => { const b = q.p && q.p.startsWith('belt.') && q.type === 'pick' && el.querySelector('.pick-now'); if (b && b.show) b.show(); }); toast(`${SSO.SETS[k].label} on the ${listed(did)}. Undo brings back what was there.`, 6000); };
+    btn.addEventListener('click', () => pickDialog('Choose a set for the belt\'s metal', 'The buckle, its plate, the tip and the keeper, with any plaques, strap ends or connector you use, all changed together. Each can still be changed by itself afterwards.', Object.fromEntries(Object.keys(SBS.SET).map((k) => [k, { label: SSO.SETS[k].label }])), one, (k) => SBS.shot('all', SBS.keyOf(k)), (k) => { go(k); btn.focus(); }, 'sets', true));
+    openSync.set('beltset', () => {
+      if (wrap.hidden) return; one = SBS.worn(project.belt); const on = fits(); same.hidden = !on || on === one; if (on) same.textContent = `Match the fittings: ${about(on)}`;
+      if (had !== one) { had = one; btn.replaceChildren(h('span', { class: 'pic' }), h('span', {}, one ? SSO.SETS[one].label : 'Not one set'), h('span', { class: 'chg' }, one ? 'Change' : 'Choose')); if (one) setTimeout(() => { if (had === one) btn.firstChild.innerHTML = SBS.shot('all', SBS.keyOf(one)); }, 40); }
+      say.textContent = one ? 'All the belt\'s metal is in this set.' : 'Choosing a set changes every piece at once, in the same 14 designs as the throat, bands and chape.';
+    });
+    fieldEls.push({ f, el: wrap }); return wrap;
   }
   function ringNote() {
     const say = h('span', {}), put = h('button', { type: 'button', class: 'small primary', onclick: () => { ringUp(); update(); } }, 'Put the rings on'), wrap = h('div', { class: 'field wide' }, h('div', { class: 'hint', 'aria-live': 'polite' }, say), h('div', { class: 'st-actions' }, put));
