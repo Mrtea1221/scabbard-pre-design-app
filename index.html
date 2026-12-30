@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-JMXsHLnsbrZJdfHmiZqfmwa2+FiqbKj/Ne6GjuUARoM=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-bs8UsfaXGHYnmi5hFYVwGbT4NdRfF86ZMlsyGQjy7hM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-UrRZe2gLAdPHNzlFjzQEjKObbbFJ83tW6FwWoq3jb+Q=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-2t0XO1WSEeYM93eL4O5QmN5Zhgdoz4S5m27eh6k+Etg=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-UVqpXKfij4Kh8QNqZOvjj3CTuWmWuDxQq1e7k3oZdUc=' 'sha256-VImlQpLBVycD10xdJBdmbxMgw/id/iIT3r0rS3oiaxA=' 'sha256-MEOfANZcU8iUzhkOM64VCDAm3xrE2pc38nZGBqlhBH0=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-NYxEAp8XpaY4TenMMAewOlvNpZKzrId/5sXDAD11R78=' 'sha256-OZ833lxO+G1gfpbiswKNOqE2u2YZcyh7vaGh9crFY5s=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-op/qpXhBFcpRn+eYBNgS3ACE/r436b+7YM0TU/RcREQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-JMXsHLnsbrZJdfHmiZqfmwa2+FiqbKj/Ne6GjuUARoM=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-bs8UsfaXGHYnmi5hFYVwGbT4NdRfF86ZMlsyGQjy7hM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-UrRZe2gLAdPHNzlFjzQEjKObbbFJ83tW6FwWoq3jb+Q=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-2t0XO1WSEeYM93eL4O5QmN5Zhgdoz4S5m27eh6k+Etg=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-VImlQpLBVycD10xdJBdmbxMgw/id/iIT3r0rS3oiaxA=' 'sha256-MEOfANZcU8iUzhkOM64VCDAm3xrE2pc38nZGBqlhBH0=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-kN+cMGF27TK5GiB9EeDGunm99aWt1xB4qwX2z0iz+TI=' 'sha256-OZ833lxO+G1gfpbiswKNOqE2u2YZcyh7vaGh9crFY5s=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-hoHwZYY7L7o79neKHTIGhziOTZdK7miwVwh3vfp88qg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -593,6 +593,11 @@ dialog.pop label.tog { display: flex; gap: 6px; align-items: center; font-size: 
 .ai-prev { width: 100%; max-height: 360px; fill: none; stroke: var(--art); stroke-linejoin: round; }
 .ai-prev * { vector-effect: non-scaling-stroke; stroke-width: 1.4px; }
 button.claude { border-color: var(--brass); }
+body:not(.in-claude) .needs-claude { display: none; }
+.words-change { margin-top: 10px; }
+.words-change button { margin-top: 6px; }
+.ai-out .trace-view { width: auto; max-width: 100%; max-height: 42vh; align-self: center; }
+.ai-form > .hint { margin-bottom: 8px; }
 .banner { display: flex; align-items: center; gap: 12px; justify-content: center; padding: 7px 14px; background: var(--brass-deep); color: var(--brass-pale); font-size: var(--fs-ui); border-bottom: 1px solid var(--brass); }
 
 /* ---------- export: per-tab dialog and the short right-hand panel ---------- */
@@ -7558,7 +7563,10 @@ body.benching { min-width: 0; }
   };
   const NUM_RE = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/;
   const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  function cleanSVG(text) {
+  // ink: for a drawing in colours, turns a colour into one that is allowed, or ''. Without it every line comes back black.
+  const LOOK = { 'stroke-width': NUM_RE, 'stroke-linecap': /^(butt|round|square)$/, 'stroke-linejoin': /^(miter|round|bevel)$/, 'fill-rule': /^(nonzero|evenodd)$/ };
+  function cleanSVG(text, ink) {
+    const look = (c) => (ink ? ['fill', 'stroke'].map((a) => { const v = c.getAttribute(a), k = v === null ? '' : ink(v); return k ? ` ${a}="${escAttr(k)}"` : ''; }).join('') + Object.keys(LOOK).map((a) => { const v = c.getAttribute(a); return v !== null && LOOK[a].test(v) ? ` ${a}="${escAttr(v)}"` : ''; }).join('') : '');
     const m = /<svg[\s\S]*<\/svg>/i.exec(String(text || ''));
     if (!m) throw new Error('no drawing came back');
     const doc = new DOMParser().parseFromString(m[0], 'image/svg+xml');
@@ -7575,7 +7583,7 @@ body.benching { min-width: 0; }
         if (v === null) return '';
         const ok = SAFE_VAL[a] ? SAFE_VAL[a].test(v) : NUM_RE.test(v);
         return ok ? ` ${a}="${escAttr(v)}"` : '';
-      }).join('');
+      }).join('') + look(c);
       if (tag !== 'g') count++;
       return tag === 'g' ? `<g${attrs}>${walk(c)}</g>` : `<${tag}${attrs}/>`;
     }).join('');
@@ -7585,7 +7593,7 @@ body.benching { min-width: 0; }
     return {
       svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2]}mm" height="${vb[3]}mm" viewBox="${vb.join(' ')}" fill="none" stroke="#000">${body}</svg>`,
       title: title.replace(/[^\w\s'&,.-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48),
-      w: vb[2], h: vb[3], shapes: count,
+      w: vb[2], h: vb[3], shapes: count, body: ink ? `<g transform="translate(${-vb[0]} ${-vb[1]})"${look(src)}>${body}</g>` : body,
     };
   }
 
@@ -22116,6 +22124,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   }
   // The picture as levels, one number a pixel (their place in LEVELS).
   const sort = (q) => { const l = q.list.map((c) => KEYS.indexOf(c.level)); return { w: q.w, h: q.h, map: Uint8Array.from(q.who, (i) => l[i]) }; };
+  // A picture in the app's own five colours as levels. A pixel that is none of them, where two shapes meet, takes the level beside it.
+  function known(px, w, h) { const n = w * h, map = new Uint8Array(n), c = KEYS.map((k) => LEVELS[k].rgb), NONE = 99; let sure = false; for (let k = 0; k < n; k++) { let v = NONE; if (px[4 * k + 3] < 128) v = CUT; else for (let i = 0; i < c.length; i++) if (Math.abs(px[4 * k] - c[i][0]) + Math.abs(px[4 * k + 1] - c[i][1]) + Math.abs(px[4 * k + 2] - c[i][2]) < 13) { v = i; break; } map[k] = v; if (v !== NONE) sure = true; } if (sure) spread(map, w, h, (v) => v === NONE, (v) => v !== NONE); else map.fill(CUT); return { w, h, map }; }
   // Every place joined to one, or to the picture's sides: fn(k) for each.
   function flood(map, w, h, from, fn) { const seen = new Uint8Array(w * h), st = []; from.forEach((k) => { if (!seen[k]) { seen[k] = 1; st.push(k); } }); while (st.length) { const k = st.pop(), v = map[k], x = k % w; fn(k); [x ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k >= w ? k - w : -1, k < w * (h - 1) ? k + w : -1].forEach((q) => { if (q >= 0 && !seen[q] && map[q] === v) { seen[q] = 1; st.push(q); } }); } }
   // The shape at a place changed to another level. False when it already is.
@@ -22138,7 +22148,8 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     };
     const loops = {}, low = under(P), over = low.slice(), SUNKEN = KEYS.indexOf('sunk'); spread(over, w, h, (v) => v === CUT, (v) => v !== CUT, Math.ceil(0.02 * W)); // sunk ground runs on past an edge, or a thin ridge would be left standing along it
     SHAPES.forEach((k) => { const v = KEYS.indexOf(k); loops[k] = k === 'out' ? (rim.length ? trace((q) => !away[q]) : []) : k === 'engraved' ? trace((q) => map[q] === v) : k === 'sunk' ? (low.includes(SUNKEN) ? trace((q) => over[q] === v) : []) : trace((q) => low[q] === v && !away[q]); });
-    let text = null; for (let tol = 0.35; tol < 9; tol *= 1.6) { text = {}; let sum = 0; SHAPES.forEach((k) => { text[k] = loops[k].map((l) => thin(l, tol)).filter((l) => l.length > 2).map((l) => l.map(([x, y]) => `${Math.round((x / W) * UNIT)} ${Math.round((y / W) * UNIT)}`).join(' ')).join(';'); sum += text[k].length; }); if (sum <= MOST) break; text = null; }
+    // One pixel, or a slanting edge keeps the stairs of the picture it was read from and they show in the metal.
+    let text = null; for (let tol = 1; tol < 9; tol *= 1.6) { text = {}; let sum = 0; SHAPES.forEach((k) => { text[k] = loops[k].map((l) => thin(l, tol)).filter((l) => l.length > 2).map((l) => l.map(([x, y]) => `${Math.round((x / W) * UNIT)} ${Math.round((y / W) * UNIT)}`).join(' ')).join(';'); sum += text[k].length; }); if (sum <= MOST) break; text = null; }
     return text ? Object.assign({ ok: true, ar: H / W, px: [x0, y0, W, H] }, text) : { ok: false, big: true };
   }
   function thin(p, tol) { // a closed outline without the points within tol of a straight line
@@ -22230,8 +22241,104 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     return l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0] || 'plain metal';
   }
 
-  const API = { LEVELS, KEYS, WHERE, FIT, fitsFor, SHAPES, DRAWN, SUNK, hex, colours, guess, sort, change, retrace, paint, shown, clean, byId, space, placed, draw, deepOf, say };
+  const API = { LEVELS, KEYS, WHERE, FIT, fitsFor, SHAPES, DRAWN, SUNK, hex, colours, guess, sort, known, change, retrace, paint, shown, clean, byId, space, placed, draw, deepOf, say };
   if (node) module.exports = API; else root.SLV = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* A metal fitting described in words: what Claude is asked for, and its answer made into a drawing in levels (levels.js), which the user
+ * can change before it becomes metal. Only used inside Claude. Nothing is kept in the project but the drawing itself.
+ *   spec: { kind, W, H, wide: how wide the metal is at some depths, only where it narrows, where: SLV.WHERE, round, lay: LAY, n, up, down: whether a moulding runs along that end already }
+ * The app does what a drawing in words is bad at: it mirrors half a drawing, repeats a piece of a pattern, trims it to the metal, and widens what is too thin. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const G = node ? require('./geometry.js') : root.SG, V = node ? require('./levels.js') : root.SLV;
+  const { num, clamp } = G, f1 = (v) => String(Math.round(10 * v) / 10), MOST = 2000;
+  const LAY = {
+    mirror: { label: 'The same on both sides', blurb: 'Half is drawn and the app mirrors it, so it is exactly even.' },
+    repeat: { label: 'A pattern, repeated across', blurb: 'One piece is drawn and repeated, with one in the middle of the front.' },
+    free: { label: 'Not even', blurb: 'For a running vine, a beast or anything that faces one way.' },
+  };
+  // How many of a repeated piece go across: about as wide as they are high, and an odd number, so that one is in the middle of the front.
+  const across = (W, H) => { const n = Math.round(W / (1.1 * H)); return clamp(n % 2 ? n : n + 1, 3, 21); };
+  /* S: SW.blank's answer for the fitting. */
+  function spec(kind, S, where, round, lay, ends = {}) {
+    const { w, h, map } = S.P, k = S.W / w, row = (y) => { let a = -1, b = -1; for (let x = 0; x < w; x++) if (map[y * w + x]) { if (a < 0) a = x; b = x; } return a < 0 ? 0 : (b - a + 1) * k; };
+    const wide = [0, 0.25, 0.5, 0.75, 1].map((t) => [t * S.H, row(Math.min(h - 1, Math.round(t * (h - 1))))]), L = LAY[lay] ? lay : 'mirror';
+    return { kind, W: S.W, H: S.H, wide: wide.some((q) => q[1] < S.W - 0.6) ? wide : null, where, round: !!round, lay: L, n: L === 'repeat' ? across(S.W, S.H) : 1, up: !!ends.up, down: !!ends.down };
+  }
+  // The box Claude draws in, in mm.
+  const box = (q) => ({ w: q.lay === 'free' ? q.W : q.W / q.n / 2, h: q.H });
+
+  function prompt(q, words, images) {
+    const b = box(q), w = f1(b.w), H = f1(b.h), c = (k) => V.hex(V.LEVELS[k].rgb), name = { throat: 'throat (the metal collar at the mouth of the scabbard)', band: 'suspension band (a metal band round the scabbard)', chape: 'chape (the metal cap over the scabbard\'s tip)' }[q.kind], whole = q.where === 'whole', half = q.lay !== 'free';
+    const right = q.lay === 'repeat' ? `the middle of one piece of a repeating pattern, and the left edge (x = 0) is where it meets the next piece` : `the centre line of the ${q.round ? 'front of the scabbard' : 'fitting'}, and the left edge (x = 0) is ${q.round ? 'the middle of the back' : 'the side of the scabbard'}`;
+    const edge = { throat: 'The top edge (y = 0) is at the hilt and must be metal right across. Shape the lower edge yourself: leave white below it, and let its longest point reach the bottom of the box.', band: 'Shape the upper and lower edges yourself: leave white beyond them, and let their furthest points reach the top and bottom of the box.', chape: 'Shape the upper edge yourself: leave white above it, and let its highest point reach the top of the box. The bottom of the box is towards the scabbard\'s tip and is metal right across.' }[q.kind];
+    return [
+      `You draw original metal fittings for a maker of high-end leather sword scabbards. This drawing becomes a solid cast ${name}.`,
+      `The maker asks for: ${String(words || '').trim().slice(0, MOST) || 'a traditional design that suits a sword scabbard'}`,
+      images ? `${images > 1 ? `${images} reference pictures are` : 'A reference picture is'} attached. Take the mood, period and kind of ornament from ${images > 1 ? 'them' : 'it'}, but make a new design. Do not copy the work shown.` : '',
+      '',
+      `Reply with one SVG document and nothing else, with viewBox="0 0 ${w} ${H}". One unit is one millimetre. y runs down the scabbard, from the hilt to the tip.`,
+      half ? `Draw only the left half. The right edge of the box (x = ${w}) is ${right}. The app mirrors your half, so anything in the middle is drawn as its left half only, running right up to x = ${w}.${q.lay === 'repeat' ? ` The whole piece is repeated ${q.n} times across.` : ''}` : `The box is the whole ${q.round ? 'way round, with the front in the middle and the back split between the two sides, so the left and right sides must join up' : 'front'}.`,
+      q.wide ? `The metal narrows down the box. ${half ? 'Its left edge is' : 'It runs'} ${q.wide.map(([y, v]) => `${half ? '' : 'from '}x = ${f1((q.W - v) / 2)}${half ? '' : ` to ${f1((q.W + v) / 2)}`} at y = ${f1(y)}`).join(', ')}. What lies outside is trimmed off, so keep ornament inside it, but run the plain metal right out past it.` : '',
+      whole ? edge : 'The fitting already has its shaped edges and mouldings. The box is the space between them, so fill it with ornament and draw no border.',
+      whole && q.kind !== 'band' && (q.kind === 'throat' ? q.up : q.down) ? `A moulding already runs along the ${q.kind === 'throat' ? 'mouth, above' : 'tip, below'} the box, so don't draw one there.` : '',
+      '',
+      'Colour is height. Use these five flat colours only, exactly as written. What is drawn later covers what is under it:',
+      `- ${c('plain')} plain: the metal's own surface. Draw this first, as one closed shape for all the metal.`,
+      `- ${c('sunk')} sunk: ground 0.4 mm lower, darkened. Put it behind raised work so that work stands out.`,
+      `- ${c('raised')} raised: 1 mm higher, with rounded sides. Leaves, figures, borders, studs.`,
+      `- ${c('engraved')} engraved: fine lines cut into the surface, such as leaf veins. Draw them last, as strokes 0.6 to 0.8 wide.`,
+      `- ${c('cut')} cut through: no metal, the leather shows. ${whole ? 'Use it outside the shaped edge, and for openings only if they are asked for' : 'Use it for openings, and only if they are asked for'}.`,
+      '',
+      'It has to be cast, so:',
+      '- Raised and sunk shapes and the gaps between them are at least 1 mm wide, better 1.5 mm or more. A few bold shapes look better in metal than many small ones.',
+      '- Raised shapes may touch or overlap to make one form, but never leave a hairline between two of them. Leave at least 0.8 mm between engraved lines, and between a line and the edge of its shape. Side veins stop 0.8 mm short of the middle vein instead of running into it.',
+      '- Keep at least 3 mm of metal between two openings, and between an opening and any edge. No loose pieces inside an opening.',
+      whole ? '- The outline has no part thinner than 2.5 mm, except where it comes to a point.' : '',
+      whole && q.kind !== 'chape' ? `- Metal reaches ${half ? 'both sides' : 'the left and right sides'} of the box for at least ${q.kind === 'throat' ? 'half' : 'a third'} of its height, as that is where it joins the rest.` : '',
+      '',
+      'How to write it:',
+      '- Start with a <title> of two to five words naming the design.',
+      '- Use only path, circle, ellipse, rect, polygon, line, polyline and g, with fill, stroke and stroke-width as attributes. Close every filled path. No style, class, defs, use, clip, mask, gradient, opacity, text, image or script.',
+      '- Draw real outlines with smooth curves: give a leaf its lobes and a figure its limbs. About 80 shapes at most.',
+    ].filter((l, i, a) => l || (a[i - 1] && i)).join('\n');
+  }
+  // To change a drawing already made: the same request, that drawing, and what to change.
+  const again = (q, words, svg, change) => [{ role: 'user', content: prompt(q, words, 0) }, { role: 'assistant', content: svg }, { role: 'user', content: `Change the drawing like this, and leave the rest as it is: ${String(change).trim().slice(0, MOST)}\nReply with the whole SVG document again, in the same box, colours and rules, and nothing else.` }];
+
+  // A colour as the nearest of the five levels, 'none', or '' for anything else.
+  function ink(v) {
+    const s = String(v || '').trim().toLowerCase(); if (s === 'none' || s === 'transparent') return 'none'; if (s === 'white') return V.hex(V.LEVELS.cut.rgb);
+    const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(s), x = m && (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]), r = !m && /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(s), c = m ? [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)) : r ? r.slice(1).map(Number) : null; if (!c) return '';
+    return V.hex(V.KEYS.map((k) => V.LEVELS[k].rgb).sort((a, b) => Math.hypot(...a.map((t, i) => t - c[i])) - Math.hypot(...b.map((t, i) => t - c[i])))[0]);
+  }
+  /* The whole drawing as an SVG w x h pixels, from Claude's part of it. d: { body, w, h } from SA.cleanSVG, which lets nothing through but plain shapes in these colours. */
+  function compose(d, q, w, h) {
+    const b = box(q), all = q.lay !== 'free' && Math.abs(Math.log((d.w / d.h) / (2 * b.w / b.h))) < Math.abs(Math.log((d.w / d.h) / (b.w / b.h))), vw = all ? d.w / 2 : d.w; // it drew both halves: the left one counts
+    const part = (x) => `<svg x="${x}" y="0" width="${b.w}" height="${b.h}" viewBox="0 0 ${vw} ${d.h}" preserveAspectRatio="none">${d.body}</svg>`;
+    const put = q.lay === 'free' ? part(0) : Array.from({ length: q.n }, (_, i) => { const x = 2 * b.w * i; return `${part(x)}<g transform="translate(${2 * (x + b.w)} 0) scale(-1 1)">${part(x)}</g>`; }).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${q.W} ${q.H}" preserveAspectRatio="none" fill="none" stroke="none" shape-rendering="crispEdges">${put}</svg>`;
+  }
+  // The size to draw it at: `most` pixels the longer way.
+  const size = (q, most = 2000) => { const k = most / Math.max(q.W, q.H); return { w: Math.max(8, 2 * Math.round((q.W * k) / 2)), h: Math.max(8, Math.round(q.H * k)) }; };
+  /* That picture's pixels as a sorted picture, trimmed to the metal. P: the blank's own. */
+  function sorted(px, w, h, P) {
+    const out = V.known(px, w, h); if (P) for (let y = 0; y < h; y++) { const r = Math.min(P.h - 1, Math.floor(((y + 0.5) / h) * P.h)) * P.w; for (let x = 0; x < w; x++) if (!P.map[r + Math.min(P.w - 1, Math.floor(((x + 0.5) / w) * P.w))]) out.map[y * w + x] = 0; }
+    return out;
+  }
+  // What is wrong with it at a glance, in words, or ''.
+  function faults(P, q) {
+    const n = P.map.length, count = V.KEYS.map(() => 0); P.map.forEach((v) => { count[v]++; }); if (count[0] > 0.92 * n) return 'there is hardly any metal in it';
+    if (q.where === 'whole' && q.kind !== 'chape') { let a = 0, b = 0; for (let y = 0; y < P.h; y++) { if (P.map[y * P.w + 1]) a++; if (P.map[y * P.w + P.w - 2]) b++; } if (Math.min(a, b) < 0.1 * P.h) return 'its metal doesn\'t reach both sides'; }
+    return '';
+  }
+
+  const API = { LAY, MOST, spec, box, across, prompt, again, ink, compose, size, sorted, faults };
+  if (node) module.exports = API; else root.SWD = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -26523,6 +26630,7 @@ ${fields([
   ['Height of the raised work', 'Raised work stands 1 mm up at 100%, with rounded sides. Sunk ground is 0.4 mm deep and engraved lines are 0.35 mm.'],
   ['Stipple the sunk ground', 'Punches small dimples all over the sunk places, so what is raised stands out more.'],
   ['Change the levels', 'Opens the drawing again, to change any shape\'s level.'],
+  ['Describe it in words', 'Only when the app is opened inside Claude. Say what you want and Claude makes the drawing. See <a href="#g-claude">Using the app inside Claude</a>.'],
 ])}
 <p>Under <b>Back</b>, choose a plain back with the same edge, the front's drawing again, or a drawing that carries on round. A plain back is the strongest and costs least.</p>
 <p><b>What the app changes so it can be cast.</b> Lines and gaps under about 0.6 mm are widened, and the metal between two openings is kept at 2.6 mm or more. A loose piece inside an opening is
@@ -26930,7 +27038,7 @@ ${fields([
       html: `
 <p>The same app can be opened two ways. As the saved file or the website it works entirely on this computer and sends
 nothing anywhere. Opened inside Claude, as a private Claude artifact, it works the same way and adds <b>Draw with
-Claude</b>, which uses your Claude plan. Only you can see the artifact unless you share it.</p>
+Claude</b> for the leather and <b>Describe it in words</b> for the metal fittings. Both use your Claude plan. Only you can see the artifact unless you share it.</p>
 <h4>Draw with Claude</h4>
 <p>Press <b>Draw with Claude</b> on the Design tab's art list, or <b>Draw with Claude from this</b> on a picture.</p>
 ${fields([
@@ -26942,9 +27050,28 @@ ${fields([
   ['Draw it', 'Sends the request. The drawing appears in the dialog; press <b>Draw again</b> for another version, or <b>Stop</b> to cancel.'],
   ['Add to design', 'Adds the drawing to your design, fitted to the area you chose. It is ordinary art from then on: move it, resize it, spread it, or undo it.'],
 ])}
-<p>What you type and the reference pictures are sent to Claude, and each drawing counts towards your plan's usage like a
+<h4>Describe it in words</h4>
+<p>On a metal fitting's card open <b>Your own drawing</b> and press <b>Describe it in words</b>. Claude draws the fitting in the same five colours you would use yourself, at its real size:
+white is cut through, blue sunk, grey plain, yellow raised and red engraved.</p>
+<ol>
+  <li>Say what to make, and choose where it goes and how it is laid out. Then press <b>Draw it</b>.</li>
+  <li>Look it over. Say what is wrong under <b>What to change</b> as often as you like, or draw a new one.</li>
+  <li>Press <b>Use this drawing</b>. Here you can click any shape to change its level.</li>
+  <li>Press <b>Make it in metal</b>. Nothing on your fitting changes until you do, and Undo brings back what was there.</li>
+  <li>Read Checks, look at it in 3D, and print a trial before you pay for metal.</li>
+</ol>
+${fields([
+  ['What to make', 'The subject, the edge and what is raised or engraved. For example: hanging oak leaves with engraved veins, their tips making the lower edge, and a row of studs above. Bold shapes cast best.'],
+  ['How it is laid out', '<b>The same on both sides</b> draws half and mirrors it, so it is exactly even. <b>A pattern, repeated across</b> draws one piece and repeats it. <b>Not even</b> is for a running vine or a beast that faces one way.'],
+  ['Draw the back as well', 'Throats and bands. The drawing goes all the way round. Otherwise the back is what you chose under Back.'],
+  ['What to change', 'Say it in a few words, then press <b>Change it</b>. Claude keeps the rest of the drawing as it is, as far as it can.'],
+  ['Use this drawing', 'Opens it in the same window as a drawing you bring in, to change single shapes and make it in metal.'],
+])}
+<p>The drawing goes through the same checks as one of yours: thin lines and gaps are widened, loose pieces are held by bars, and Checks says so. Claude can misjudge a shape, so always compare the picture on the card with what you asked for.</p>
+<h4>What is sent</h4>
+<p>What you type and the reference pictures are sent to Claude, with the size of the panel or fitting, and each drawing counts towards your plan's usage like a
 message in a chat. The first time, Claude asks your permission. Claude only draws: it never changes a measurement,
-the core, the leather pattern or a fitting size. Every line comes back as plain outlines with nothing else in them.</p>
+the core, the leather pattern or a fitting's inside size. Every line comes back as plain outlines with nothing else in them.</p>
 <h4>What else is different inside Claude</h4>
 ${fields([
   ['Saving files', 'Every PDF, SVG, STL, picture and project file is offered through Claude, which asks you to confirm each save.'],
@@ -30467,6 +30594,7 @@ ${fields([
     c.use('sample').then(async (s) => {
       if (!s) return;
       host.sample = s;
+      document.body.classList.add('in-claude'); // shows the buttons that need it
       try { host.images = !!(await s.limits()).images; } catch (e) { host.images = false; }
       artRedraw();
     }).catch(() => {});
@@ -30629,18 +30757,8 @@ ${fields([
       '- Keep it to about 80 paths or fewer.',
     ].filter(Boolean).join('\n');
   }
-  function claudeDialog(fromImg) {
-    if (!host.sample) { toast('Draw with Claude works when the app is opened inside Claude'); return; }
-    const P = SA.panels(model, project.design);
-    const used = new Set(project.design.art.filter((a) => (a.face || 'front') === 'front').map((a) => P.findIndex((pp) => a.x >= pp.x0 && a.x <= pp.x1)));
-    const st = { refs: [], busy: false, result: null, ctrl: null };
-    const target = h('select', { 'aria-label': 'Where it goes' },
-      P.map((pp) => h('option', { value: pp.i }, `Panel ${pp.i + 1} (${Math.round(pp.len)} mm long)`)),
-      P.length ? h('option', { value: 'along' }, 'Spread along the longest run of panels') : h('option', { value: 'free' }, 'On the front'));
-    const free = P.findIndex((_, i) => !used.has(i));
-    target.value = P.length ? String(free < 0 ? 0 : free) : 'free';
-    const text = h('textarea', { rows: 3, placeholder: 'For example: a running oak-leaf vine with acorns, in a Celtic style', 'aria-label': 'What to draw' });
-    const sym = h('input', { type: 'checkbox' }), care = h('input', { type: 'checkbox' });
+  // The reference pictures sent with a request: st.refs, and the row that shows them.
+  function refPicker(st) {
     const thumb = h('div', { class: 'ai-ref' });
     const REFS = 4; // enough to show a style without using up the plan
     const showRefs = () => {
@@ -30654,6 +30772,31 @@ ${fields([
       }) }, 'Add reference pictures'));
       if (!st.refs.length) thumb.append(h('span', { class: 'hint' }, host.images ? `Optional: up to ${REFS} scabbards or motifs you like.` : 'Pictures can\'t be sent to Claude from here.'));
     };
+    return { thumb, showRefs };
+  }
+  const refImages = (st) => Promise.all(st.refs.map(async (r) => dataURLBlob(await shrunkJPEG(r.src, 1568))));
+  // What went wrong when Claude was asked, in words.
+  function claudeTrouble(e) {
+    const code = e && e.code;
+    return e && e.name === 'AbortError' || code === 'aborted' ? 'Stopped.'
+          : code === 'not_granted' ? 'Claude isn\'t allowed for this page. Allow it when Claude asks, then try again.'
+            : code === 'rate_limited' ? 'You have reached your plan\'s usage limit for now. Try again later.'
+              : e instanceof Error && !code ? `Claude's drawing could not be used: ${e.message}. Draw again, or describe it more simply.`
+                : 'Claude could not draw that just now. Try again in a moment.';
+  }
+  function claudeDialog(fromImg) {
+    if (!host.sample) { toast('Draw with Claude works when the app is opened inside Claude'); return; }
+    const P = SA.panels(model, project.design);
+    const used = new Set(project.design.art.filter((a) => (a.face || 'front') === 'front').map((a) => P.findIndex((pp) => a.x >= pp.x0 && a.x <= pp.x1)));
+    const st = { refs: [], busy: false, result: null, ctrl: null };
+    const target = h('select', { 'aria-label': 'Where it goes' },
+      P.map((pp) => h('option', { value: pp.i }, `Panel ${pp.i + 1} (${Math.round(pp.len)} mm long)`)),
+      P.length ? h('option', { value: 'along' }, 'Spread along the longest run of panels') : h('option', { value: 'free' }, 'On the front'));
+    const free = P.findIndex((_, i) => !used.has(i));
+    target.value = P.length ? String(free < 0 ? 0 : free) : 'free';
+    const text = h('textarea', { rows: 3, placeholder: 'For example: a running oak-leaf vine with acorns, in a Celtic style', 'aria-label': 'What to draw' });
+    const sym = h('input', { type: 'checkbox' }), care = h('input', { type: 'checkbox' });
+    const { thumb, showRefs } = refPicker(st);
     if (fromImg && fromImg.src && host.images) st.refs.push({ src: SA.wholeSrc(fromImg), name: fromImg.name });
     showRefs();
     const prev = h('div', { class: 'ai-out' }, h('p', { class: 'hint' }, 'The drawing appears here. Nothing is added to your design until you press Add to design.'));
@@ -30667,7 +30810,7 @@ ${fields([
       goBtn.textContent = 'Stop'; addBtn.disabled = true; status.className = 'status'; status.textContent = 'Asking Claude…';
       try {
         const opts = { modelTier: care.checked ? 'complex' : 'default', signal: st.ctrl.signal, onText: ({ text: t }) => { status.textContent = t ? `Claude is drawing… ${(t.match(/<path/g) || []).length} lines so far` : 'Claude is thinking…'; } };
-        if (st.refs.length) opts.images = await Promise.all(st.refs.map(async (r) => dataURLBlob(await shrunkJPEG(r.src, 1568))));
+        if (st.refs.length) opts.images = await refImages(st);
         const r = await host.sample(drawPrompt({ area, text: text.value.trim(), images: st.refs.length, sym: sym.checked }), opts);
         const c = SA.cleanSVG(r.text);
         const imp = SA.importSVG(c.svg);
@@ -30677,13 +30820,8 @@ ${fields([
         status.textContent = r.truncated ? 'The drawing was cut short, so parts may be missing. Try again with a simpler request.' : 'Check the drawing. Draw again for another version.';
         addBtn.disabled = false; goBtn.textContent = 'Draw again';
       } catch (e) {
-        const code = e && e.code;
         status.className = 'status warn';
-        status.textContent = e && e.name === 'AbortError' || code === 'aborted' ? 'Stopped.'
-          : code === 'not_granted' ? 'Claude isn\'t allowed for this page. Allow it when Claude asks, then try again.'
-            : code === 'rate_limited' ? 'You have reached your plan\'s usage limit for now. Try again later.'
-              : e instanceof Error && !code ? `Claude's drawing could not be used: ${e.message}. Draw again, or describe it more simply.`
-                : 'Claude could not draw that just now. Try again in a moment.';
+        status.textContent = claudeTrouble(e);
         goBtn.textContent = st.result ? 'Draw again' : 'Draw it';
       } finally { st.busy = false; if (goBtn.textContent === 'Stop') goBtn.textContent = 'Draw it'; }
     };
@@ -31441,7 +31579,7 @@ ${fields([
     if (from.file) {
       let c; try { c = await drawingCanvas(from.file, 1300); } catch (e) { toast(`${from.file.name} isn't a picture this browser can open. Try PNG, JPEG or SVG.`, 6000); return; }
       name = from.file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 60) || name; read = SLV.colours(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height);
-    } else { base = SLV.paint(from.levels, 1300); name = from.levels.name; }
+    } else if (from.sorted) { base = from.sorted; name = from.name; } else { base = SLV.paint(from.levels, 1300); name = from.levels.name; }
     const { w, h: hh } = read || base, st = { speck: 0.5, to: 'raised' }, clicks = []; let P = null, got = null, tmr = 0;
     const view = h('canvas', { class: 'trace-view level-view', width: w, height: hh, role: 'img', 'aria-label': 'Your drawing in levels' }), status = h('div', { class: 'hint', 'aria-live': 'polite' });
     const show = () => {
@@ -31457,11 +31595,50 @@ ${fields([
       got = SLV.retrace(P, { speck: (st.speck * w) / wide }); if (!got.ok) { status.textContent = got.big ? 'There is too much fine detail to keep. Raise Ignore specks under, or draw it simpler.' : 'There is too little metal to use. Set more of the drawing to Plain or Raised.'; return; }
       const q = { name, ar: got.ar }; SLV.SHAPES.forEach((k) => { q[k] = got[k]; }); dlg.close(null); done(q);
     } }, 'Make it in metal');
-    const dlg = modal(from.file ? 'Your drawing in levels' : 'Change the levels', h('div', { class: 'trace' }, view, h('div', { class: 'trace-ctl' },
+    const dlg = modal(from.levels ? 'Change the levels' : 'Your drawing in levels', h('div', { class: 'trace' }, view, h('div', { class: 'trace-ctl' },
       rows.length ? h('div', { class: 'level-rows' }, h('strong', {}, 'Colours in your drawing'), ...rows) : null,
       h('div', { class: 'level-rows' }, h('strong', {}, 'Change one shape'), h('label', { class: 'mini' }, 'Click a shape in the picture to make it', pick(st.to, (v) => { st.to = v; }, 'Level for the shapes you click')), back), specks, status,
       h('div', { class: 'level-key' }, SLV.KEYS.map((k) => h('div', {}, levelDot(SLV.LEVELS[k].rgb), h('span', {}, h('strong', {}, SLV.LEVELS[k].label), `. ${SLV.LEVELS[k].blurb}.`)))))), [{ label: 'Cancel', value: null }, go], { wide: true });
     show();
+  }
+  /* A fitting described in words (words.js). Claude draws it in the five colours; the drawing can be changed, in words or shape by shape,
+   * before it becomes metal. o: { key, kind, name, spaceFor(where, back), where, back, ends(where), done(levels, where, round) }. What was last drawn for a fitting stays until the page closes. */
+  const inWords = new Map(), upFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  function wordsDialog(o) {
+    if (!host.sample) { toast('Describe it in words works when the app is opened inside Claude'); return; }
+    const had = inWords.get(o.key), st = Object.assign({ refs: [], text: '', where: o.where, round: o.back === 'round', lay: o.kind === 'band' ? 'repeat' : 'mirror', result: null }, had, { busy: false, ctrl: null }); inWords.set(o.key, st); if (!SLV.WHERE[o.kind][st.where]) st.where = 'whole';
+    const said = { throat: 'For example: hanging oak leaves with engraved veins, their tips making the lower edge, and a row of studs above', band: 'For example: ivy leaves on a sunk ground, their tips making both edges', chape: 'For example: three long willow leaves rising from the tip, on a sunk panel' }[o.kind];
+    const text = h('textarea', { rows: 4, maxlength: SWD.MOST, placeholder: said, 'aria-label': 'What to make', oninput: () => { st.text = text.value; } }); text.value = st.text;
+    const pick = (value, options, on) => h('select', { onchange: (e) => on(e.target.value) }, Object.entries(options).map(([k, q]) => h('option', { value: k, selected: k === value }, q.label)));
+    const why = h('div', { class: 'hint' }), tell = () => { why.textContent = SWD.LAY[st.lay].blurb; }; tell();
+    const round = h('input', { type: 'checkbox', onchange: () => { st.round = round.checked; } }), care = h('input', { type: 'checkbox' }); round.checked = st.round;
+    const { thumb, showRefs } = refPicker(st); showRefs();
+    const cv = h('canvas', { class: 'trace-view', role: 'img', 'aria-label': 'Claude\'s drawing' }), none = h('p', { class: 'hint' }, 'The drawing appears here. Your fitting stays as it is until you press Make it in metal.'), prev = h('div', { class: 'ai-out' }, none), status = h('div', { class: 'status', 'aria-live': 'polite' });
+    const change = h('textarea', { rows: 2, maxlength: SWD.MOST, placeholder: 'For example: make the leaves wider and leave out the studs', 'aria-label': 'What to change' });
+    const tweak = h('button', { type: 'button', class: 'small', onclick: () => { if (!change.value.trim()) { status.className = 'status warn'; status.textContent = 'Say what to change first.'; change.focus(); return; } go(change.value.trim()); } }, 'Change it');
+    const changes = h('div', { class: 'words-change', hidden: true }, h('label', { class: 'mini' }, 'What to change', change), tweak);
+    const goBtn = h('button', { type: 'button', class: 'primary', onclick: () => { if (st.busy) st.ctrl.abort(); else go(''); } }, 'Draw it'), useBtn = h('button', { type: 'button', disabled: true, onclick: () => use() }, 'Use this drawing');
+    const show = () => { const r = st.result; useBtn.disabled = !r; changes.hidden = !r; goBtn.textContent = r ? 'Draw a new one' : 'Draw it'; goBtn.classList.toggle('primary', !r); useBtn.classList.toggle('primary', !!r); if (!r) return; cv.width = r.P.w; cv.height = r.P.h; cv.getContext('2d').putImageData(new ImageData(SLV.shown(r.P), r.P.w, r.P.h), 0, 0); prev.replaceChildren(cv, h('div', { class: 'hint' }, `${r.name}. ${f1(r.q.W)} x ${f1(r.q.H)} mm on the ${o.name.toLowerCase()}. ${upFirst(SLV.KEYS.filter((k) => r.P.map.includes(SLV.KEYS.indexOf(k))).map((k) => `${{ cut: 'white', sunk: 'blue', plain: 'grey', raised: 'yellow', engraved: 'red' }[k]} is ${SLV.LEVELS[k].label.toLowerCase()}`).join(', '))}.`)); };
+    async function go(more) {
+      const r = more ? st.result : null, S = r ? null : o.spaceFor(st.where, st.round ? 'round' : o.back === 'round' ? 'same' : o.back), q = r ? r.q : S && SWD.spec(o.kind, S, st.where, st.round, st.lay, o.ends);
+      if (!q) { status.className = 'status warn'; status.textContent = 'There is no room between the mouldings at this length. Make the fitting longer, or choose the whole face.'; return; }
+      st.busy = true; st.ctrl = new AbortController(); goBtn.textContent = 'Stop'; useBtn.disabled = tweak.disabled = true; status.className = 'status'; status.textContent = 'Asking Claude…';
+      try {
+        const opts = { modelTier: care.checked ? 'complex' : 'default', signal: st.ctrl.signal, onText: ({ text: t }) => { const n = (String(t || '').match(/<(path|circle|ellipse|rect|polygon|line|polyline)\b/g) || []).length; status.textContent = n ? `Claude is drawing… ${n} ${n === 1 ? 'shape' : 'shapes'} so far` : 'Claude is thinking…'; } };
+        if (!r && st.refs.length) opts.images = await refImages(st);
+        const words = r ? r.words : text.value.trim(), a = await host.sample(r ? SWD.again(q, words, r.svg, more) : SWD.prompt(q, words, st.refs.length), opts), d = SA.cleanSVG(a.text, SWD.ink), blank = r ? r.blank : S.P, z = SWD.size(q);
+        const c = await drawingCanvas(new File([SWD.compose(d, q, z.w, z.h)], 'words.svg', { type: 'image/svg+xml' }), Math.max(z.w, z.h)), P = SWD.sorted(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height, blank), bad = SWD.faults(P, q); if (bad) throw new Error(bad);
+        st.result = { P, q, words, blank, name: d.title || (r && r.name) || 'Claude drawing', svg: /<svg[\s\S]*<\/svg>/i.exec(a.text)[0] }; change.value = '';
+        status.textContent = a.truncated ? 'The drawing was cut short, so parts may be missing. Ask for something simpler.' : 'Look it over. Use this drawing lets you change single shapes before it becomes metal.';
+      } catch (e) { status.className = 'status warn'; status.textContent = claudeTrouble(e); } finally { st.busy = false; tweak.disabled = false; show(); }
+    }
+    const use = () => { const r = st.result; if (r) levelsDialog({ sorted: { w: r.P.w, h: r.P.h, map: r.P.map.slice() }, name: r.name }, r.q.W, (v) => { dlg.close(); o.done(v, r.q.where, r.q.round); }); };
+    const dlg = modal('Describe it in words', h('div', { class: 'ai' }, h('div', { class: 'ai-form' }, h('label', { class: 'mini' }, 'What to make', text),
+      h('label', { class: 'mini' }, 'Where the drawing goes', pick(st.where, SLV.WHERE[o.kind], (v) => { st.where = v; })), h('label', { class: 'mini' }, 'How it is laid out', pick(st.lay, SWD.LAY, (v) => { st.lay = v; tell(); })), why, thumb,
+      o.kind === 'chape' ? null : h('label', { class: 'tog' }, round, 'Draw the back as well'), h('label', { class: 'tog' }, care, 'Take more care (slower, uses more of your plan)'),
+      h('p', { class: 'hint' }, 'Your words, any pictures and the size of this fitting go to Claude and count towards your Claude plan\'s usage. Nothing else about the scabbard is sent.')), h('div', {}, prev, status, changes)),
+    [h('button', { type: 'button', onclick: () => dlg.close() }, 'Cancel'), goBtn, useBtn], { wide: true, onClose: () => { if (st.ctrl) st.ctrl.abort(); } });
+    show(); text.focus();
   }
   // A blank of a fitting's own shape and size, to draw on in another program.
   function blankDialog(it, spaceFor, where0, back0) {
@@ -31624,8 +31801,9 @@ ${fields([
       /* Your own drawing, in levels (levels.js): it takes the place of the surface and the openings, and of the edge when it is the whole face. */
       const L = o.levels, whole2 = L && L.where === 'whole', withDrawing = (q) => { const r = o.look ? {} : plainOf(it.solid); ['surface', 'holes', 'hole', 'rib'].forEach((k) => delete r[k]); return Object.assign(r, { on: true, levels: q }); };
       const FULL = { ar: 1, sunk: '0 0 4000 0 4000 4000 0 4000' }, spaceFor = (where, back) => { const f = fit(); return f ? SW.blank(model, f, Object.assign(withDrawing(Object.assign({}, FULL, { where })), back ? { back } : {})) : null; };
-      const takeIn = (q) => {
+      const takeIn = (q, at) => { // at: where it was made for, when that is known
         // One drawn on a blank has that blank's proportions, which says where it goes. Otherwise it is the whole face when it is about that shape, or a piece of ornament on it.
+        if (at) { it.solid = withDrawing(Object.assign({ where: at.where, fit: 'stretch' }, L && L.dots ? { dots: true } : {}, q)); if (at.round) it.solid.back = 'round'; else if (it.solid.back === 'round') it.solid.back = 'same'; ui.fitPart = 'drawing'; SSO.thicken(it); redrawCards(); update(); return; }
         const have = L || {}, near = (S, k) => !!S && Math.abs(Math.log((q.ar * S.W) / S.H)) < k, tries = ['whole', 'between'].flatMap((w) => [[w, 'same']].concat(kind === 'chape' ? [] : [[w, 'round']])).filter(([w]) => !have.where || w === have.where), hit = have.where && near(spaceFor(have.where, o.back), 0.06) ? null : tries.find(([w, b]) => near(spaceFor(w, b), 0.06));
         const where = have.where || (hit ? hit[0] : near(spaceFor('whole'), 0.55) ? 'whole' : 'between'), same = have.where === where;
         it.solid = withDrawing(Object.assign({ where, fit: same ? have.fit : where === 'whole' ? 'stretch' : 'inside' }, have.dots ? { dots: true } : {}, q)); if (hit && hit[1] === 'round') it.solid.back = 'round'; else if (hit && it.solid.back === 'round') it.solid.back = 'same';
@@ -31633,13 +31811,14 @@ ${fields([
       };
       const wideNow = () => { const S = spaceFor(L ? L.where : 'whole'); return S ? S.W : 80; };
       const bringIn = () => pickFile('image/*,.svg', (file) => levelsDialog({ file }, wideNow(), takeIn)), editIt = () => levelsDialog({ levels: L }, wideNow(), takeIn), getBlank = () => blankDialog(it, spaceFor, L ? L.where : 'whole', o.back);
+      const inWordsBtn = () => h('button', { type: 'button', class: 'small claude needs-claude', onclick: () => wordsDialog({ key: `${project.job.id} ${i} ${kind}`, kind, name: it.name, spaceFor, where: L ? L.where : 'whole', back: o.back, ends: { up: !o.look && o.top !== 'none', down: !o.look && o.low !== 'none' }, done: (q, where, round) => takeIn(q, { where, round }) }) }, 'Describe it in words');
       const setL = (k, v) => { it.solid.levels = Object.assign({}, it.solid.levels, { [k]: v }); }, choice = (k, label, options) => { const e = h('select', { id: `f-solid-${i}-levels-${k}`, onchange: () => { setL(k, e.value); after(); } }, Object.entries(options).map(([v, q]) => h('option', { value: v, selected: L[k] === v }, q.label))); return h('label', { class: 'mini' }, label, e); };
       const dots = h('input', { type: 'checkbox', onchange: () => { setL('dots', dots.checked); after(); } }); if (L) dots.checked = !!L.dots;
       const drawing = [() => (L ? L.name : 'none'), () => (L ? [
         choice('where', 'Where the drawing goes', SLV.WHERE[kind]), choice('fit', 'How the drawing fits', SLV.fitsFor(L.where)), grid(L.raised ? rise() : null), L.sunk ? h('label', { class: 'tog' }, dots, 'Stipple the sunk ground') : null,
-        h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: editIt }, 'Change the levels'), h('button', { type: 'button', class: 'small', onclick: bringIn }, 'Bring in another'), h('button', { type: 'button', class: 'small', onclick: getBlank }, 'Get a blank to draw on'),
+        h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: editIt }, 'Change the levels'), h('button', { type: 'button', class: 'small', onclick: bringIn }, 'Bring in another'), inWordsBtn(), h('button', { type: 'button', class: 'small', onclick: getBlank }, 'Get a blank to draw on'),
           h('button', { type: 'button', class: 'small', onclick: () => { delete it.solid.levels; if (it.solid.back === 'round' || it.solid.back === 'same') delete it.solid.back; redrawCards(); update(); toast('Drawing taken off. Undo brings it back.'); } }, 'Take the drawing off'))]
-        : [hint(`Draw this ${kind} yourself, in any program or on paper. One colour each for what is cut through, sunk, plain, raised and engraved.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: bringIn }, 'Bring in your drawing'), h('button', { type: 'button', class: 'small', onclick: getBlank }, 'Get a blank to draw on'))])];
+        : [hint(`Draw this ${kind} yourself, in any program or on paper. One colour each for what is cut through, sunk, plain, raised and engraved.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: bringIn }, 'Bring in your drawing'), inWordsBtn(), h('button', { type: 'button', class: 'small', onclick: getBlank }, 'Get a blank to draw on'))])];
       const backs = Object.fromEntries(Object.entries(SSO.BACKS).filter(([k]) => k === 'plain' || ((o.look || o.surface || o.holes || L) && k === 'same') || (L && kind !== 'chape' && k === 'round') || (!o.look && k === 'straight' && o.edge !== 'straight')));
       const cuts = () => (it.art || []).filter((a) => !a.hidden).length, PARTS = {
         drawing,
