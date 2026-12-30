@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-YtdKj50xrYVnlUHFfyY8YZoXpT4ERb6SxIS84O1hPmU=' 'sha256-hF5N6LeRydCo9Nw9gk9HCPmmMZNoGty0gRhPSaPuy9U=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-c9jlNdAQnxKUpAHfxtH5m7bZCpqvblElMSiy6titDA8=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-NVEVl7nWpAdkZgHUCZEmvxJ/T7wh9mynwu7ZXxo1KWU=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-c+AECLap4tfYF3aoQ/cRJ0DigrI6x95AGVvTL9tb5iI=' 'sha256-IYNbVh6fJTxb2zv7f8ioPpsQkQUY3C3OkwT2N7u8VUw=' 'sha256-YsR8zjlmxXd709Pvj53EquSZL/C+tOaJ4qiDjdHQZTo=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-7HPqllsIpsUlIKt8y5XoRbemsMO5py0L4db2zHcdENk=' 'sha256-o6BzLRnHhCEhklUXBQPb15BiLnu3ngQ6YimDjRO27vM=' 'sha256-PuT6e2Ccld3nVbCI1jE4qod162P9mJCueGWPva2kW2g=' 'sha256-4aF4rLmWaaldlHEuNEhoOl5Zo2cPK1/4pHpjPvghz8I=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-UrRZe2gLAdPHNzlFjzQEjKObbbFJ83tW6FwWoq3jb+Q=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-2t0XO1WSEeYM93eL4O5QmN5Zhgdoz4S5m27eh6k+Etg=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-cDryCEMxKj0nLkuAXMKwAikGFDW4VNzf10GpKAjs3m4=' 'sha256-RBs/y2LBQf4TEoMQ9J3pdzwz2jSDS5xT3B2KCEvwgh8=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-6mO3CdBko35fZXjcXTocyCLjROBYVQNuNtfMpqaVdAk=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-QzNyfrE6yT6DVFdWmXhikjFdIKJ3+zSaJuq9MA0mqgg=' 'sha256-wKy/LM2XuqEdr6jeDO3/Taql+EzcV8+F8UgE0oShBqQ=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-z/t0K4CuuSz5QqtV55yifyI0iaUbIphWHdb8tiX/V+8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-l+Y+bxLYgWOB5nv/McBCLhagcVnFu6efSwq3bvR3p+0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-JMXsHLnsbrZJdfHmiZqfmwa2+FiqbKj/Ne6GjuUARoM=' 'sha256-ufGqnxwHvkWXMUrV3cT9Lz3vRJ9x2CkK5FEZm4UL9Y8=' 'sha256-bs8UsfaXGHYnmi5hFYVwGbT4NdRfF86ZMlsyGQjy7hM=' 'sha256-4aF4rLmWaaldlHEuNEhoOl5Zo2cPK1/4pHpjPvghz8I=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-UrRZe2gLAdPHNzlFjzQEjKObbbFJ83tW6FwWoq3jb+Q=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-2t0XO1WSEeYM93eL4O5QmN5Zhgdoz4S5m27eh6k+Etg=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-cDryCEMxKj0nLkuAXMKwAikGFDW4VNzf10GpKAjs3m4=' 'sha256-6vFHLkLqtOr6D0y7zmCUw6lOeDlf8r9b7yoT33dCkHQ=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-c4ER6vzJzz9jhq2VylGPCH6CHaa61qf6GSYUdAc1f0Y=' 'sha256-4gR+Bw19T2x17XTyvQH20w6R/F0Asryhsxvbm3VBNFM=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-RzcQeqxZLzeB7W0Z30Lzd3AVW9BbbWbv7hoVcHRezpY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -1785,7 +1785,7 @@ body.benching { min-width: 0; }
         stock: '1.5, 3, 4, 6',
         shellWall: 2.5,
         tipBlock: 25,
-        sides: 'follow', // 'straight': the sides run straight on past the blade's point to the end
+        sides: 'follow', // 'straight': the sides run straight on past the blade's point to the end; 'flow': one curve without a corner, and the solid tip thins too
         endWidth: 12,
         kerf: 0.15,
         bedW: 600,
@@ -2323,8 +2323,27 @@ body.benching { min-width: 0; }
     const capEnd = capR + tipSink, close = (z) => (z <= cavEnd ? hc(z) + rail : rail + ((capEnd - rail) * (z - cavEnd)) / Math.max(capStart - cavEnd, 1e-6));
     const side = { from: capStart, slope: 0 };
     if (capStart > cavEnd + 0.5) for (let i = 0, a = Math.max(z0, cavEnd - 400), n = Math.ceil((capStart - a) * 4); i < n; i++) { const z = a + i / 4, s = (close(z) - capEnd) / (capStart - z); if (z < capStart - 1 && s > side.slope) { side.slope = s; side.from = z; } }
-    const straight = c.sides === 'straight';
+    const straight = c.sides === 'straight', flow = c.sides === 'flow';
+    /* One flowing slope: the outline without a corner in it. The least line round the wall that never turns inwards (`hull`) has its corners
+     * averaged away over `w` either side, as far as that takes no more than a tenth of the edge wall. From FLOW mm before the blade's end. */
+    const FLOW = 170, sway = flow ? (() => {
+      const a = Math.max(z0, cavEnd - FLOW), st = 0.25, N = Math.max(8, Math.ceil((capStart - a) / st)), d = (capStart - a) / N, need = Array.from({ length: N + 1 }, (_, i) => (i === N ? capEnd : close(a + i * d))), top = [0];
+      for (let i = 1; i <= N; i++) { while (top.length > 1) { const p = top[top.length - 2], q = top[top.length - 1]; if ((need[q] - need[p]) * (i - p) <= (need[i] - need[p]) * (q - p)) top.pop(); else break; } top.push(i); }
+      const hull = new Float64Array(N + 1); for (let k = 1; k < top.length; k++) for (let i = top[k - 1]; i <= top[k]; i++) hull[i] = need[top[k - 1]] + ((need[top[k]] - need[top[k - 1]]) * (i - top[k - 1])) / (top[k] - top[k - 1]);
+      const s0 = hull[1] - hull[0], s1 = hull[N] - hull[N - 1], at = (i) => (i < 0 ? hull[0] + s0 * i : i > N ? hull[N] + s1 * (i - N) : hull[i]), may = Math.min(0.6, 0.1 * rail);
+      let out = hull, slope = -s1 / d;
+      for (let w = 40; w >= 6; w -= 2) {
+        const n = Math.round(w / d), sum = n * n, one = Array.from(hull, (_, i) => { let v = 0; for (let k = 1 - n; k < n; k++) v += (n - Math.abs(k)) * at(i + k); return v / sum; }), e = capEnd - one[N], last = Math.min(30, capStart - a);
+        const mix = (z) => { const t = clamp((z - a) / 50, 0, 1), u = clamp((z - capStart + last) / last, 0, 1); return [t * t * (3 - 2 * t), u * u * (3 - 2 * u)]; }, all = one.map((v, i) => { const [t, u] = mix(a + i * d); return need[i] + t * (v + e * u - need[i]); });
+        if (all.every((v, i) => need[i] - v <= may)) { out = all; slope = (all[N - 1] - all[N]) / d; break; }
+      }
+      return { a, slope, at: (z) => { const k = clamp((z - a) / d, 0, N), i = Math.min(N - 1, Math.floor(k)); return out[i] + (k - i) * (out[i + 1] - out[i]); } };
+    })() : null;
+    const capSlope = sway ? clamp(sway.slope, 0, 0.6) : 0;
+    // Round a nose that is already narrowing, the core is taken in a little more than the metal is, so the leather between them keeps its full thickness square to the surface.
+    const inside = (d, slope) => (slope > 0 ? 1 - Math.min(0.6, 1.4 * slope) * clamp(d / capR, 0, 1) ** 1.5 : 1);
     const hoRaw = (z) => {
+      if (sway && z > sway.a && z <= capStart) return sway.at(z);
       if (straight && z > side.from && z <= capStart) return Math.max(close(z), capEnd + side.slope * (capStart - z));
       if (z <= cavEnd) return hc(z) + rail;
       if (z <= capStart) {
@@ -2332,11 +2351,12 @@ body.benching { min-width: 0; }
         return rail + (capR + tipSink - rail) * k;
       }
       const d = z - capStart;
-      return Math.sqrt(Math.max(0, capR * capR - d * d));
+      if (!capSlope) return Math.sqrt(Math.max(0, capR * capR - d * d));
+      return Math.max(0, capR - capSlope * d) * Math.sqrt(Math.max(0, 1 - (d / capR) ** 2)) * inside(d, capSlope); // half a circle, but drawn on along the slope it meets
     };
     const ho = (z) => Math.max(0, hoRaw(z) - (tipSink && z > capStart ? 0 : recess(z))); // past capStart, capR is sunk already
     const faceT = num(c.faceT, 3), faceMin = num(c.faceMin, faceT);
-    const toRaw = (z) => {
+    const toFull = (z) => {
       if (laminate) {
         if (!c.taperOuter) return S + 2 * faceT;
         const k = clamp((z - z0) / Math.max(coreEnd - z0, 1), 0, 1);
@@ -2344,6 +2364,13 @@ body.benching { min-width: 0; }
       }
       return tNeed(Math.min(z, cavEnd)) + 2 * num(c.shellWall, 2.5);
     };
+    /* On one flowing slope the solid tip thins as well, or the end is a square block seen from the edge: from the end of the blade's space it curves
+     * away from the faces, faster and faster, and goes on at that slope round the end. Half the thickness comes off at no more than 0.3 mm a mm. */
+    const thin = flow && capStart > cavEnd + 1 ? (() => {
+      const run = capStart - cavEnd, T0 = toFull(cavEnd) / 2, s0 = clamp((toFull(cavEnd - 5) - toFull(cavEnd)) / 10, 0, 0.1), a = Math.max(0, Math.min((0.3 - s0) / (2 * run), (T0 - s0 * run - Math.max(3, 0.8 * capEnd)) / (run * run)));
+      return { slope: s0 + 2 * a * run, at: (u) => 2 * (u <= run ? T0 - s0 * u - a * u * u : T0 - s0 * run - a * run * run - (s0 + 2 * a * run) * (u - run)) };
+    })() : null;
+    const toRaw = (z) => (thin && z > cavEnd ? thin.at(z - cavEnd) * (z > capStart ? Math.sqrt(Math.max(0, 1 - ((z - capStart) / Math.max(capR, 1e-6)) ** 2)) * inside(z - capStart, thin.slope) : 1) : toFull(z));
     const to = (z) => Math.max(0.5, toRaw(z) - 2 * recess(z));
     const perCache = new Map();
     const per = (z) => {
@@ -2549,7 +2576,7 @@ body.benching { min-width: 0; }
         innerAt: (x) => metalAt(f, Math.min(z0 + x, capStart)),
         /* Seen from the front: half the width at x, and where the metal ends, `out` from its inside. A closed end is a round one
          * that runs on past the core's own end by the leather, the clearance and `out`: never draw it from ho() or stop it at x1. */
-        halfAt: (x, out = 0) => { const d = z0 + x - capStart, e = metalAt(f, Math.min(z0 + x, capStart)).inW / 2 + out; return d <= 0 ? e : Math.sqrt(Math.max(0, e * e - d * d)); },
+        halfAt: (x, out = 0) => { const d = z0 + x - capStart, e = metalAt(f, Math.min(z0 + x, capStart)).inW / 2 + out; return d <= 0 ? e : !capSlope ? Math.sqrt(Math.max(0, e * e - d * d)) : Math.max(0, e - capSlope * d) * Math.sqrt(Math.max(0, 1 - (d / e) ** 2)); },
         endAt: (out = 0) => (closesTip ? capStart - z0 + capR + addOf(f) + tipBy + out : f.x1),
         /* How long the flat sheet is, on the metal's mid-line. A closed end takes more than endAt: the metal at each edge runs round
          * the tip, a quarter circle, to meet in the middle. */
@@ -2681,8 +2708,8 @@ body.benching { min-width: 0; }
     // How the outside comes in to the tip: pinched past the point, or straight but blunt.
     {
       const pinch = Math.max(0, ...[0, 0.5].map((k) => { const z = cavEnd + (capStart - cavEnd) * k; return capEnd + side.slope * (capStart - z) - close(z); })), run = capStart - side.from, drop = side.slope * run;
-      if (!straight && pinch > 1.5) warn('info', `Past the blade's point the sides narrow quickly and then stay narrow, which leaves the end of the ${fittings.some((f) => f.type === 'chape') ? 'chape' : 'scabbard'} looking pinched, by up to ${pinch.toFixed(1)} mm a side. Set Sides towards the tip to Run straight to the end for a clean taper.`, 'core.sides', [['core.sides', 'straight']]);
-      if (straight && side.slope > 0.36) warn('info', `The sides come in ${drop.toFixed(1)} mm each over the last ${run.toFixed(0)} mm before the rounded end, which looks blunt. A Solid tip block of about ${Math.ceil((tipBlock + drop / 0.28 - run) / 5) * 5} mm makes a longer, finer taper.`, 'core.tipBlock', [['core.tipBlock', Math.ceil((tipBlock + drop / 0.28 - run) / 5) * 5]]);
+      if (!straight && !flow && pinch > 1.5) warn('info', `Past the blade's point the sides narrow quickly and then stay narrow, which leaves the end of the ${fittings.some((f) => f.type === 'chape') ? 'chape' : 'scabbard'} looking pinched, by up to ${pinch.toFixed(1)} mm a side. Set Sides towards the tip to One flowing slope for a clean taper.`, 'core.sides', [['core.sides', 'flow']]);
+      if ((straight && side.slope > 0.36) || (flow && sway.slope > 0.42)) warn('info', `The sides come in ${drop.toFixed(1)} mm each over the last ${run.toFixed(0)} mm before the rounded end, which looks blunt. A Solid tip block of about ${Math.ceil((tipBlock + drop / 0.28 - run) / 5) * 5} mm makes a longer, finer taper.`, 'core.tipBlock', [['core.tipBlock', Math.ceil((tipBlock + drop / 0.28 - run) / 5) * 5]]);
     }
     if (lin > 0) warn('info', `A ${lin} mm lining is included on every inside face. Glue it in before test-fitting the blade.`, 'fit.lining');
 
@@ -2776,7 +2803,7 @@ body.benching { min-width: 0; }
       mouthEnd: topShaped ? { mouthFit: true, i: -1, type: 'mouth', name: 'Mouth', x0: 0, x1: Math.max(0, deepV), botShaped: true, topShaped: false, depth: 0 } : null, laminate, printed, rail, lin,
       fittings, pieces, allFittings, fittingData, addOf, fitEdge, recess, fitClear, side, hoRaw, toRaw,
       risers, ridges, trimAt, lift, u, takeupTotal, widen, relief, pieceWrap, pieceFit, outside, pieceOutside,
-      cavEnd, coreEnd, capStart, capR, coreLen, cavLen,
+      cavEnd, coreEnd, capStart, capR, coreLen, cavLen, flow, capSlope, capFall: thin ? 2 * thin.slope : 0, // how fast half the width (capSlope) and the whole thickness (capFall) go on falling round the end of one flowing slope, mm a mm
       S, combo, tMax,
       bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, fitFlat, exactHalf, cutHalf, tAt, tMean, skive: sk, tight, seamSide, trim, clampZ,
       rows, summary, warnings, measured,
@@ -3798,11 +3825,12 @@ body.benching { min-width: 0; }
     d.poly(pts(W, T), { layer: 'view', closed: true, fill: COL.wood, stroke: COL.woodEdge });
     if (m.laminate) {
       // Show the laminations.
-      let yy = -T / 2;
-      laminateLayers(m).forEach((L, i, arr) => {
-        const t = L.kind === 'face' && p.core.taperOuter ? (T - m.S) / 2 : L.t;
+      const tip = m.capFall && z > m.cavEnd, all = laminateLayers(m); // a tip that thins is sanded from the full stack, so its outer sheets run out
+      let yy = tip ? -all.reduce((a, L) => a + L.t, 0) / 2 : -T / 2;
+      all.forEach((L, i, arr) => {
+        const t = !tip && L.kind === 'face' && p.core.taperOuter ? (T - m.S) / 2 : L.t;
         yy += t;
-        if (i < arr.length - 1) d.line(-W / 2 + 1, yy, W / 2 - 1, yy, { layer: 'view', stroke: COL.woodEdge, w: 0.4, dash: [1, 1] });
+        if (i < arr.length - 1 && Math.abs(yy) < T / 2 - 0.05) d.line(-W / 2 + 1, yy, W / 2 - 1, yy, { layer: 'view', stroke: COL.woodEdge, w: 0.4, dash: [1, 1] });
       });
     }
     if (cw > 0 && ct > 0) {
@@ -9599,32 +9627,54 @@ ${groups}
   const { num, clamp } = G, PI = Math.PI, hyp = Math.hypot;
 
   const KINDS = {
-    none: { label: 'Rounded' }, point: { label: 'Straight point', suits: 1.7 }, spear: { label: 'Spear leaf', suits: 2.3 }, bud: { label: 'Bud', suits: 1.7 },
+    none: { label: 'Rounded', suits: 0.45 }, foot: { label: 'Flared foot', suits: 2.4 }, point: { label: 'Straight point', suits: 1.7 }, spear: { label: 'Spear leaf', suits: 2.3 }, bud: { label: 'Bud', suits: 1.7 },
     ball: { label: 'Ball', suits: 1.5 }, trefoil: { label: 'Trefoil', suits: 1.8 }, lis: { label: 'Fleur-de-lis', suits: 2.4 },
     fluted: { label: 'Fluted ball', suits: 1.7 }, acorn: { label: 'Acorn', suits: 2 }, cone: { label: 'Pine cone', suits: 2.2 }, twist: { label: 'Twisted bud', suits: 2 },
   };
   const clean = (it) => { const q = it && it.finial; if (!q || !Object.prototype.hasOwnProperty.call(KINDS, q.kind) || q.kind === 'none') return null; const l = q.len === null || q.len === undefined || q.len === '' ? NaN : +q.len; return { kind: q.kind, len: Number.isFinite(l) ? clamp(l, 4, 80) : null }; };
-  const has = (m, f) => { const it = m.p.fittings.items[f.i]; return !!(f.type === 'chape' && !f.leather && !G.broughtIn(it) && clean(it) && m.fittingData(f).closesTip); };
+  // On a scabbard with one flowing slope every end grows out of it, a rounded one too; before that a rounded end was only the closed end itself.
+  const wants = (m, it) => clean(it) || (m.flow ? { kind: 'none', len: null } : null), ROOM = 1.4; // ROOM: how much longer a flowing end is than a stuck-on one, in R
+  const has = (m, f) => { const it = m.p.fittings.items[f.i]; return !!(f.type === 'chape' && !f.leather && !G.broughtIn(it) && wants(m, it) && m.fittingData(f).closesTip); };
+  const suits = (kind, R, flow) => Math.round((KINDS[kind].suits + (flow && kind !== 'none' ? ROOM : 0)) * R);
 
   // R: half the chape's width where its round end starts, over the metal; T: half its thickness there; L: how far it stands out.
-  function bitsFor(kind, R, T, L) {
+  // flow { w, t }: the slopes at which its width and thickness are already coming in there, a side. The end then carries that slope on in one curve.
+  function bitsFor(kind, R, T, all, flow) {
+    const X = flow ? Math.min(ROOM * R, 0.45 * all) : 0, L = all - X, B = R + X; // B: where the shape itself starts from
+    // From the slope the metal has to r, level, over x1: one bend out of it and one into the neck.
+    const turn = (t) => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); }; // into its own shape, so no edge starts at the join
+    const glide = (t, r0, s, r, x1) => { const g = Math.min(s * x1, 2.6 * (r0 - r)); return r0 * (1 + 2 * t) * (1 - t) ** 2 - g * t * (1 - t) ** 2 + r * t * t * (3 - 2 * t); };
+    if (flow && kind === 'none') { // a blunt nose: the slopes run on and round over together
+      const E = R + all, p = 2.6; return [{ type: 'sweep', shape: 'round', rows: Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * (PI / 2), x = E * Math.sin(a), k = i === 48 ? 0 : Math.pow(Math.max(0, 1 - Math.pow(x / E, p)), 1 / 2); return [x, (R - flow.w * x) * k, (T - flow.t * x) * k, turn(x / R)]; }) }];
+    }
+    if (flow && kind === 'point') { // the slopes gather to a tip
+      const E = R + all, r = Math.min(0.7, 0.1 * R), n = 48, line = (r0, s) => (x) => { const t = x / (E - r), k = clamp((s * (E - r)) / (r0 - r), 0.2, 1); return r + (r0 - r) * (1 - t) * (1 + (1 - k) * t); }, w = line(R, flow.w), h = line(T, flow.t);
+      return [{ type: 'sweep', shape: 'lens', rows: Array.from({ length: n + 1 }, (_, i) => { const x = ((E - r) * i) / n; return [x, w(x), h(x), turn(x / (1.8 * R))]; }).concat(Array.from({ length: 6 }, (_, i) => { const a = ((i + 1) * PI) / 12; return [E - r + r * Math.sin(a), i === 5 ? 0 : r * Math.cos(a), i === 5 ? 0 : r * Math.cos(a), 1]; })) }];
+    }
+    if (kind === 'foot') { // a slender neck that opens again into a flat stop
+      const E = R + all, wn = 0.4 * R, hn = Math.max(1.6, Math.min(0.36 * T, wn)), wf = 0.8 * R, hf = Math.max(hn, 0.44 * T), xn = flow ? E - Math.min(1.15 * R, 0.42 * all) : R + 0.5 * all, x0 = flow ? 0 : Math.sqrt(R * R - (0.55 * R) ** 2), c = Math.min(0.5, 0.2 * hf), rows = [], n = 44;
+      for (let i = 0; i <= n; i++) { const t = i / n; rows.push(flow ? [xn * t, glide(t, R, flow.w, wn, xn), glide(t, T, flow.t, hn, xn), turn((xn * t) / (1.4 * R))] : [x0 + (xn - x0) * t, wn + (0.55 * R - wn) * (1 - t) ** 2.4, hn + (T - hn) * (1 - t) ** 1.6, Math.min(1, 2.2 * t)]); }
+      for (let i = 1; i <= 24; i++) { const t = i / 24, q = Math.pow(t, 1.9); rows.push([xn + (E - c - xn) * t, wn + (wf - wn) * q, hn + (hf - hn) * q, 1]); }
+      for (let i = 1; i <= 5; i++) { const a = (i * PI) / 10; rows.push([E - c + c * Math.sin(a), wf - c * (1 - Math.cos(a)), hf - c * (1 - Math.cos(a)), 1]); } // its corner just broken
+      return [{ type: 'sweep', shape: 'round', rows: rows.concat([[E, 0, 0, 1]]) }];
+    }
     const up = (h) => Math.min(h, 1.05 * T), ease = (t) => t * t * (3 - 2 * t), many = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
     if (kind === 'point') {
       const D = R + L, xt = (R * R) / D, yt = R * Math.sqrt(1 - (R / D) ** 2), r = Math.min(0.7, 0.12 * R); // it touches the round end and runs straight to its tip, thinning only once it is past the inside
       return [{ type: 'sweep', shape: 'lens', rows: many(40, (t) => { const x = xt + (D - r - xt) * t, u = Math.max(0, (x - R) / (D - r - R)); return [x, r + ((yt - r) * (D - r - x)) / (D - r - xt), T + (r - T) * (0.4 * ease(u) + 0.6 * u), Math.min(1, 1.6 * u)]; }).concat(many(6, (t) => [D - r + r * Math.sin((t * PI) / 2), Math.max(0, r * Math.cos((t * PI) / 2)), Math.max(0, r * Math.cos((t * PI) / 2)), 1]).slice(1)) }];
     }
-    const at = (r) => Math.sqrt(R * R - r * r), end = R + L, neck = (r0, r1, x1, h1) => { const x0 = at(r0); return many(12, (t) => [x0 + (x1 - x0) * t, r1 + (r0 - r1) * (1 - t) ** 2.4, h1 + (T - h1) * (1 - t) ** 1.6, Math.min(1, 2.2 * t)]); };
+    const at = (r) => X + Math.sqrt(R * R - r * r), end = B + L, neck = (r0, r1, x1, h1) => { if (flow) return many(40, (t) => [x1 * t, glide(t, R, flow.w, r1, x1), glide(t, T, flow.t, h1, x1), turn((x1 * t) / Math.min(1.4 * R, x1))]); const x0 = at(r0); return many(12, (t) => [x0 + (x1 - x0) * t, r1 + (r0 - r1) * (1 - t) ** 2.4, h1 + (T - h1) * (1 - t) ** 1.6, Math.min(1, 2.2 * t)]); };
     // A collar: a round bar right round the neck.
     const thick = (rows, x, k) => { const i = Math.max(1, rows.findIndex((q) => q[0] >= x)), a = rows[i - 1], b = rows[i], t = clamp((x - a[0]) / (b[0] - a[0]), 0, 1); return a[k] + (b[k] - a[k]) * t; }; // how thick a neck is at a place, so its collar goes right round it
     const collar = (x, r, h, g) => ({ type: 'blob', c: [x, 0], r: [g, r + 0.7 * g, h + 0.6 * g] });
     if (kind === 'spear') {
-      const w0 = 0.2 * R, h0 = Math.max(1.3, 0.36 * T), x1 = R + 0.2 * L, big = Math.min(0.62 * R, 0.34 * L), rows = neck(0.55 * R, w0, x1, h0);
+      const w0 = 0.2 * R, h0 = Math.max(1.3, 0.36 * T), x1 = B + 0.2 * L, big = Math.min(0.62 * R, 0.34 * L), rows = neck(0.55 * R, w0, x1, h0);
       many(44, (t) => { const s = Math.sin(PI * Math.pow(t, 0.72)), w = w0 * (1 - t) + big * Math.pow(Math.max(0, s), 1.15); rows.push([x1 + (end - x1) * t, t === 1 ? 0 : Math.max(0.35 * Math.min(1, 12 * (1 - t)), w), t === 1 ? 0 : Math.max(0.35 * Math.min(1, 12 * (1 - t)), h0 + (up(0.55 * T) - h0) * ease(Math.min(1, 3 * t)) * (1 - t) - h0 * 0.75 * t), 1]); });
       return [{ type: 'sweep', shape: 'lens', rows: rows.filter((q, i) => !i || q[0] > rows[i - 1][0] + 1e-6) }, collar(x1, w0, h0, Math.max(0.9, 0.12 * R))];
     }
     if (kind === 'ball') {
       const r = Math.min(0.5 * L, 0.62 * R, 1.15 * T), c = end - r, w0 = 0.45 * r + 0.6, x1 = c - 0.75 * r;
-      return [{ type: 'sweep', shape: 'round', rows: neck(0.55 * R, w0, Math.max(x1, at(0.55 * R) + 0.6), w0).concat([[c, w0, w0, 1], [c + 0.01, 0, 0, 1]]) }, { type: 'blob', c: [c, 0], r: [r, r, r] }, collar(Math.max(R + 0.8, c - r - 0.1 * r), w0, w0, Math.max(0.7, 0.2 * r))];
+      return [{ type: 'sweep', shape: 'round', rows: neck(0.55 * R, w0, Math.max(x1, at(0.55 * R) + 0.6), w0).concat([[c, w0, w0, 1], [c + 0.01, 0, 0, 1]]) }, { type: 'blob', c: [c, 0], r: [r, r, r] }, collar(Math.max(B + 0.8, c - r - 0.1 * r), w0, w0, Math.max(0.7, 0.2 * r))];
     }
     // Four with a worked surface. `mod(a, t)` takes the outline in at a place: a round it from the front edge, t from 0 at its base to 1.
     if (kind === 'fluted' || kind === 'acorn' || kind === 'cone') {
@@ -9637,21 +9687,21 @@ ${groups}
       return [stem, { type: 'blob', c: [c, 0], r: [hx, r, r], mod: (a, t) => { const g = t * 8, k = Math.floor(g), e = Math.abs(((a / PI) * 6 + (k % 2) / 2 + 60) % 1 - 0.5) * 2, v = g - k; return 1 - fade(t) * (0.16 * v * v + 0.1 * e * e); }, marks: over(r, (g) => (g ? [] : [1, 2, 3, 4, 5, 6, 7].flatMap((k) => span(-3, 3, 6, (i) => i).map((i) => { const m = ((i + (k % 2 ? 0 : 0.5)) * PI) / 6; return Math.abs(m) > PI / 2 ? null : span(-1, 1, 6, (u) => [(k + 0.55 * u * u) / 8 - 0.02, clamp(m + (u * PI) / 12, -PI / 2, PI / 2)]); }).filter(Boolean)))) }, ...ties];
     }
     if (kind === 'twist') {
-      const w0 = 0.26 * R, h0 = Math.max(1.4, Math.min(w0, 0.6 * T)), x1 = R + 0.16 * L, big = Math.min(0.54 * R, 0.36 * L, 1.1 * T), rows = neck(0.6 * R, w0, x1, h0);
+      const w0 = 0.26 * R, h0 = Math.max(1.4, Math.min(w0, 0.6 * T)), x1 = B + 0.16 * L, big = Math.min(0.54 * R, 0.36 * L, 1.1 * T), rows = neck(0.6 * R, w0, x1, h0);
       many(64, (t) => { const s = t < 0.32 ? 0.42 + 0.58 * Math.sin((t / 0.32) * (PI / 2)) : Math.pow(Math.cos(((t - 0.32) / 0.68) * (PI / 2)), 0.9); rows.push([x1 + (end - x1) * t, t === 1 ? 0 : Math.max(0.3 * Math.min(1, 12 * (1 - t)), big * s), t === 1 ? 0 : Math.max(0.3 * Math.min(1, 12 * (1 - t)), big * s), 1]); });
       return [{ type: 'sweep', shape: 'round', rows: rows.filter((q, i) => !i || q[0] > rows[i - 1][0] + 1e-6), mod: (a, t, x) => { const v = clamp((x - x1) / (end - x1), 0, 1); return 1 - 0.17 * Math.sqrt(Math.sin(PI * Math.min(1, v * 1.02 + 0.0001)) * (v > 0 ? 1 : 0)) * Math.sin(2.5 * a + 5 * v) ** 2; }, marks: [0, 1, 2, 3, 4].map((k) => many(30, (v) => { const a = (k * PI - 5 * v) / 2.5, s = v < 0.32 ? 0.42 + 0.58 * Math.sin((v / 0.32) * (PI / 2)) : Math.pow(Math.cos(((v - 0.32) / 0.68) * (PI / 2)), 0.9); return Math.abs(a) > PI / 2 || v > 0.97 ? null : [x1 + (end - x1) * v, big * s * Math.sin(a)]; }).filter(Boolean)).filter((l) => l.length > 2) }, collar(x1, w0, h0, Math.max(0.8, 0.1 * R))];
     }
     if (kind === 'bud') {
-      const w0 = 0.26 * R, h0 = Math.max(1.4, Math.min(w0, 0.6 * T)), x1 = R + 0.16 * L, big = Math.min(0.56 * R, 0.4 * L), deep = Math.min(big, up(0.95 * T)), rows = neck(0.6 * R, w0, x1, h0), cup = 0.36;
+      const w0 = 0.26 * R, h0 = Math.max(1.4, Math.min(w0, 0.6 * T)), x1 = B + 0.16 * L, big = Math.min(0.56 * R, 0.4 * L), deep = Math.min(big, up(0.95 * T)), rows = neck(0.6 * R, w0, x1, h0), cup = 0.36;
       many(48, (t) => { const s = t < cup ? 0.45 + 0.55 * Math.sin((t / cup) * (PI / 2)) : Math.cos(((t - cup) / (1 - cup)) * (PI / 2)) ** 0.8, lip = t < cup ? 1.12 : 1; rows.push([x1 + (end - x1) * t, t === 1 ? 0 : big * s * lip, t === 1 ? 0 : deep * s * lip, 1]); });
       return [{ type: 'sweep', shape: 'round', rows: rows.filter((q, i) => !i || q[0] > rows[i - 1][0] + 1e-6) }, collar(x1, w0, h0, Math.max(0.8, 0.1 * R))];
     }
     if (kind === 'trefoil') {
-      const r = Math.min(0.27 * L, 0.42 * R), h = Math.max(1.3, up(0.62 * T) * 0.8), c = end - 2.45 * r, w0 = 0.6 * r, x1 = Math.max(c - 0.6 * r, at(0.55 * R) + 0.6), tx = Math.max(R + 0.7, c - 1.45 * r), tn = neck(0.55 * R, w0, x1, Math.max(1.2, 0.7 * h));
+      const r = Math.min(0.27 * L, 0.42 * R), h = Math.max(1.3, up(0.62 * T) * 0.8), c = end - 2.45 * r, w0 = 0.6 * r, x1 = Math.max(c - 0.6 * r, at(0.55 * R) + 0.6), tx = Math.max(B + 0.7, c - 1.45 * r), tn = neck(0.55 * R, w0, x1, Math.max(1.2, 0.7 * h));
       return [{ type: 'sweep', shape: 'round', rows: neck(0.55 * R, w0, x1, Math.max(1.2, 0.7 * h)).concat([[c + 0.8 * r, w0, 0.7 * h, 1], [c + 1.1 * r, 0, 0, 1]]) }, { type: 'blob', c: [end - r, 0], r: [r, r, h] }, { type: 'blob', c: [c, 1.15 * r], r: [r, r, h] }, { type: 'blob', c: [c, -1.15 * r], r: [r, r, h] }, { type: 'blob', c: [c + 0.35 * r, 0], r: [0.75 * r, 0.75 * r, h] }, collar(tx, Math.max(0.7 * r, thick(tn, tx, 1)), Math.max(0.6 * h, thick(tn, tx, 2)), Math.max(0.8, 0.26 * r))];
     }
     // a fleur-de-lis: a middle leaf, a petal curling off each side of it, and the band that ties them
-    const x1 = R + 0.3 * L, w0 = 0.17 * R + 0.5, h = Math.max(1.4, 0.45 * T), big = Math.min(0.32 * R, 0.17 * L), rows = neck(0.55 * R, w0, x1, h), rr = Math.max(0.95, 0.12 * R), out = Math.min(0.72 * R, 0.4 * L);
+    const x1 = B + 0.3 * L, w0 = 0.17 * R + 0.5, h = Math.max(1.4, 0.45 * T), big = Math.min(0.32 * R, 0.17 * L), rows = neck(0.55 * R, w0, x1, h), rr = Math.max(0.95, 0.12 * R), out = Math.min(0.72 * R, 0.4 * L);
     many(36, (t) => { const s = Math.sin(PI * Math.pow(t, 0.8)); rows.push([x1 + (end - x1) * t, t === 1 ? 0 : Math.max(0.3 * Math.min(1, 10 * (1 - t)), w0 * (1 - t) + big * Math.max(0, s)), t === 1 ? 0 : Math.max(0.3 * Math.min(1, 10 * (1 - t)), h * (1 - 0.75 * t)), 1]); });
     const curl = (g) => { const q = 0.36 * out, base = [[x1 - 0.02 * L, 0.35 * w0], [x1 + 0.12 * L, 0.55 * w0], [x1 + 0.3 * L, 0.55 * out], [x1 + 0.3 * L - 0.1 * q, out - 0.2 * q], [x1 + 0.3 * L - 1.5 * q, out], [x1 + 0.3 * L - 1.7 * q, out - 0.75 * q]]; const b = (t) => { const n = base.length - 1, k = Math.min(n - 1, Math.floor(t * n)), u = t * n - k, P = (i) => base[clamp(i, 0, n)]; return [0, 1].map((c) => 0.5 * (2 * P(k)[c] + (P(k + 1)[c] - P(k - 1)[c]) * u + (2 * P(k - 1)[c] - 5 * P(k)[c] + 4 * P(k + 1)[c] - P(k + 2)[c]) * u * u + (3 * P(k)[c] - P(k - 1)[c] - 3 * P(k + 1)[c] + P(k + 2)[c]) * u ** 3)); }; return { type: 'horn', path: many(40, (t) => { const [x, y] = b(t); return [x, g * y, rr * (0.8 + 0.55 * Math.sin(PI * Math.min(1, 1.1 * t)))]; }), deep: Math.min(1.25, (0.9 * T) / rr / 1.3) }; };
     return [{ type: 'sweep', shape: 'lens', rows: rows.filter((q, i) => !i || q[0] > rows[i - 1][0] + 1e-6) }, curl(1), curl(-1), { type: 'blob', c: [x1 + 0.02 * L, 0], r: [Math.max(1, 0.11 * R), w0 + 1.7 * rr, h + 0.5] }];
@@ -9663,9 +9713,10 @@ ${groups}
    * len is the length it is drawn to, the setting's; full and tip are where the metal really stops, and the ones to tell anybody. */
   function spec(m, f) {
     if (!has(m, f)) return null;
-    const o = clean(m.p.fittings.items[f.i]), fd = m.fittingData(f), xc = m.capStart - m.z0, R = fd.halfAt(xc, f.t), T = (fd.innerAt(xc).inT + 2 * f.t) / 2, len = o.len === null ? Math.round(KINDS[o.kind].suits * R) : o.len;
-    const raw = bitsFor(o.kind, R, T, len), past = Math.max(...raw.map(reach)) - R - len, full = past > 0.005 ? len + past : len;
-    return { kind: o.kind, label: KINDS[o.kind].label, len, full, xc, R, T, end: xc + R, tip: xc + R + full, own: o.len !== null, bits: raw.map((b) => (b.marks ? Object.assign({}, b, { marks: b.marks.map((l) => l.map((q) => [q[0] + xc, q[1]])) }) : b)).map((b) => (b.type === 'sweep' ? Object.assign({}, b, { rows: b.rows.map((q) => [q[0] + xc, q[1], q[2], q[3]]) }, b.mod ? { mod: (a, t, x) => b.mod(a, t, x - xc) } : {}) : b.type === 'blob' ? Object.assign({}, b, { c: [b.c[0] + xc, b.c[1]] }) : Object.assign({}, b, { path: b.path.map((q) => [q[0] + xc, q[1], q[2]]) }))) };
+    const o = wants(m, m.p.fittings.items[f.i]), fd = m.fittingData(f), xc = m.capStart - m.z0, R = fd.halfAt(xc, f.t), T = (fd.innerAt(xc).inT + 2 * f.t) / 2, len = o.len === null ? suits(o.kind, R, m.flow) : o.len;
+    const flow = m.flow ? { w: m.capSlope, t: m.capFall / 2 } : null;
+    const raw = bitsFor(o.kind, R, T, len, flow), past = Math.max(...raw.map(reach)) - R - len, full = past > 0.005 ? len + past : len;
+    return { kind: o.kind, label: o.kind === 'none' ? 'Rounded nose' : KINDS[o.kind].label, len, full, xc, R, T, flow: !!flow, end: xc + R, tip: xc + R + full, own: o.len !== null, bits: raw.map((b) => (b.marks ? Object.assign({}, b, { marks: b.marks.map((l) => l.map((q) => [q[0] + xc, q[1]])) }) : b)).map((b) => (b.type === 'sweep' ? Object.assign({}, b, { rows: b.rows.map((q) => [q[0] + xc, q[1], q[2], q[3]]) }, b.mod ? { mod: (a, t, x) => b.mod(a, t, x - xc) } : {}) : b.type === 'blob' ? Object.assign({}, b, { c: [b.c[0] + xc, b.c[1]] }) : Object.assign({}, b, { path: b.path.map((q) => [q[0] + xc, q[1], q[2]]) }))) };
   }
   // Seen from the front, the outline [x, y] of each bit, the back ones first. A sweep grows out of the chape, so its base has no line.
   const outlineOf = (b) => {
@@ -9685,14 +9736,14 @@ ${groups}
   /* ---------- the solid ---------- */
   const volume = (T) => T.reduce((v, [a, b, c]) => v + (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6, 0);
   // Rings of points joined into a closed skin, facing out. A ring that has shrunk to nothing closes it.
-  function skin(rings) {
-    const T = [], K = rings[0].length, put = (a, b, c) => { if (hyp(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 1e-9 && hyp(a[0] - c[0], a[1] - c[1], a[2] - c[2]) > 1e-9 && hyp(c[0] - b[0], c[1] - b[1], c[2] - b[2]) > 1e-9) T.push([a, b, c]); };
-    for (let k = 1; k < rings.length; k++) for (let i = 0; i < K; i++) { const j = (i + 1) % K, a = rings[k - 1], b = rings[k]; put(a[i], a[j], b[j]); put(a[i], b[j], b[i]); }
-    return volume(T) < 0 ? T.map(([a, b, c]) => [a, c, b]) : T;
+  function skin(rings, hide = 0) { // hide: leave out the faces up to this ring, once they have settled which way is out
+    let cut = 0; const T = [], K = rings[0].length, put = (a, b, c) => { if (hyp(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 1e-9 && hyp(a[0] - c[0], a[1] - c[1], a[2] - c[2]) > 1e-9 && hyp(c[0] - b[0], c[1] - b[1], c[2] - b[2]) > 1e-9) T.push([a, b, c]); };
+    for (let k = 1; k < rings.length; k++) { for (let i = 0; i < K; i++) { const j = (i + 1) % K, a = rings[k - 1], b = rings[k]; put(a[i], a[j], b[j]); put(a[i], b[j], b[i]); } if (k === hide) cut = T.length; }
+    return (volume(T) < 0 ? T.map(([a, b, c]) => [a, c, b]) : T).slice(cut);
   }
   /* The bits as closed solids in mesh.js's own [across, thickness, along], on metal `wall` thick, its outside `add` out from the inside. Each
    * is let into the wall and never reaches the inside, so the core still goes right home. */
-  function solids(m, f, add, wall) {
+  function solids(m, f, add, wall, seen) { // seen: for looking at only, without the seat inside the wall
     const s = spec(m, f); if (!s) return [];
     const M = root.SM, fd = m.fittingData(f), K = 96, more = add - f.t, last = s.xc + fd.tipR, sit = add - 0.55 * wall; // a printed trial can have a thicker wall
     const ring = (x, out) => { const e = M._shellSection(m, fd, x, out), q = M._quarterOf(e.n, e.W, e.T); return Array.from({ length: K }, (_, i) => { const v = -2 + (4 * i) / K, a = Math.abs(v), [u, w] = q(a <= 1 ? a : 2 - a); return [(v < 0 ? -u : u) || 0, (a <= 1 ? w : -w) || 0, x]; }); };
@@ -9701,7 +9752,7 @@ ${groups}
         const x0 = b.rows[0][0], from = ring(x0, add), W = Math.max(...from.map((p) => p[0])), T = Math.max(...from.map((p) => p[1])), E = last + sit, seat = Array.from({ length: 17 }, (_, i) => { const t = Math.sin((i / 16) * (PI / 2)), a = Math.max(s.xc, x0 - 0.2 * wall); return ring(a + (E - a) * t, sit); }).reverse();
         const own = from.map((p, i) => { const t = (2 * PI * i) / K - PI, u = Math.sin(t), w = -Math.cos(t), au = Math.abs(u), aw = Math.abs(w), k = b.shape === 'lens' ? 1 / (au + aw) * 0.45 + 0.55 : 1; return b.shape === 'lens' ? [u * k, Math.sign(w) * Math.pow(aw, 1.25) * k] : [u, w]; }), wide = Math.max(...own.map((p) => p[0])), high = Math.max(...own.map((p) => p[1]));
         const rows = b.rows.slice(1).map(([x, w, h, t], n) => from.map((p, i) => { const g = b.mod ? b.mod((2 * PI * i) / K, n / b.rows.length, x) : 1; return [(p[0] / W + (own[i][0] / wide - p[0] / W) * t) * (w + more * Math.min(1, w)) * g || 0, (p[1] / T + (own[i][1] / high - p[1] / T) * t) * (h + more * Math.min(1, h)) * g || 0, x + more]; }));
-        return skin(seat.concat([from], rows));
+        return skin(seat.concat([from], rows), seen && s.flow ? seat.length : 0);
       }
       if (b.type === 'blob') { const n = b.mod ? 72 : 24, K2 = b.mod ? 120 : 48; return skin(Array.from({ length: n + 1 }, (_, k) => { const a = (PI * k) / n, c = -Math.cos(a), r = k % n ? Math.sin(a) : 0; return Array.from({ length: K2 }, (_, i) => { const t = (2 * PI * i) / K2, g = b.mod && r ? b.mod(t, k / n) : 1; return [b.c[1] + b.r[1] * r * g * Math.sin(t), b.r[2] * r * g * Math.cos(t), b.c[0] + more + b.r[0] * c]; }); })); }
       const n = b.path.length, rows = b.path.map(([x, y, r], i) => { const a = b.path[Math.max(0, i - 1)], c = b.path[Math.min(n - 1, i + 1)], l = hyp(c[0] - a[0], c[1] - a[1]) || 1, d = [(c[0] - a[0]) / l, (c[1] - a[1]) / l]; return { x: x + more, y, r, d }; });
@@ -9713,8 +9764,9 @@ ${groups}
   // For the 3D view: laid [along, up, out of the front], with soft shading.
   function view(m, mesh) {
     m.fittings.forEach((f) => {
-      const T = solids(m, f, f.t, f.t); if (!T.length) return; const N = new Map(), key = (p) => p.map((v) => Math.round(v * 500)).join(), face = T.map((t) => { const p = t.map(([x, y, z]) => [z, -x, -y]), u = p[1].map((v, i) => v - p[0][i]), w = p[2].map((v, i) => v - p[0][i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; p.forEach((q) => { const k = key(q), s = N.get(k) || [0, 0, 0]; n.forEach((v, i) => { s[i] += v; }); N.set(k, s); }); return p; });
-      face.forEach((p) => mesh.idx.push(...p.map((q) => { const s = N.get(key(q)), l = hyp(...s) || 1; return mesh.v(q, s.map((v) => v / l), null); })));
+      const T = solids(m, f, f.t, f.t, true); if (!T.length) return; const N = new Map(), key = (p) => p.map((v) => Math.round(v * 500)).join(), face = T.map((t) => { const p = t.map(([x, y, z]) => [z, -x, -y]), u = p[1].map((v, i) => v - p[0][i]), w = p[2].map((v, i) => v - p[0][i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; p.forEach((q) => { const k = key(q), s = N.get(k) || [0, 0, 0]; n.forEach((v, i) => { s[i] += v; }); N.set(k, s); }); return p; });
+      const e = spec(m, f), low = e.flow && root.SW && root.SW.has(m, f) ? root.SW.groundTone(m, f) : 1; if (low < 1) mesh.shade = mesh.shade || [];
+      face.forEach((p) => mesh.idx.push(...p.map((q) => { const s = N.get(key(q)), l = hyp(...s) || 1, i = mesh.v(q, s.map((v) => v / l), null); if (low < 1) { const t = clamp((q[0] - e.xc) / (2.5 * e.R), 0, 1); mesh.shade[i] = low + (1 - low) * t * t * (3 - 2 * t); } return i; })));
     });
   }
   const mm3 = (m, f) => (has(m, f) ? Math.abs(volume(solids(m, f, f.t, f.t))) : 0); // a little over: what is let into the wall counts too
@@ -9729,19 +9781,19 @@ ${groups}
       const it = m.p.fittings.items[f.i], o = clean(it); if (!o || f.type !== 'chape' || G.broughtIn(it)) return [];
       if (!has(m, f)) return [{ level: 'warn', text: `${f.name} doesn't reach the end of the scabbard, so it is made without its ${KINDS[o.kind].label.toLowerCase()} end. Make it longer, or choose Rounded.`, fix: 'fittings' }];
       const s = spec(m, f), w = [], thin = Math.min(...s.bits.filter((b) => b.type === 'horn').flatMap((b) => b.path.map((q) => 2 * q[2]))); // the curls are the thinnest thing on any of them
-      if (s.len < 0.8 * KINDS[s.kind].suits * s.R * 0.55) w.push({ level: 'warn', text: `${f.name}: ${f1(s.len)} mm is short for ${a(s)} on an end ${f1(2 * s.R)} mm wide, and it will look squashed. About ${Math.round(KINDS[s.kind].suits * s.R)} mm suits it.`, fix: 'fittings', set: [[`fittings.items.${f.i}.finial.len`, Math.round(KINDS[s.kind].suits * s.R), `the length of the ${f.name.toLowerCase()} end`]] });
+      if (s.len < 0.44 * suits(s.kind, s.R, m.flow)) w.push({ level: 'warn', text: `${f.name}: ${f1(s.len)} mm is short for ${a(s)} on an end ${f1(2 * s.R)} mm wide, and it will look squashed. About ${suits(s.kind, s.R, m.flow)} mm suits it.`, fix: 'fittings', set: [[`fittings.items.${f.i}.finial.len`, suits(s.kind, s.R, m.flow), `the length of the ${f.name.toLowerCase()} end`]] });
       if (thin < 1.2) w.push({ level: 'warn', text: `${f.name}: the curls of its fleur-de-lis are only ${thin.toFixed(1)} mm thick, which bends easily. Make the end longer or choose a plainer one.`, fix: 'fittings' });
-      if (s.kind === 'point' && s.len > 2.6 * s.R) w.push({ level: 'info', text: `${f.name}: a point ${f1(s.len)} mm long catches on clothes and furniture. About ${Math.round(KINDS.point.suits * s.R)} mm is usual.`, fix: 'fittings', set: [[`fittings.items.${f.i}.finial.len`, Math.round(KINDS.point.suits * s.R), `the length of the ${f.name.toLowerCase()} end`]] });
+      if (s.kind === 'point' && s.len > (m.flow ? 4 : 2.6) * s.R) w.push({ level: 'info', text: `${f.name}: a point ${f1(s.len)} mm long catches on clothes and furniture. About ${suits('point', s.R, m.flow)} mm is usual.`, fix: 'fittings', set: [[`fittings.items.${f.i}.finial.len`, suits('point', s.R, m.flow), `the length of the ${f.name.toLowerCase()} end`]] });
       return w;
     });
   }
   const mark = (it) => clean(it);
   // What a jeweller pack compares: with the true length where it isn't the one set, as packs before 2026-12-28 gave these too short.
-  const packMark = (m, f) => { const s = spec(m, f), k = mark(m.p.fittings.items[f.i]); return s && s.full > s.len ? Object.assign({ full: Math.round(s.full * 100) / 100 }, k) : k; };
+  const packMark = (m, f) => { const s = spec(m, f), k = mark(m.p.fittings.items[f.i]); return s && (s.flow || s.full > s.len) ? Object.assign({ full: Math.round(s.full * 100) / 100 }, k) : k; };
   // Each ending on the end of a plain chape, for the chooser.
-  function pic(kind, w = 120) {
-    const R = 9, T = 4.5, X = (x) => (x + 16).toFixed(2), Y = (y) => (y + 14).toFixed(2), shape = (l) => `M${l.map(([x, y]) => `${X(x)} ${Y(y)}`).join('L')}Z`, body = [[-16, -11], [0, -9]].concat(Array.from({ length: 21 }, (_, i) => { const a = -PI / 2 + (i * PI) / 20; return [R * Math.cos(a), R * Math.sin(a)]; }), [[0, 9], [-16, 11]]), L = kind === 'none' ? 0 : KINDS[kind].suits * R, bits = kind === 'none' ? [] : bitsFor(kind, R, T, L);
-    return `<svg viewBox="0 0 48 28" width="${w}" role="img" aria-hidden="true"><g fill="#c3c6cc" stroke="#4d5157" stroke-width="0.55" stroke-linejoin="round"><path d="${shape(body)}"/>${bits.map((b) => { const l = shape(outlineOf(b)); return b.type === 'sweep' ? `<path d="${l}" stroke="none"/><path d="${l.slice(0, -1)}" fill="none"/>` : `<path d="${l}"/>`; }).join('')}${bits.flatMap((b) => b.marks || []).map((l) => `<path d="${shape(l).slice(0, -1)}" fill="none" stroke-width="0.35"/>`).join('')}</g></svg>`;
+  function pic(kind, w = 120, flow = false) {
+    const R = 9, T = 4.5, X = (x) => (x + 16).toFixed(2), Y = (y) => (y + 14).toFixed(2), shape = (l) => `M${l.map(([x, y]) => `${X(x)} ${Y(y)}`).join('L')}Z`, long = flow ? 64 : 48, up = flow ? 12.6 : 11, body = [[-16, -up], [0, -9]].concat(flow ? [] : Array.from({ length: 21 }, (_, i) => { const a = -PI / 2 + (i * PI) / 20; return [R * Math.cos(a), R * Math.sin(a)]; }), [[0, 9], [-16, up]]), L = kind === 'none' && !flow ? 0 : flow ? suits(kind, R, true) : KINDS[kind].suits * R, bits = kind === 'none' && !flow ? [] : bitsFor(kind, R, T, L, flow ? { w: 0.2, t: 0.1 } : null);
+    return `<svg viewBox="0 0 ${long} 28" width="${w}" role="img" aria-hidden="true"><g fill="#c3c6cc" stroke="#4d5157" stroke-width="0.55" stroke-linejoin="round"><path d="${shape(body)}"/>${bits.map((b) => { const l = shape(outlineOf(b)); return b.type === 'sweep' ? `<path d="${l}" stroke="none"/><path d="${l.slice(0, -1)}" fill="none"/>` : `<path d="${l}"/>`; }).join('')}${bits.flatMap((b) => b.marks || []).map((l) => `<path d="${shape(l).slice(0, -1)}" fill="none" stroke-width="0.35"/>`).join('')}</g></svg>`;
   }
 
   const API = { KINDS, clean, has, spec, outlines, tipOf, draw, solids, view, mm3, words, lines, warnings, mark, packMark, pic, volume, a };
@@ -13757,7 +13809,8 @@ ${groups}
     const plan = G.toolPlan(p.design);
     if (!((p.job || {}).proofs || []).some((q) => q && q.approved)) add('proof', 'Send the customer the proof sheet and get it signed');
     STEP_SETS.early.forEach(([id, t]) => { if (metal || id !== 'price') add(id, t); });
-    core.forEach(([id, t]) => add(id, rods && id === 'check-core' ? 'Glue the rods into the core pieces and join them on a flat surface; check the blade goes in with even play' : t));
+    const tip = m && m.capFall && method !== 'printed' ? `thin the solid tip evenly on both faces, from ${m.to(m.cavEnd).toFixed(1)} mm thick at ${(m.cavEnd - m.z0).toFixed(0)} mm from the mouth to ${m.to(m.capStart).toFixed(1)} mm at ${(m.capStart - m.z0).toFixed(0)} mm, curving, then round the end` : '';
+    core.forEach(([id, t]) => add(id, tip && id === 'check-core' ? `${t.split('; ')[0]}; ${tip}; ${t.split('; ')[1]}` : rods && id === 'check-core' ? 'Glue the rods into the core pieces and join them on a flat surface; check the blade goes in with even play' : t));
     const thin = m && root.SV ? root.SV.plan(m) : [], strips = thin.some((z) => z.kind === 'strip');
     if (risers) add('risers', `${strips ? 'Skive the long edges of the riser strips by the skiving sheet. ' : ''}${ridges ? 'Mark the riser lines on the core through the riser placing sheet and glue the risers along them' : 'Mark the riser lines on the core and glue the risers round it'}; let them set hard`);
     const fills = m && m.relief && m.relief.fillers.length;
@@ -14433,7 +14486,7 @@ ${groups}
       })),
       risers: hash((p.risers || {}).items || []),
       belt: hash(p.belt.on ? Object.assign(without(p.belt, 'lacePitch', 'tie', 'slitGap', 'art', 'border', 'join', 'color', 'stamp', 'fills', ...Y.OWN), root.SBV ? root.SBV.mark(p) : {}, Object.fromEntries(Y.seen(p.belt).map((k) => [k, p.belt[k]])), p.belt.style !== 'wrap' && !Y.has(p.belt.style) && p.belt.join && p.belt.join !== 'front' ? { join: p.belt.join } : {}, shownFit(p.belt).length ? { art: shownFit(p.belt).map((a) => without(a, 'name', 'src')) } : {}, p.belt.border && p.belt.border.on ? { border: p.belt.border } : {}) : 0),
-      ...mouth, ...(root.SMT && root.SMT.keyOf(p) ? { metal: root.SMT.keyOf(p) } : {}), ...(p.core.sides === 'straight' ? { end: 'straight' } : {}),
+      ...mouth, ...(root.SMT && root.SMT.keyOf(p) ? { metal: root.SMT.keyOf(p) } : {}), ...(p.core.sides === 'straight' || p.core.sides === 'flow' ? { end: p.core.sides } : {}),
     };
   }
   // The parts that differ. A finished size within 2 mm in length and 1 mm across is the same scabbard to a customer.
@@ -14870,7 +14923,7 @@ ${groups}
       const top = f.mouthTop ? [m.gap, 0, [0, 0.25, 0.5, 0.75, 1, 1.5, 2].map((v) => r(m.fitEdge(f, 'top', v)))] : 0;
       const art = K.shownFit(it).map((a) => { const c = Object.assign({}, a); ['name', 'src', 'id'].forEach((k) => delete c[k]); return c; });
       return { name: f.name, key: K.hash([f.type, r(f.x0), r(f.x1), f.t, f.edge, r(f.depth), f.flush, f.under, r(d.tipR), d.slot ? [r(d.slot.w), r(d.slot.t)] : 0,
-        size(d.top), size(d.bottom), d.final.rows.map((q) => size(d.innerAt(q.x))), top, art, it.rim && it.rim.on ? it.rim : 0].concat(root.SW && G.patternOn(it) && root.SW.has(m, f) ? [root.SW.strip(it.open, it.type)].concat(((q) => (q.length ? [['drawn', q]] : []))(root.SW.redrawn(it.open, it.type))) : [], root.SSO && G.solidOn(it) && root.SW.has(m, f) ? [['solid', root.SSO.mark(it)]] : [], root.SCD && root.SCD.has(m, f) ? [['cad', it.cad.mark]] : [], root.SLG && G.logoOn(it) && root.SW.has(m, f) ? [['logo', root.SLG.mark(it)]] : [], root.SFN && root.SFN.has(m, f) ? [['finial', root.SFN.packMark(m, f)]] : [], metal, d.closesTip ? [['sheet', r(d.sheetLen)]] : [], S && S.loopsOn(m, f).length ? [S.loopsOn(m, f).map((q) => [q.side, r(q.a), r(q.edge), q.ring, q.wire, q.hole, q.len, q.wall].concat(q.eye !== 'plain' || q.style !== 'plain' ? [q.eye, q.style] : []))] : [])) };
+        size(d.top), size(d.bottom), d.final.rows.map((q) => size(d.innerAt(q.x))), top, art, it.rim && it.rim.on ? it.rim : 0].concat(root.SW && G.patternOn(it) && root.SW.has(m, f) ? [root.SW.strip(it.open, it.type)].concat(((q) => (q.length ? [['drawn', q]] : []))(root.SW.redrawn(it.open, it.type))) : [], root.SSO && G.solidOn(it) && root.SW.has(m, f) ? [['solid', root.SSO.mark(it)]] : [], root.SCD && root.SCD.has(m, f) ? [['cad', it.cad.mark]] : [], root.SLG && G.logoOn(it) && root.SW.has(m, f) ? [['logo', root.SLG.mark(it)]] : [], root.SFN && root.SFN.has(m, f) ? [['finial', root.SFN.packMark(m, f)]] : [], metal, d.closesTip ? [['sheet', r(d.sheetLen)]] : [], d.closesTip && m.flow ? [['flow', r(m.capSlope), r(m.capFall)]] : [], S && S.loopsOn(m, f).length ? [S.loopsOn(m, f).map((q) => [q.side, r(q.a), r(q.edge), q.ring, q.wire, q.hole, q.len, q.wall].concat(q.eye !== 'plain' || q.style !== 'plain' ? [q.eye, q.style] : []))] : [])) };
     }).concat(ends, beltParts(m, b)).map((q, i) => (metal.length && i >= m.fittings.length ? { name: q.name, key: K.hash([q.key, metal]) } : q));
   }
   /* What differs between a pack and the fittings now, by name. */
@@ -15155,7 +15208,7 @@ ${groups}
     if (a.lip) { p.fit.lip.on = a.lip !== 'none'; if (p.fit.lip.on) p.fit.lip.faces = a.lip === 'both' ? 'both' : 'front'; }
     if (G.METHODS[a.method]) p.core.method = a.method;
     if (G.SHAPES[a.shape]) p.core.shape = a.shape;
-    p.core.sides = 'straight';
+    p.core.sides = 'flow';
     if (num(a.t) > 0) p.leather.t = +a.t;
     if (a.leather !== undefined) p.leather.name = String(a.leather).trim();
     if (a.seam) p.leather.seam = a.seam === 'flange' ? 'flange' : 'butted';
@@ -16409,7 +16462,7 @@ ${groups}
       return { W, T, n: G.sectionFor(m.n, W, T, e.inPer + 2 * Math.PI * add), P: e.inPer + 2 * Math.PI * add };
     }
     const base = shellSection(m, fd, xc, add), e = fd.innerAt(xc), R = fd.tipR + add, d = Math.min(R, x - xc), over = Math.max(0, d - m.capR) / (R - m.capR);
-    const W = 2 * Math.sqrt(Math.max(0, R * R - d * d)), T = e.coreT + (base.T - e.coreT) * Math.sqrt(Math.max(0, 1 - over * over));
+    const nose = Math.sqrt(Math.max(0, 1 - (d / R) ** 2)), W = m.capSlope ? 2 * (R - m.capSlope * d) * nose : 2 * Math.sqrt(Math.max(0, R * R - d * d)), T = m.capFall ? (base.T - m.capFall * d) * nose : e.coreT + (base.T - e.coreT) * Math.sqrt(Math.max(0, 1 - over * over)); // on one flowing slope it goes on narrowing both ways as it rounds over
     const n = typeof base.n === 'number' ? base.n : W >= T ? { a: Math.min(base.n ? base.n.a : T / 2, W / 2), b: Math.min(base.n ? base.n.b : T / 2, T / 2) } : { a: W / 2, b: W / 2 };
     return { W: W < 1e-4 ? 0 : W, T, n };
   }
@@ -16832,7 +16885,7 @@ ${groups}
   function sketch(m0, f, q, { tol = 0.1, more = false } = {}) {
     const F0 = q.F0, foot = F0.tip === null ? F0.H : F0.tip + q.w, m = own(m0, f), sx = (l) => l.map(([x, z]) => `${(-x).toFixed(2)} ${z.toFixed(2)}`), line = (l) => `M${sx(l).join('L')}`, shape = (l) => `${line(l)}Z`, th = (l) => thinned(l, tol), last = F0.tip === null ? F0.H : F0.cap;
     const V = Array.from({ length: 65 }, (_, i) => -1 + i / 32), edge = (top) => { const e = q.ends.find((g) => g.top === top); if (e) return thin(e.pts, tol); const l = top ? F0.top : F0.bot; return V.map((v) => { const z = l[Math.round(32 * Math.abs(v))] - F0.x0; return [Math.sign(v) * M._quarterOf(...(() => { const s = M._shellSection(m, m.fittingData(f), F0.x0 + clamp(z, 0, last), q.w); return [s.n, s.W, s.T]; })())(Math.abs(v))[0], z]; }); };
-    const top = edge(true), low = F0.tip === null ? edge(false) : Array.from({ length: 49 }, (_, i) => { const a = (PI / 2) * (1 - Math.abs(i / 24 - 1)); return [(i < 24 ? -1 : 1) * q.half(F0.cap) * Math.cos(a), F0.cap + (F0.fd.tipR + q.w) * Math.sin(a)]; }), side = (g, a, b) => Array.from({ length: 21 }, (_, i) => { const z = a + ((b - a) * i) / 20; return [g * q.half(z), z]; });
+    const top = edge(true), low = F0.tip === null ? edge(false) : Array.from({ length: 49 }, (_, i) => { const a = (PI / 2) * (1 - Math.abs(i / 24 - 1)); return [(i < 24 ? -1 : 1) * (q.half(F0.cap) - m.capSlope * (F0.fd.tipR + q.w) * Math.sin(a)) * Math.cos(a), F0.cap + (F0.fd.tipR + q.w) * Math.sin(a)]; }), side = (g, a, b) => Array.from({ length: 21 }, (_, i) => { const z = a + ((b - a) * i) / 20; return [g * q.half(z), z]; });
     const all = top.concat(side(1, top[top.length - 1][1], low[low.length - 1][1]), low.slice().reverse(), side(-1, low[0][1], top[0][1])), id = `cs${f.i}${f.type}${Math.round(foot * 100)}`, wide = Math.max(...all.map((p) => Math.abs(p[0])));
     const along = { top, low: F0.tip === null ? low : [[-q.half(F0.cap - 1), F0.cap - 1], [q.half(F0.cap - 1), F0.cap - 1]] }, b = [];
     q.moulds.slice().sort((a, c) => c.c - a.c).forEach((o) => { const d = line(along[o.end]), s = (w2, c, x = '') => b.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${(2 * w2).toFixed(2)}" stroke-linejoin="round"${x}/>`), a = o.c + o.r, z = Math.max(0.01, o.c - o.r); if (o.how === 'groove') s(a, '#59636b'); else { s(a, '#707b84'); s(o.c + 0.62 * o.r, '#eef1f2'); if (o.n) s(a - 0.05, '#707b84', ` stroke-dasharray="0.45 ${(o.how === 'rope' ? 2.4 : 2.1 * o.r).toFixed(2)}"`); } s(z, '#b3bcc3'); });
@@ -17153,7 +17206,7 @@ ${groups}
     let r = []; const drop = () => span(24, (t) => { const k = t * e.D; return [e.at(k), e.sides + (e.up ? -k : k)]; }); // the right half, mouth end first
     if (e && e.up) r.push([0, e.tip], ...drop().reverse(), [L.X(e.sides), e.sides]); else V.forEach((v, i) => { const x = topAtX[i][0]; if (x <= L.X(0) + 0.01) r.push([Math.min(x, L.X(look1(topAtX, x))), look1(topAtX, x)]); });
     const z0 = r[r.length - 1][1], z1 = e && !e.up ? e.sides : F.tip === null ? botAtX[32][1] : F.cap; for (let i = 1; i <= 20; i++) { const z = z0 + ((z1 - z0) * i) / 20; r.push([L.X(z), z]); }
-    if (F.tip !== null) for (let i = 1; i <= 24; i++) { const a = (PI / 2) * (i / 24), z = F.cap + (F.fd.tipR + L.w) * Math.sin(a); r.push([L.X(F.cap) * Math.cos(a), z]); } else if (e && !e.up) r.push(...drop(), [0, e.tip]); else r.push(...botAtX.slice().reverse());
+    if (F.tip !== null) for (let i = 1; i <= 24; i++) { const a = (PI / 2) * (i / 24), z = F.cap + (F.fd.tipR + L.w) * Math.sin(a); r.push([(L.X(F.cap) - m.capSlope * (z - F.cap)) * Math.cos(a), z]); } else if (e && !e.up) r.push(...drop(), [0, e.tip]); else r.push(...botAtX.slice().reverse());
     const outline = poly(r.concat(r.slice().reverse().map(([x, z]) => [-x, z]))), id = `cad${f.i}${L.key}${Math.round(H * 100)}`, open = L.ops.flatMap(outlineOf).map(poly).join(''), wAt = (z) => L.X(clamp(z, 0, last(F)));
     const strokes = (o) => { const s = (d, w2, cl = '') => `<path d="${d}" fill="none" stroke="#7d8790" stroke-width="${w2.toFixed(2)}"${cl}/><path d="${d}" fill="none" stroke="#e8ecee" stroke-width="${(0.62 * w2).toFixed(2)}"/>`;
       if (o.kind === 'roll') return s(`M${-wAt(o.z)} ${o.z}H${wAt(o.z)}`, o.w); if (o.kind === 'groove') return `<path d="M${-wAt(o.z)} ${o.z}H${wAt(o.z)}" stroke="#6b757d" stroke-width="${o.w}"/>`; if (o.kind === 'bar') return s(`M${o.x} ${o.z0}V${o.z1}`, o.w);
@@ -23294,12 +23347,14 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     return { V, H, X, tops, walls, inside: faces, F };
   }
   /* The metal as triangles for the 3D view, laid [x, -X, -Y]: outside and cut edges only, with normals and the dark of the hollows. */
+  // How bright the plain ground is drawn in 3D: a chape's end starts at it, so the two look like one piece (finial.js).
+  const groundTone = (m, f) => { const set = settings(itemOf(m, f)); return isSolid(set) ? 0.86 : set.plain ? 0.92 : set.kind === 'chape' && isPlate(set) ? 0.82 : 0.45; };
   function forView(m, f) {
     const { V, H, X, tops, walls, F } = root.SM.fittingShell(m, m.fittingData(f), { wall: baseOf(f), gap: 0, view: true }), pos = [], nor = [], shade = [], idx = [], P = V.map((p) => [p[2], -p[0], -p[1]]), sum = V.map(() => [0, 0, 0]);
     const cross = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
     const put = (p, n, s) => { const l = Math.hypot(n[0], n[1], n[2]) || 1; pos.push(p[0], p[1], p[2]); nor.push(n[0] / l, n[1] / l, n[2] / l); shade.push(s); return pos.length / 3 - 1; };
     for (let i = 0; i < tops.length; i += 3) { const n = cross(P[tops[i]], P[tops[i + 1]], P[tops[i + 2]]); for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) sum[tops[i + k]][c] += n[c]; }
-    const at = new Int32Array(V.length).fill(-1), base = baseOf(f), up = Math.max(0.3, 0.7 * F.high), set = settings(itemOf(m, f)), polished = isSolid(set), low = polished ? 0.86 : set.plain ? 0.92 : set.kind === 'chape' && isPlate(set) ? 0.82 : 0.45; // the mouldings catch the light, the ground stays dark, as on antiqued metal; plain metal round a logo is polished
+    const at = new Int32Array(V.length).fill(-1), base = baseOf(f), up = Math.max(0.3, 0.7 * F.high), set = settings(itemOf(m, f)), polished = isSolid(set), low = groundTone(m, f); // the mouldings catch the light, the ground stays dark, as on antiqued metal; plain metal round a logo is polished
     tops.forEach((v) => { if (at[v] < 0) at[v] = put(P[v], sum[v], low + (1 - low) * clamp((H[v] - base) / up, 0, 1) - (polished ? 0.5 * clamp(Math.max(base - H[v], X[v] || 0) / 0.3, 0, 1) : 0)); idx.push(at[v]); });
     for (let i = 0; i < walls.length; i += 3) { const t = [P[walls[i]], P[walls[i + 1]], P[walls[i + 2]]], n = cross(...t); t.forEach((p) => idx.push(put(p, n, 0.5))); }
     return { pos, nor, shade, idx };
@@ -23490,6 +23545,21 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
   const goneFor = (o) => { const kind = kindOf({ open: o }), w = o.own ? o.own.where : ''; return !w ? [] : kind === 'band' ? ['frieze'] : kind === 'chape' ? (w === 'all' ? ['edge', 'body'] : ['body']) : { centre: ['centre'], front: ['centre', 'sides'], all: Object.keys(PARTS) }[w]; };
   const describe = (m, f, plain) => { const o = settings(itemOf(m, f)), logo = o.logo ? LG.words(o.logo, fieldOf(m, f).badge, plain) : ''; if (isSolid(o)) { if (plain === 'extra') return logo; const g = gridOf(m, f), l = SO.words(o, o.look ? null : SO.sizes(o, g.E, g.L, g.T), facts(m, f).limits, baseOf(f), standsUp(m, f), plain, fieldOf(m, f).cutOut); return plain ? l + (logo ? `. With ${logo}` : '') : l.concat(logo ? [`Badge: ${logo}`] : []); } if (o.plain) return `${logo}, on plain metal`; return patterned(m, f, plain) + (logo ? `, with ${logo}` : ''); };
   const patterned = (m, f, plain) => { const o = settings(itemOf(m, f)), { parts, names } = kitOf(f.type, o), gone = goneFor(o), used = Object.keys(parts).filter((k) => !gone.includes(k)); if (isPlate(o) && f.type === 'chape') { const n = plain ? 0 : facts(m, f).openings; return `solid metal ${mm(baseOf(f))} thick with raised work on it (${used.filter((k) => k !== 'rims' || SC.hasFrieze(o)).map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`).join(', ')}${plain ? '' : `, ${n ? `${n} openings cut through` : 'nothing cut through'}, highest point ${mm(standsUp(m, f))} off the metal`})`; } if (isPlate(o)) return `solid plate ${mm(baseOf(f))} thick with holes sawn right through${o.frame > 0.05 ? `, a frame raised ${mm(o.frame)} on it` : ''} and wire and studs on top (${used.map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`).join(', ')}${plain ? '' : `, at least ${mm(o.bar)} of metal between holes, highest point ${mm(standsUp(m, f))} off the plate`})`; return `openwork, cut right through to the leather (${(o.own ? [`from the drawing "${o.own.name}"`] : []).concat(used.map((k) => `${names[k].toLowerCase()}: ${parts[k][o[k]].label.toLowerCase()}`)).join(', ')}${plain ? '' : `, mouldings ${mm(o.rise)} high`})`; };
+  /* Whether a throat drawn whole is parted down its edges: a drawing narrower than the front leaves nothing there, and the two faces then hang
+   * from the roll at the mouth. The metal left down the edge that has least, and how much of what is open there is a slit, with metal within
+   * 5 mm beside it, rather than a lower edge cut high. null when it is sound. */
+  function parted(m, f) {
+    const F = fieldOf(m, f), { N, Nq, C, R, phi } = F, dy = F.L / R, by = Math.max(1, Math.round((5 * Nq) / F.E)); let worst = null;
+    [Nq, 3 * Nq].forEach((e) => {
+      let metal = 0, open = 0, slit = 0;
+      for (let y = 0; y <= R; y++) {
+        const on = (i) => phi[y * N + clamp(column(F, i), 0, C)] < 0; if (on(e)) { metal += dy; continue; }
+        open += dy; let a = false, b = false; for (let k = 1; k <= by && !(a && b); k++) { a = a || on(e - k); b = b || on(e + k); } if (a && b) slit += dy;
+      }
+      if ((metal < 8 || (metal < 0.25 * F.L && slit > 0.5 * open)) && (!worst || metal < worst.metal)) worst = { metal, slit };
+    });
+    return worst;
+  }
   function warnings(m) {
     const out = [], push = (level, text, set) => out.push(Object.assign({ level, text, fix: 'fittings' }, set ? { set } : {}));
     m.fittings.forEach((f) => {
@@ -23511,6 +23581,11 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
       const k = root.SMT ? root.SMT.strength(m.p) : 1, metal = root.SMT && root.SMT.keyOf(m.p) ? root.SMT.named(m.p) : 'cast silver', b = inLogo(q.bends[0]) ? null : q.bends[0], few = q.bends.filter((v) => v.force * k < SOFT_N).length, more = few > 1 ? ` ${few} places on the front take less than ${pull(SOFT_N)}.` : '';
       if (b && b.force * k < SOFT_N) push('warn', `${f.name}: ${b.hung ? `part of the openwork reaches ${mm(b.reach)} from a single stem ${mm(b.wide)} wide` : `one bar runs ${mm(b.reach)} with nothing holding it, and is ${mm(b.wide)} wide`}, so a pull of about ${pull(b.force * k)} would bend it in ${metal}.${more} Raise ${raise(b.part)}${own ? ', or join it to its neighbours in the drawing' : b.hung ? ', or choose another part' : ', or make the fitting shorter'}.`);
       else if (b && b.force * k < CARE_N) push('info', `${f.name}: the weakest part of the openwork takes a pull of about ${pull(b.force * k)} before it bends in ${metal}. Polish it by hand, not on a wheel, or raise ${raise(b.part)}.`);
+      const slit = own && own.where === 'all' && f.type === 'throat' ? parted(m, f) : null;
+      if (slit) {
+        const lay = fieldOf(m, f).laid, start = own.fit === 'inside' && lay ? Math.max(0, q.reach - lay.scale * own.ar) : 0, full = Math.ceil(start + 2 * fieldOf(m, f).E * own.ar + f.x1 - f.x0 - len), room = own.fit === 'inside' && full > f.x1 - f.x0 && full < 1.5 * (f.x1 - f.x0);
+        out.push(Object.assign({ level: 'warn', hold: true, fix: 'fittings', id: `${f.i} parted`, text: `${f.name}: your drawing leaves ${slit.metal < 0.5 ? 'no metal' : `only ${mm(slit.metal)} of metal`} down the edge of the scabbard, so the front and back come apart there. ${own.fit === 'inside' ? `It is narrower than the front. Choose Stretch to the space${room ? `, or make the fitting ${full} mm long so it fills the width in proportion` : ''}.` : 'Draw metal right out to both sides of the picture.'} It can't go to the jeweller until then.` }, own.fit === 'inside' ? { set: [[`fittings.items.${f.i}.open.own.fit`, 'stretch', `how your drawing fits on the ${f.name.toLowerCase()}`]] } : {}));
+      }
       if (own && own.where === 'all' && len - q.reach > 1) push('warn', `${f.name}: your drawing ends ${mm(len - q.reach)} short of the fitting's length. Make the fitting ${mm(f.x1 - f.x0 - (len - q.reach))} long, or choose Stretch to the space.`);
       if (own && q.laid && q.laid.bars && q.web >= 0.75) push('info', `${f.name}: ${q.laid.held === 1 ? 'a loose piece' : `${q.laid.held} loose pieces`} of your drawing ${q.laid.held === 1 ? 'is' : 'are'} held by ${q.laid.bars === 1 ? 'an added bar' : `${q.laid.bars} added bars`}. Look at where they fall before you send it.`);
       if (own && q.most > 600) push('info', `${f.name}: one opening in your drawing is about ${Math.round(q.most / 100)} square cm. Metal that open can bend, so think about more lines across it, or thicker metal.`);
@@ -23595,7 +23670,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     by.set(f.i, v); return v;
   }
 
-  const W = { traced: (m, f, given) => trace(m, f, given, true), columnOf: column, onMetal, etched, chapeFor, barsIn, isSolid, solidPic, isPlate, logoLines, badgePic, logoPic, closeUp, dress, fieldOf, kitOf, rebuilt, thicken, frames, plateT: PL.T, OWN: { where: Q.WHERE, fit: Q.FIT }, whereOf, fitOf, matchAll, DEF, PARTS, NAMES, KINDS, kindOf, goneFor, pull, match, readyFor, STYLES, forKind, fullEnd, onTaper, SHOWN, show, has, settings, draw, field, sizeOf, baseOf, gridOf, rowsOf, facts, standsUp, outlines, solid, forView, paint, redrawn, picture, toURL, svgOf, sample, thumb, READY, describe, warnings, strip, designs, saveDesign, removeDesign };
+  const W = { groundTone, traced: (m, f, given) => trace(m, f, given, true), columnOf: column, onMetal, etched, chapeFor, barsIn, isSolid, solidPic, isPlate, logoLines, badgePic, logoPic, closeUp, dress, fieldOf, kitOf, rebuilt, thicken, frames, plateT: PL.T, OWN: { where: Q.WHERE, fit: Q.FIT }, whereOf, fitOf, matchAll, DEF, PARTS, NAMES, KINDS, kindOf, goneFor, pull, match, readyFor, STYLES, forKind, fullEnd, onTaper, SHOWN, show, has, settings, draw, field, sizeOf, baseOf, gridOf, rowsOf, facts, standsUp, outlines, solid, forView, paint, redrawn, picture, toURL, svgOf, sample, thumb, READY, describe, warnings, strip, designs, saveDesign, removeDesign };
   if (node) module.exports = W; else root.SW = W;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -23942,7 +24017,7 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const tipT = m.to(m.capStart), rounded = (at) => (x) => {
       if (x <= c0) return at(x);
       const b = at(c0), R = b.W / 2, r = m.capR, d = Math.min(R, x - c0), over = R > r ? Math.max(0, d - r) / (R - r) : 0, end = Math.min(tipT, b.T);
-      return { W: 2 * Math.sqrt(Math.max(0, R * R - d * d)), T: end + (b.T - end) * Math.sqrt(Math.max(0, 1 - over * over)), lean: Math.min(0.9999, d / R) };
+      return { W: !m.capSlope ? 2 * Math.sqrt(Math.max(0, R * R - d * d)) : 2 * (R - m.capSlope * d) * Math.sqrt(Math.max(0, 1 - (d / R) ** 2)), T: m.capFall ? (b.T - m.capFall * d) * Math.sqrt(Math.max(0, 1 - (d / R) ** 2)) : end + (b.T - end) * Math.sqrt(Math.max(0, 1 - over * over)), lean: Math.min(0.9999, d / R) };
     };
     const flatSec = (x) => ({ W: 2 * (m.ho(zc(x)) + m.tAt(x, 1) + t - m.skive.full), T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * (m.tAt(x, 0) + t - m.skive.full), 2 * (m.ho(zc(x)) + m.tAt(x, 1) + t - m.skive.full)) });
     const leatherSec = rounded((x) => { const q = flatSec(x), W = q.W + 2 * lift(x); return { W, T: Math.min(m.to(m.clampZ(x + m.z0)) + 2 * (m.tAt(x, 0) + t - m.skive.full + lift(x)), W) }; });
@@ -25089,7 +25164,7 @@ ${fields([
   ['Roundness', 'Only for a custom shape. 2 is an ellipse; 4 is close to a box.'],
   ['Edge wall width', 'The wood beside each blade edge (the rails). This, plus the channel, sets the core\'s width. Metal rods between printed pieces run through it, so it must be wide enough for the rod and at least 1.2 mm of plastic beside it; Checks gives the width to set if it isn\'t.'],
   ['Face skin thickness', 'Laminate only. The sheet over each face of the blade.'],
-  ['Sides towards the tip', '<b>Run straight to the end</b> carries the sides on past the blade\'s point in one clean taper, the best start for a chape. <b>Follow the blade closely</b> narrows with the point, which is slimmer but can look pinched near the end. Scabbards started before this setting was added follow the blade until you change it, as changing it changes the chape\'s sizes.'],
+  ['Sides towards the tip', '<b>One flowing slope</b> brings the sides in as a single curve with no corner in it, and thins the solid tip as well, so a chape runs smoothly into its end. The edge walls can come down by up to a tenth beside the blade to smooth the line; the blade\'s own space never changes. On a laminated or carved core you sand the tip thinner, to the sizes in the job steps. <b>Run straight to the end</b> carries the sides on past the blade\'s point in a straight taper, at full thickness. <b>Follow the blade closely</b> narrows with the point, which is slimmer but can look pinched near the end. Scabbards started before this setting was added follow the blade until you change it, as changing it changes the chape\'s sizes.'],
   ['Sand the faces thinner towards the tip', 'Laminate only. The face skins are sanded down along the length, so the scabbard slims towards the point.'],
   ['Face skin at the tip', 'How thin each face skin ends up at the tip when sanding thinner.'],
   ['Spacer sheets you stock', 'The sheet thicknesses you have, separated by commas. The tool picks the smallest mix of these that is at least as thick as the thickest point of the blade (plus clearance and lining). New projects start with yours from Your workshop on the Workshop tab.'],
@@ -25748,9 +25823,8 @@ ${fields([
   ['Top edge below mouth', 'Bands only. Where the band starts.'],
   ['Metal thickness', 'How thick the metal is at its plain places. Solid metal starts at 1.6 mm and is made thicker, never thinner, when a design needs it. On an older sheet metal fitting it is the sheet the jeweller will use, and sets the flat sheet size. Under 0.3 mm holds the jeweller pack.'],
   ['Leather thickness', 'Leather pieces. Usually the same as the main leather.'],
-  ['How the chape ends', 'Metal chapes. Rounded, or a point, ball, acorn, pine cone or other motif cast on solid past the closed end. See <b>How a chape finishes</b> below.'],
+  ['How the chape ends', 'Metal chapes. Rounded, or a flared foot, point, ball, acorn, pine cone or other motif cast on solid past the closed end. See <b>How a chape finishes</b> below.'],
   ['Length of its end', 'How far a point or motif stands past the closed end, 4 to 80 mm. Empty gives a length that suits the chape. The small tip on an acorn or a fluted ball stands up to about 1 mm further. The full length is shown under the box, and it is the one on the jeweller\'s sheet. The inside, and so the fit, never changes.'],
-  ['Run the sides straight to the end', 'The same setting as <b>Sides towards the tip</b> in the Core group.'],
   ['Bottom end, Top end or Ends', 'Leather pieces, and older metal fittings. On solid metal, use <b>Shape</b>. The shape of the end that shows: a throat\'s bottom end, a chape\'s top end, or both ends of a band. Straight, pointed, rounded, ogee or cusped. A shaped end reaches its full length at the front and back centres and is set back at the edges. The jeweller\'s flat sheet, the spec drawing, the leather pattern marks and the 3D preview all follow it, and a panel next to it follows the edge. A flush metal fitting with a shaped end has its core sunk only between the shoulders of the shape; pare the rest by hand to the metal.'],
   ['Shape depth', 'How far a shaped end is set back at the edges, from its tip at the centre. On a band shaped at both ends it is held to under half the length, so the shoulders stay apart.'],
   ['Fold over the mouth', 'Leather throats. Leather left above the mouth to fold over into it. The top stitches move to just below the mouth, through both layers.'],
@@ -25760,10 +25834,11 @@ ${fields([
   ['×', 'Removes that fitting.'],
 ])}
 <h4>How a chape finishes</h4>
-<p>Two things decide how the end looks. <b>Sides towards the tip</b> sets the taper: <b>Run straight to the end</b> carries the scabbard's sides on past
+<p>Two things decide how the end looks. <b>Sides towards the tip</b> sets the taper: <b>One flowing slope</b> curves in smoothly both ways, and every end grows out of that slope. <b>Run straight to the end</b> carries the scabbard's sides on past
 the blade's point in a clean line, while <b>Follow the blade closely</b> can pinch in at the point and then swell into a small bulb. <b>How the chape ends</b> then
-finishes it.</p>
-${fig('chapeends', 'Every end. All but the plain rounded one are solid metal past the closed end.')}
+finishes it. <b>Flared foot</b> draws in to a slender neck and opens again to a flat stop.</p>
+${fig('chapeends', 'Every end on one flowing slope. Each is solid metal past the closed end.')}
+<p>New scabbards start with one flowing slope. One you saved before keeps its shape and sizes until you change <b>Sides towards the tip</b>, on the chape's card or in the Core group. Changing it alters the core's tip, the leather and the chape together, so do it before any of them is made. A flat-sided core (Stadium) leaves a soft flat on the chape's face that narrows to the end; an oval core has none.</p>
 <p>An end adds to the scabbard's length and weight, and takes the knocks. The jeweller's sheet gives its length and the length over everything. Its shape comes as
 the <b>Solid STL</b> in the pack, to cast or to work from.</p>
 <h4>A logo or arms</h4>
@@ -26222,6 +26297,7 @@ ${fig('ownwork', 'A drawing, and the same drawing on a throat. The bars holding 
   <li>In the window, move <b>Darkness cut-off</b> until the shapes are clean. Tick <b>White is the metal</b> if you drew the openings. Raise <b>Smoothing</b> for a rough scan and <b>Ignore specks under</b> for dust.</li>
   <li>Press <b>Use this drawing</b>, then choose where it goes and how it fits.</li>
   <li>Look at the picture and at Checks. A red ring marks metal that is too thin or bends too easily, or a piece that joins nothing.</li>
+  <li>For a whole throat, draw metal right out to both sides of the picture. The two sides are the edges of the scabbard, where the front meets the back. If the drawing leaves them open, Checks says so and holds the jeweller pack. Its Fix it button stretches the drawing to the full width.</li>
 </ol>
 ${fields([
   ['Where it goes', '<b>Between the collar and the lower edge</b> covers the front from edge to edge. <b>The centre only</b> keeps the sides you chose. <b>The whole throat, its own lower edge</b> leaves only the roll at the mouth: white at the bottom of the drawing is cut away, so the drawing makes the lower edge. On a chape, <b>All of it above the tip, its own upper edge</b> does the same at the top.'],
@@ -27470,7 +27546,7 @@ ${fields([
   };
   FIG.chapeends = () => {
     const W = 700, b = [], F = root.SFN, all = Object.keys(F.KINDS), w = 100, step = W / 6;
-    all.forEach((k, i) => { const x = 8 + (i % 6) * step, y = Math.floor(i / 6) * 120; b.push(`<g transform="translate(${x.toFixed(1)} ${y + 14})">${F.pic(k, w).replace('<svg ', `<svg height="${((w * 28) / 48).toFixed(1)}" `)}</g>`, text(x + w / 2, y + 92, F.KINDS[k].label, { a: 'middle', size: 12.5 })); });
+    all.forEach((k, i) => { const x = 8 + (i % 6) * step, y = Math.floor(i / 6) * 120; b.push(`<g transform="translate(${x.toFixed(1)} ${y + 14})">${F.pic(k, w, true).replace('<svg ', `<svg height="${((w * 28) / 64).toFixed(1)}" `)}</g>`, text(x + w / 2, y + 92, F.KINDS[k].label, { a: 'middle', size: 12.5 })); });
     return svg(W, 120 * Math.ceil(all.length / 6) - 14, 'The ways a chape can end: ' + all.map((k) => F.KINDS[k].label).join('; '), b);
   };
   FIG.hangs = () => {
@@ -28664,6 +28740,7 @@ ${fields([
   const pics = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { label: v.label || v }]));
   const bent = (p) => p.sword.cross.body === 'down' || p.sword.cross.body === 'up', pointed = (p) => p.sword.cross.point !== 'none', unplain = (p) => p.sword.cross.body !== 'straight' || pointed(p), lipped = (p) => p.fit.lip.on;
   // only: on that tab, show just these fields of the group.
+  const SIDES = { flow: 'One flowing slope', straight: 'Run straight to the end', follow: 'Follow the blade closely' };
   const GROUPS = [
     { title: 'Sword', views: ['elevation', 'photo', 'section', 'shop'], only: { section: ['sword.section'] }, note: 'measure with calipers', fields: [
       { p: 'sword.name', key: true, label: 'Sword', type: 'text', wide: true },
@@ -28713,7 +28790,7 @@ ${fields([
       { p: 'core.faceMin', label: 'Face skin at the tip', unit: 'mm', step: 0.1, when: (p) => lam(p) && p.core.taperOuter },
       { p: 'core.stock', label: 'Spacer sheets you stock', type: 'text', unit: 'mm', hint: 'Comma separated, for example 1.5, 3, 4, 6', when: lam },
       { p: 'core.shellWall', label: 'Wall over the blade faces', unit: 'mm', step: 0.1, when: (p) => !lam(p) },
-      { p: 'core.sides', key: true, label: 'Sides towards the tip', type: 'select', options: { follow: 'Follow the blade closely', straight: 'Run straight to the end' }, hint: 'Straight gives a clean taper with no pinch at the point' },
+      { p: 'core.sides', key: true, label: 'Sides towards the tip', type: 'select', options: SIDES, hint: 'One flowing slope suits a chape best: its end grows out of the taper' },
       { p: 'core.tipBlock', label: 'Solid tip block', unit: 'mm', step: 1 },
       { p: 'core.endWidth', label: 'Width at the very tip', unit: 'mm', step: 0.5 },
       { p: 'core.kerf', label: 'Laser kerf', unit: 'mm', step: 0.01, when: (p) => !printed(p) },
@@ -31138,11 +31215,11 @@ ${fields([
   function endField(it, i) {
     const box = h('div', { class: 'eng-body' }), now = () => SFN.clean(it), build = () => {
       const o = now(), len = h('input', { type: 'number', step: 1, min: 4, max: 80, value: o && o.len !== null ? o.len : '', placeholder: 'to suit', 'aria-label': `Length of its end, ${it.name}`, oninput: () => { const v = parseFloat(len.value); if (len.value === '') { it.finial.len = null; update(); } else if (v >= 4 && v <= 80) { it.finial.len = v; update(); } }, onchange: () => { const v = parseFloat(len.value); if (Number.isFinite(v) && (v < 4 || v > 80)) { toast('Length of its end goes from 4 to 80 mm'); it.finial.len = SG.clamp(v, 4, 80); len.value = it.finial.len; update(); } } });
-      const side = h('input', { type: 'checkbox', onchange: () => { project.core.sides = side.checked ? 'straight' : 'follow'; const el = $('#f-core-sides'); if (el) el.value = project.core.sides; update(); } }); side.checked = project.core.sides === 'straight';
-      const real = h('div', { class: 'hint', hidden: true }), tell = () => { const f = model.fittings.find((q) => q.i === i), s = f && SFN.spec(model, f), more = !!s && s.full > s.len; real.hidden = !more; if (more) real.textContent = `Stands ${s.full.toFixed(1)} mm past the closed end, as the small tip on ${SFN.a(s)} adds ${(s.full - s.len).toFixed(1)} mm.`; };
+      const side = h('select', { 'aria-label': 'Sides towards the tip', onchange: () => { project.core.sides = side.value; const el = $('#f-core-sides'); if (el) el.value = project.core.sides; update(); setTimeout(build, 0); } }, Object.entries(SIDES).map(([k, t]) => h('option', { value: k }, t))); side.value = SIDES[project.core.sides] ? project.core.sides : 'follow';
+      const real = h('div', { class: 'hint', hidden: true }), tell = () => { const f = model && model.fittings.find((q) => q.i === i), s = f && SFN.spec(model, f), more = !!s && s.full > s.len; real.hidden = !more; if (more) real.textContent = `Stands ${s.full.toFixed(1)} mm past the closed end, as the small tip on ${SFN.a(s)} adds ${(s.full - s.len).toFixed(1)} mm.`; };
       openSync.delete(`end ${i}`); if (o) { openSync.set(`end ${i}`, () => { if (box.isConnected) tell(); else openSync.delete(`end ${i}`); }); tell(); }
-      box.replaceChildren(h('div', { class: 'mini' }, h('span', {}, 'How the chape ends'), pickField({ options: SFN.KINDS, get: () => (now() || { kind: 'none' }).kind, set: (k) => { if (k === 'none') delete it.finial; else it.finial = { kind: k, len: it.finial ? it.finial.len : null }; }, pic: (k) => SFN.pic(k), title: 'Choose how the chape ends', intro: 'Solid metal past the closed end, cast on or soldered on. The inside stays the same, so the fit does too.', pick: () => setTimeout(build, 0) }, `f-end-${i}`)),
-        o ? h('div', { class: 'fit-grid' }, h('label', { class: 'mini' }, 'Length of its end', h('div', { class: 'inwrap' }, len, h('span', { class: 'unit' }, 'mm')))) : '', o ? real : '', h('label', { class: 'tog', title: 'The same as Sides towards the tip, in the Core settings' }, side, 'Run the sides straight to the end'));
+      box.replaceChildren(h('div', { class: 'mini' }, h('span', {}, 'How the chape ends'), pickField({ options: SFN.KINDS, get: () => (now() || { kind: 'none' }).kind, set: (k) => { if (k === 'none') delete it.finial; else it.finial = { kind: k, len: it.finial ? it.finial.len : null }; }, pic: (k) => SFN.pic(k, 120, project.core.sides === 'flow'), title: 'Choose how the chape ends', intro: 'Solid metal past the closed end, cast on or soldered on. The inside stays the same, so the fit does too.', pick: () => setTimeout(build, 0) }, `f-end-${i}`)),
+        o ? h('div', { class: 'fit-grid' }, h('label', { class: 'mini' }, 'Length of its end', h('div', { class: 'inwrap' }, len, h('span', { class: 'unit' }, 'mm')))) : '', o ? real : '', h('label', { class: 'mini', title: 'The same setting as in the Core group' }, 'Sides towards the tip', side), side.value === 'flow' ? '' : h('div', { class: 'hint' }, 'One flowing slope makes the chape curve in smoothly to its end. It changes the chape\'s sizes and the core\'s tip, so choose it before either is made.'));
     };
     build(); return box;
   }
