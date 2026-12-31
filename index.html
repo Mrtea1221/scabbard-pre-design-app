@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-JMXsHLnsbrZJdfHmiZqfmwa2+FiqbKj/Ne6GjuUARoM=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-0bW4/3M0KLwfT+pP2fTmI5H7OW1ZoPYbUQIPT4SGW/A=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-/Top079HQTsZQum19oEELzwxVXGTvFvxPmGcbrCYvuM=' 'sha256-OZ833lxO+G1gfpbiswKNOqE2u2YZcyh7vaGh9crFY5s=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-hoHwZYY7L7o79neKHTIGhziOTZdK7miwVwh3vfp88qg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-+7GitXO52z8PlQEaw4/VgdrY4u6KqAh7ad4BiF80x0E=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-I991s31DIXeWrUsUdu1itByQLNFt3L9SwunVjh2KLzs=' 'sha256-OZ833lxO+G1gfpbiswKNOqE2u2YZcyh7vaGh9crFY5s=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-L2DmrDtbshNtoIil6OuN1mVb3hRGs7x/GA0Fyvvvjio='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -16065,7 +16065,7 @@ ${groups}
     for (let k = 0; k < rings.length - 1; k++) {
       const A = rings[k], B = rings[k + 1];
       const wall = (la, lb, face) => {
-        if (la.length !== lb.length) { zip(la, lb, A.z, B.z, face); return; }
+        if (A.ends || la.length !== lb.length) { zip(la, lb, A.z, B.z, face); return; }
         const a = la.map((pt) => P(pt, A.z)), b = lb.map((pt) => P(pt, B.z));
         for (let i = 0; i < a.length; i++) { const j = (i + 1) % a.length; face(a[i], a[j], b[j]); face(a[i], b[j], b[i]); }
       };
@@ -16237,7 +16237,7 @@ ${groups}
       for (let i = nI; i < Y.length - 1; i++) poly([o(sx, Y[i], true), o(sx, Y[i + 1], true), o(sx, Y[i + 1], false), o(sx, Y[i], false)]);
       if (nI < Y.length) poly([o(sx, Y[Y.length - 1], true), o(sx), o(sx, Y[Y.length - 1], false)]);
     });
-    rings[0].face = face;
+    rings[0].face = face; rings[K].ends = true; // the next section's points lie elsewhere round it, even when it has as many
     return rings;
   }
   // Rings for the core from the mouth to x1; xs are the places below the cut that need one.
@@ -16943,7 +16943,7 @@ ${groups}
   const node = typeof module !== 'undefined' && module.exports;
   const G = node ? globalThis.SG || require('./geometry.js') : root.SG;
   const M = node ? globalThis.SM || require('./mesh.js') : root.SM;
-  const PI = Math.PI, MINE = 'mine', shapes = () => root.SCS || globalThis.SCS, NA = 96, TIGHT = 0.05, HOLD = 0.2, LOOSE = 0.6, FACES = 40000, HEAD = 'data:application/octet-stream;base64,';
+  const PI = Math.PI, MINE = 'mine', shapes = () => root.SCS || globalThis.SCS, NA = 96, TIGHT = 0.05, HOLD = 0.2, MOST = 1, LOOSE = 0.6, FACES = 40000, HEAD = 'data:application/octet-stream;base64,';
   const num = G.num, clamp = G.clamp, f1 = (v) => (Math.round(v * 10) / 10).toFixed(1), f2 = (v) => (Math.round(v * 100) / 100 || 0).toFixed(2), f3 = (v) => String(Math.round(v * 1000) / 1000 || 0);
   const itemOf = (m, f) => m.p.fittings.items[f.i] || {}, askedWall = (it) => clamp(num((it.cad || {}).wall, Math.max(1.6, num(it.t, 1))), 0.6, 6), wallOf = (it) => (lookOf(it) === MINE ? Math.max(0.4, num(it.t, 1)) : askedWall(it));
   const has = (m, f) => !f.leather && G.broughtIn(itemOf(m, f));
@@ -17270,8 +17270,8 @@ ${groups}
   function room(F, q) { const g = new Float32Array(q.r.length).fill(NaN); q.zs.forEach((z, s) => { const R = ringAt(F.sec(z)); for (let j = 0; j < NA; j++) { const v = (q.r[s * NA + j] - R.r[j]) * R.c[j]; if (v < 5) g[s * NA + j] = v; } }); return g; }
   const middle = (l, p = 0.5) => { const q = l.filter(Number.isFinite).sort((a, b) => a - b); return q.length ? q[Math.floor(p * (q.length - 1))] : NaN; };
 
-  /* A piece from a file: which way round it stands, its scale, its middle, its inside, and a light copy to look at. */
-  function take(m, f, t) {
+  // How a piece from a file sits on the fitting: which way round it stands, its scale, its middle and its inside. P is the piece moved there.
+  function settle(m, f, t) {
     const F = frame(m, f), lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30]; for (let i = 0; i < t.length; i++) { const a = i % 3; if (t[i] < lo[a]) lo[a] = t[i]; if (t[i] > hi[a]) hi[a] = t[i]; }
     const ext = hi.map((v, a) => v - lo[a]), mid = hi.map((v, a) => (v + lo[a]) / 2), w = 2 * wallOf(itemOf(m, f)), past = pastEnd(m, f), s0 = F.sec(F.full + 0.01), want = [s0.W + w, s0.T + w, F.H + past].sort((a, b) => a - b), got = ext.slice().sort((a, b) => a - b);
     if (got[0] <= 0) throw new Error('the model is flat');
@@ -17306,11 +17306,69 @@ ${groups}
     const P = new Float32Array(t.length); for (let i = 0; i < t.length; i += 3) for (let a = 0; a < 3; a++) P[i + a] = S[a][0] * t[i] + S[a][1] * t[i + 1] + S[a][2] * t[i + 2] + S[a][3];
     // Open right through the middle, or it is a lump and what was measured is its outside.
     for (let i = 0; i < P.length; i += 9) { const c = (a, b) => P[i + 3 * a] * P[i + 3 * b + 1] - P[i + 3 * a + 1] * P[i + 3 * b], u = c(0, 1), v = c(1, 2), w = c(2, 0), D = u + v + w; if (Math.abs(D) > 1e-9 && u / D >= 0 && v / D >= 0 && w / D >= 0 && (v * P[i + 2] + w * P[i + 5] + u * P[i + 8]) / D < 0.7 * F.H) throw new Error('it is solid, or closed at the mouth end, so it can\'t slide on. Ask for a hollow sleeve'); }
+    return { F, P, zs, q, K, best, moved, w, past };
+  }
+  /* A piece from a file, measured, with a light copy to look at. */
+  function take(m, f, t) {
+    const { F, P, zs, q, K, best, moved, w, past } = settle(m, f, t);
     let vol = 0; for (let i = 0; i < P.length; i += 9) vol += P[i] * (P[i + 4] * P[i + 8] - P[i + 5] * P[i + 7]) - P[i + 1] * (P[i + 3] * P[i + 8] - P[i + 5] * P[i + 6]) + P[i + 2] * (P[i + 3] * P[i + 7] - P[i + 4] * P[i + 6]);
     const end = (l) => Array.from(l, (v) => (Math.abs(v) < 1e8 ? Math.round(v * 100) / 100 : null));
     const loops = root.SLP ? root.SLP.loopsOn(m, f).map((e) => loopIn(P, F, e)) : [];
     return { src: encode(lighten(P, F)), scale: K.n, turned: best.i > 0, moved: Math.hypot(...moved), size: [0, 1, 2].map((a) => { let l = 1e9, h = -1e9; for (let i = a; i < P.length; i += 3) { if (P[i] < l) l = P[i]; if (P[i] > h) h = P[i]; } return Math.round((h - l) * 100) / 100; }),
       faces: t.length / 9, open: openEdges(P), cc: Math.abs(vol) / 6000, mark: markOf(t), fit: { wall: w / 2, past, z0: Math.round(zs[0] * 1000) / 1000, z1: Math.round(zs[zs.length - 1] * 1000) / 1000, n: zs.length, r: pack(q.r), top: end(q.top), bot: end(q.bot), loops } };
+  }
+  /* The same piece with its inside brought out to the plan wherever it is tight. The wall moves out whole, inside and outside together, so
+   * it keeps its thickness and its design; only what a smooth move can't reach (a lump, a rough patch) comes off the inside alone. Long
+   * faces are split first where the move bends, each edge at the same middle from both its faces, so a closed solid stays closed. */
+  function correct(m, f, t) {
+    const S0 = settle(m, f, t), { F } = S0, I = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], end = F.tip === null ? F.H : F.cap + 0.82 * F.fd.tipR, n = Math.max(8, Math.ceil(end / 0.75)) + 1, low = 0.02, dz = (end - 2 * low) / (n - 1), zs = Array.from({ length: n }, (_, s) => low + s * dz); let P = S0.P;
+    const rings = zs.map((z) => ringAt(F.sec(z))), X = new Float32Array(n * NA), Y = new Float32Array(n * NA), L = new Float32Array(n * NA), T = new Float32Array(n * NA);
+    zs.forEach((z, s) => { for (let j = 0; j < NA; j++) { const i = s * NA + j; [X[i], Y[i]] = normalAt(F, z, j); L[i] = rings[s].r[j]; T[i] = rings[s].c[j]; } });
+    const near = (s, j) => [[s - 1, j], [s + 1, j], [s, (j + 1) % NA], [s, (j + NA - 1) % NA]].filter((e) => e[0] >= 0 && e[0] < n), D = new Float32Array(n * NA), out = [0, 0];
+    // Only faces near the plan's inside can be tight, so only those are measured.
+    const off = (x, y, z) => { const a = ((Math.atan2(y, x) / (2 * PI)) * NA + NA) % NA, j = Math.floor(a) % NA, u = a - Math.floor(a), p = Math.round(clamp((z - low) / dz, 0, n - 1)) * NA; return Math.hypot(x, y) - (1 - u) * L[p + j] - u * L[p + ((j + 1) % NA)]; };
+    const skinOnly = () => { const Q = new Float32Array(P.length); let o = 0; for (let i = 0; i < P.length; i += 9) if (off(P[i], P[i + 1], P[i + 2]) < 0.8 || off(P[i + 3], P[i + 4], P[i + 5]) < 0.8 || off(P[i + 6], P[i + 7], P[i + 8]) < 0.8) { for (let k = 0; k < 9; k++) Q[o + k] = P[i + k]; o += 9; } return Q.subarray(0, o); };
+    const inside = () => { const g = room(F, { zs, r: measure(skinOnly(), I, zs).r }); return { g, tight: Math.max(0, ...Array.from(g, (v) => (Number.isFinite(v) ? -v : 0))) }; };
+    // How far a place moves: by its height and its angle. With `skin`, only what lies on the inside moves.
+    const go = (x, y, z, skin) => {
+      const a = ((Math.atan2(y, x) / (2 * PI)) * NA + NA) % NA, j = Math.floor(a) % NA, k = (j + 1) % NA, u = a - Math.floor(a), h = clamp((z - low) / dz, 0, n - 1), s = Math.min(n - 2, Math.floor(h)), w = h - s, p = s * NA + j, q = s * NA + k, c0 = (1 - w) * (1 - u), c1 = (1 - w) * u, c2 = w * (1 - u), c3 = w * u, at = (A) => c0 * A[p] + c1 * A[q] + c2 * A[p + NA] + c3 * A[q + NA];
+      let d = at(D); if (F.tip !== null && z > end) d *= clamp((F.tip - z) / (F.tip - end), 0, 1); if (skin && d) d *= clamp(1.4 - 2 * (Math.hypot(x, y) - at(L)) * at(T), 0, 1);
+      if (!d) { out[0] = out[1] = 0; return; } const nx = at(X), ny = at(Y), l = Math.hypot(nx, ny) || 1; out[0] = (d * nx) / l; out[1] = (d * ny) / l;
+    };
+    const move = (skin) => {
+      for (let turn = 0; turn < 10; turn++) {
+        const whole = new Uint8Array(P.length / 9), more = []; let kept = 0; const A = new Float64Array(6), M3 = [0, 0, 0], bent = [false, false, false];
+        for (let i = 0; i < P.length; i += 9) {
+          let any = false; for (let k = 0; k < 3; k++) { const a = i + 3 * k, b = i + 3 * ((k + 1) % 3); bent[k] = (!skin || (off(P[a], P[a + 1], P[a + 2]) < 0.2 && off(P[b], P[b + 1], P[b + 2]) < 0.2)) && (P[a] - P[b]) ** 2 + (P[a + 1] - P[b + 1]) ** 2 + (P[a + 2] - P[b + 2]) ** 2 > 0.64; any = any || bent[k]; }
+          if (any) { for (let k = 0; k < 3; k++) { go(P[i + 3 * k], P[i + 3 * k + 1], P[i + 3 * k + 2], skin); A[2 * k] = out[0]; A[2 * k + 1] = out[1]; } any = false; }
+          for (let k = 0; k < 3; k++) if (bent[k]) { const a = i + 3 * k, e = (k + 1) % 3, b = i + 3 * e; M3[k] = [Math.fround((P[a] + P[b]) / 2), Math.fround((P[a + 1] + P[b + 1]) / 2), Math.fround((P[a + 2] + P[b + 2]) / 2)]; go(...M3[k], skin); bent[k] = Math.hypot(out[0] - (A[2 * k] + A[2 * e]) / 2, out[1] - (A[2 * k + 1] + A[2 * e + 1]) / 2) > 0.003; any = any || bent[k]; }
+          if (!any) { whole[i / 9] = 1; kept++; continue; }
+          const V = [0, 3, 6].map((k) => [P[i + k], P[i + k + 1], P[i + k + 2]]), put = (...q) => q.forEach((v) => more.push(v[0], v[1], v[2])), c = bent[0] + bent[1] + bent[2];
+          if (c === 3) { put(V[0], M3[0], M3[2]); put(M3[0], V[1], M3[1]); put(M3[2], M3[1], V[2]); put(M3[0], M3[1], M3[2]); } else if (c === 1) { const k = bent.indexOf(true); put(V[k], M3[k], V[(k + 2) % 3]); put(M3[k], V[(k + 1) % 3], V[(k + 2) % 3]); } else { const k = bent.indexOf(false), a = V[k], b = V[(k + 1) % 3], d = V[(k + 2) % 3], x = M3[(k + 1) % 3], y = M3[(k + 2) % 3]; put(a, b, x); put(a, x, y); put(y, x, d); }
+        }
+        if (!more.length) break; const Q = new Float32Array(9 * kept + more.length); let o = 0; for (let i = 0; i < whole.length; i++) if (whole[i]) { Q.set(P.subarray(9 * i, 9 * i + 9), o); o += 9; } for (let i = 0; i < more.length; i++) Q[o + i] = more[i]; P = Q;
+        if (P.length / 9 > 4e6) throw new Error('it would need over 4 million triangles; export it with 1 million or fewer');
+      }
+      if (P === S0.P) P = P.slice(); for (let i = 0; i < P.length; i += 3) { go(P[i], P[i + 1], P[i + 2], skin); P[i] += out[0]; P[i + 1] += out[1]; }
+    };
+    let q = inside(); if (q.tight > MOST) throw new Error(`it is ${f2(q.tight)} mm too tight, more than the ${MOST} mm that can be put right here. Make it again from the prompt`);
+    if (q.tight <= 0.01) return { t: P, moved: 0, shaved: 0 };
+    // The smooth move. A reading beside an opening can fall on the opening's edge, so it counts only if none beside it is tighter; what isn't known is drawn across.
+    const set = new Uint8Array(n * NA); for (let s = 0; s < n; s++) for (let j = 0; j < NA; j++) { const i = s * NA + j, v = q.g[i]; if (!Number.isFinite(v) || near(s, j).some(([a, b]) => { const e = q.g[a * NA + b]; return Number.isFinite(e) && e < v - (a === s ? 0.13 : 0.05); })) continue; set[i] = 1; D[i] = Math.max(0, 0.004 - v); }
+    const ease = (pinned) => { const E = D.slice(); for (let s = 0; s < n; s++) for (let j = 0; j < NA; j++) { const i = s * NA + j; if (pinned && set[i]) continue; const l = near(s, j); let v = 0; l.forEach(([a, b]) => { v += D[a * NA + b]; }); E[i] = pinned ? v / l.length : (D[i] + v / l.length) / 2; } D.set(E); };
+    for (let i = 0; i < 400; i++) ease(true); for (let i = 0; i < 3; i++) ease(false);
+    const moved = Math.max(...D); move(false); let shaved = 0;
+    for (let turn = 0; turn < 5; turn++) {
+      q = inside(); if (q.tight <= 0.008) break; const E = new Float32Array(n * NA); for (let s = 0; s < n; s++) for (let j = 0; j < NA; j++) { const at = (a, b) => { const v = q.g[a * NA + b]; return Number.isFinite(v) && v < -0.004 ? 0.004 - v : 0; }; E[s * NA + j] = Math.max(at(s, j), ...near(s, j).map(([a, b]) => at(a, b))); }
+      D.set(E); shaved += q.tight; move(true);
+    }
+    return { t: P, moved, shaved };
+  }
+  // The triangles as a file: binary STL, in millimetres.
+  function stl(t, name) {
+    const n = t.length / 9, b = new Uint8Array(84 + 50 * n), d = new DataView(b.buffer); `Scabbard Pre-Design: ${name}`.slice(0, 79).split('').forEach((c, i) => { b[i] = c.charCodeAt(0) & 127; }); d.setUint32(80, n, true);
+    for (let i = 0; i < n; i++) { const o = 9 * i, p = 84 + 50 * i, ux = t[o + 3] - t[o], uy = t[o + 4] - t[o + 1], uz = t[o + 5] - t[o + 2], vx = t[o + 6] - t[o], vy = t[o + 7] - t[o + 1], vz = t[o + 8] - t[o + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; d.setFloat32(p, x / l, true); d.setFloat32(p + 4, y / l, true); d.setFloat32(p + 8, z / l, true); for (let k = 0; k < 9; k++) d.setFloat32(p + 12 + 4 * k, t[o + k], true); }
+    return b;
   }
   const topAt = (F, j) => endAt(F.top, F, j) - F.x0;
   // An end's place at an angle: round the scabbard from the front centre (0) by the edge (1) to the back (2).
@@ -17444,7 +17502,7 @@ ${groups}
   }
   function words(m, f) {
     const q = fits(m, f), it = itemOf(m, f); if (!q) return ['The inside of this piece was not measured. Bring the STL in again.'];
-    const out = [q.tight > 50 ? 'This fitting has moved or changed so much that the piece can no longer be compared with it. Copy the prompt again.' : q.tight > TIGHT ? `Too tight: ${f2(q.tight)} mm at its worst, ${f1(q.at)} mm below the top, on the ${q.side}.${q.tight <= HOLD ? ' That little can be filed or sanded out.' : ' Make it again from the prompt, which has the sizes as they are now.'}` : `The inside fits: nowhere measured is tighter than the plan, and most places are within ${f2(Math.max(0.01, Math.abs(q.usual)))} mm of it.`];
+    const out = [q.tight > 50 ? 'This fitting has moved or changed so much that the piece can no longer be compared with it. Copy the prompt again.' : q.tight > TIGHT ? `Too tight: ${f2(q.tight)} mm at its worst, ${f1(q.at)} mm below the top, on the ${q.side}.${q.tight <= HOLD ? ' That little can be filed or sanded out, or press Correct the inside on its card.' : q.tight <= MOST ? ' Press Correct the inside on its card, or make it again from the prompt, which has the sizes as they are now.' : ' Make it again from the prompt, which has the sizes as they are now.'}` : `The inside fits: nowhere measured is tighter than the plan, and most places are within ${f2(Math.max(0.01, Math.abs(q.usual)))} mm of it.`];
     if (q.usual > LOOSE && q.tight < 50) out.push(`It is loose: ${f2(q.usual)} mm all round at most places.`);
     if (q.above > 0.3) out.push(`Its mouth end stands ${f1(q.above)} mm above the plan's, into the cross.`); if (q.below > 0.8) out.push(`Its mouth end is ${f1(q.below)} mm short of the plan's, so it leaves a gap at the cross.`);
     if (q.longer > 1 && q.tight < 50) out.push(`It is ${f1(q.longer)} mm longer than the ${f1(q.F.H)} mm on the plan. If that is right, set the fitting's Length to match, so everything round it is planned for it.`); else if (q.longer < -1 && q.tight < 50) out.push(`It is ${f1(-q.longer)} mm shorter than the ${f1(q.F.H)} mm on the plan.`);
@@ -17494,7 +17552,7 @@ ${groups}
 
   // What the prompt had to leave out of the design on the fitting, if anything.
   const told = (m, f) => { const q = layout(m, f).told; return q && q.left ? `${q.left} of the smallest details are too many for one prompt and are left to the picture.` : ''; };
-  const API = { MINE, told, read, NA, TIGHT, HOLD, LOOKS, LEAST, lookOf, reliefOf, shoulder, layout, outlineOf, sketch, has, frame, ringAt, wallOf, promptFor, measure, take, fits, words, warnings, forView, picture, decode, grams };
+  const API = { MINE, told, read, NA, TIGHT, HOLD, MOST, LOOKS, LEAST, lookOf, reliefOf, shoulder, layout, outlineOf, sketch, has, frame, ringAt, wallOf, promptFor, measure, take, correct, stl, markOf, fits, words, warnings, forView, picture, decode, grams };
   if (node) module.exports = API; else root.SCD = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -26768,13 +26826,14 @@ ${fields([
   ['Anything to add, in your words', 'Optional changes, such as a ball at the tip or a plain back. Say what goes where, and how big: "a pointed arch 9 mm wide at x=0" works better than "more gothic".'],
   ['Prompt for Adam CAD', 'Everything to paste: the inside at each height, the sleeve, the ends, every opening, moulding, raised shape and engraved line by position, the belt loops if the fitting has them, and the order to build it in, with the inside cut last. It follows every change to the sword and the fitting. A very detailed design is described more coarsely to keep it to about two pages, and the prompt says how closely.'],
   ['Use this piece on the scabbard', 'Shows it in 3D and names its file on the jeweller\'s sheet and the job\'s records. Untick it to go back to the plain, engraved or openwork fitting, which is kept.'],
+  ['Correct the inside', 'Shown when a piece is too tight by 1 mm or less. It moves the wall out where it is tight, inside and outside together, so the metal keeps its thickness. A lump or rough patch comes off the inside only. The app measures the result again, then saves it as a new STL ending in "inside-corrected": print or cast from that one. If the page was reloaded since you brought the piece in, it asks for the file again.'],
   ['Remove the piece', 'Takes it off this fitting but keeps what you chose here and your words.'],
 ])}
 ${fig('adamlooks', 'The ready-made styles laid out on the example\'s throat. On a band or a chape each one is laid out to suit.')}
 <p>Adam CAD builds its own version, so expect small differences in the leaves, the knots and the texture. If you want this design exactly, the
 <b>Solid STL</b> in the jeweller pack is the app's own, made straight from the design.</p>
 <p>The inside is measured all round, at every few millimetres. Up to 0.05 mm tight counts as a fit, up to 0.2 mm can be filed or sanded, and anything
-tighter holds the jeweller pack. A piece can come in any way round and in millimetres, centimetres or inches. If you change the sword or the fitting later, the
+tighter holds the jeweller pack. Up to 1 mm can be put right with <b>Correct the inside</b>; past that, make it again from the prompt. A piece can come in any way round and in millimetres, centimetres or inches. If you change the sword or the fitting later, the
 same piece is checked again against the new sizes.</p>
 <p>It can come from any CAD program that saves STL or OBJ, not only Adam CAD. The app keeps a light copy to look at, so keep your own file safe: print, cast or
 send that one. A piece brought in before the copy was made finer can look rough in 3D: bring the same STL in again. It doesn't check how thin the bars are. Check your plan's terms in Adam CAD before you sell a piece made with it.</p>`,
@@ -31565,7 +31624,9 @@ ${fields([
   }
   /* A piece designed in Adam CAD or any CAD program that builds from words: the prompt for the design on this
    * fitting (cadshape.js), a style laid out on it or the user's own words, with every size in it, a picture to go with it, and the STL brought
-   * back, with its inside measured against the plan (cad.js). Nothing here is sent anywhere. */
+   * back, with its inside measured against the plan (cad.js). Nothing here is sent anywhere. The project keeps only a light copy, so the
+   * whole file is remembered here by its mark until the page closes, for Correct the inside; after that it is asked for again. */
+  const cadFiles = new Map();
   function cadEditor(i, redrawCards) {
     const it = project.fittings.items[i], fit = () => model.fittings.find((f) => f.i === i), n = h('span', { class: 'n' }), body = h('div', { class: 'eng-body' });
     const det = h('details', { class: 'eng', open: !!(ui.cadOpen || {})[i] }, h('summary', {}, 'Adam CAD design ', n), body), set = (o) => { it.cad = Object.assign({ words: '' }, it.cad, o); update(); };
@@ -31598,10 +31659,22 @@ ${fields([
         if (file.size > 260e6) { toast(`${file.name} is over 260 MB. Export it with 1 million triangles or fewer.`, 10000); return; }
         toast(`Measuring ${file.name}…`, 20000); await new Promise((r) => setTimeout(r, 60));
         try {
-          const g = SCD.take(model, f, SCD.read(await file.arrayBuffer())); set(Object.assign(g, { name: file.name.slice(0, 80) })); delete it.cad.hidden; cancelAnimationFrame(raf); render(); redrawCards();
+          const g = SCD.take(model, f, SCD.read(await file.arrayBuffer())); cadFiles.set(g.mark, file); set(Object.assign(g, { name: file.name.slice(0, 80) })); delete it.cad.hidden; delete it.cad.fixed; cancelAnimationFrame(raf); render(); redrawCards();
           const q = SCD.fits(model, fit()); toast([q && q.tight <= SCD.TIGHT ? `${file.name} fits.` : `${file.name} is in. See what was found under it.`, g.scale ? `It was saved in ${g.scale}: tell your slicer so.` : '', g.turned ? 'It was turned to match the scabbard.' : ''].filter(Boolean).join(' '), 7000);
         } catch (e) { toast(`Could not use ${file.name}: ${e.message}.`, 12000); }
       }) }, `${mine ? '3' : '2'}. ${c.src ? 'Bring in another STL…' : 'Bring in the finished STL…'}`);
+      // The file itself is put right and saved: that new file is the one to print or cast from, so nothing changes here unless it was saved.
+      const putRight = async (file) => {
+        cancelAnimationFrame(raf); render(); const f = fit(); if (!f || !model.measured) return; const wait = (s) => { toast(s, 1500); /* it can't go while the page stands still, so it lasts as long as the work */ return new Promise((r) => setTimeout(r, 60)); };
+        try {
+          await wait(`Correcting the inside of ${file.name}. A large file takes up to a minute, and the page stands still.`);
+          const q = SCD.correct(model, f, SCD.read(await file.arrayBuffer())); if (!q.moved) { toast(`${file.name} isn't tight anywhere, so nothing was changed.`, 7000); return; }
+          await wait('Measuring it again…'); const g = SCD.take(model, f, q.t), to = `${file.name.replace(/\.[a-z0-9]+$/i, '').replace(/-inside-corrected$/, '').slice(0, 56)}-inside-corrected.stl`;
+          const was = it.cad; it.cad = Object.assign({}, was, g); const left = SCD.fits(model, f); it.cad = was; if (!left || left.tight > SCD.TIGHT) throw new Error(`${left ? left.tight.toFixed(2) : 'some'} mm is still tight afterwards, so it was left alone. Make it again from the prompt`);
+          const made = new File([SCD.stl(q.t, to)], to, { type: 'model/stl' }); if ((await SX.download(to, made)) === false) return;
+          cadFiles.set(g.mark, made); set(Object.assign(g, { name: to, fixed: Math.round(100 * Math.max(q.moved, q.shaved)) / 100 })); cancelAnimationFrame(raf); render(); redrawCards(); toast(`${to} saved, and it fits. Print or cast from that file, not the first one.`, 10000);
+        } catch (e) { toast(`Could not correct ${file.name}: ${e.message}.`, 12000); }
+      };
       const size = h('div', { class: 'fit-grid' }, h('label', { class: 'mini' }, 'Wall thickness', h('div', { class: 'inwrap' }, wall, h('span', { class: 'unit' }, 'mm'))), h('label', { class: 'mini' }, 'Height of the raised parts', h('div', { class: 'inwrap' }, rise, h('span', { class: 'unit' }, 'mm'))));
       body.append(h('label', { class: 'mini' }, 'What Adam CAD builds', what), ...(styles[now] ? [h('div', { class: 'mini' }, h('span', {}, 'Style'), look)] : []), pic, ...(mine ? [] : [size]),
         ...(bare ? [h('div', { class: 'hint' }, 'This fitting has no design yet, so the prompt asks for plain metal. Choose one on this card first, or describe it below.')] : []), left,
@@ -31612,13 +31685,15 @@ ${fields([
       if (c.src) {
         const cv = h('canvas', { class: 'piece-pic tall', role: 'img', 'aria-label': `The front of ${c.name || 'the piece'}` }), found = h('ul', { class: 'held', 'aria-live': 'polite' });
         const use = h('input', { type: 'checkbox', onchange: () => { if (use.checked) delete it.cad.hidden; else it.cad.hidden = true; update(); redrawCards(); } }); use.checked = !c.hidden;
-        body.append(cv, h('div', { class: 'hint' }, `${c.name || 'Your piece'}: ${c.size.map(f1).join(' x ')} mm over everything, about ${Math.round(SMT.grams(project, SCD.grams(c)))} g in ${SMT.inWords(project)}.`), h('label', { class: 'tog' }, use, 'Use this piece on the scabbard'), found,
+        const right = h('button', { type: 'button', class: 'small primary', onclick: () => { const had = cadFiles.get(c.mark); if (had) putRight(had); else { toast(`Choose ${c.name || 'your STL'} again: the project keeps only a light copy of it.`, 9000); pickFile('.stl,.obj', putRight); } } }, 'Correct the inside');
+        const righting = h('div', { class: 'eng-rim', hidden: true }, h('div', { class: 'st-actions' }, right), h('div', { class: 'hint' }, `Moves the wall out where it is tight, up to ${SCD.MOST} mm, and saves a new STL. The wall keeps its thickness, so the outside moves with it.`));
+        body.append(cv, h('div', { class: 'hint' }, `${c.name || 'Your piece'}: ${c.size.map(f1).join(' x ')} mm over everything, about ${Math.round(SMT.grams(project, SCD.grams(c)))} g in ${SMT.inWords(project)}.`), h('label', { class: 'tog' }, use, 'Use this piece on the scabbard'), found, righting, ...(c.fixed ? [h('div', { class: 'hint' }, `Its inside was corrected here, by up to ${c.fixed.toFixed(2)} mm. The file to use is ${c.name}, not the one from Adam CAD.`)] : []),
           h('div', { class: 'hint' }, 'Print or cast from your own file: only a light copy is kept here, to look at. The app measures the inside and the ends. It doesn\'t check how thin the bars are.'),
           h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: () => seeIn3D(i) }, 'See it in 3D'),
             h('button', { type: 'button', class: 'small', onclick: () => { it.cad = { words: c.words || '' }; ['wall', 'look', 'relief'].forEach((k) => { if (c[k] !== undefined) it.cad[k] = c[k]; }); update(); redrawCards(); toast('Piece removed. Undo brings it back.'); } }, 'Remove the piece')));
         let shown = false; const show = () => {
           const f = fit(); if (!f) return; if (!shown) { const q = SCD.picture(model, f); if (q) { cv.width = q.W; cv.height = q.H; cv.getContext('2d').putImageData(new ImageData(q.px, q.W, q.H), 0, 0); shown = true; } }
-          found.replaceChildren(...SCD.words(model, f).map((s) => h('li', {}, s)));
+          found.replaceChildren(...SCD.words(model, f).map((s) => h('li', {}, s))); const q = SCD.fits(model, f); righting.hidden = !(q && q.tight > SCD.TIGHT && q.tight <= SCD.MOST);
         };
         openSync.set(`cad ${i}`, () => { if (body.isConnected) { show(); say(true); } else openSync.delete(`cad ${i}`); }); show();
       } else openSync.set(`cad ${i}`, () => { if (body.isConnected) say(true); else openSync.delete(`cad ${i}`); });
