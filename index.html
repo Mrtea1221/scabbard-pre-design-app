@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-JMXsHLnsbrZJdfHmiZqfmwa2+FiqbKj/Ne6GjuUARoM=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-jMCcBNSoMyEGR3GZyiHCZOgHlz4Ob2IgIZVuKlNJMpQ=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-kN+cMGF27TK5GiB9EeDGunm99aWt1xB4qwX2z0iz+TI=' 'sha256-OZ833lxO+G1gfpbiswKNOqE2u2YZcyh7vaGh9crFY5s=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-hoHwZYY7L7o79neKHTIGhziOTZdK7miwVwh3vfp88qg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-JMXsHLnsbrZJdfHmiZqfmwa2+FiqbKj/Ne6GjuUARoM=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-0bW4/3M0KLwfT+pP2fTmI5H7OW1ZoPYbUQIPT4SGW/A=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-/Top079HQTsZQum19oEELzwxVXGTvFvxPmGcbrCYvuM=' 'sha256-OZ833lxO+G1gfpbiswKNOqE2u2YZcyh7vaGh9crFY5s=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-hoHwZYY7L7o79neKHTIGhziOTZdK7miwVwh3vfp88qg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -17112,8 +17112,13 @@ ${groups}
   // The section at a height, in words the program can build from.
   function shapeOf(s) {
     if (typeof s.n === 'number') return { kind: 'oval', a: [s.W, s.T, s.n] };
-    const q = s.n || { a: s.T / 2, b: s.T / 2 }, wide = s.W >= s.T, long = Math.max(s.W, s.T) / 2, short = Math.min(s.W, s.T) / 2, a = Math.min(q.a, long), b = Math.min(q.b, short);
+    const wide = s.W >= s.T, long = Math.max(s.W, s.T) / 2, short = Math.min(s.W, s.T) / 2, q = s.n || { a: short, b: short }, a = Math.min(q.a, long), b = Math.min(q.b, short);
     return { kind: 'round', a: [s.W, s.T, wide ? a : b, wide ? b : a] };
+  }
+  // A point on the inside's corner, 65 degrees round it, where sections joined up wrongly are tightest.
+  function shoulder(F, z) {
+    const { kind, a: [W, T, p, q] } = shapeOf(F.sec(z)), c = Math.cos(1.134), d = Math.sin(1.134);
+    return kind === 'oval' ? [(W / 2) * Math.pow(c, 2 / p), (T / 2) * Math.pow(d, 2 / p)] : [W / 2 - p * (1 - c), T / 2 - q * (1 - d)];
   }
   // The fewest heights that give every section between them within 0.01 mm, by straight lines from one to the next.
   function levels(F, z0, z1) {
@@ -17184,7 +17189,7 @@ ${groups}
     head('INSIDE CAVITY');
     say(oval ? 'Each cross-section is a superellipse: |x/a|^n + |y/b|^n = 1, where a is half the width and b is half the thickness, using at least 200 points. NOT an ellipse or a rounded rectangle.' : 'Each cross-section is a rectangle whose four corners are quarter ellipses, using at least 200 points. "Corners p by q" means p along X and q along Y. Where two corners meet, there is no straight side between them.');
     const size = (z) => { const a = shapeOf(F.sec(z)).a.map(f3); return `At Z=${f3(z)}: ${a[0]} wide x ${a[1]} thick, ${oval ? `n=${a[2]}` : `corners ${a[2]} by ${a[3]}`}.`; }, zs = levels(F, 0, last);
-    say(zs.map(size).join(zs.length > 3 ? '\n' : ' '), `Straight taper between ${zs.length > 2 ? 'each of these and the next' : 'them'} (a ruled loft). Extend the cavity past ${F.tip === null ? 'both ends so they are' : 'the mouth end so it is'} open.`);
+    say(zs.map(size).join(zs.length > 3 ? '\n' : ' '), `Straight taper between ${zs.length > 2 ? 'each of these and the next' : 'them'}: at any height every one of these numbers is in proportion to the distance. Work them out at least every 5 mm of Z, draw each section from its own numbers, and join them in turn. Don't join two sections far apart directly: that pairs up the wrong points and leaves the shoulders too tight halfway. Extend the cavity past ${F.tip === null ? 'both ends so they are' : 'the mouth end so it is'} open.`);
     if (F.tip !== null) say(`Below Z=${f3(F.cap)} the cavity closes smoothly over the tip, keeping the same kind of shape: ${[0.2, 0.4, 0.6, 0.75, 0.87, 0.95, 0.99].map((q) => { const z = F.cap + q * F.fd.tipR, s = F.sec(z); return `${f3(s.W)} x ${f3(s.T)} at Z=${f3(z)}`; }).join(', ')}, and nothing at Z=${f3(F.tip)}.`);
     head('SLEEVE'); say(`Offset the cavity outward by "wall" all round. Uniform wall thickness.${F.tip !== null ? ` It closes over the tip at Z=${f3(F.tip + w)}.` : ''}`);
     if (!ends(F.top) || !ends(F.bot) && F.tip === null || L.edge) {
@@ -17209,7 +17214,7 @@ ${groups}
     const least = L.q ? r1(Math.min(LEAST, w - (L.q.deep || 0))) : Math.min(LEAST, w), lo = L.edge && L.edge.up ? L.edge.sides : F.full, hi = L.edge && !L.edge.up ? L.edge.sides : F.tip === null ? F.foot : F.cap, at = [0.2, 0.5, 0.8].map((q) => r1(lo + q * (hi - lo)));
     say('', 'RESULT', `One connected, watertight solid with no loose parts and no metal thinner than ${f3(least)}. Make the parameters adjustable.`,
       ...(L.ops.length || (L.q && (L.q.holes.length || L.q.backHoles.length)) ? ['Openings that repeat must match: the same shape and size each time, except where the numbers differ. Keep each one to its full outline, and don\'t tilt, skew, flatten or trim one to fit. Where one side mirrors the other, copy it across X=0 instead of drawing it again.'] : []),
-      `Check before you finish: cut across the part at ${listOf(at.map((z) => `Z=${f3(z)}`))}. The inside must measure ${listOf(at.map((z) => { const s = F.sec(z); return `${f3(s.W)} x ${f3(s.T)}`; }))}.`,
+      `Check before you finish: cut across the part at ${listOf(at.map((z) => `Z=${f3(z)}`))}. The inside must measure ${listOf(at.map((z) => { const s = F.sec(z); return `${f3(s.W)} x ${f3(s.T)}`; }))}. Check its shoulders too, where it goes wrong most easily: the inside must pass through (x,y) = ${listOf(at.map((z) => `(${shoulder(F, z).map(f3).join(', ')})`))}, within 0.02.`,
       'Export the STL in mm with these axes, at the finest setting: 0.01 chord tolerance and 3 degrees or finer. Coarse facets make the inside too tight.');
     return out.join('\n');
   }
@@ -17341,29 +17346,67 @@ ${groups}
   function markOf(t) { let h = 2166136261; const b = new Uint8Array(t.buffer, t.byteOffset, t.byteLength); for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619); return (h >>> 0).toString(36); }
 
   /* ---------- the light copy ---------- */
-  // Points gathered into small cubes, each put where its faces meet best, so flat places stay flat and corners stay sharp. The inside
-  // is left out: the leather hides it.
+  // Edges are closed up one at a time, those that change the shape least first, so flat places give up their triangles and openings,
+  // wires and corners keep theirs. The inside goes last, as the leather hides it: cut away first, it would leave a ragged edge.
   function lighten(P, F) {
     const rings = new Map(), ring = (z) => { const k = Math.round(clamp(z, 0, F.tip === null ? F.H : F.tip - 0.3) * 2); if (!rings.has(k)) rings.set(k, ringAt(F.sec(k / 2))); return rings.get(k); };
-    const keep = []; for (let i = 0; i < P.length; i += 9) {
-      const x = (P[i] + P[i + 3] + P[i + 6]) / 3, y = (P[i + 1] + P[i + 4] + P[i + 7]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3, ux = P[i + 3] - P[i], uy = P[i + 4] - P[i + 1], uz = P[i + 5] - P[i + 2], vx = P[i + 6] - P[i], vy = P[i + 7] - P[i + 1], vz = P[i + 8] - P[i + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, l = Math.hypot(nx, ny, ux * vy - uy * vx) || 1;
-      const R = ring(z), j = ((Math.round((Math.atan2(y, x) / (2 * PI)) * NA) % NA) + NA) % NA, inside = (Math.hypot(x, y) - R.r[j]) * R.c[j] < 0.35 && (nx * x + ny * y) / (l * (Math.hypot(x, y) || 1)) < -0.35; if (!inside) keep.push(i);
+    const { V, I } = thin(joined(P), FACES, 65000), to = new Map(), W = [], J = [], at = (v) => { let i = to.get(v); if (i === undefined) { i = to.size; to.set(v, i); W.push(V[3 * v], V[3 * v + 1], V[3 * v + 2]); } return i; };
+    for (let i = 0; i < I.length; i += 3) {
+      const a = 3 * I[i], b = 3 * I[i + 1], c = 3 * I[i + 2], x = (V[a] + V[b] + V[c]) / 3, y = (V[a + 1] + V[b + 1] + V[c + 1]) / 3, z = (V[a + 2] + V[b + 2] + V[c + 2]) / 3, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], vx = V[c] - V[a], vy = V[c + 1] - V[a + 1], vz = V[c + 2] - V[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, l = Math.hypot(nx, ny, ux * vy - uy * vx) || 1;
+      const R = ring(z), j = ((Math.round((Math.atan2(y, x) / (2 * PI)) * NA) % NA) + NA) % NA; if ((Math.hypot(x, y) - R.r[j]) * R.c[j] < 0.35 && (nx * x + ny * y) / (l * (Math.hypot(x, y) || 1)) < -0.35) continue; J.push(at(I[i]), at(I[i + 1]), at(I[i + 2]));
     }
-    let cell = 0.4, out; do { out = gather(P, keep, cell); cell *= 1.18; } while (out.I.length / 3 > FACES || out.V.length / 3 > 65000); return out;
+    return { V: Float32Array.from(W), I: Int32Array.from(J) };
   }
-  function gather(P, keep, cell) {
-    const ids = new Map(), Q = [], at = (o) => { const k = `${Math.floor(P[o] / cell)},${Math.floor(P[o + 1] / cell)},${Math.floor(P[o + 2] / cell)}`; let i = ids.get(k); if (i === undefined) { i = ids.size; ids.set(k, i); Q.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); } return i; }, I = [], done = new Set();
-    keep.forEach((i) => {
-      const a = at(i), b = at(i + 3), c = at(i + 6), u = [0, 1, 2].map((k) => P[i + 3 + k] - P[i + k]), v = [0, 1, 2].map((k) => P[i + 6 + k] - P[i + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (l < 1e-12) return;
-      const [x, y, z] = n.map((q) => q / l), d = -(x * P[i] + y * P[i + 1] + z * P[i + 2]);
-      [[a, i], [b, i + 3], [c, i + 6]].forEach(([k, o]) => { const q = Q[k]; q[0] += l * x * x; q[1] += l * x * y; q[2] += l * x * z; q[3] += l * y * y; q[4] += l * y * z; q[5] += l * z * z; q[6] += l * x * d; q[7] += l * y * d; q[8] += l * z * d; q[9] += l * P[o]; q[10] += l * P[o + 1]; q[11] += l * P[o + 2]; q[12] += l; });
-      if (a !== b && b !== c && a !== c) { const lo = Math.min(a, b, c), r = lo === a ? [a, b, c] : lo === b ? [b, c, a] : [c, a, b], key = r.join(); if (!done.has(key)) { done.add(key); I.push(...r); } }
-    });
-    const V = new Float32Array(3 * Q.length); Q.forEach((q, i) => {
-      const w = q[12] || 1, p = [q[9] / w, q[10] / w, q[11] / w], e = 0.02 * w, A = [[q[0] + e, q[1], q[2]], [q[1], q[3] + e, q[4]], [q[2], q[4], q[5] + e]], b = [e * p[0] - q[6], e * p[1] - q[7], e * p[2] - q[8]];
-      const det = (a) => a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]), D = det(A), s = [0, 1, 2].map((c) => det(A.map((r, j) => r.map((g, k) => (k === c ? b[j] : g)))) / D), ok = Number.isFinite(s[0]) && s.every((g, k) => Math.abs(g - p[k]) < 0.8 * cell); V.set(ok ? s : p, 3 * i);
-    });
-    return { V, I };
+  // Loose triangles to shared points: corners within 0.001 mm are one point.
+  function joined(P) {
+    const n = P.length / 3, size = 1 << Math.ceil(Math.log2(n * 1.5 + 16)), table = new Int32Array(size).fill(-1), q = new Int32Array(3 * n), V = [], I = []; let m = 0;
+    const at = (o) => { const a = Math.round(P[o] * 1000), b = Math.round(P[o + 1] * 1000), c = Math.round(P[o + 2] * 1000); let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) & (size - 1); for (;;) { const j = table[h]; if (j < 0) { table[h] = m; q[3 * m] = a; q[3 * m + 1] = b; q[3 * m + 2] = c; V.push(P[o], P[o + 1], P[o + 2]); return m++; } if (q[3 * j] === a && q[3 * j + 1] === b && q[3 * j + 2] === c) return j; h = (h + 1) & (size - 1); } };
+    for (let i = 0; i + 8 < P.length; i += 9) { const a = at(i), b = at(i + 3), c = at(i + 6); if (a !== b && b !== c && a !== c) I.push(a, b, c); }
+    return { V: Float64Array.from(V), I: Int32Array.from(I) };
+  }
+  /* Down to `most` faces and `points` points. Each point carries how far it has strayed from the faces it stands for (a quadric: ten sums),
+   * and in each round the edges that cost least are closed, no two of them touching, until there are few enough. */
+  function thin({ V, I }, most, points) {
+    let nv = V.length / 3, nt = I.length / 3; const Q = new Float64Array(10 * nv), N = [0, 0, 0], X = [0, 0, 0], B = new Float64Array(10);
+    const face = (a, b, c) => { const ux = V[3 * b] - V[3 * a], uy = V[3 * b + 1] - V[3 * a + 1], uz = V[3 * b + 2] - V[3 * a + 2], vx = V[3 * c] - V[3 * a], vy = V[3 * c + 1] - V[3 * a + 1], vz = V[3 * c + 2] - V[3 * a + 2]; N[0] = uy * vz - uz * vy; N[1] = uz * vx - ux * vz; N[2] = ux * vy - uy * vx; return Math.sqrt(N[0] * N[0] + N[1] * N[1] + N[2] * N[2]); };
+    const plane = (i, x, y, z, d, w) => { const o = 10 * i; Q[o] += w * x * x; Q[o + 1] += w * x * y; Q[o + 2] += w * x * z; Q[o + 3] += w * x * d; Q[o + 4] += w * y * y; Q[o + 5] += w * y * z; Q[o + 6] += w * y * d; Q[o + 7] += w * z * z; Q[o + 8] += w * z * d; Q[o + 9] += w * d * d; };
+    for (let i = 0; i < 3 * nt; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2], l = face(a, b, c); if (l < 1e-12) continue; const x = N[0] / l, y = N[1] / l, z = N[2] / l, d = -(x * V[3 * a] + y * V[3 * a + 1] + z * V[3 * a + 2]); plane(a, x, y, z, d, l); plane(b, x, y, z, d, l); plane(c, x, y, z, d, l); }
+    const off = (x, y, z) => B[0] * x * x + 2 * B[1] * x * y + 2 * B[2] * x * z + 2 * B[3] * x + B[4] * y * y + 2 * B[5] * y * z + 2 * B[6] * y + B[7] * z * z + 2 * B[8] * z + B[9];
+    // Where one point does best for both, and what that costs.
+    const meet = (a, b) => {
+      for (let k = 0; k < 10; k++) B[k] = Q[10 * a + k] + Q[10 * b + k];
+      const ax = V[3 * a], ay = V[3 * a + 1], az = V[3 * a + 2], bx = V[3 * b], by = V[3 * b + 1], bz = V[3 * b + 2], mx = (ax + bx) / 2, my = (ay + by) / 2, mz = (az + bz) / 2, l2 = (ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz), e = 1e-4 * (B[0] + B[4] + B[7]) + 1e-12;
+      const p = B[0] + e, q = B[1], r = B[2], s = B[4] + e, t = B[5], u = B[7] + e, i = e * mx - B[3], j = e * my - B[6], k = e * mz - B[8], c0 = s * u - t * t, c1 = t * r - q * u, c2 = q * t - s * r, D = p * c0 + q * c1 + r * c2;
+      if (D > 0) { const x = (i * c0 + j * c1 + k * c2) / D, y = (i * c1 + j * (p * u - r * r) + k * (r * q - p * t)) / D, z = (i * c2 + j * (q * r - p * t) + k * (p * s - q * q)) / D; if ((x - mx) * (x - mx) + (y - my) * (y - my) + (z - mz) * (z - mz) < 2.25 * l2) { X[0] = x; X[1] = y; X[2] = z; return Math.max(0, off(x, y, z)) + 1e-9 * l2; } }
+      const ea = off(ax, ay, az), eb = off(bx, by, bz), em = off(mx, my, mz); if (em <= ea && em <= eb) { X[0] = mx; X[1] = my; X[2] = mz; } else if (ea < eb) { X[0] = ax; X[1] = ay; X[2] = az; } else { X[0] = bx; X[1] = by; X[2] = bz; }
+      return Math.max(0, Math.min(em, ea, eb)) + 1e-9 * l2;
+    };
+    const mark = new Int32Array(nv).fill(-1), busy = new Uint8Array(nv), rim = new Uint8Array(nv), into = new Int32Array(nv); let stamp = 0;
+    for (let round = 0; round < 80 && (nt > most || nv > points); round++) {
+      const from = new Int32Array(nv + 1), list = new Int32Array(3 * nt); for (let i = 0; i < 3 * nt; i++) from[I[i] + 1]++; for (let i = 0; i < nv; i++) from[i + 1] += from[i]; const put = from.slice(0, nv); for (let i = 0; i < 3 * nt; i++) list[put[I[i]]++] = (i / 3) | 0;
+      // Where the file isn't closed, points on the open rim stay where they are, or the hole would grow.
+      if (!round) for (let v = 0; v < nv; v++) { const c = new Map(); for (let k = from[v]; k < from[v + 1]; k++) for (let j = 0; j < 3; j++) { const w = I[3 * list[k] + j]; if (w !== v) c.set(w, (c.get(w) || 0) + 1); } for (const n of c.values()) if (n !== 2) { rim[v] = 1; break; } }
+      const E = [], C = []; for (let i = 0; i < 3 * nt; i++) { const a = I[i], b = I[i % 3 === 2 ? i - 2 : i + 1]; if (a < b && !(rim[a] && rim[b])) { E.push(i); C.push(meet(a, b)); } }
+      if (!E.length) break; const some = []; for (let i = 0; i < C.length; i += Math.max(1, Math.floor(C.length / 20000))) some.push(C[i]); some.sort((a, b) => a - b);
+      const over = Math.max(nt - most, 2 * (nv - points)), share = clamp((2.2 * over) / (2 * E.length), 0.01, 0.35), top = some[Math.min(some.length - 1, Math.floor(share * some.length))];
+      busy.fill(0); for (let i = 0; i < nv; i++) into[i] = i; let gone = 0;
+      for (let q = 0; q < E.length && gone < over; q++) {
+        if (C[q] > top) continue; const i = E[q], a = I[i], b = I[i % 3 === 2 ? i - 2 : i + 1]; if (busy[a] || busy[b]) continue; meet(a, b);
+        if (rim[a] || rim[b]) { const o = 3 * (rim[a] ? a : b); X[0] = V[o]; X[1] = V[o + 1]; X[2] = V[o + 2]; }
+        const [x, y, z] = X; let ok = true, both = 0; stamp++; for (let k = from[a]; k < from[a + 1]; k++) for (let j = 0; j < 3; j++) mark[I[3 * list[k] + j]] = stamp; mark[a] = mark[b] = -1;
+        for (let k = from[b]; k < from[b + 1]; k++) for (let j = 0; j < 3; j++) { const w = I[3 * list[k] + j]; if (mark[w] === stamp) { both++; mark[w] = -1; } } if (both !== 2) continue; // or two walls would be pinched together
+        for (const v of [a, b]) for (let k = from[v]; ok && k < from[v + 1]; k++) { // no face may turn over, or all but vanish
+          const t = 3 * list[k], p = I[t], r = I[t + 1], s = I[t + 2]; if ((p === a || r === a || s === a) && (p === b || r === b || s === b)) continue; const l0 = face(p, r, s), n0 = N[0], n1 = N[1], n2 = N[2], o = 3 * v, vx = V[o], vy = V[o + 1], vz = V[o + 2]; V[o] = x; V[o + 1] = y; V[o + 2] = z; const l1 = face(p, r, s); V[o] = vx; V[o + 1] = vy; V[o + 2] = vz;
+          if (l0 > 1e-12 && (l1 < 1e-9 || n0 * N[0] + n1 * N[1] + n2 * N[2] < 0.3 * l0 * l1)) ok = false;
+        }
+        if (!ok) continue; for (const v of [a, b]) for (let k = from[v]; k < from[v + 1]; k++) for (let j = 0; j < 3; j++) busy[I[3 * list[k] + j]] = 1;
+        V[3 * a] = x; V[3 * a + 1] = y; V[3 * a + 2] = z; for (let k = 0; k < 10; k++) Q[10 * a + k] += Q[10 * b + k]; rim[a] |= rim[b]; into[b] = a; gone += 2;
+      }
+      if (!gone && share >= 0.35) break;
+      let t = 0; for (let i = 0; i < 3 * nt; i += 3) { const a = into[I[i]], b = into[I[i + 1]], c = into[I[i + 2]]; if (a !== b && b !== c && a !== c) { I[t] = a; I[t + 1] = b; I[t + 2] = c; t += 3; } } nt = t / 3;
+      let v = 0; const now = new Int32Array(nv).fill(-1); for (let i = 0; i < 3 * nt; i++) now[I[i]] = 0; for (let i = 0; i < nv; i++) if (now[i] === 0) { now[i] = v; if (v !== i) { V.copyWithin(3 * v, 3 * i, 3 * i + 3); Q.copyWithin(10 * v, 10 * i, 10 * i + 10); rim[v] = rim[i]; } v++; } nv = v; for (let i = 0; i < 3 * nt; i++) I[i] = now[I[i]];
+    }
+    return { V: Float32Array.from(V.subarray(0, 3 * nv)), I: Int32Array.from(I.subarray(0, 3 * nt)) };
   }
   const to64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 8190) s += btoa(String.fromCharCode(...b.subarray(i, i + 8190))); return s; }, from64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
   function encode({ V, I }) {
@@ -17433,10 +17476,11 @@ ${groups}
     return { pos, nor, idx };
   });
   function forView(m, f) {
-    const q = surface(itemOf(m, f).cad.src); if (!q) return null; const F = frame(m, f), rings = new Map(), pos = [], nor = [], g = [];
+    const q = surface(itemOf(m, f).cad.src); if (!q) return null; const F = frame(m, f), rings = new Map(), pos = [], nor = [], g = [], most = F.tip === null ? F.H : F.tip - 0.3, ring = (k) => { if (!rings.has(k)) rings.set(k, ringAt(F.sec(Math.min(k, most)))); return rings.get(k); };
     for (let i = 0; i < q.pos.length; i += 3) {
-      const [x, y, z] = [q.pos[i], q.pos[i + 1], q.pos[i + 2]], k = Math.round(clamp(z, 0, F.tip === null ? F.H : F.tip - 0.3)); if (!rings.has(k)) rings.set(k, ringAt(F.sec(k))); const R = rings.get(k), j = ((Math.round((Math.atan2(y, x) / (2 * PI)) * NA) % NA) + NA) % NA;
-      g.push((Math.hypot(x, y) - R.r[j]) * R.c[j]); pos.push(F.x0 + z, -x, -y); nor.push(q.nor[i + 2], -q.nor[i], -q.nor[i + 1]);
+      const [x, y, z] = [q.pos[i], q.pos[i + 1], q.pos[i + 2]], h = clamp(z, 0, most), k = Math.floor(h), a = ((Math.atan2(y, x) / (2 * PI)) * NA + NA) % NA, j = Math.floor(a) % NA, u = a - Math.floor(a);
+      const A = ring(k), B = ring(k + 1), between = (l) => { const e = (R) => R[l][j] + u * (R[l][(j + 1) % NA] - R[l][j]); return e(A) + (h - k) * (e(B) - e(A)); }; g.push((Math.hypot(x, y) - between('r')) * between('c')); // read between the places measured, or smooth metal looks streaked
+      pos.push(F.x0 + z, -x, -y); nor.push(q.nor[i + 2], -q.nor[i], -q.nor[i + 1]);
     }
     const lo = Math.max(0, middle(g, 0.3)), hi = Math.max(lo + 0.3, middle(g, 0.92)); return { pos, nor, shade: g.map((v) => 0.45 + 0.55 * clamp((v - lo) / (hi - lo), 0, 1)), idx: q.idx };
   }
@@ -17450,7 +17494,7 @@ ${groups}
 
   // What the prompt had to leave out of the design on the fitting, if anything.
   const told = (m, f) => { const q = layout(m, f).told; return q && q.left ? `${q.left} of the smallest details are too many for one prompt and are left to the picture.` : ''; };
-  const API = { MINE, told, read, NA, TIGHT, HOLD, LOOKS, LEAST, lookOf, reliefOf, layout, outlineOf, sketch, has, frame, ringAt, wallOf, promptFor, measure, take, fits, words, warnings, forView, picture, decode, grams };
+  const API = { MINE, told, read, NA, TIGHT, HOLD, LOOKS, LEAST, lookOf, reliefOf, shoulder, layout, outlineOf, sketch, has, frame, ringAt, wallOf, promptFor, measure, take, fits, words, warnings, forView, picture, decode, grams };
   if (node) module.exports = API; else root.SCD = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -26733,7 +26777,7 @@ ${fig('adamlooks', 'The ready-made styles laid out on the example\'s throat. On 
 tighter holds the jeweller pack. A piece can come in any way round and in millimetres, centimetres or inches. If you change the sword or the fitting later, the
 same piece is checked again against the new sizes.</p>
 <p>It can come from any CAD program that saves STL or OBJ, not only Adam CAD. The app keeps a light copy to look at, so keep your own file safe: print, cast or
-send that one. It doesn't check how thin the bars are. Check your plan's terms in Adam CAD before you sell a piece made with it.</p>`,
+send that one. A piece brought in before the copy was made finer can look rough in 3D: bring the same STL in again. It doesn't check how thin the bars are. Check your plan's terms in Adam CAD before you sell a piece made with it.</p>`,
     },
     {
       id: 'shop', title: 'Workshop tab', views: ['shop'],
