@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-QYUnO0SBvzxNXeigMeR+8g4IqyR6P0bxSJfVDL6X5NA=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-5oVEG9kg/BuSU9AHvEuBy1qdS/ANycJExBRmHDAcOwA=' 'sha256-YlkurWd0hG2MtkLLAutywyPSwauwFsOhZ7MnqgHrGJI=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-94MLaLnWF7yvZKiUM/uAvoe+wJBIHjtl+9qlI9XwlQk=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-0JYSOkE9bo3my/k1eV7U8QAau8iUQpUq7UICQIyCzEk=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-+7GitXO52z8PlQEaw4/VgdrY4u6KqAh7ad4BiF80x0E=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-I991s31DIXeWrUsUdu1itByQLNFt3L9SwunVjh2KLzs=' 'sha256-OZ833lxO+G1gfpbiswKNOqE2u2YZcyh7vaGh9crFY5s=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-L2DmrDtbshNtoIil6OuN1mVb3hRGs7x/GA0Fyvvvjio='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-/Ko3u5H7GmEZV7A4yUyCzPOgGGB8GuQMbrgb9zHlR1A=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-uN8WhNm5dZKbpy2cBX8mNvRH6Jc0KQPMYs1d5w5GMCM=' 'sha256-IyKsDX1260mV38FbF7U+DXY+I906ihmAqychi/E9TW4=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-hCpcBC0d0j23CAPfMFTX1jPrjZYfJxe/sLJnpDlgqLI=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-V1B0tD295pJIUqtjfo1cWA7nyZuKP5rfrsgeTc4rDT4=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-4r3gopsViCVgDWwNzxkhPSGNBtnd/WbHqv2YQjFVjDQ=' 'sha256-3HFqgTpwAAFH49DQUGO+JXFU+WUm7ChroE+tbouBNqw=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-2FR6fJiB/0f1UDN4vPZ+Ej/HX1VgNBky+TZUmRKxz9k='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -1027,7 +1027,7 @@ body.benching { min-width: 0; }
   const LONG = 2000; // along the scabbard, mm: longer than any sword's blade
   // The first line that matches counts. N stands for a place in a list.
   const LINES = [
-    ['sword.bladeLength', LONG], ['sword.stations.N.z', LONG], ['sword.stations.N.w', 300], ['sword.stations.N.t', 60],
+    ['sword.bladeLength', LONG], ['sword.stations.N.z', LONG], ['sword.stations.N.w', 300], ['sword.stations.N.t', 60], ['sword.mid', 300],
     ['sword.guardSpan', 600], ['sword.cross.thick', 100], ['sword.cross.stand', 100], ['sword.cross.*', 600], ['sword.guardHeight', 200],
     ['fit.clear*', 20], ['fit.lining', 10], ['fit.mouthGap', 100], ['fit.tipClear', 200], ['fit.lip.*', 200],
     ['core.bed*', 5000], ['core.print*', 3000], ['core.dowelSpacing', LONG], ['core.tipBlock', 500], ['core.rodLen', 500], ['core.jointLen', 200], ['core.endWidth', 200],
@@ -1764,6 +1764,7 @@ body.benching { min-width: 0; }
         name: 'Type XVIIIa longsword (example numbers)',
         bladeLength: 860,
         section: 'diamond',
+        mid: 0, // how wide the full-thickness middle is (a groove with its ridges, or a flat); 0: none
         guardSpan: 230,
         guardHeight: 14,
         cross: X.defaults(), // the shape of its underside and of the point over the blade (cross.js)
@@ -2070,8 +2071,12 @@ body.benching { min-width: 0; }
     return fn;
   }
 
-  function bladeSectionPoints(type, w, t) {
+  // Half the width of the flat middle on a flat or fullered blade when it hasn't been measured.
+  const flatHalf = (w, t) => w / 2 - Math.min(w * 0.175, t * 1.4);
+  // mid: the measured width of the blade's full-thickness middle (sword.mid). With one, the faces run straight from it to the edges.
+  function bladeSectionPoints(type, w, t, mid = 0) {
     const a = w / 2, b = t / 2;
+    if (mid > 0) { const s = Math.min(mid / 2, a * 0.9); return [[-a, 0], [-s, -b], [s, -b], [a, 0], [s, b], [-s, b]]; }
     switch (type) {
       case 'lenticular': {
         const pts = [], N = 60;
@@ -2082,8 +2087,8 @@ body.benching { min-width: 0; }
       case 'hexagonal':
         return [[-a, 0], [-0.4 * a, -b], [0.4 * a, -b], [a, 0], [0.4 * a, b], [-0.4 * a, b]];
       case 'flat': {
-        const e = Math.min(a * 0.35, t * 1.4);
-        return [[-a, 0], [-a + e, -b], [a - e, -b], [a, 0], [a - e, b], [-a + e, b]];
+        const s = flatHalf(w, t);
+        return [[-a, 0], [-s, -b], [s, -b], [a, 0], [s, b], [-s, b]];
       }
       default:
         return [[-a, 0], [0, -b], [a, 0], [0, b]];
@@ -2091,10 +2096,12 @@ body.benching { min-width: 0; }
   }
 
   /* The blade channel in a shaped core: the blade's outline moved out by gw at each edge and gt at each face, all the way
-   * across, so the room is the same on the bevels as at the middle. (Scaling the outline up instead leaves the bevels tight.) */
-  function channelPoints(type, w, t, gw, gt) {
-    const out = [];
-    bladeSectionPoints(type, Math.max(0, w), Math.max(0, t)).forEach(([x, y], i, all) => {
+   * across, so the room is the same on the bevels as at the middle. (Scaling the outline up instead leaves the bevels tight.)
+   * With a measured middle the channel is flat at least that wide, and never less than on a flat or fullered blade: real
+   * bevels are often a little rounded, and a channel cut to a narrow middle with straight sides would catch them. */
+  function channelPoints(type, w, t, gw, gt, mid = 0) {
+    const out = [], W = Math.max(0, w), T = Math.max(0, t);
+    bladeSectionPoints(type, W, T, mid > 0 ? Math.max(mid, 2 * flatHalf(W, T)) : 0).forEach(([x, y], i, all) => {
       const sx = Math.abs(x) < 1e-9 ? 0 : Math.sign(x), sy = Math.abs(y) < 1e-9 ? 0 : Math.sign(y), top = i < all.length / 2;
       const put = (a, b) => out.push([x + a * gw, y + b * gt]);
       if (!sy && x <= 0 && i === 0) { put(-1, 1); put(-1, -1); } else if (!sy) { put(1, -1); put(1, 1); } else if (!sx) { put(top ? -1 : 1, sy); put(top ? 1 : -1, sy); } else put(sx, sy);
@@ -2196,7 +2203,7 @@ body.benching { min-width: 0; }
     const laminate = c.method !== 'carved' && c.method !== 'printed';
     const printed = c.method === 'printed';
     const rail = Math.max(1, num(c.rail, 6));
-    const n = shapeN(c);
+    const n = shapeN(c), mid = Math.max(0, num(sw.mid, 0)); // the blade's full-thickness middle, as measured
 
     if (!(L > 0)) warn('error', num(sw.bladeLength) < 0 ? 'The blade length must be more than 0 mm.' : 'Enter the blade length.', 'sword.bladeLength');
     if (st.length < 2) warn('error', 'Enter at least two blade stations: one at the cross and one at the point.', 'stations');
@@ -2621,6 +2628,9 @@ body.benching { min-width: 0; }
       const zs = st.map((s) => s.z);
       if (new Set(zs).size !== zs.length) warn('warn', 'Two stations share the same distance. Remove the duplicate.', 'stations');
       for (let i = 1; i < st.length; i++) {
+        // A blade thins slowly. A sudden drop is a slip, or a reading taken over the cross instead of the blade alone.
+        const drop = st[i - 1].t - st[i].t, over = st[i].z - st[i - 1].z, rose = i > 1 && st[i - 1].t > st[i - 2].t + 0.3;
+        if (!rose && st[i].z < 0.85 * L && drop >= 3 && st[i - 1].t > 1.4 * st[i].t && drop > 0.025 * over) warn('warn', `The blade drops from ${st[i - 1].t} to ${st[i].t} mm thick between ${st[i - 1].z} and ${st[i].z} mm. ${st[i - 1].z <= 30 ? `Measure the blade alone there, not over the cross${mouth.cross.point !== 'none' ? ' or its point' : ' or anything that lies on the blade'}` : 'Recheck those readings with calipers'}: the core, the leather and every metal fitting take their size from it.`, 'stations');
         if (st[i].t > st[i - 1].t + 0.3) warn('warn', `Thickness rises from ${st[i - 1].t} to ${st[i].t} mm between ${st[i - 1].z} and ${st[i].z} mm. Recheck that reading with calipers.`, 'stations');
         if (st[i].w > st[i - 1].w + 2) warn('info', `Width grows towards the point between ${st[i - 1].z} and ${st[i].z} mm. Fine for a falchion or leaf blade; otherwise recheck.`, 'stations');
       }
@@ -2807,7 +2817,7 @@ body.benching { min-width: 0; }
     };
 
     const model = {
-      p, st, L, z0, gap, mouth, n,
+      p, st, L, mid, z0, gap, mouth, n,
       lip, lipOn, inLip, placeY, topEdge, leatherTop, leatherCut, climb, topShaped, head,
       // Stands in for a fitting above the mouth, so panels and sections follow a shaped mouth as they follow shaped metal.
       mouthEnd: topShaped ? { mouthFit: true, i: -1, type: 'mouth', name: 'Mouth', x0: 0, x1: Math.max(0, deepV), botShaped: true, topShaped: false, depth: 0 } : null, laminate, printed, rail, lin,
@@ -3726,9 +3736,9 @@ body.benching { min-width: 0; }
   /* The faces of the blade, shaded by how they slope, so its cross-section shows from the side:
    * one ridge on a diamond, two on a hexagon, a flat with narrow bevels, and an even curve on a lenticular blade. */
   function bladeFaces(d, m, xs) {
-    const type = m.p.sword.section, round = type === 'lenticular';
+    const type = m.p.sword.section, mid = m.mid, round = type === 'lenticular' && !(mid > 0);
     const across = (x) => { // the outline's corners across one face, from edge to edge
-      const w = Math.max(0.01, m.bw(x + m.z0)), t = Math.max(0.01, m.bt(x + m.z0)), pts = G.bladeSectionPoints(type, w, t);
+      const w = Math.max(0.01, m.bw(x + m.z0)), t = Math.max(0.01, m.bt(x + m.z0)), pts = G.bladeSectionPoints(type, w, t, mid);
       const face = pts.slice(0, pts.findIndex((q) => q[0] >= w / 2 - 1e-9) + 1);
       return round ? face.filter((q, i) => i % 6 === 0) : face;
     };
@@ -3814,7 +3824,7 @@ body.benching { min-width: 0; }
       const z = Math.min(selX + m.z0, m.L * 0.95), bw = m.bw(z), bt = m.bt(z);
       if (end && bw > 0 && bt > 0) {
         const k = 4, cx = m.coreLen / 2, cy = m.ho(m.z0) + tl + ts * 3.2 + (bt * k) / 2;
-        d.poly(G.bladeSectionPoints(sw.section, bw * k, bt * k).map(([a, b]) => [cx + a, cy + b]), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
+        d.poly(G.bladeSectionPoints(sw.section, bw * k, bt * k, m.mid * k).map(([a, b]) => [cx + a, cy + b]), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
         d.text(cx, cy + (bt * k) / 2 + ts * 1.3, `Blade end-on, ${k} times size: ${f1(bw)} x ${f1(bt)} mm, ${f1(z)} from the cross`, { layer: 'view', anchor: 'middle', size: ts * 0.8, fill: '#222' });
       }
     }
@@ -3845,7 +3855,7 @@ body.benching { min-width: 0; }
     }
     if (cw > 0 && ct > 0) {
       const bw0 = Math.min(cw, m.bw(z)), bt0 = Math.min(ct, m.bt(z)); // less: the lining on each side
-      const channel = (less) => G.channelPoints(p.sword.section, bw0, bt0, Math.max(0, (cw - bw0) / 2 - less), Math.max(0, (ct - bt0) / 2 - less));
+      const channel = (less) => G.channelPoints(p.sword.section, bw0, bt0, Math.max(0, (cw - bw0) / 2 - less), Math.max(0, (ct - bt0) / 2 - less), m.mid);
       const cavShape = m.laminate
         ? [[-cw / 2, -ct / 2], [cw / 2, -ct / 2], [cw / 2, ct / 2], [-cw / 2, ct / 2]]
         : channel(0);
@@ -3878,7 +3888,7 @@ body.benching { min-width: 0; }
       rel.fill.forEach((l) => d.poly(l, { layer: 'view', closed: true, fill: COL.piece, stroke: COL.leatherEdge, w: 0.6 }));
     }
     const bw = m.bw(z), bt = m.bt(z);
-    if (bw > 0) d.poly(G.bladeSectionPoints(p.sword.section, bw, bt), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
+    if (bw > 0) d.poly(G.bladeSectionPoints(p.sword.section, bw, bt, m.mid), { layer: 'view', closed: true, fill: COL.steel, stroke: COL.steelEdge });
 
     // Annotations to the right.
     const ax = (W + 2 * tl) / 2 + 10;
@@ -13939,7 +13949,7 @@ ${groups}
     const st = m.st;
     kv([
       ['Sword', p.sword.name || '-'],
-      ['Blade', `${f1(m.L)} mm, ${(G.BLADE_SECTIONS[p.sword.section] || p.sword.section)} section`],
+      ['Blade', `${f1(m.L)} mm, ${(G.BLADE_SECTIONS[p.sword.section] || p.sword.section)} section${m.mid > 0 ? `, ${f1(m.mid)} mm flat middle` : ''}`],
       ['At the cross', st.length ? `${f1(st[0].w)} x ${f2(st[0].t)} mm` : '-'],
       ['Measured by', fromPhoto(p) ? 'photo, thickness by calipers' : 'calipers'],
     ]);
@@ -15152,7 +15162,7 @@ ${groups}
     }
     if (problems.length) return { problems };
     const def = G.defaultProject().sword;
-    return { problems, thin: body.length < 3, sword: { name: String(e.name || '').trim() || 'Unnamed sword', bladeLength: len, section: G.BLADE_SECTIONS[e.section] ? e.section : def.section, guardSpan: def.guardSpan, guardHeight: def.guardHeight, stations: st } };
+    return { problems, thin: body.length < 3, sword: { name: String(e.name || '').trim() || 'Unnamed sword', bladeLength: len, section: G.BLADE_SECTIONS[e.section] ? e.section : def.section, mid: Math.max(0, num(e.mid)), guardSpan: def.guardSpan, guardHeight: def.guardHeight, stations: st } };
   }
 
   /* ---------- fittings to choose from ---------- */
@@ -16160,7 +16170,7 @@ ${groups}
     const z = x + m.z0, w = Math.max(0.3, 2 * m.hc(z)), t = Math.max(0.3, m.tc(z));
     if (m.laminate) return [[-w / 2, -t / 2], [w / 2, -t / 2], [w / 2, t / 2], [-w / 2, t / 2]];
     const bw = Math.max(0.01, Math.min(w, m.bw(z))), bt = Math.max(0.01, Math.min(t, m.bt(z)));
-    return G.channelPoints(m.p.sword.section, bw, bt, (w - bw) / 2, (t - bt) / 2);
+    return G.channelPoints(m.p.sword.section, bw, bt, (w - bw) / 2, (t - bt) / 2, m.mid);
   }
   // Points worth a vertex of their own: every corner, and one in three along a smooth curve.
   const keyPoints = (poly) => poly.filter((q, i) => {
@@ -25534,14 +25544,16 @@ ${fig('workflow', 'The order of work. Each job you log after forming improves th
       html: `
 <p>Everything else is worked out from these numbers, so measure carefully with calipers.</p>
 ${fig('sword', 'The example sword. Each dot is a station: a width and a thickness measured at a distance from where the cross meets the blade.')}
+${fig('flatmiddle', 'A blade with a groove, end-on. The two ridges carry the full thickness, so a channel cut for a single ridge is too shallow for them.')}
 ${fields([
   ['Sword', 'A name for the sword, for example its maker and type. It goes on the job sheet and into the sword library.'],
   ['Measure widths from a photo', 'Opens the Photo tab, which reads the blade\'s widths from one photo. Thicknesses still come from calipers.'],
   ['Blade length', 'From where the cross meets the blade\'s two edges to the point, in a straight line. This sets the length of the scabbard. If the cross is curved, or has a point that reaches down over the blade, still measure from its edges: see <a href="#g-cross">Cross and mouth group</a>.'],
   ['Blade cross-section', 'The shape of the blade across its width, chosen from pictures: diamond, lenticular, hexagonal, or flat or fullered. The Side view shades the blade to match and draws it end-on, enlarged, below the scabbard; the Cross-section draws it inside the core; you can change it on either tab. In carved and printed cores the channel follows this shape, with your clearances kept all the way across. A laminated channel is always a straight-sided slot, so its sizes stay the same whichever you choose.'],
+  ['Width of the flat middle', 'How wide the part at full thickness is: from ridge to ridge across a groove, or right across a flat. Measure it where it is widest, usually near the cross. Leave it at 0 for a blade with a single ridge. With a size here, a carved or printed channel is flat at least that wide whichever cross-section you picked, and never narrower than for <b>Flat or fullered</b>, so bevels that are a little rounded still pass.'],
   ['Cross width', 'From one end of the cross to the other. Only used to draw it.'],
   ['Cross depth at the blade', 'How deep the cross is where the blade leaves it, measured along the blade. Only used to draw it.'],
-  ['Blade stations', 'One row per measuring point. <b>From cross</b> is the distance from where the cross meets the blade\'s edges. <b>Width</b> is edge to edge. <b>Thickness</b> is at the thickest point, usually the ridge or the edges of a fuller. Measure every 50 to 100 mm and once at the point (width 0). Add extra stations near the point and the ricasso, where the shape changes fastest.'],
+  ['Blade stations', 'One row per measuring point. <b>From cross</b> is the distance from where the cross meets the blade\'s edges. <b>Width</b> is edge to edge. <b>Thickness</b> is at the thickest point, usually the ridge or the edges of a fuller. It is always the blade alone: if the cross has a point over the blade, measure just past its tip and use that for the cross too. <b>Checks</b> asks about a sudden drop. Measure every 50 to 100 mm and once at the point (width 0). Add extra stations near the point and the ricasso, where the shape changes fastest.'],
   ['Add station', 'Adds a row. Rows don\'t need to be in order: <b>Sort</b> puts them in order of distance.'],
   ['Paste from spreadsheet', 'Paste rows of distance, width and thickness copied from a spreadsheet or a notes app. This replaces the stations.'],
   ['×', 'Removes that station.'],
@@ -25553,6 +25565,7 @@ ${fields([
 <p>Most crosses aren't a plain straight bar. Tell the app the shape of yours, and the core, leather, throat, printed pieces and design all
 end in a mouth cut to meet it. Leave everything as it is for a straight cross.</p>
 ${fig('cross', 'Where to measure. The dashed lines are square to the blade. Everything along the blade, its length included, starts where the cross meets the edges.')}
+${fig('pointside', 'The same cross from the edge. The point has a thickness of its own; the blade stations never include it.')}
 <h4>Measuring yours</h4>
 <ol>
   <li>Measure the blade first, from where the cross meets its two edges. Don't start from the tip of a point that lies over the blade.</li>
@@ -25568,11 +25581,11 @@ ${fields([
   ['Cross readings', 'Measured crosses. Hold a ruler square across the blade, just below the cross, and measure the gap from it up to the cross at each distance from the middle. How far below you hold it doesn\'t matter, only that it stays put. Take a reading every 10 mm, and closer where the shape turns.'],
   ['Join the readings with a smooth curve', 'On, the line flows through your readings. Off, it runs straight from one to the next, for a cross with facets or corners.'],
   ['Point over the blade', 'The piece in the middle of many crosses that reaches down over the flat of the blade: pointed with straight or sweeping sides, ogee, rounded or a square block.'],
-  ['Height of the point', 'From where the cross meets the blade\'s edges, straight down to the tip of the point.'],
+  ['Length of the point', 'How far it reaches down the blade: from where the cross meets the blade\'s edges, straight down to the tip of the point.'],
   ['Width of the point', 'Across the top of the point, where it leaves the cross.'],
   ['Flat at the tip', 'The width of the tip if it is cut off square. 0 for a sharp point.'],
   ['Faces with the point', 'Both faces, or the front only. The back of the scabbard is then cut without it.'],
-  ['Point stands off the blade', 'How thick the point is, over the middle of the blade. Checks uses it to see whether the point would push a lip out.'],
+  ['Thickness of the point', 'How far it rises above the blade on one face. Measure over the points on both faces, take off the blade\'s own thickness, and halve what is left: 33 mm over both points on a 15 mm blade is 9 mm. Don\'t add it to the blade stations. Checks uses it to see whether the point would push a lip out.'],
   ['Mouth of the scabbard', '<b>Shaped to the cross</b> follows it with your <b>Gap below the cross</b> all the way round. <b>Straight, below the point</b> is a plain straight mouth, set just clear of the lowest part of the cross: simpler to make, but some of the blade shows. Use it for a cross that is different on its two sides.'],
   ['Lip over the cross', 'The front carries on up over the middle of the cross and covers the joint, so the notch under it doesn\'t have to be a perfect fit. It is always leather: part of the main leather, or of a leather throat if there is one. A metal throat stops at the mouth, and the lip comes up out of it. The blade still slides in under it.'],
   ['Shape of the lip', 'Pointed, rounded, ogee, cusped or square, chosen from pictures.'],
@@ -27471,7 +27484,7 @@ ${fields([
     };
     { const { X, Y } = draw(124, { point: 'flared', h: 34, w: 44 }, 76, 100);
       b.push(line([[X(-86), Y(0)], [X(86), Y(0)]], { stroke: LEAD, dash: '4 3' }));
-      b.push(dim(X(44), Y(0), X(44), Y(34)), line([[X(4), Y(34)], [X(50), Y(34)]], { stroke: INK, dash: '2 2' }), text(X(49), Y(17), 'Height', { v: 'mid', size: 11.5 }));
+      b.push(dim(X(44), Y(0), X(44), Y(34)), line([[X(4), Y(34)], [X(50), Y(34)]], { stroke: INK, dash: '2 2' }), text(X(49), Y(17), 'Length', { v: 'mid', size: 11.5 }));
       b.push(dim(X(-22), Y(-20), X(22), Y(-20)), text(X(26), Y(-26), 'Width', { size: 11.5 }));
       b.push(lead(X(-26), Y(0), X(-64), Y(52), 'Measure the\nblade from\nhere', 'b'));
       b.push(text(124, H - 14, 'A point over the blade', { a: 'middle', bold: true })); }
@@ -27484,7 +27497,35 @@ ${fields([
       for (let v = 0; v <= 70; v += 10) b.push(line([[X(v), R(v)], [X(v), e + (v % 20 ? 4 : 7)]], { stroke: INK, w: 0.8 }));
       [0, 20, 36, 52, 68].forEach((v) => b.push(dim(X(v), Y(c.body(v)), X(v), e - 1, { color: LEAD, one: true }), circ(X(v), Y(c.body(v)), 2.2, { fill: LEAD })));
       b.push(text(574, e + 32, 'A ruler square across the blade', { a: 'middle', size: 11.5 }), text(574, H - 14, 'Any other shape', { a: 'middle', bold: true })); }
-    return svg(W, H, 'Measuring the cross: the blade is measured from where the cross meets its edges; the height and width of a point; the depth and width of a curve; and readings from a ruler', b);
+    return svg(W, H, 'Measuring the cross: the blade is measured from where the cross meets its edges; the length and width of a point; the depth and width of a curve; and readings from a ruler', b);
+  };
+
+  // A blade with a groove, end-on: what counts as its flat middle, and why a diamond channel jams on it.
+  FIG.flatmiddle = () => {
+    const W = 680, H = 164, b = [], G = root.SG, k = 5, w = 40, t = 14, mid = 14, cy = 78;
+    const at = (cx, pts) => pts.map(([x, y]) => [cx + x * k, cy + y * k]);
+    const blade = (cx) => { const s = mid / 2, d = 2.2, g = [[-20, 0], [-s, -t / 2], [-s + 2, -t / 2 + d], [s - 2, -t / 2 + d], [s, -t / 2], [20, 0]]; return at(cx, g.concat(g.slice(1, -1).reverse().map(([x, y]) => [x, -y]))); };
+    b.push(poly(blade(120), { fill: COL.steel, stroke: COL.steelEdge }), dim(120 - 7 * k, cy - 50, 120 + 7 * k, cy - 50), text(120, cy - 58, 'Width of the flat middle', { a: 'middle', size: 11.5 }));
+    b.push(dim(236, cy - 7 * k, 236, cy + 7 * k), text(243, cy, 'Thickness', { v: 'mid', size: 11.5 }), text(120, H - 14, 'Ridge to ridge, across the groove', { a: 'middle', bold: true }));
+    [['diamond', 0, 'A diamond channel jams', 408], ['diamond', mid, 'With its flat middle set', 586]].forEach(([type, q, name, cx]) => {
+      const f = 0.68, sh = (pts) => pts.map(([x, y]) => [cx + (x - cx) * f, cy + (y - cy) * f]);
+      b.push(poly(sh(at(cx, [[-24, -11], [24, -11], [24, 11], [-24, 11]])), { fill: '#efe3cf', stroke: COL.woodEdge }), poly(sh(at(cx, G.channelPoints(type, w, t, 0.75, 0.5, q))), { fill: COL.cavity, stroke: COL.woodEdge }));
+      b.push(poly(sh(blade(cx)), { fill: COL.steel, stroke: q ? COL.steelEdge : '#a3271f' }));
+      if (!q) [[-7, -7], [7, -7], [7, 7], [-7, 7]].forEach(([x, y]) => b.push(circ(cx + x * k * f, cy + y * k * f, 3.4, { fill: '#a3271f' })));
+      b.push(text(cx, H - 14, name, { a: 'middle', bold: true }));
+    });
+    return svg(W, H, 'A grooved blade seen end-on. Its flat middle is measured from ridge to ridge. In a diamond channel the two ridges hit the walls; with the flat middle set, the blade has room all round', b);
+  };
+
+  // The blade and cross from the edge: the point's thickness, and where the blade's own is read.
+  FIG.pointside = () => {
+    const W = 680, H = 168, b = [], k = 3.4, x0 = 150, cy = 74, X = (v) => x0 + v * k, Y = (v) => cy + v * k;
+    b.push(rect(40, Y(-6), x0 - 40 - 14 * k, 12 * k, { fill: '#d9d4c8', stroke: '#b5ad9c' }), poly([[X(0), Y(-7.5)], [X(130), Y(-6.6)], [X(130), Y(6.6)], [X(0), Y(7.5)]], { fill: '#e4e7e4', stroke: COL.steelEdge }));
+    b.push(poly([[X(-14), Y(-14)], [X(0), Y(-16.5)], [X(25), Y(-8)], [X(25), Y(-7.35)], [X(0), Y(-7.5)], [X(0), Y(7.5)], [X(25), Y(7.35)], [X(25), Y(8)], [X(0), Y(16.5)], [X(-14), Y(14)]], { fill: COL.steel, stroke: COL.steelEdge }));
+    b.push(dim(X(6), Y(-14.5), X(6), Y(-7.5)), lead(X(6), Y(-11), X(24), Y(-17), 'Thickness of the point, one face', 'r'));
+    b.push(dim(X(32), Y(-7.3), X(32), Y(7.3)), text(X(34), Y(0), 'Thickness at the cross: the blade alone, just past the point', { v: 'mid', size: 11.5 }));
+    b.push(line([[X(0), Y(7.5)], [X(0), Y(25)]], { stroke: LEAD, dash: '3 3' }), line([[X(25), Y(8)], [X(25), Y(25)]], { stroke: LEAD, dash: '3 3' }), dim(X(0), Y(23), X(25), Y(23)), text(X(28), Y(23), 'Length of the point', { v: 'mid', size: 11.5 }));
+    return svg(W, H, 'The cross and blade seen from the edge: the thickness of the point on one face, the blade measured alone just past the point, and the length of the point', b);
   };
 
   // The app's own front views of three mouths.
@@ -29276,11 +29317,12 @@ ${fields([
   // only: on that tab, show just these fields of the group.
   const SIDES = { flow: 'One flowing slope', straight: 'Run straight to the end', follow: 'Follow the blade closely' };
   const GROUPS = [
-    { title: 'Sword', views: ['elevation', 'photo', 'section', 'shop'], only: { section: ['sword.section'] }, note: 'measure with calipers', fields: [
+    { title: 'Sword', views: ['elevation', 'photo', 'section', 'shop'], only: { section: ['sword.section', 'sword.mid'] }, note: 'measure with calipers', fields: [
       { p: 'sword.name', key: true, label: 'Sword', type: 'text', wide: true },
       { photoLink: true },
       { p: 'sword.bladeLength', key: true, label: 'Blade length', unit: 'mm', hint: 'From where the cross meets the blade\'s edges, to the point. Measure from there even if the cross is curved or has a point over the blade.' },
-      { p: 'sword.section', key: true, label: 'Blade cross-section', type: 'pick', wide: true, options: Object.fromEntries(Object.entries(SG.BLADE_SECTIONS).map(([k, label]) => [k, { label }])), pic: bladePic, title: 'Choose the blade cross-section', intro: 'The blade seen end-on, drawn thicker than life so the shape is clear. Carved and printed cores shape the channel to it.', hint: 'Shapes the channel in carved and printed cores. A laminated channel is always a straight-sided slot, so there its sizes stay the same.' },
+      { p: 'sword.section', key: true, label: 'Blade cross-section', type: 'pick', wide: true, options: Object.fromEntries(Object.entries(SG.BLADE_SECTIONS).map(([k, label]) => [k, { label }])), pic: bladePic, title: 'Choose the blade cross-section', intro: 'The blade seen end-on, drawn thicker than life so the shape is clear. Carved and printed cores shape the channel to it, so a blade with a groove down the middle jams in a diamond channel: pick Flat or fullered for one, even if it has a ridge on each side of the groove.', hint: 'Shapes the channel in carved and printed cores. A laminated channel is always a straight-sided slot, so there its sizes stay the same.' },
+      { p: 'sword.mid', key: true, label: 'Width of the flat middle', unit: 'mm', step: 0.5, hint: 'Across the part that is full thickness: a groove with its ridges, or a flat. Measure where it is widest. 0 for a single ridge, or if you haven\'t measured it.' },
       { p: 'sword.guardSpan', label: 'Cross width', unit: 'mm', hint: 'From one end to the other. Only used to draw it.' },
       { p: 'sword.guardHeight', label: 'Cross depth at the blade', unit: 'mm' },
       { stations: true },
@@ -29292,11 +29334,11 @@ ${fields([
       { crossRows: true, when: (p) => p.sword.cross.body === 'own' },
       { p: 'sword.cross.smooth', key: true, label: 'Join the readings with a smooth curve', type: 'check', when: (p) => p.sword.cross.body === 'own' },
       { p: 'sword.cross.point', key: true, label: 'Point over the blade', type: 'pick', wide: true, options: pics(SC.POINTS), pic: (k) => crossPic({ point: k }), title: 'Choose the point over the blade', intro: 'Many crosses have a piece in the middle that reaches down over the flat of the blade. Pick its shape, or None.' },
-      { p: 'sword.cross.h', key: true, label: 'Height of the point', unit: 'mm', step: 0.5, hint: 'From where the cross meets the blade\'s edges, down to the tip of the point', when: pointed },
+      { p: 'sword.cross.h', key: true, label: 'Length of the point', unit: 'mm', step: 0.5, hint: 'How far it reaches down the blade, from where the cross meets the edges to its tip', when: pointed },
       { p: 'sword.cross.w', key: true, label: 'Width of the point', unit: 'mm', step: 0.5, hint: 'At its top, where it leaves the cross', when: pointed },
       { p: 'sword.cross.tip', key: true, label: 'Flat at the tip', unit: 'mm', step: 0.5, hint: '0 for a sharp point', when: (p) => pointed(p) && p.sword.cross.point !== 'square' },
       { p: 'sword.cross.faces', key: true, label: 'Faces with the point', type: 'select', options: SC.FACES, when: pointed },
-      { p: 'sword.cross.stand', label: 'Point stands off the blade', unit: 'mm', step: 0.5, hint: 'How thick the point is over the middle of the blade. Checks uses it under a lip.', when: pointed },
+      { p: 'sword.cross.stand', key: true, label: 'Thickness of the point', unit: 'mm', step: 0.5, hint: 'How far it rises above the blade, on one face. Measure over the points on both faces, take off the blade\'s own thickness, and halve what is left.', when: pointed },
       { p: 'fit.mouth', key: true, label: 'Mouth of the scabbard', type: 'pick', wide: true, options: pics(SC.MOUTHS), pic: mouthPic, title: 'Choose the mouth of the scabbard', intro: 'Shaped to the cross cuts the core, leather and throat to follow it, with your gap all the way round. Straight stops the whole scabbard below the lowest part of the cross, and leaves some blade showing.', when: unplain },
       { p: 'fit.lip.on', key: true, label: 'Lip over the cross', type: 'check' },
       { p: 'fit.lip.shape', key: true, label: 'Shape of the lip', type: 'pick', wide: true, options: pics(SC.LIPS), pic: lipPic, title: 'Choose the shape of the lip', intro: 'The front of the scabbard carries on up over the middle of the cross and hides the joint, so the fit under it need not be perfect.', when: lipped },
@@ -29908,6 +29950,7 @@ ${fields([
       wrap.append(
         h('div', { class: 'sub-title' }, 'Blade stations'),
         h('p', { class: 'sub-hint' }, 'Measure every 50 to 100 mm from where the cross meets the blade\'s edges, plus one at the point. More stations near the point and the ricasso give a closer fit.'),
+        h('p', { class: 'sub-hint' }, 'Thickness is the blade alone. If the cross has a point over the blade, measure just past its tip, never over it.'),
         h('table', { class: 'stations' },
           h('thead', {}, h('tr', {}, h('th', {}, 'From cross'), h('th', {}, 'Width'), h('th', {}, 'Thickness'), h('th'))),
           body),
@@ -33262,6 +33305,7 @@ ${fields([
         d.short === 'printer' ? `Your printer's build height is ${at(d.bed.Z)}, so the draft is ${at(d.len)} long.` : d.short === 'core' ? `The whole core is ${at(d.len)} long, so all of it is printed.` : '',
         d.fits ? '' : `It is ${Math.round(d.W)} × ${Math.round(d.T)} mm across, too big for your ${Math.round(d.bed.X)} × ${Math.round(d.bed.Y)} mm printer bed.`,
         `Its channel should measure ${d.mouthW.toFixed(1)} × ${d.mouthT.toFixed(1)} mm at the mouth${model.laminate ? '' : ', at its widest and thickest'}.`,
+        model.laminate || model.mid > 0 || !/^(?:diamond|lenticular)$/.test(project.sword.section) ? '' : `It is shaped for a ${project.sword.section} blade, thickest only along its middle line. If yours has a groove or a flat there, set Width of the flat middle first, or it will jam.`,
         d.room < 0.05 ? 'The blade is wider or thicker above the mouth, so the draft will stop short of the cross.' : shaped ? `Pushed right up, it should touch at the deepest part of the cut.${gap > 0 ? ` Draw it back ${at(gap)}, where the finished scabbard sits, and the gap to the cross should look even all the way round.` : ''}` : model.mouth.mode === 'straight' ? 'Pushed right up, its mouth should touch the lowest part of the cross.' : gap > 0 ? `Pushed right up, its mouth should sit flat against the cross. The finished scabbard stops ${at(gap)} below it.` : 'Its mouth should sit flat against the cross.',
         lin > 0 ? `It leaves room for your ${at(lin)} lining on each side, so it is loose without one.` : '',
       ].filter(Boolean).join(' ');
@@ -33794,7 +33838,7 @@ ${fields([
     const useSword = async (e) => {
       if (!(await ask(`Replace this project's sword measurements with "${e.name}"?`))) return;
       ui.prevStations = { st: project.sword.stations, len: project.sword.bladeLength };
-      project.sword = Object.assign(JSON.parse(JSON.stringify(e.sword)), { cross: Object.assign(SC.defaults(), JSON.parse(JSON.stringify(e.sword.cross || {}))) });
+      project.sword = Object.assign({ mid: 0 }, JSON.parse(JSON.stringify(e.sword)), { cross: Object.assign(SC.defaults(), JSON.parse(JSON.stringify(e.sword.cross || {}))) });
       ui.fitNext = true;
       buildInputs();
       update();
@@ -34108,7 +34152,7 @@ ${fields([
   const isExample = () => JSON.stringify(project.sword.stations) === JSON.stringify(SG.defaultProject().sword.stations);
   // The example as it comes, with nothing changed: there is nothing to lose by replacing it. (The fittings editor fills in `edge`.)
   const untouched = () => { const j = (p) => JSON.stringify(p, (k, v) => (k === 'id' || (k === 'edge' && v === 'straight') ? undefined : v)); const now = j(project); return now === j(exampleProject()) || now === j(exampleProject(true)); };
-  const newSetup = () => ({ at: 'sword', kind: model.measured && !isExample() ? 'this' : 'new', lib: null, typed: { name: '', bladeLength: '', section: 'diamond', rows: [] }, style: null, ans: {}, name: '', customer: '', keep: false, keepName: '' });
+  const newSetup = () => ({ at: 'sword', kind: model.measured && !isExample() ? 'this' : 'new', lib: null, typed: { name: '', bladeLength: '', section: 'diamond', mid: 0, rows: [] }, style: null, ans: {}, name: '', customer: '', keep: false, keepName: '' });
   // The sword chosen, or what is still needed.
   function setupSword(S) {
     if (S.kind === 'this') return { problems: [], sword: project.sword, measure: project.measure };
@@ -34215,7 +34259,7 @@ ${fields([
           const cell = (r, key, label) => h('td', {}, r.tip && key === 'z' ? h('span', { class: 'at-point' }, `${f1(+r.z)} (point)`) : h('input', { type: 'number', inputmode: 'decimal', 'data-limit': `sword.stations.0.${key}`, step: key === 'z' ? 1 : 0.1, value: r[key], 'aria-label': `${label} at ${r.tip ? 'the point' : `${r.z} mm`}`, oninput: (e) => { r[key] = e.target.value; showNav(); said.textContent = ''; } }));
           const fill = () => { rows.innerHTML = ''; T.rows.forEach((r) => rows.append(h('tr', {}, cell(r, 'z', 'Distance from the cross'), cell(r, 'w', 'Width'), cell(r, 't', 'Thickness')))); table.hidden = !T.rows.length; };
           const table = h('div', { class: 'setup-read' },
-            h('p', {}, 'Measure the width and thickness with calipers at each distance from where the cross meets the blade\'s edges. Skip any row you like, or change its distance.'),
+            h('p', {}, 'Measure the width and thickness with calipers at each distance from where the cross meets the blade\'s edges. Skip any row you like, or change its distance. Thickness is the blade alone: if the cross has a point over the blade, measure just past its tip, never over it.'),
             h('table', {}, h('thead', {}, h('tr', {}, ['From cross, mm', 'Width, mm', 'Thickness, mm'].map((t) => h('th', {}, t)))), rows),
             h('button', { type: 'button', class: 'small', onclick: () => { const tip = T.rows.findIndex((r) => r.tip); T.rows.splice(tip < 0 ? T.rows.length : tip, 0, { z: '', w: '', t: '' }); fill(); const q = rows.querySelectorAll('tr')[tip]; if (q) q.querySelector('input').focus(); } }, 'Add a row'));
           fill();
@@ -34226,6 +34270,7 @@ ${fields([
               field('Blade length', h('input', { type: 'number', inputmode: 'decimal', 'data-limit': 'sword.bladeLength', 'aria-label': 'Blade length', value: T.bladeLength, oninput: (e) => { T.bladeLength = e.target.value; const was = T.rows.map((r) => r.z).join(); T.rows = +T.bladeLength >= 100 ? SB.planRows(T.bladeLength, T.rows) : T.rows; if (T.rows.map((r) => r.z).join() !== was) fill(); said.textContent = ''; showNav(); } }), 'mm', 'From where the cross meets the blade\'s edges, to the point')),
             h('h4', {}, 'Blade cross-section'),
             cards(Object.entries(SG.BLADE_SECTIONS).map(([k, label]) => ({ k, label, pic: () => samplePic(bladePic(k)) })), T.section, (k) => { T.section = k; }, 'small'),
+            h('div', { class: 'setup-two' }, field('Width of the flat middle', h('input', { type: 'number', inputmode: 'decimal', step: 0.5, 'data-limit': 'sword.mid', 'aria-label': 'Width of the flat middle', value: T.mid, oninput: (e) => { T.mid = e.target.value; showNav(); } }), 'mm', 'Across the part that is full thickness: a groove with its ridges, or a flat. 0 for a single ridge.')),
             said, table);
         };
         show();
@@ -34245,7 +34290,7 @@ ${fields([
           sizes.innerHTML = '';
           if (C.body === 'down' || C.body === 'up') sizes.append(h('div', { class: 'setup-two' }, box('Depth of the curve', 'depth', 'mm', 'From the middle of the curve to a straight edge laid across its two ends'), box('Width of the curve', 'across', 'mm', 'Between those two ends')));
           if (C.body === 'own') sizes.append(crossRows(C, changed));
-          if (C.point !== 'none') sizes.append(h('div', { class: 'setup-two' }, box('Height of the point', 'h', 'mm', 'From where the cross meets the blade\'s edges, down to the tip of the point'), box('Width of the point', 'w', 'mm', 'At its top, where it leaves the cross')));
+          if (C.point !== 'none') sizes.append(h('div', { class: 'setup-two' }, box('Length of the point', 'h', 'mm', 'How far it reaches down the blade, from where the cross meets the edges to its tip'), box('Width of the point', 'w', 'mm', 'At its top, where it leaves the cross'), box('Thickness of the point', 'stand', 'mm', 'How far it rises above the blade, on one face')));
           draw();
         };
         fill();
