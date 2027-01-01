@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-/Ko3u5H7GmEZV7A4yUyCzPOgGGB8GuQMbrgb9zHlR1A=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-uN8WhNm5dZKbpy2cBX8mNvRH6Jc0KQPMYs1d5w5GMCM=' 'sha256-IyKsDX1260mV38FbF7U+DXY+I906ihmAqychi/E9TW4=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-hCpcBC0d0j23CAPfMFTX1jPrjZYfJxe/sLJnpDlgqLI=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-V1B0tD295pJIUqtjfo1cWA7nyZuKP5rfrsgeTc4rDT4=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-4r3gopsViCVgDWwNzxkhPSGNBtnd/WbHqv2YQjFVjDQ=' 'sha256-3HFqgTpwAAFH49DQUGO+JXFU+WUm7ChroE+tbouBNqw=' 'sha256-KOBMfpewPFLBnPsDRu9e5243W+wmTvkN5mtEq5CCdVo=' 'sha256-2FR6fJiB/0f1UDN4vPZ+Ej/HX1VgNBky+TZUmRKxz9k='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-/Ko3u5H7GmEZV7A4yUyCzPOgGGB8GuQMbrgb9zHlR1A=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-0lzYOdwQuzJVIuea23PKpI832r4JP9pjKA28jT0xFZ4=' 'sha256-amag7RnQAMps+zWT+O5wZzTgAsyIKzkyRLXyO66E6tc=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-eYPuqakHzCOK+xbwQK1sB05XIS+F6AFMwWADcmRoWM0=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-W82V6ZF6ZlqoPd69Hje2dq94oDpqbo1SpbMqoLh15LI=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-qAWlbdRutIPkJCdc6gbQ4YwwlEUCrQh4RoWbHxJuYh4=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-beAvUEXPtFQtijg0UuF9NQ9Z+2nzITnnxoZfyb+9KAo=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-KuO03G+BeyoeFd9uZiuvn5lBdeg8V5/SiCNnUP3yeTo=' 'sha256-8nQCdj1thi+BFeYo8eAmA20f4ybLrrK/HSkiO9/iIoI=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-vosRxpDqkDk3Q1urI7z4TOknxKt27QCAu6z9EERy9RI=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-+UQIX+ilQtxV2TxW0hzop84DgmzN/kL/RHiWvt67C0o=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-ohqn/3kf6+z86ksWdj0iO/FIBxZeG7kpQUcoiiQ0h/g=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-HP38KwkfW2VopPK7G/rPDaMPgOvZAMfh9bodnX0yVcQ=' 'sha256-xXQd99jh8IZop/B3tMdGxQU3KBGn4LV5EsLIL1FrpYU=' 'sha256-qFvM8uR3Oy2xUpcBfhWdVxhUaQyTxwbohdSRtgmv4Yk=' 'sha256-dsQTffPoG9w3PLk9Xvk/r7C8uUjGef1vNRlszgvJLig='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -179,6 +179,10 @@ details.group > summary small { color: var(--muted); font-family: var(--ui); fon
 .field.wide { grid-template-columns: 1fr; }
 .field label { color: var(--text); font-size: var(--fs-ui); }
 .field .hint { grid-column: 1 / -1; color: var(--muted); font-size: var(--fs-small); margin-top: -2px; }
+.rod-room { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--fs-small); }
+.exp .rod-room { margin-bottom: 12px; font-size: inherit; }
+.rod-room:empty { display: none; }
+.rod-room p { flex: 1 0 100%; margin: 0; }
 .field.check { grid-template-columns: 18px 1fr; }
 .field.check input { margin: 0; accent-color: var(--brass); }
 .inwrap { display: flex; align-items: center; background: var(--hide); border: 1px solid var(--seam); border-radius: var(--r); }
@@ -1746,7 +1750,7 @@ body.benching { min-width: 0; }
     },
   };
   const edgeG = (shape) => EDGE_G[shape] || EDGE_G.straight;
-  const SKIVE_UNDER = { none: 'Leave it full thickness', ends: 'Under the throat and chape', all: 'Under every metal fitting' };
+  const SKIVE_UNDER = { none: 'Leave it full thickness', chape: 'Under the chape only', ends: 'Under the throat and chape', all: 'Under every metal fitting' };
   const RISER_KINDS = { cord: 'Round cord', strip: 'Flat leather strip' };
 
   const BLADE_SECTIONS = {
@@ -2411,7 +2415,7 @@ body.benching { min-width: 0; }
       t: Math.max(0.2, num(sq.t, 1)), taper: Math.max(1, num(sq.taper, 6)), edgeT: Math.max(0.2, num(sq.edgeT, 0.8)), edgeW: Math.max(1, num(sq.edgeW, 10)),
       fold: !!sq.fold, ends: !!sq.ends, seam: !!sq.seam, strips: !!sq.strips, fits: [], full: tl,
     };
-    sk.fits = sk.t < tl - 0.01 ? fittings.filter((q) => q.under && (sq.under === 'all' || (sq.under === 'ends' && q.type !== 'band'))) : [];
+    sk.fits = sk.t < tl - 0.01 ? fittings.filter((q) => q.under && (sq.under === 'all' || (sq.under === 'ends' && q.type !== 'band') || (sq.under === 'chape' && q.type === 'chape'))) : [];
     const skived = (q) => sk.fits.includes(q);
     const opens = (q) => q.x0 < 0.01, closes = (q) => q.x1 >= coreLenRaw - 0.5; // reaches the mouth, or the tip
     const tAt = (x, v) => {
@@ -2605,23 +2609,45 @@ body.benching { min-width: 0; }
       };
     };
 
-    /* A band closed before it goes on has to pass over all the leather to one side of it. Where the leather under it is
-     * thinned, or the core sunk, it may be too small to: how much too small, in mm across, by the easier way on. */
-    const tight = (f) => {
-      const step = 2, N = Math.ceil(coreLen / step), size = (x) => { const z = Math.min(x + z0, capStart); return [2 * (ho(z) + tAt(x, 1) + fin + lift(x)), to(z) + 2 * (tAt(x, 0) + fin + lift(x))]; };
-      const way = (dir) => {
-        let W = 0, T = 0, short = 0;
-        for (let i = 0; i <= N; i++) {
-          const x = dir > 0 ? Math.min(coreLen, i * step) : Math.max(0, coreLen - i * step);
-          if (dir > 0 ? x > f.x1 : x < f.x0) break;
-          const [w, t] = size(x);
-          W = Math.max(W, w); T = Math.max(T, t);
-          if (x >= f.x0 && x <= f.x1) { const e = edge(f, Math.min(z0 + x, capStart)); short = Math.max(short, W - e.inW, T - e.inT); }
-        }
-        return short;
-      };
-      return Math.min(way(1), way(-1));
+    /* How a metal fitting made in one closed piece gets to its place: along the finished scabbard from the tip, or from the mouth.
+     * Every part of it has to pass the biggest thing on its way, so leather thinned only under it, a core sunk only under it, a riser
+     * or a raised shape can stop it. `bulk` is the size across every 2 mm: the core, the leather and what stands up on it. */
+    let bulkRows = null;
+    const FACE = Array.from({ length: 31 }, (_, i) => (i - 15) * 0.03); // across the middle of a face, where a raised line or shape adds to the thickness
+    const bulk = () => bulkRows || (bulkRows = Array.from({ length: Math.ceil(coreLen / 2) + 1 }, (_, i) => {
+      const x = Math.min(coreLen, 2 * i), z = Math.min(x + z0, capStart), r = lift(x), q = fitFlat(z) / 4, V = (ridges || relief) && x > 0 ? FACE : [0];
+      const line = ridges ? { w: ridges.lift(x, 1) + ridges.lift(x, -1), t: Math.max(...V.map((v) => ridges.lift(x, v))) + Math.max(...V.map((v) => ridges.lift(x, 2 + v))) } : { w: 0, t: 0 };
+      const art = relief ? ['front', 'back'].reduce((s, face) => s + Math.max(...V.map((v) => relief.lift(x, face, v * q))), 0) : 0;
+      const near = r > 0.05 ? risers.slice().sort((a, b) => Math.abs(a.at - x) - Math.abs(b.at - x))[0] : null;
+      return { x, cw: 2 * ho(z), ct: to(z), w: 2 * (ho(z) + tAt(x, 1) + fin), t: to(z) + 2 * (tAt(x, 0) + fin), up: { w: 2 * r + line.w, t: 2 * r + line.t + art },
+        what: near ? { name: `the riser at ${near.at} mm`, fix: 'risers' } : line.w + line.t > 0.05 ? { name: 'the riser lines', fix: 'risers' } : art > 0.05 ? { name: 'the raised art', fix: 'design' } : null };
+    }));
+    // from: 1 the mouth, -1 the tip. over: leather pieces already on the scabbard.
+    const passes = (f, from, over = []) => {
+      const rows = from > 0 ? bulk() : bulk().slice().reverse(), W = { v: 0 }, T = { v: 0 }, out = { short: 0, at: 0, what: null, piece: null };
+      for (const q of rows) {
+        if (from > 0 ? q.x > f.x1 : q.x < f.x0) break;
+        const own = q.x >= f.x0 && q.x <= f.x1, p = own ? null : over.find((k) => q.x >= k.x0 && q.x <= k.x1), add = p ? 2 * (p.t + fin) : 0, up = f.under && !own ? q.up : { w: 0, t: 0 };
+        const w = (f.under ? q.w : q.cw) + up.w + add, t = (f.under ? q.t : q.ct) + up.t + add;
+        if (w > W.v) Object.assign(W, { v: w, q, p, what: up.w > 0.05 ? q.what : null }); if (t > T.v) Object.assign(T, { v: t, q, p, what: up.t > 0.05 ? q.what : null });
+        if (!own) continue;
+        const e = edge(f, Math.min(z0 + q.x, capStart)), on = (v) => q.x >= fitEdge(f, 'top', v) - 0.01 && q.x <= fitEdge(f, 'bottom', v) + 0.01; // no metal at the edges beside a point
+        [[W, on(1) ? W.v - e.inW : 0], [T, on(0) || on(2) ? T.v - e.inT : 0]].forEach(([k, s]) => { if (s > out.short) Object.assign(out, { short: s, at: k.q.x, what: k.what, piece: k.p }); });
+      }
+      return out;
     };
+    const ways = new Map();
+    const wayOn = (f) => {
+      if (ways.has(f)) return ways.get(f);
+      const tip = passes(f, -1), mouth = passes(f, 1), ok = (q) => q.short <= 0.05, from = ok(tip) ? 'tip' : ok(mouth) ? 'mouth' : null;
+      const over = from && f.under ? passes(f, from === 'tip' ? -1 : 1, pieces) : null;
+      const r = { tip, mouth, from, before: over && !ok(over) && !(from === 'tip' && ok(passes(f, 1, pieces))) ? over.piece : null };
+      ways.set(f, r);
+      return r;
+    };
+    const tight = (f) => { const q = wayOn(f); return Math.min(q.tip.short, q.mouth.short); };
+    // The order they go on over the leather: up from the tip, the one nearest the mouth first; then any that come on from the mouth.
+    const putOn = () => fittings.filter((f) => f.under).map((f) => Object.assign({ f }, wayOn(f))).sort((a, b) => { const k = (q) => (q.from === 'tip' ? 0 : q.from ? 1 : 2); return k(a) - k(b) || (a.from === 'mouth' ? b.f.x1 - a.f.x1 : a.f.x0 - b.f.x0); });
 
     /* ---------- checks ---------- */
     if (st.length >= 2) {
@@ -2686,9 +2712,14 @@ body.benching { min-width: 0; }
       if (f.depth > 0) warn('info', `The ${f.name.toLowerCase()} sits flush and has a shaped end, so the core is sunk only between the shoulders of the shape, ${f.r0.toFixed(0)} to ${f.r1.toFixed(0)} mm from the mouth. Pare the shaped part of the recess by hand, following the metal.`, 'fittings');
     });
     fittings.forEach((f) => {
-      if (f.type !== 'band' || !f.under || !(f.flush || skived(f))) return;
-      const s = tight(f);
-      if (s > 0.05) warn('warn', `The ${f.name.toLowerCase()} is ${s.toFixed(1)} mm too small to slide into place over the full leather beside it, because the ${f.flush && skived(f) ? 'core is sunk and the leather skived' : f.flush ? 'core is sunk' : 'leather is skived'} under it. Have it made open and closed on the scabbard${skived(f) ? ', or skive only under the throat and chape' : ', or let it sit proud'}.`, skived(f) ? 'leather.skive.under' : 'fittings');
+      const { tip, mouth: top, from, before } = wayOn(f), nm = f.name.toLowerCase();
+      if (!from) {
+        const thin = skived(f) && !tip.what, sunk = f.flush && !tip.what, do_ = [thin && (f.type === 'chape' ? 'leave the leather under it full thickness' : 'skive under the chape only'), sunk && 'let it sit proud', tip.what && `lower or leave out ${tip.what.name}`, 'have it made open and closed on the scabbard'].filter(Boolean);
+        const say = do_.length > 1 ? `${do_.slice(0, -1).join(', ')}, or ${do_[do_.length - 1]}` : do_[0];
+        warnings.push(Object.assign({ level: 'warn', id: `way-on ${f.i}`, fix: thin ? 'leather.skive.under' : tip.what ? tip.what.fix : 'fittings',
+          text: `The ${nm} can't slide into place as one closed piece. Up from the tip it is ${tip.short.toFixed(1)} mm too small to pass ${tip.what ? tip.what.name : f.under ? 'the full leather beside its place' : 'the core beside its place'}${thin && sunk ? ', because the core is sunk and the leather skived under it' : thin ? ', because the leather is skived only under the metal' : sunk ? ', because the core is sunk under it' : ''}. On from the mouth it is ${top.short.toFixed(1)} mm too small${top.what ? ` to pass ${top.what.name}` : ', as the scabbard is bigger there'}. ${say[0].toUpperCase()}${say.slice(1)}.` },
+        thin && !sunk && f.type !== 'chape' ? { set: [['leather.skive.under', sk.fits.some((q) => q.type === 'chape') ? 'chape' : 'none']] } : {}));
+      } else if (before) warn('info', `Put the ${nm} on before the leather ${before.name.toLowerCase().replace(/^leather /, '')}: in one closed piece it won't pass over it afterwards.`, 'fittings');
     });
     // Risers.
     const capX = capStart - z0;
@@ -2825,7 +2856,7 @@ body.benching { min-width: 0; }
       risers, ridges, trimAt, lift, u, takeupTotal, widen, relief, pieceWrap, pieceFit, outside, pieceOutside,
       cavEnd, coreEnd, capStart, capR, coreLen, cavLen, flow, capSlope, capFall: thin ? 2 * thin.slope : 0, // how fast half the width (capSlope) and the whole thickness (capFall) go on falling round the end of one flowing slope, mm a mm
       S, combo, tMax,
-      bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, fitFlat, exactHalf, cutHalf, tAt, tMean, skive: sk, tight, seamSide, trim, clampZ,
+      bw, bt, hc, ho, tc, tNeed, to, per, wrap, fitW, fitFlat, exactHalf, cutHalf, tAt, tMean, skive: sk, tight, wayOn, putOn, seamSide, trim, clampZ,
       rows, summary, warnings, measured,
     };
     N.warnings(model).forEach((q) => warnings.push(q));
@@ -4170,7 +4201,7 @@ body.benching { min-width: 0; }
       }
       if (rod) [[j - 1, 0, 1], [j, b - a, -1]].forEach(([k, at, dir]) => {
         const q = rod.joints[k];
-        if (q) [-1, 1].forEach((s) => { const c = s * q.at, r = rod.hole / 2, e = at + dir * rod.depth; d.poly([[at, c - r], [e, c - r], [e, c + r], [at, c + r]], { layer: 'mark', dash: [1, 1] }); });
+        if (q && q.room > rod.least) [-1, 1].forEach((s) => { const c = s * q.at, r = rod.hole / 2, e = at + dir * rod.depth; d.poly([[at, c - r], [e, c - r], [e, c + r], [at, c + r]], { layer: 'mark', dash: [1, 1] }); });
       });
       if (j > 0 && jl) { d.line(jl, -mid(a + jl) - 1, jl, mid(a + jl) + 1, { layer: 'mark', dash: [1, 1] }); d.text(1, -hm - 2, `socket ${jl} mm`, { size: 2.6 }); }
       d.text(4 + (cut ? m.mouth.deep : 0), 1, `Piece ${j + 1} of ${n}${j === 0 ? ' (mouth)' : last ? ' (tip)' : ''}: prints ${f1(top - a)} mm tall, ${cut && segs.flip ? 'mouth end up' : 'mouth end down'}`, { size: 3.4, bold: true });
@@ -13825,6 +13856,12 @@ ${groups}
     wrap: ['Cut the lace slits in the belt; lace the scabbard on and tie off on the front'],
   };
   /* The steps for this scabbard in order, as { id, text }. The job sheet prints them and bench.js shows them one at a time. */
+  /* The order the metal goes on, from the model's putOn: closed pieces slide along the finished scabbard. */
+  function orderWords(m) {
+    const all = m.putOn(), twice = (f) => all.filter((q) => q.f.name === f.name).length > 1, nm = (q) => `${q.f.name.toLowerCase()}${twice(q.f) ? ` at ${Math.round(q.f.x0)} mm` : ''}`;
+    const list = (from) => all.filter((q) => q.from === from).map(nm), tip = list('tip'), top = list('mouth'), none = list(null);
+    return `${tip.length ? `. Slide it up from the tip${tip.length > 1 ? ', in this order' : ''}: ${tip.join(', ')}` : ''}${top.length ? `. Slide on from the mouth: ${top.join(', ')}` : ''}${none.length ? `. Closed on the scabbard, as ${none.length > 1 ? 'they' : 'it'} can't slide on: ${none.join(', ')}` : ''}`;
+  }
   function stepList(p, belt, m) {
     const method = p.core.method, out = [], add = (id, text) => out.push({ id, text });
     const core = method === 'laminate' ? STEP_SETS.laminate : method === 'printed' ? STEP_SETS.printed : STEP_SETS.carved, rods = method === 'printed' && p.core.joint === 'rods';
@@ -13842,8 +13879,9 @@ ${groups}
     STEP_SETS.leather.forEach(([id, t]) => {
       if (id === 'wrap' && risers) { add('wrap', 'Case the leather, wrap the core, line up the riser marks and bring the back seam together'); add('trim', 'Work the leather down hard either side of each riser with a creaser, then trim the back seam in place and close it'); }
       else if (id === 'fit') {
-        if (pieces) add('pieces', 'Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges');
-        if (metal) { add('measure', 'Measure the finished scabbard where each metal fitting goes and enter it under Final size check'); add('pack', 'Save the jeweller pack once the check passes, and send it'); add('fit-metal', 'Try the metal on, then fit it'); }
+        const first = m && m.putOn ? m.putOn().filter((q) => q.before) : [];
+        if (pieces) add('pieces', `${first.length ? `Keep the leather pieces off until the ${first.map((q) => q.f.name.toLowerCase()).join(' and ')} ${first.length > 1 ? 'are' : 'is'} on. ` : ''}Cut, case and tool the leather pieces; wrap them on, stitch their back seams and edges`);
+        if (metal) { add('measure', 'Measure the finished scabbard where each metal fitting goes and enter it under Final size check'); add('pack', 'Save the jeweller pack once the check passes, and send it'); add('fit-metal', `Try the metal on, then fit it${m ? orderWords(m) : ''}`); }
       } else if (id === 'engrave') {
         if (plan.flat.length || !plan.scabbard.length) add('engrave', 'Engrave or trace the design (ART layer); tool and carve it flat');
       } else if (id === 'tool') {
@@ -13876,7 +13914,7 @@ ${groups}
       [f.name, `${deco}.${root.SFN && root.SFN.has(m, f) ? ` ${root.SFN.words(m, f)}.` : ''}${root.SLP ? root.SLP.words(m, f) : ''}`],
       ['   Metal', `${metal}, ${f2(f.t)} mm thick, ${f2(S.limits.t)} mm at its thinnest. ${n ? `${n} opening${n === 1 ? '' : 's'}` : 'No openings'}. About ${Math.round(M.weigh(m, f))} g${M.keyOf(p) ? '' : ' in sterling silver'}`],
       ['   Place', `${f1(f.x0)} to ${f1(f.x1)} mm from the mouth. Inside at the top ${f2(fd.top.inW)} x ${f2(fd.top.inT)} mm${fd.closesTip ? ', closes the tip' : `, at the bottom ${f2(fd.bottom.inW)} x ${f2(fd.bottom.inT)} mm`}`],
-      ['   To do', `Measure the finished leather here for the jeweller pack.${n ? ' The leather shows through the openings, so dye and finish it there first.' : ''} When the metal comes back, slide it on without forcing it${n ? ', pushing on its solid metal and never on a bar or a window' : ''}`],
+      ['   To do', `Measure the finished leather here for the jeweller pack.${n ? ' The leather shows through the openings, so dye and finish it there first.' : ''} When the metal comes back, ${{ tip: 'slide it up from the tip', mouth: 'slide it on from the mouth' }[m.wayOn(f).from] || 'close it on the scabbard'} without forcing it${n ? ', pushing on its solid metal and never on a bar or a window' : ''}`],
     ].map(([k, v]) => [k, v.replace(/([^.])$/, '$1.')]);
   }
 
@@ -16283,6 +16321,7 @@ ${groups}
    * Two rods cross each joint, one in each edge wall, straight along the scabbard and half in each piece. The core narrows
    * and the rod doesn't, so its place is the one with the most plastic round it over its whole length. */
   const ROD_WALL = 1.2; // the least plastic round a rod hole: three passes of a 0.4 mm nozzle
+  const ROD_LEAST = 0.3; // with less than this a hole would come through the wall, so it is left out
   const lineDist = (poly, x) => { // from (x, 0) to a closed outline
     let best = Infinity;
     for (let i = 0; i < poly.length; i++) {
@@ -16315,12 +16354,18 @@ ${groups}
     };
     const xs = segs.cuts.slice(1, -1), joints = xs.map((x) => place(x, 0));
     const room = joints.length ? Math.min(...joints.map((j) => j.room)) : Infinity, ok = room >= ROD_WALL - 0.005, rail = G.num(c.rail, 6);
-    // The edge wall that would make room, to the next half millimetre.
+    // The edge wall that would make room: the least, to the next tenth of a millimetre, as all the leather and metal grow with it.
     let need = rail;
-    if (!ok) for (need = Math.floor(rail * 2 + 1) / 2; need < rail + 30 && xs.some((x) => place(x, need - rail).room < ROD_WALL - 0.005); need += 0.5);
+    const tight = (w) => xs.some((x) => place(x, w - rail).room < ROD_WALL - 0.002);
+    if (!ok) {
+      for (need = Math.floor(rail * 2 + 1) / 2; need < rail + 30 && tight(need); need += 0.5);
+      if (need < rail + 30) for (let w = need - 0.1; w > rail + 0.01 && !tight(w); w -= 0.1) need = w;
+      need = Math.round(10 * need) / 10;
+    }
     // The thickest rod there is room for as things stand, to the half millimetre below.
     const fits = joints.length ? Math.floor(2 * (D + 2 * (room - ROD_WALL)) + 0.02) / 2 : D, wide = need < rail + 30;
-    return { fits, wide, D, hole, depth, len: 2 * half, short: half < want - 0.05, joints, count: 2 * joints.length, room, ok, need, rail };
+    // wider: what that adds to the core's width. left: joints with no room at all, which are printed without holes.
+    return { fits, wide, wider: 2 * (need - rail), left: joints.filter((j) => !(j.room > ROD_LEAST)).length, least: ROD_LEAST, D, hole, depth, len: 2 * half, short: half < want - 0.05, joints, count: 2 * joints.length, room, ok, need, rail };
   }
   // Every piece in one, uncut, for cutting up and adding connectors in the slicer.
   function wholeCore(m) {
@@ -16338,7 +16383,7 @@ ${groups}
     if (segs.flat) {
       const plan = rodPlan(m) || { joints: [] }, a = cuts[j], b = cuts[j + 1];
       // A joint with no room at all is left without holes: a hole through the wall can't be printed.
-      const holes = (i) => (plan.joints[i] && plan.joints[i].room > 0.3 ? [1, -1].map((s) => ({ x: s * plan.joints[i].at, r: plan.hole / 2, depth: plan.depth })) : []);
+      const holes = (i) => (plan.joints[i] && plan.joints[i].room > ROD_LEAST ? [1, -1].map((s) => ({ x: s * plan.joints[i].at, r: plan.hole / 2, depth: plan.depth })) : []);
       const xs = zSamples(m, a, b);
       const tris = sweep(j ? xs.map((x) => Object.assign({ z: x - a }, coreLoops(m, x))) : fromMouth(m, b, xs), [], segs.flip && !j ? [0, 0, 0] : offset, { bottom: holes(j - 1), top: holes(j) });
       return segs.flip && !j ? shiftTris(turnOver(tris, b), ...offset) : tris;
@@ -16685,9 +16730,9 @@ ${groups}
     if (seg && m.mouth.shaped && m.mouth.deep > seg.cuts[1] - 10) out.push({ level: 'warn', text: `The first printed piece is ${Math.round(seg.cuts[1])} mm long and the notch for the cross is ${Math.round(m.mouth.deep)} mm deep, which leaves too little below it. Raise the printer build height, or recheck the cross sizes.`, fix: 'core.printZ' });
     const rods = m.printed && rodPlan(m);
     if (rods && !rods.ok) {
-      const thin = rods.fits >= 1 ? `use rods of ${rods.fits} mm or less` : 'use thinner rods', left = rods.room > 0.05 ? `only ${rods.room.toFixed(1)} mm of plastic is left beside the hole` : 'the hole would break through';
-      out.push(rods.wide ? { level: 'warn', text: `The edge walls are too narrow for ${rods.D} mm rods: ${left}, and it needs ${ROD_WALL} mm. Set Edge wall width to ${rods.need} mm or more, or ${thin}.`, fix: 'core.rail', set: [['core.rail', rods.need]] }
-        : { level: 'warn', text: `The core is too thin for ${rods.D} mm rods, however wide its edge walls: ${left}, and it needs ${ROD_WALL} mm. ${thin[0].toUpperCase()}${thin.slice(1)}, or raise Wall over the blade faces.`, fix: 'core.rodD', set: rods.fits >= 1 ? [['core.rodD', rods.fits]] : null });
+      const thin = rods.fits >= 1 ? `use rods of ${rods.fits} mm or less` : 'use thinner rods', left = rods.room > 0.05 ? `only ${rods.room.toFixed(+rods.room.toFixed(1) < ROD_WALL ? 1 : 2)} mm of plastic is left beside the hole` : 'the hole would break through';
+      out.push(rods.wide ? { level: 'warn', text: `The edge walls are too narrow for ${rods.D} mm rods: ${left}, and it needs ${ROD_WALL} mm. Set Edge wall width to ${rods.need} mm, which makes the core ${+rods.wider.toFixed(1)} mm wider, or ${thin}.`, fix: 'core.rail', set: [['core.rail', rods.need]], rods }
+        : { level: 'warn', text: `The core is too thin for ${rods.D} mm rods, however wide its edge walls: ${left}, and it needs ${ROD_WALL} mm. ${thin[0].toUpperCase()}${thin.slice(1)}, or raise Wall over the blade faces.`, fix: 'core.rodD', set: rods.fits >= 1 ? [['core.rodD', rods.fits]] : null, rods });
     }
     if (rods && rods.count && rods.short) out.push({ level: 'info', text: `The printed pieces are short, so their rods can be ${Math.floor(rods.len)} mm long at most.`, fix: 'core.rodLen' });
     m.fittings.forEach((f) => {
@@ -25641,7 +25686,7 @@ ${fields([
   ['Construction', '<b>Laser-cut laminate:</b> a stack of sheets glued up, with the blade channel cut out of spacer layers between two face skins. <b>Carved two-shell:</b> two halves carved by hand from a printed paper template. <b>3D-printed sleeve:</b> printed pieces that join end to end, with sleeves, metal rods or glue alone.'],
   ['Outside cross-section', 'The shape of the core seen end-on: flat faces with fully rounded edges, a soft oval (a sanded laminate), an ellipse or lens, boxy with rounded corners, or your own roundness.'],
   ['Roundness', 'Only for a custom shape. 2 is an ellipse; 4 is close to a box.'],
-  ['Edge wall width', 'The wood beside each blade edge (the rails). This, plus the channel, sets the core\'s width. Metal rods between printed pieces run through it, so it must be wide enough for the rod and at least 1.2 mm of plastic beside it; Checks gives the width to set if it isn\'t.'],
+  ['Edge wall width', 'The wood beside each blade edge (the rails). This, plus the channel, sets the core\'s width. Metal rods between printed pieces run through it, so it must be wide enough for the rod and at least 1.2 mm of plastic beside it; if it isn\'t, Checks gives the width to set, and <b>Widen the core</b> under Rod diameter sets it.'],
   ['Face skin thickness', 'Laminate only. The sheet over each face of the blade.'],
   ['Sides towards the tip', '<b>One flowing slope</b> brings the sides in as a single curve with no corner in it, and thins the solid tip as well, so a chape runs smoothly into its end. The edge walls can come down by up to a tenth beside the blade to smooth the line; the blade\'s own space never changes. On a laminated or carved core you sand the tip thinner, to the sizes in the job steps. <b>Run straight to the end</b> carries the sides on past the blade\'s point in a straight taper, at full thickness. <b>Follow the blade closely</b> narrows with the point, which is slimmer but can look pinched near the end. Scabbards started before this setting was added follow the blade until you change it, as changing it changes the chape\'s sizes.'],
   ['Sand the faces thinner towards the tip', 'Laminate only. The face skins are sanded down along the length, so the scabbard slims towards the point.'],
@@ -25655,7 +25700,7 @@ ${fields([
   ['Printer build height', 'The tallest piece your printer can make. Core pieces stand mouth-end down, so a printed core is split into pieces no taller than this, and a draft fit is never longer. Checks warns if a fitting\'s buck is taller. New projects start with yours from Your workshop on the Workshop tab.'],
   ['How the pieces join', 'Printed only. <b>Sleeves:</b> the end of each piece is thinned and slides into the next. <b>Metal rods:</b> the ends are flat, and two rods cross each joint, one in each edge wall. The pieces come with the rod holes already in them, placed where the wall leaves the most plastic round the rod. <b>Flat ends, glue only:</b> flat ends with nothing in them, to glue or join your own way. To cut the core and add connectors yourself in PrusaSlicer, choose either flat-ended way and save <b>Whole core STL</b> from the Core parts tab\'s Export instead.'],
   ['Joint length', 'Printed only, with sleeves. How far each piece\'s sleeve slides into the next.'],
-  ['Rod diameter', 'Printed only, with metal rods. The size of the rod itself; the hole is wider by the Joint clearance. New projects start with yours from Your workshop on the Workshop tab.'],
+  ['Rod diameter', 'Printed only, with metal rods. The size of the rod itself; the hole is wider by the Joint clearance. If the edge walls are too narrow for it, a note here and beside the print files offers two ways out: <b>Widen the core</b>, by the least that leaves 1.2 mm of plastic beside each hole, or the thickest rods that fit as it is. Widening keeps the blade\'s space the same, but the leather and the metal fittings grow with the core, so settle the rods before anything is cut or ordered. New projects start with yours from Your workshop on the Workshop tab.'],
   ['Rod length', 'Printed only, with metal rods. The whole rod: half goes into each piece. Each hole is 0.5 mm deeper than that, so the faces can close up.'],
   ['Joint clearance', 'Printed only. With sleeves, the gap in each joint, for glue and print tolerance. With metal rods, how much wider each hole is than its rod.'],
   ['Laser bed width and depth', 'Laminate only. The parts are laid out on sheets this size. Long layers are split, with the joints staggered between layers. New projects start with your own bed from the Workshop tab.'],
@@ -25692,7 +25737,7 @@ ${fig('seam', 'The two back seams, end-on. The front of the scabbard is at the t
 choose it. The places are shaded on the leather pattern, drawn at full size on the skiving sheet, and listed on the job sheet.</p>
 ${fig('skive', 'The end of a metal throat, cut along the scabbard. Above, over full leather the metal stands up a whole step; below, over skived leather it sits almost level.')}
 ${fields([
-  ['Skive under metal', 'Under the throat and chape only, or under every metal fitting. <b>This changes sizes:</b> thinner leather takes up less room, so the pattern is cut a little narrower there and the fittings are made smaller to match. Choose it before you send the jeweller pack.'],
+  ['Skive under metal', 'Under the chape only, under the throat and chape, or under every metal fitting. <b>Under the chape only</b> is the safe choice for fittings made in one closed piece: see <b>Sliding the metal on</b> below. <b>This changes sizes:</b> thinner leather takes up less room, so the pattern is cut a little narrower there and the fittings are made smaller to match. Choose it before you send the jeweller pack.'],
   ['Leather left under metal', 'How thick the leather is under the metal. The list says how far the metal then stands above the leather beside it. The <b>?</b> gives the thickness that brings your metal level.'],
   ['Taper length', 'How far beside the metal the leather takes to get back to full thickness, measured along the scabbard. The fold-over uses it too.'],
   ['Skive the fold-over', 'Thins the leather that turns down inside the mouth, so it takes up less of the channel. If it is still too thick, Checks says how far to pare the mouth of the channel back so the fold does not grip the blade.'],
@@ -25702,9 +25747,18 @@ ${fields([
   ['Leather left at an edge', 'The thickness at the thin side of the fold-over, seam, leather piece and strip bevels.'],
   ['Edge bevel width', 'How far in from the edge the seam and leather piece bevels start.'],
 ])}
-<p><b>Closed bands:</b> a band that is soldered shut has to slide over the leather on one side of it. If the leather is thin only
-under the band, a closed one will not pass, and Checks says by how much. Have it made open and closed on the scabbard, or skive
-only under the throat and chape.</p>
+<h4 id="g-slideon">Sliding the metal on</h4>
+${fig('slideon', 'A scabbard from the side, mouth at the left. Above, the throat is sized for thinned leather, so it stops at the full leather just below its place. Below, the chape only ever crosses leather that is as thin as its own.')}
+<p>A fitting soldered shut or cast in one piece has to slide along the finished scabbard to its place. A scabbard narrows to the tip, so they nearly all go <b>up from the tip</b>,
+the one nearest the mouth first: throat, bands, then chape.</p>
+<p>If the leather is thin only under a throat or band, the metal is too small to cross the full leather beside it. A riser, raised art or a core sunk under the metal can stop
+it in the same way. Checks tries every metal fitting from both ends and says where it stops and by how much. Then you can:</p>
+<ul>
+<li><b>Skive under the chape only.</b> It goes on over the tip and never crosses full leather. The throat and bands then stand above the leather by a little more than their own metal.</li>
+<li><b>Have that fitting made open</b> and closed on the scabbard with pins or rivets. Don't solder beside leather. Tell the jeweller before the pack goes.</li>
+<li><b>Lower or leave out the riser or raised art</b> that is in the way.</li>
+</ul>
+<p>The job steps and <a href="#g-bench">Bench mode</a> give the order for your scabbard. Checks also says when a fitting has to go on before a leather throat, band or chape.</p>
 <p>Skive the flat piece before you case it, try each cut on an offcut, and check it with a thickness gauge. If the leather under a
 fitting comes out thicker than planned, the fitting will be tight by twice the difference.</p>`,
     },
@@ -28399,6 +28453,28 @@ ${fields([
     return svg(W, H, 'A metal throat over full leather and over skived leather', b);
   };
 
+  /* Which skived fittings can slide on. The leather's thickness is drawn much larger than life. */
+  FIG.slideon = () => {
+    const W = 680, H = 268, b = [], x0 = 36, x1 = 600, red = '#a3251f';
+    const row = (cy, chape) => {
+      const core = 22, full = 17, thin = 8, a = chape ? 470 : x0, z = chape ? x1 : 150, out = (x) => { const d = chape ? a - x : x - z; return d <= 0 ? thin : Math.min(full, thin + (d / 16) * (full - thin)); };
+      const xs = []; for (let x = x0; x <= x1; x += 2) xs.push(x);
+      b.push(poly(xs.map((x) => [x, cy - core - out(x)]).concat(xs.slice().reverse().map((x) => [x, cy + core + out(x)])), { fill: COL.leather, stroke: COL.leatherEdge }));
+      b.push(rect(x0, cy - core, x1 - x0, 2 * core, { fill: COL.wood, stroke: COL.woodEdge }));
+      const L = z - a, at = chape ? a + 34 : z + 17, r = core + thin + 1.5;
+      [[-r - 7, 7], [r, 7]].forEach(([y, t]) => b.push(rect(at, cy + y, L, t, { fill: COL.brass, stroke: '#7a5f2c' }), rect(a, cy + y, L, t, { fill: 'none', stroke: '#7a5f2c', dash: '4 3' })));
+      if (chape) b.push(rect(at + L - 7, cy - r - 7, 7, 2 * r + 14, { fill: COL.brass, stroke: '#7a5f2c' }));
+      else [-1, 1].forEach((s) => b.push(circ(at, cy + s * r, 4.5, { fill: red })));
+      const from = chape ? 540 : 250, to = from - 62; // the way it is pushed
+      b.push(line([[from, cy], [to + 8, cy]], { stroke: '#2b2b2b', w: 1.6 }), poly([[to, cy], [to + 10, cy - 4.5], [to + 10, cy + 4.5]], { fill: '#2b2b2b' }));
+      b.push(text(x0 + 8, cy, 'Mouth', { v: 'mid', size: 11 }), text(chape ? x1 - 30 : x1 - 8, cy, 'Tip', { a: 'end', v: 'mid', size: 11 }));
+    };
+    b.push(text(x0, 16, 'Skived under the throat: it jams', { bold: true })); row(74, false);
+    b.push(text(x0, 150, 'Skived under the chape: it slides home', { bold: true })); row(208, true);
+    b.push(text(W - 8, 16, 'Leather drawn thicker than life', { a: 'end', size: 10.5, fill: MUTED, italic: true }));
+    return svg(W, H, 'Two scabbards from the side: a closed throat sized for thinned leather jams on the full leather below its place, and a closed chape slides on over thinned leather', b);
+  };
+
   FIG.fittings = () => {
     const { m } = example(), W = 680, H = 190, b = [], d = root.SD.elevation(m), bb = d.bbox(0, true);
     const s = 640 / bb.w, tx = 20 - bb.x * s, ty = 98, X = (x) => tx + x * s, Y = (y) => ty + y * s;
@@ -28820,7 +28896,7 @@ ${fields([
     pieces: { part: 'metal', title: 'Fit the leather pieces', made: true, marks: (m) => fitMarks(m.pieces), sizes: (m) => m.pieces.map((f) => [f.name, `${span(f)} from the mouth, ${f1(f.t)} mm leather, cut ${mm(m.pieceFit(f, f.x0))} wide at the top${f.x1 >= m.coreLen - 0.5 ? ' and wrapped over the tip' : ` and ${mm(m.pieceFit(f, f.x1))} at the bottom`}`]) },
     measure: { part: 'metal', title: 'Measure for the metal', figs: ['sizecheck'], marks: (m, p) => root.SZ.status(m, p).checks.flatMap((c) => c.rows.map((r) => ({ x: r.x }))), sizes: () => [] },
     pack: { part: 'metal', title: 'Send the jeweller pack', sizes: (m, p) => [['Jeweller pack', root.SZ.packLine(m, p)]], go: ['Go to the jeweller pack', 'sizes'] },
-    'fit-metal': { part: 'metal', title: 'Fit the metal', marks: (m) => fitMarks(m.fittings), sizes: (m) => m.fittings.map((f) => [f.name, span(f)]) },
+    'fit-metal': { part: 'metal', title: 'Fit the metal', marks: (m) => fitMarks(m.fittings), sizes: (m) => m.fittings.filter((f) => !f.under).map((f) => [f.name, span(f)]).concat(m.putOn().map((q) => [q.f.name, `${span(q.f)}, ${{ tip: 'up from the tip', mouth: 'on from the mouth' }[q.from] || 'closed on the scabbard'}`])) },
 
     final: { part: 'end', title: 'Try the sword', sizes: (m, p) => [['Scabbard length', mm(m.coreLen)], ['Finished at the mouth', `${f1(m.summary.mouthFinished[0])} x ${f1(m.summary.mouthFinished[1])} mm`], ['Play, each edge', `${f2(num(p.fit.clearW))} mm`], ['Play, each face', `${f2(num(p.fit.clearT))} mm`]], go: ['Log the seam result', 'log'] },
   };
@@ -29360,7 +29436,7 @@ ${fields([
       { p: 'core.method', key: true, label: 'Construction', type: 'select', options: SG.METHODS },
       { p: 'core.shape', key: true, label: 'Outside cross-section', type: 'select', options: shapeOpts },
       { p: 'core.customN', key: true, label: 'Roundness', step: 0.1, hint: '2 is an ellipse, 4 is boxy', when: (p) => p.core.shape === 'custom' },
-      { p: 'core.rail', label: 'Edge wall width', unit: 'mm', step: 0.5, hint: 'Wood beside each blade edge' },
+      { p: 'core.rail', label: 'Edge wall width', unit: 'mm', step: 0.1, hint: 'Wood beside each blade edge' },
       { p: 'core.faceT', label: 'Face skin thickness', unit: 'mm', step: 0.1, when: lam },
       { p: 'core.taperOuter', label: 'Sand the faces thinner towards the tip', type: 'check', when: lam },
       { p: 'core.faceMin', label: 'Face skin at the tip', unit: 'mm', step: 0.1, when: (p) => lam(p) && p.core.taperOuter },
@@ -29375,7 +29451,7 @@ ${fields([
       { p: 'core.printZ', label: 'Printer build height', unit: 'mm', hint: 'Core pieces print standing up, mouth end down' },
       { p: 'core.joint', key: true, label: 'How the pieces join', type: 'select', options: { sleeve: 'Sleeves', rods: 'Metal rods', flat: 'Flat ends, glue only' }, when: printed },
       { p: 'core.jointLen', label: 'Joint length', unit: 'mm', step: 1, hint: 'Each piece has a sleeve that slides into the next', when: (p) => printed(p) && p.core.joint === 'sleeve' },
-      { p: 'core.rodD', key: true, label: 'Rod diameter', unit: 'mm', step: 0.5, hint: 'Two rods cross each joint, one in each edge wall', when: rodded },
+      { p: 'core.rodD', key: true, label: 'Rod diameter', unit: 'mm', step: 0.5, hint: 'Two rods cross each joint, one in each edge wall', below: () => h('div', { class: 'rod-room', 'aria-live': 'polite' }), when: rodded },
       { p: 'core.rodLen', label: 'Rod length', unit: 'mm', step: 5, hint: 'Half goes into each piece', when: rodded },
       { p: 'core.jointClear', label: 'Joint clearance', unit: 'mm', step: 0.05, when: (p) => printed(p) && p.core.joint !== 'flat' },
       { p: 'core.bedW', label: 'Laser bed width', unit: 'mm', when: lam },
@@ -29802,7 +29878,7 @@ ${fields([
       el = h('div', { class: 'field' + (f.wide ? ' wide' : '') },
         h('div', { class: 'lab' }, h('label', { for: id }, f.label), suggestEl(f, input)),
         h('div', { class: 'inwrap' }, input, f.unit ? h('span', { class: 'unit' }, f.unit) : null),
-        f.hint ? h('div', { class: 'hint' }, f.hint) : null);
+        f.hint ? h('div', { class: 'hint' }, f.hint) : null, f.below ? f.below() : null);
     }
     fieldEls.push({ f, el });
     return el;
@@ -32839,6 +32915,19 @@ ${fields([
     const next = document.querySelector('#checks .fix-it') || $('#checks button'); if (next) next.focus({ preventScroll: true });
   }
 
+  /* Rods too thick for the edge walls: said under Rod diameter and beside the print files too, with the same change as the Fix it button.
+   * Nothing is widened until it is pressed, as the leather and the metal fittings grow with the core. */
+  function rodRoom() {
+    const press = async (q) => { await fixIt(q); if (exportOpen) exportOpen.again(); };
+    const w = model.printed && model.measured && SM.printWarnings(model).find((q) => q.rods), r = w && w.rods;
+    if (!r) return [];
+    const mm = (v) => `${+v.toFixed(1)} mm`, n = r.joints.length;
+    return [h('p', {}, `${r.D} mm rods are too thick for this core. ${r.left ? `The files leave out the holes at ${r.left === n ? (n > 1 ? 'every joint' : 'the joint') : `${r.left} of the ${n} joints`}. ` : ''}${r.wide ? `Widening it by ${mm(r.wider)} makes room. The blade's space stays the same; the leather and fittings are resized to match.` : r.fits >= 1 ? 'Wider edge walls won\'t help, as it is too thin.' : 'Use thinner rods, or flat ends and glue.'}`),
+      w.set ? h('button', { type: 'button', class: 'small', onclick: () => press(w) }, r.wide ? `Widen the core by ${mm(r.wider)}` : `Use ${mm(r.fits)} rods`) : null,
+      r.wide && r.fits >= 1 ? h('button', { type: 'button', class: 'small', onclick: () => press(Object.assign({}, w, { set: [['core.rodD', r.fits]] })) }, `Use ${mm(r.fits)} rods`) : null].filter(Boolean);
+  }
+  const showRodRoom = () => { const at = document.querySelector('#inputs .rod-room'); if (at) at.replaceChildren(...rodRoom()); };
+
   /* Checks name where each problem is put right: a sidebar field by its project path, an editor
    * (stations, fittings, risers), the Suspension settings, or a piece of art by id. */
   const FIX_EDITORS = {
@@ -33286,8 +33375,9 @@ ${fields([
       const marks = () => filePDF(SD.printedLayout(model, sg, rod), 'core-riser-marks', 'Printed core with riser marks');
       const piece = (j) => () => fileSTL(SM.printedSegment(model, j), `printed-core-piece${j + 1}`, `core piece ${j + 1}`);
       sets.push({ id: 'core', title: 'Core, 3D-printed sleeve', tabs: ['core'],
-        note: `${sg.n} pieces that stand mouth-end down on the bed. ${sg.flip ? 'The mouth piece is the other way up, on its flat end, because its mouth is shaped to the cross. ' : sg.support ? 'The mouth piece needs supports, because its mouth is curved to the cross. ' : ''}${sg.flat ? (!rod ? 'The ends are flat, to glue or join your own way. ' : rod.count ? `The ends are flat, with holes ${rod.hole.toFixed(1)} mm wide and ${rod.depth.toFixed(1)} mm deep. You need ${rod.count} rods, ${rod.D} mm across and ${+rod.len.toFixed(0)} mm long. ` : '') + 'Whole core is one uncut piece, to cut and add connectors yourself in PrusaSlicer.' : `Each slides ${sg.jl} mm into the next.`} Print in PETG or PLA with 4 or more perimeters.` + (model.risers.length || model.ridges ? ' The STL pieces carry no marks: print the riser marks PDF at full size and mark the risers onto each piece from it.' : ''),
+        note: `${sg.n} pieces that stand mouth-end down on the bed. ${sg.flip ? 'The mouth piece is the other way up, on its flat end, because its mouth is shaped to the cross. ' : sg.support ? 'The mouth piece needs supports, because its mouth is curved to the cross. ' : ''}${sg.flat ? (!rod ? 'The ends are flat, to glue or join your own way. ' : rod.left ? 'The ends are flat. ' : rod.count ? `The ends are flat, with holes ${rod.hole.toFixed(1)} mm wide and ${rod.depth.toFixed(1)} mm deep. You need ${rod.count} rods, ${rod.D} mm across and ${+rod.len.toFixed(0)} mm long. ` : '') + 'Whole core is one uncut piece, to cut and add connectors yourself in PrusaSlicer.' : `Each slides ${sg.jl} mm into the next.`} Print in PETG or PLA with 4 or more perimeters.` + (model.risers.length || model.ridges ? ' The STL pieces carry no marks: print the riser marks PDF at full size and mark the risers onto each piece from it.' : ''),
         buttons: [['All pieces STL', () => fileSTL(SM.printedCore(model).all, 'printed-core-all', 'printed core'), true]].concat(sg.flat ? [['Whole core STL', () => fileSTL(SM.wholeCore(model), 'printed-core-whole', 'whole core')]] : [], model.risers.length || model.ridges ? [['Riser marks PDF', marks]] : []),
+        opts: rod && !rod.ok ? h('div', { class: 'rod-room' }, rodRoom()) : null,
         list: Array.from({ length: sg.n }, (_, j) => [`Piece ${j + 1}${j === 0 ? ' (mouth)' : j === sg.n - 1 ? ' (tip)' : ''}`, [['STL', piece(j)]]]),
         bundle: Array.from({ length: sg.n }, (_, j) => ['core', piece(j)]).concat(model.risers.length || model.ridges ? [['core', marks]] : []) });
     } else {
@@ -33446,9 +33536,11 @@ ${fields([
   let exportOpen = null;
   const closeExport = () => { if (exportOpen) exportOpen.close(null); };
   function exportDialog(v) {
-    const sets = v ? exportsFor(v) : exportSets();
+    const fill = () => [paperOpts(), ...(v ? exportsFor(v) : exportSets()).map(exportBlock)], body = h('div', { class: 'exp-dialog' }, fill());
     const title = v ? `Export from ${VIEW_NAMES[v]}` : 'Every file for this job';
-    exportOpen = modal(title, h('div', { class: 'exp-dialog' }, paperOpts(), sets.map(exportBlock)), [{ label: 'Close', value: null }], { wide: true, onClose: () => { exportOpen = null; } });
+    exportOpen = modal(title, body, [{ label: 'Close', value: null }], { wide: true, onClose: () => { exportOpen = null; } });
+    // For a button in the window that changes the sizes: what it says, and where the keyboard is, follow.
+    exportOpen.again = () => { body.replaceChildren(...fill()); const b = body.querySelector('button.primary'); if (b) b.focus(); };
   }
   function exportTabBtn() {
     if (!model.measured || !exportsFor(ui.view).length) return null;
@@ -34513,6 +34605,7 @@ ${fields([
     part(renderHidePanel);
     part(keyNumbers);
     part(checks);
+    part(showRodRoom);
     part(() => { if (ui.sizesSync) ui.sizesSync(); });
     openSync.forEach((fn) => part(fn));
     part(exportsPanel);
