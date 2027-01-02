@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-iML8XQExUCP8L26bW3edqRmOgRGM1UTINzPrOGCK+A4=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-TX8u5YlYfxz1HMdqXWvZBJB3BtZJGigXuBWaLgAcMEE=' 'sha256-XDQZCho6Yj1QbCUv6Xmpse2uQv0Dw7cE5KtV7uFZ3OY=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-gp6C0zl8YGH4HMTyCGxAdPGGIPFMuzC6Nauk84Gcktg=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-Ug5ev6OC1AOzW/R+PI6bKhwdI4fdxxBFhL5v/xSz4x4=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-SW2gsecn5EyQEdaJJ7GcGfSWcafnSwnfvnVymwi0phk=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-WnwkEcGOg767oubuR8e/KSJ0UuoZF8i3Xr/K6VFGKt8=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-dsQ81Sd/B6Y/fVStTtHRxkoM4MlzgdceDXXuqFHJw2w=' 'sha256-hxXxYFJzEAldn6AGjRHobZ1VV/5N0QLkqGrYYMFyNOY=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-rpgOxDZVFKZbTO7KwqiSB+X5MRDWQTDAJHVrcbifxyk=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-O//q9s2puOPj0R39MWYrb+IxQvg4mHIUi0EwBFJT+DU=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-OekfUzc5Tb1qUkr4zF825b/cEfUqlyenn2TSmw716Yo=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-wjqdSZJCiF0fuk4qm8FMgn8BKG2+P94Uc1QC6WHigKg=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-gREVGl79H8OBd+0hHe/wFrzj5ypelZV9beS3Y84ZEgU=' 'sha256-Cmh61ZsAA23JWnqG4Mehut4Bku44CNxM6hKtWjwQbGs=' 'sha256-uexWk2QHyA8tt13TrhcUz8M7CAF1E5WVIrWr5H6XM8U=' 'sha256-JvS7Nh/9A0vvSP5sO1kdR2oBHhwQGrtEDMiPEtQIT3Q=' 'sha256-rQC9MwUgmhvlSXjgtfYsGg6jc0xZeQS8jDJ2WdprYbQ=' 'sha256-LfZyCs0XjtQpRMkB7Pl4K3g1NFB94X86CLWuougYEDM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-iML8XQExUCP8L26bW3edqRmOgRGM1UTINzPrOGCK+A4=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-TX8u5YlYfxz1HMdqXWvZBJB3BtZJGigXuBWaLgAcMEE=' 'sha256-XDQZCho6Yj1QbCUv6Xmpse2uQv0Dw7cE5KtV7uFZ3OY=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-gp6C0zl8YGH4HMTyCGxAdPGGIPFMuzC6Nauk84Gcktg=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-Ug5ev6OC1AOzW/R+PI6bKhwdI4fdxxBFhL5v/xSz4x4=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-SW2gsecn5EyQEdaJJ7GcGfSWcafnSwnfvnVymwi0phk=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-7cZs0E3rjV82VMoMP+FEN9kxyOsaXrx3lHxh3ZjT7UA=' 'sha256-WnwkEcGOg767oubuR8e/KSJ0UuoZF8i3Xr/K6VFGKt8=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-aY1M8QUaQW1YB1fzFlzJL0QATJZLfZaU/uinxTEvsRo=' 'sha256-hxXxYFJzEAldn6AGjRHobZ1VV/5N0QLkqGrYYMFyNOY=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-rpgOxDZVFKZbTO7KwqiSB+X5MRDWQTDAJHVrcbifxyk=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-O//q9s2puOPj0R39MWYrb+IxQvg4mHIUi0EwBFJT+DU=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-OekfUzc5Tb1qUkr4zF825b/cEfUqlyenn2TSmw716Yo=' 'sha256-MNITimNR69JoWyJgtmTkQPg/9B8kPQ/uMY0EUcIxx7c=' 'sha256-wjqdSZJCiF0fuk4qm8FMgn8BKG2+P94Uc1QC6WHigKg=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-2ma1dX6xSBwd5YVScHXmRbpAeadutTqqZ4Cc4jo/E3M=' 'sha256-wKMnBXIMAC7tpJ9dWQdvkzl+X9mywzmJ8ama1qTy/Z8=' 'sha256-uexWk2QHyA8tt13TrhcUz8M7CAF1E5WVIrWr5H6XM8U=' 'sha256-JvS7Nh/9A0vvSP5sO1kdR2oBHhwQGrtEDMiPEtQIT3Q=' 'sha256-rQC9MwUgmhvlSXjgtfYsGg6jc0xZeQS8jDJ2WdprYbQ=' 'sha256-LfZyCs0XjtQpRMkB7Pl4K3g1NFB94X86CLWuougYEDM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -11961,7 +11961,7 @@ ${groups}
   const BLURBS = {
     rings: 'Loops on the throat and bands carry rings. The belt ends in metal plates that hang from them.',
     knot: 'One long strap for each knot, wrapped three times and tied to itself. The longsword way.',
-    lash: 'One half of the belt splits into tails that weave through slits in the scabbard, cross and tie.',
+    lash: 'One half splits into tails laced through the scabbard\'s own leather, front and back. The other wraps right round it.',
     buckled: 'Each band draws in to a ring. Unbuckle the straps and the scabbard comes off the belt.',
     laced: 'The belt stops at each edge of the band and is thonged on. The scabbard is part of the belt.',
     woven: 'The front of the belt splits into tails that weave through slits in the band.',
@@ -12443,33 +12443,46 @@ ${groups}
   }
 
   /* ---------- the split belt laced through the scabbard's leather ----------
-   * The buckle half splits into two tails. A (mouth side) weaves across the front through slits at a0, round the back through more,
-   * once round itself, back behind the scabbard, then slants down across the front through a slit in B and a double slit in the
-   * cover. B slants down the other way. Both go in at the back through the long half and the cover together, cross underneath,
-   * come out below, and tie at the front. The long half wraps the scabbard square at aL and is laced to itself past the upper edge.
-   * A place on the cover is (a, v): v round it as for fitEdge, but signed: 1 the upper edge, -1 the lower one, 2 or -2 the seam. */
-  const EARLY = 15;      // the belt splits this far before it reaches the scabbard
-  const BACK_V = 1.4;    // where the slits at the back are, round the scabbard
+   * The buckle half splits into two tails. A (mouth side) weaves straight across the front through slits at a0, round the back through
+   * more, and once round the belt itself beside the split. Then it slants down the back under two bridges of the cover to the long half.
+   * B slants down across the front, over the cover, and round the upper edge to the back. There both go in through the long half and the
+   * cover together, cross underneath, come out below, go round their own edge, under one bridge each, and tie at the front.
+   * The long half wraps the scabbard square at aL, front and back, and is laced to itself past the upper edge.
+   * A place on the cover is (a, v): v round it as for fitEdge, but signed: 1 the upper edge, -1 the lower one, 2 or -2 the seam.
+   * A strand's places are (a, r) instead, r running on round: -1 to 1 across the front, 1 to 3 back across behind it, 3 to 4 the front again. */
+  const BACK_V = 1.4;    // where the two bridges across the back are, round the scabbard
   const SLIT_MORE = 3;   // a slit is longer than what goes through it by this
   const LACE_IN = 6, LACE_ROW = 10, LACE_OFF = 8; // the long half's lace holes: in from its end, between the rows, off the scabbard
   const weave = (h) => 2 * (Math.hypot(2 * h, h) - 2 * h); // extra length for one dip of h, ramped twice its depth each side
   function lashAt(m, b0) {
     const b = Object.assign({}, DEFAULTS, b0), bW = beltW(b), bT = beltT(b), T = clamp(num(b.tailT, 2.5), 0.5, bT), tc = num(m.p.leather.t, 2);
     const w = Math.max(4, (bW - SPLIT) / 2), w2 = w / 2, a0 = clamp(num(b.upper, 80), 5, m.coreLen - 20), aL = clamp(a0 + Math.max(10, num(b.apart, 80)), a0 + 10, m.coreLen - 10);
-    const aF = a0 + (w + SPLIT) / 2, aB = a0 + w + SPLIT, low = aL - bW / 2 - w2 / 2 - 4, aR = a0 + w / 2 + 8 + w2 / 2, inn = bW / 2 - 8, below = aL + bW / 2 + w2 / 2 + 4, knot = aL + bW / 2 + 25;
+    const aF = a0 + (w + SPLIT) / 2, aB = a0 + w + SPLIT, top = aL - bW / 2, low = top - w2 / 2 - 4, inn = bW / 2 - 8, below = aL + bW / 2 + w2 / 2 + 4, knot = aL + bW / 2 + 30;
     const q = (a) => roundAt(m, a) / 4, Q = (a) => (roundAt(m, a) + Math.PI * T) / 4; // a quarter round the leather, and round the middle of a tail lying on it
-    // The two tails across the front, straight lines on the unrolled leather, and where they cross.
-    const vx = (() => { const da = (aR - low) / 2, db = (low - aB) / 2; return ((aB + low) / 2 - (low + aR) / 2) / ((da - db) || 1e-9); })(), ax = aB + ((low - aB) * (vx + 1)) / 2;
-    const face = 2 * q(ax), dA = [aR - low, face], dB = [low - aB, face], turn = Math.abs(Math.atan2(dA[0], dA[1]) - Math.atan2(dB[0], dB[1])), lA = Math.hypot(...dA), uA = [dA[0] / lA, dA[1] / lA];
-    const N = clamp(Math.round(num(b.bridges, 3)), 2, 6), pitch = (1.6 * q(a0)) / (2 * N - 1), back = Math.min(pitch, 0.5 * q(a0));
-    // Every slit in the cover: its middle, the way it runs (down the scabbard, round it) and its length.
-    const slits = [], add = (who, a, v, u, len) => slits.push({ who, a, v, u, len });
+    const N = clamp(Math.round(num(b.bridges, 3)), 2, 6), pitch = (1.6 * q(a0)) / (2 * N - 1), back = Math.min(pitch, 0.5 * q(a0)), thin = Math.min(w2, Math.max(4, 1.5 * T));
+    const into = clamp(1 - (9 + (w2 + SLIT_MORE) / 2) / q(aL), 0.3, 0.55); // how far in from the edge the tails go through the long half, clear of the seam
+    // Every slit in the cover: its middle, the way it runs (down the scabbard, round it) and its length. Strands: what shows of each tail between them.
+    const slits = [], strands = [], add = (who, a, v, u, len) => slits.push({ who, a, v, u, len }), strand = (who, pts, w0, w1, dip, o) => strands.push(Object.assign({ who, pts, w0, w1, dip }, o));
     for (let i = 0; i < 2 * N; i++) add('row', a0, (-0.8 * q(a0) + i * pitch) / q(a0), [1, 0], w + SLIT_MORE);
     [-1, 1].forEach((g) => [-1, 1].forEach((k) => add('back', a0, g * (BACK_V + (k * back) / 2 / q(a0)), [1, 0], w + SLIT_MORE)));
-    [-1, 1].forEach((k) => add('cross', ax + 6 * k * uA[0], vx + (6 * k * uA[1]) / q(ax), [-uA[1], uA[0]], w2 + SLIT_MORE));
-    [-1, 1].forEach((k) => [-1, 1].forEach((g) => add('belt', aL + k * inn, g * BACK_V, [0, 1], w2 + SLIT_MORE)));
-    const side = (g, a) => halfAt(m, a) + g, h1 = side(T, aF), h2 = side(bT, aL), th = Math.atan((aL - aF) / (h1 + h2));
-    return { b, bW, bT, T, tc, w, w2, a0, aL, aF, aB, aR, low, inn, below, knot, q, Q, vx, ax, turn, N, pitch, back, slits, h1, h2, th, first: a0 - w / 2 - SLIT_MORE / 2, last: aL + bW / 2 };
+    const row = [-1].concat(slits.map((l) => (l.v < -1 ? l.v + 4 : l.v)).sort((x, y) => x - y), 3);
+    for (let i = 0; i < row.length; i += 2) strand('A', [[a0, row[i]], [a0, row[i + 1]]], w, w, [i > 0, i < row.length - 2]);
+    // A straight run from one place to another, under bridges of the cover `wide` across, each with its middle at a fraction of the way.
+    const bridged = (who, tail, p, r, w0, w1, at, wide, len, dip, o) => {
+      const am = (p[0] + r[0]) / 2, D = [r[0] - p[0], (r[1] - p[1]) * q(am)], L = Math.hypot(...D), u = [D[0] / L, D[1] / L], on = (f) => [p[0] + (r[0] - p[0]) * f, p[1] + (r[1] - p[1]) * f], ws = (f) => w0 + (w1 - w0) * f; let f0 = 0;
+      at.forEach((f) => { const h = wide / 2 / L; [-1, 1].forEach((k) => { const [a, v] = on(f + k * h); add(who, a, v > 2 ? v - 4 : v, [-u[1], u[0]], len); }); strand(tail, [on(f0), on(f - h)], ws(f0), ws(f - h), [f0 > 0 || dip[0], true], f0 ? {} : o); f0 = f + h; });
+      strand(tail, [on(f0), r], ws(f0), w1, [true, dip[1]], {});
+    };
+    // A down the back: two bridges, or one where the halves are close.
+    const d0 = a0 + w / 2 + 6, room = top - 5 - d0, nD = room >= 34 ? 2 : 1, downW = clamp(room / (nD === 2 ? 4 : 2.5), 4, 10), end = aL - inn;
+    bridged('down', 'A', [a0, 3], [end, 3 - into], Math.min(w, 1.3 * w2), w2, Array.from({ length: nD }, (_, k) => (d0 + (Math.max(8, room) * (k + 0.5)) / nD - a0) / (end - a0)), downW, w2 + SLIT_MORE, [false, true], { up: T });
+    strand('B', [[aB, -1], [low, 1], [end, 1 + into]], w, w2, [false, true]);
+    [-1, 1].forEach((k) => [-1, 1].forEach((g) => add('belt', aL + k * inn, g * (1 + into), [0, 1], w2 + SLIT_MORE)));
+    // Out below the long half, round the edges, and under a last bridge each to the knot.
+    strand('A', [[aL + inn, 1 + into], [below, 1]], w2, thin, [true, false]); strand('B', [[aL + inn, 3 - into], [below, 3]], w2, thin, [true, false]);
+    bridged('knot', 'A', [below, 1], [knot, 0], thin, thin, [0.5], 8, thin + SLIT_MORE, [false, false]); bridged('knot', 'B', [below, 3], [knot, 4], thin, thin, [0.5], 8, thin + SLIT_MORE, [false, false]);
+    const side = (g, a) => halfAt(m, a) + g, h1 = side(T, aF), h2 = side(bT, aL), th = Math.atan((aL - aF) / (h1 + h2)), early = (w + SPLIT / 2) * Math.sin(th) + 1.3 * w2 + 4; // the belt splits this far before it reaches the scabbard, with room for the loop beside it
+    return { b, bW, bT, T, tc, w, w2, thin, a0, aL, aF, aB, low, inn, into, below, knot, q, Q, N, nD, room, pitch, back, slits, strands, early, h1, h2, th, first: a0 - w / 2 - SLIT_MORE / 2, last: knot };
   }
   // The ends of a slit, as places on the cover.
   const slitEnds = (m, s) => [-1, 1].map((k) => { const a = s.a + (k * s.len * s.u[0]) / 2; return [a, s.v + (k * s.len * s.u[1]) / 2 / (roundAt(m, s.a) / 4)]; });
@@ -12491,35 +12504,33 @@ ${groups}
     return cut.size ? [{ level: 'warn', text: `Suspension: ${cut.size} of the belt's ${flat.length} slits ${cut.size > 1 ? 'cut' : 'cuts'} through the tooling, between ${Math.round(S.first)} and ${Math.round(S.last)} mm from the mouth. Keep that stretch plain, or move the belt.`, fix: 'belt' }] : [];
   }
   function planLash(m, b, o) {
-    const K = lashAt(m, b), W = wearer(b), { bW, bT, T, tc, w, w2, a0, aL, aF, aB, aR, low, inn, below, knot, q, Q, vx, ax, turn, th, h1, h2 } = K, stitch = G.stitchPitch(m.p.leather), warnings = measureFirst(W), parts = [];
+    const K = lashAt(m, b), W = wearer(b), { bW, bT, T, tc, w, w2, thin, a0, aL, aF, aB, low, inn, into, below, knot, q, Q, th, h1, h2 } = K, stitch = G.stitchPitch(m.p.leather), warnings = measureFirst(W), parts = [];
     const tn = Math.tan(th), cs = Math.cos(th), sn = Math.sin(th), A = aF + h1 * tn, at = (a, s) => [(a - A) * sn + s * cs, -bW / 2 + (a - A) * cs - s * sn], xL = at(aF, -h1)[0], xR = at(aL, h2)[0];
     const across = xR - xL, backLen = W.round - W.front - across, tie = Math.max(40, num(b.tie, 120));
-    const mid = (p, r) => (Q(p) + Q(r)) / 2, slant = (p, r, dv) => Math.hypot(dv * mid(p, r), r - p), under = slant(aL - inn, aL + inn, 4 - 2 * BACK_V) + 2 * (bT + tc);
-    const stepsA = [['1 front, through the slits', 2 * Q(a0) + K.N * weave(tc)], ['2 back, through the slits', 2 * Q(a0) + 2 * weave(tc)], ['3 once round itself', 2 * w + (2 + Math.PI) * T], ['4 behind', slant(a0, aR, 2)],
-      ['5 front, down through B', slant(aR, low, 2) + weave(tc) + weave(T)], ['6 to the long half', slant(low, aL - inn, BACK_V - 1)], ['7 under the leather', under], ['8 out, to the edge', slant(aL + inn, below, BACK_V - 1)], ['9 front, to the knot', slant(below, knot, 1)], ['to tie', tie]].map(([words, len]) => ({ words, len }));
-    const stepsB = [['1 front, down over the scabbard', slant(aB, low, 2)], ['2 to the long half', slant(low, aL - inn, BACK_V - 1)], ['3 under the leather', under], ['4 out, to the edge', slant(aL + inn, below, BACK_V - 1)], ['5 front, to the knot', slant(below, knot, 1)], ['to tie', tie]].map(([words, len]) => ({ words, len }));
-    const F = W.fold + W.front, run = (l) => { let x = F; l.forEach((s) => { s.x0 = x; x += s.len; s.x1 = x; }); return x; }, LA = run(stepsA), LB = run(stepsB), thin = Math.min(w2, Math.max(4, 1.5 * T));
+    const mid = (p, r) => (Q(p) + Q(r)) / 2, slant = (p, r, dv) => Math.hypot(dv * mid(p, r), r - p), under = slant(aL - inn, aL + inn, 2 - 2 * into) + 2 * (bT + tc);
+    const stepsA = [['1 front, through the slits', 2 * Q(a0) + K.N * weave(tc)], ['2 back, through the slits', 2 * Q(a0) + 2 * weave(tc)], ['3 once round the belt', 2 * w + (2 + Math.PI) * T], ['4 down the back', slant(a0, aL - inn, into) + K.nD * weave(tc)],
+      ['5 under the leather', under], ['6 out, to the edge', slant(aL + inn, below, into)], ['7 front, to the knot', slant(below, knot, 1) + weave(tc)], ['to tie', tie]].map(([words, len]) => ({ words, len }));
+    const stepsB = [['1 front, down over the scabbard', slant(aB, low, 2)], ['2 to the long half', slant(low, aL - inn, into)], ['3 under the leather', under], ['4 out, to the edge', slant(aL + inn, below, into)], ['5 front, to the knot', slant(below, knot, 1) + weave(tc)], ['to tie', tie]].map(([words, len]) => ({ words, len }));
+    const F = W.fold + W.front, run = (l) => { let x = F; l.forEach((s) => { s.x0 = x; x += s.len; s.x1 = x; }); return x; }, LA = run(stepsA), LB = run(stepsB);
     // The buckle half: A along the top edge, B along the bottom one, each narrowed from the split side.
-    const front = part('front', 'Belt, buckle half', 'belt', bT), y1 = w, y2 = bW - w, s0 = F - EARLY, r = SPLIT / 2;
+    const front = part('front', 'Belt, buckle half', 'belt', bT), y1 = w, y2 = bW - w, s0 = F - K.early, r = SPLIT / 2;
     const round = Array.from({ length: 13 }, (_, i) => { const t = Math.PI / 2 - (Math.PI * i) / 12; return [s0 + r - r * Math.cos(t), bW / 2 - r * Math.sin(t)]; });
-    const crossB = stepsB[0].x0 + (stepsB[0].len * (vx + 1)) / 2, bs = Math.min(3 * w2, w2 / Math.max(0.2, Math.sin(turn))) + SLIT_MORE, bx = Math.min(stepsB[0].x1 - 5, crossB + bs / 2 + 8);
-    const head = headOf(b, bW, W); outline(front, head.a.concat([[LA, 0], [LA, thin], [stepsA[7].x1, thin], [stepsA[7].x0, w2], [stepsA[2].x1 + 30, w2], [stepsA[2].x1, w]].concat(round,
-      [[bx, y2], [stepsB[0].x1, bW - w2], [stepsB[3].x0, bW - w2], [stepsB[3].x1, bW - thin], [LB, bW - thin], [LB, bW]], head.z)));
+    const head = headOf(b, bW, W); outline(front, head.a.concat([[LA, 0], [LA, thin], [stepsA[5].x1, thin], [stepsA[5].x0, w2], [stepsA[2].x1 + 12, w2], [stepsA[2].x0, w]].concat(round,
+      [[F, y2], [stepsB[0].x1, bW - w2], [stepsB[3].x0, bW - w2], [stepsB[3].x1, bW - thin], [LB, bW - thin], [LB, bW]], head.z)));
     buckleEnd(front, b, bW, W, stitch);
-    slit(front, crossB, bW - w / 2, bs, 1.5, [1, 0]);
     mark(front, F, 0, F, w, [3, 2]); mark(front, F, y2, F, bW, [3, 2]); note(front, F - 2, bW + 4, "scabbard's lower edge", 'end');
     stepsA.forEach((s, i) => { if (i) mark(front, s.x0, 0, s.x0, 2); note(front, (s.x0 + s.x1) / 2, i % 2 ? -5 : -1.5, `A${s.words}`.replace('Ato', 'to'), 'middle'); });
     stepsB.forEach((s, i) => { if (i) mark(front, s.x0, bW - 2, s.x0, bW); note(front, (s.x0 + s.x1) / 2, bW + (i % 2 ? 7.5 : 4), `B${s.words}`.replace('Bto', 'to'), 'middle'); });
     front.region = { x0: W.keep, x1: s0 - 5, w: bW, mid: W.fold + W.front / 2, open: true, xa: xL - F };
     front.say = `Belt, buckle half: ${f1(front.w)} x ${f1(bW)} mm, split into tails A and B, ${f1(w)} mm wide and pared to ${f1(T)} mm thick. Outside face, bottom edge at the bottom`;
-    front.steps = { A: stepsA, B: stepsB }; front.crossB = crossB; front.lenA = LA - F; front.lenB = LB - F;
+    front.steps = { A: stepsA, B: stepsB }; front.lenA = LA - F; front.lenB = LB - F;
     // The long half: its end at x = 0, round the back, the lower edge, across the front, and off the upper edge to the buckle.
     const back = part('back', 'Belt, long half', 'belt', bT), E = drawnIn(m, aL, bT / 2, LACE_OFF), tip = LACE_IN + LACE_ROW, lowEdge = tip + E.len / 2, qb = E.C / 4, tip2 = tip + E.len, reach = Math.max(60, backLen - LACE_OFF), hole0 = tip2 + reach, L = hole0 + ((W.n - 1) / 2) * W.pitch + W.tail;
     outline(back, [[0, 0]].concat(tailOf(b, bW, L), [[0, bW]])); tipHoles(back, b, bW, L);
     const nL = Math.max(3, Math.floor((bW - 10) / 7) + 1), ys = Array.from({ length: nL }, (_, i) => 5 + (i * (bW - 10)) / (nL - 1));
     [LACE_IN, tip, tip2, tip2 + LACE_ROW].forEach((x) => ys.forEach((y) => hole(back, x, y, 1.2)));
     const placeV = (v) => lowEdge - (v < 0 ? -v - 1 : 3 - v) * qb; // v beyond an edge, on the back
-    [-1, 1].forEach((k) => [-1, 1].forEach((g) => slit(back, placeV(g * BACK_V), bW / 2 + k * inn, w2 + SLIT_MORE, 1.5, [1, 0])));
+    [-1, 1].forEach((k) => [-1, 1].forEach((g) => slit(back, placeV(g * (1 + into)), bW / 2 + k * inn, w2 + SLIT_MORE, 1.5, [1, 0])));
     [[lowEdge, 'lower edge'], [lowEdge + qb, 'front centre'], [lowEdge - qb, 'back centre']].forEach(([x, s]) => { mark(back, x, 0, x, 3); mark(back, x, bW - 3, x, bW); note(back, x, bW + 4, s, 'middle'); });
     note(back, 0, bW + 4, 'laced to itself here'); note(back, tip2, bW + 4, 'end laces on behind here');
     holesAt(back, b, Array.from({ length: W.n }, (_, i) => hole0 + (i - (W.n - 1) / 2) * W.pitch), bW / 2);
@@ -12536,7 +12547,9 @@ ${groups}
     // Where the tails run under the cover: no glue there.
     const patch = (x0, x1, v0, v1) => guide.d.poly([P(x0, v0), P(x0, v1), P(x1, v1), P(x1, v0)], { layer: 'guide', closed: true, dash: [2, 1.5] }), pv = 4 / q(a0);
     const rowV = 0.8 + pv, bk = BACK_V + K.back / 2 / q(a0) + pv; patch(K.first, a0 + w / 2 + SLIT_MORE / 2, -rowV, rowV); [-1, 1].forEach((g) => patch(K.first, a0 + w / 2 + SLIT_MORE / 2, g * (2 * BACK_V - bk), g * bk));
-    patch(ax - 12, ax + 12, vx - 14 / q(ax), vx + 14 / q(ax)); [-1, 1].forEach((g) => patch(aL - bW / 2, aL + bW / 2, g * 1.1, g * 2));
+    [-1, 1].forEach((g) => patch(aL - bW / 2, aL + bW / 2, g * 1.1, g * 2));
+    const pairs = K.slits.filter((s) => s.who === 'down' || s.who === 'knot');
+    for (let i = 0; i < pairs.length; i += 2) { const [s, t] = [pairs[i], pairs[i + 1]], n = [s.u[1], -s.u[0]], h = s.len / 2 + 2, c = (l, k, g) => P(l.a + 4 * k * n[0] + g * h * l.u[0], l.v + (4 * k * n[1] + g * h * l.u[1]) / q(l.a)); guide.d.poly([c(s, -1, -1), c(s, -1, 1), c(t, 1, 1), c(t, 1, -1)], { layer: 'guide', closed: true, dash: [2, 1.5] }); }
     guide.say = `Slit guide, on paper: ${f1(guide.w)} x ${f1(guide.h)} mm, wraps the finished scabbard from ${f1(g0)} to ${f1(g1)} mm from the mouth, its ends meeting at the seam. No glue inside the grey dashes`;
     guide.size = `paper, ${f1(guide.w)} x ${f1(guide.h)} mm`; guide.g0 = g0;
     tooling(front, b, 'belt', front.region, o); tooling(back, b, 'belt', back.region, o, true);
@@ -12545,11 +12558,11 @@ ${groups}
     const mouthTo = m.topShaped ? Math.max(0, ...Array.from({ length: 41 }, (_, i) => m.leatherTop(i / 20))) : 0, end = knot + 6, name = (f) => f.name.toLowerCase();
     if (K.first < mouthTo + 5) warnings.push(`The slits start ${f1(K.first)} mm from the mouth, too close to its edge to hold. Set Buckle half, from the mouth to ${Math.ceil(a0 + mouthTo + 5 - K.first)} mm or more.`);
     (m.allFittings || m.fittings).forEach((f) => { if (end > f.x0 && K.first < f.x1) warnings.push(`The laced belt needs the scabbard's leather clear from ${Math.round(K.first)} to ${Math.round(end)} mm from the mouth, and the ${name(f)} is there (${Math.round(f.x0)} to ${Math.round(f.x1)} mm). Move one of them, or leave the ${name(f)} off.`); });
-    const lines = (m.risers || []).concat(m.ridges ? m.ridges.items : []), spots = [['row of slits', K.first, a0 + w / 2 + SLIT_MORE / 2], ['double slit', ax - 12, ax + 12], ['long half of the belt', aL - bW / 2, aL + bW / 2]];
+    const lines = (m.risers || []).concat(m.ridges ? m.ridges.items : []), spots = [['row of slits', K.first, a0 + w / 2 + SLIT_MORE / 2], ['long half of the belt', aL - bW / 2, aL + bW / 2]].concat([['slits down the back', 'down'], ['last bridges before the knot', 'knot']].map(([what, who]) => { const e = K.slits.filter((s) => s.who === who).flatMap((s) => slitEnds(m, s).map(([x]) => x)); return [what, Math.min(...e), Math.max(...e)]; }));
     spots.forEach(([what, p, r0]) => { const on = lines.find((s) => r0 > s.x0 - (s.foot || 0) && p < s.x1 + (s.foot || 0)); if (on) warnings.push(`The ${what} (${Math.round(p)} to ${Math.round(r0)} mm from the mouth) falls on a raised line (${on.name.charAt(0).toLowerCase()}${on.name.slice(1)}). Move one of them clear.`); });
     if (end > m.coreLen) warnings.push('The laced belt runs off the tip. Move it up the scabbard.');
-    const rise = low - aB, want = 0.3 * 2 * q(ax);
-    if (rise < want) warnings.push(`The two halves of the belt are too close for the tails to cross between them. Set Between the two halves to ${Math.ceil(num(b.apart, 80) + want - rise)} mm or more.`);
+    const short = Math.max(20 - K.room, 4 - (low - aB));
+    if (short > 0) warnings.push(`The two halves of the belt are too close for tail A to go under a bridge down the back. Set Between the two halves to ${Math.ceil(num(b.apart, 80) + short)} mm or more.`);
     if (th > 55 * RAD) warnings.push(`With the halves ${f1(aL - a0)} mm apart the scabbard leans about ${Math.round(th / RAD)} degrees, almost flat. Bring them closer together.`);
     const room = 2 * T + 2;
     if (K.pitch < room) warnings.push(`${K.N} bridges leave only ${f1(K.pitch)} mm between the slits, too little for a tail ${f1(T)} mm thick. Use fewer, or pare the tails thinner.`);
@@ -13033,32 +13046,66 @@ ${groups}
       words(-45, 10);
     } };
     if (P.style === 'lash') return { under() {}, over() {
-      const TAIL = '#8a5c38', mp = root.SA.mapper(m), sOf = (a, v) => Math.sign(v) * mp.U(a, Math.abs(v)) * halfAt(m, a);
-      const on = (a, v) => at(a, v >= 1 ? halfAt(m, a) + P.T : v <= -1 ? -halfAt(m, a) - P.T : sOf(a, v)), shape = (l, fill, o) => d.poly(l, V(Object.assign({ closed: true, fill, stroke: DARK }, o)));
-      // A tail across the front between two places round it, on the line from the lower edge (p) to the upper one (r).
-      const tail = (p, r, v0, v1, w0, w1 = w0) => { const n = 10, up = [], dn = []; for (let i = 0; i <= n; i++) { const v = v0 + ((v1 - v0) * i) / n, a = p + ((r - p) * (v + 1)) / 2, w = w0 + ((w1 - w0) * i) / n; up.push(on(a - w / 2, v)); dn.push(on(a + w / 2, v)); } shape(up.concat(dn.reverse()), TAIL); };
-      const xs = P.xL - EARLY, y1 = -bW + P.w, y2 = -P.w, top = P.aL - bW / 2, bot = P.aL + bW / 2;
-      // The buckle half, and its two tails as far as the scabbard.
-      shape([[view.x0, -bW], [xs, -bW], [xs, 0], [view.x0, 0]], beltFill, { stroke: beltEdge });
-      shape([[xs, -bW], on(P.a0 - P.w / 2, -1), on(P.a0 + P.w / 2, -1), [xs, y1]], TAIL);
-      shape([[xs, y2], on(P.aB - P.w / 2, -1), on(P.aB + P.w / 2, -1), [xs, 0]], TAIL);
-      // A shows wherever it isn't under a bridge.
-      const vs = [-1].concat(P.slits.filter((s) => s.who === 'row').map((s) => s.v), 1);
-      for (let i = 0; i < vs.length; i += 2) tail(P.a0, P.a0, vs[i], vs[i + 1], P.w);
-      // The long half, square round the scabbard and off to the back.
-      const e1 = at(top, halfAt(m, top) + P.bT), e2 = at(bot, halfAt(m, bot) + P.bT), xe = Math.max(e1[0], e2[0]) + 22;
-      shape([e1, [xe, -bW], [view.x1, -bW], [view.x1, 0], [xe, 0], e2], beltFill, { stroke: beltEdge });
-      sleeve(top, bot, P.bT, beltFill); tool();
-      const nz = 6; d.poly(Array.from({ length: nz + 1 }, (_, i) => { const a = top + 5 + ((bW - 10) * i) / nz; return at(a, halfAt(m, a) + P.bT + (i % 2 ? 9 : 1)); }), V({ stroke: PALE, w: 1.8 }));
-      // A goes down through B, so B lies over it on the lower side and under it on the upper one.
-      tail(P.low, P.aR, -1, P.vx, P.w2); tail(P.aB, P.low, -1, 1, P.w, P.w2); tail(P.low, P.aR, P.vx, 1, P.w2);
-      // Out from under the long half to the knot.
-      const kn = on(P.knot, 0), thin = Math.min(P.w2, 5);
-      [-1, 1].forEach((g) => { d.poly([on(P.below, g), kn], V({ stroke: DARK, w: thin + 1 })); d.poly([on(P.below, g), kn], V({ stroke: TAIL, w: thin })); d.poly([kn, at(P.knot + 26, g * 6)], V({ stroke: DARK, w: thin })); d.poly([kn, at(P.knot + 25.5, g * 6)], V({ stroke: TAIL, w: thin - 1 })); });
+      const TAIL = '#8a5c38', BODY = '#b4845a', CUT = '#1d140d', mp = root.SA.mapper(m), top = P.aL - bW / 2, bot = P.aL + bW / 2, xs = P.xL - P.early, y1 = -bW + P.w, y2 = -P.w;
+      const sides = (a, e) => [at(a, halfAt(m, a) + e), at(a, -halfAt(m, a) - e)], e1 = sides(top, P.bT)[0], e2 = sides(bot, P.bT)[0], xe = Math.max(e1[0], e2[0]) + 22;
+      /* One face of it, put on the page by to. Front: r is -1 to 1 across it; the back: 1, the upper edge, to 3, the lower. x0 and x1 are where
+       * the two halves of the belt run off the view. */
+      const face = (front, to, x0, x1) => {
+        const mid = front ? 0 : 2, side = front ? 1 : -1, place = (a, r) => { const c = side * (r - mid), h = halfAt(m, a); return to(at(a, c >= 1 ? h + P.T : c <= -1 ? -h - P.T : Math.sign(c) * mp.U(a, Math.abs(c)) * h)); };
+        const shape = (l, fill, o) => d.poly(l, V(Object.assign({ closed: true, fill, stroke: DARK }, o))), flat = (l, fill, o) => shape(l.map(to), fill, o);
+        // What shows of a tail on this face, leg by leg, each as wide as it is there.
+        const show = (S) => S.pts.slice(1).forEach((p1, i) => {
+          const p0 = S.pts[i], n = S.pts.length - 1, turn = !front ? 0 : (p0[1] + p1[1]) / 2 > 3 ? 4 : 0, cut = (p0[1] - 1) * (p1[1] - 1) < -1e-9 ? [[p0, [p0[0] + ((p1[0] - p0[0]) * (1 - p0[1])) / (p1[1] - p0[1]), 1]], [[p0[0] + ((p1[0] - p0[0]) * (1 - p0[1])) / (p1[1] - p0[1]), 1], p1]] : [[p0, p1]];
+          cut.forEach(([a, b2]) => {
+            const r0 = a[1] - turn, r1 = b2[1] - turn, lo = mid - 1, hi = mid + 1; if (Math.min(r0, r1) < lo - 1e-6 || Math.max(r0, r1) > hi + 1e-6) return;
+            const q = P.q((a[0] + b2[0]) / 2), D = [b2[0] - a[0], (r1 - r0) * q], L = Math.hypot(...D) || 1, u = [D[0] / L, D[1] / L], edge = (r) => Math.abs(Math.abs(r - mid) - 1) < 1e-6, w = (f) => S.w0 + ((S.w1 - S.w0) * (i + f)) / n, f0 = edge(r0) ? -P.w / L : 0, f1b = edge(r1) ? 1 + P.w / L : 1, up = [], dn = [];
+            for (let k = 0; k <= 12; k++) { const f = f0 + ((f1b - f0) * k) / 12, h = w(clamp(f, 0, 1)) / 2, c = [a[0] + D[0] * f, r0 + ((r1 - r0) * f)]; up.push([c[0] - u[1] * h, c[1] + (u[0] * h) / q]); dn.push([c[0] + u[1] * h, c[1] - (u[0] * h) / q]); }
+            // Cut off at the edges, where it goes round to the other face.
+            const clip = (l, r, g) => l.flatMap((c, k) => { const e = l[(k + 1) % l.length], i0 = g * (r - c[1]) >= 0, i1 = g * (r - e[1]) >= 0, x = () => [c[0] + ((e[0] - c[0]) * (r - c[1])) / (e[1] - c[1]), r]; return (i0 ? [c] : []).concat(i0 !== i1 ? [x()] : []); });
+            shape(clip(clip(up.concat(dn.reverse()), hi, 1), lo, -1).map(([c, r]) => place(c, r)), TAIL);
+          });
+        });
+        const cuts = (who, w = 1.6) => P.slits.filter((l) => l.who === who && (Math.abs(l.v) <= 1) === front).forEach((l) => d.poly(slitEnds(m, l).map(([a, v]) => place(a, front || v > 0 ? v : v + 4)), V({ stroke: CUT, w })));
+        const mine = (who, n) => P.strands.filter((S) => S.who === who)[n], As = P.strands.filter((S) => S.who === 'A'), row = As.filter((S) => S.pts[0][0] === P.a0 && S.pts[1][0] === P.a0), rest = As.filter((S) => !row.includes(S)), under = (S) => S.pts[0][0] < top, band = () => { const l = [], r = []; for (let i = 0; i <= 12; i++) { const [p, q] = sides(top + (bW * i) / 12, P.bT); l.push(p); r.push(q); } flat(l.concat(r.reverse()), beltFill); };
+        // The buckle half, and its two tails as far as the scabbard.
+        const strandA = [[xs, -bW], at(P.a0 - P.w / 2, -halfAt(m, P.a0) - P.T), at(P.a0 + P.w / 2, -halfAt(m, P.a0) - P.T), [xs, y1]], strandB = [[xs, y2], at(P.aB - P.w / 2, -halfAt(m, P.aB) - P.T), at(P.aB + P.w / 2, -halfAt(m, P.aB) - P.T), [xs, 0]];
+        const lie = ([p, q], x) => p[1] + ((q[1] - p[1]) * (x - p[0])) / ((q[0] - p[0]) || 1e-9), c0 = xs + 2, c1 = c0 + 1.3 * P.w2, collar = [[c0, lie(strandA, c0) - P.T], [c1, lie(strandA, c1) - P.T], [c1, lie([strandA[3], strandA[2]], c1) + P.T], [c0, lie([strandA[3], strandA[2]], c0) + P.T]];
+        flat([[x0, -bW], [xs, -bW], [xs, 0], [x0, 0]], beltFill, { stroke: beltEdge }); flat(strandA, TAIL); flat(strandB, TAIL);
+        const long = () => flat([e1, [xe, -bW], [x1, -bW], [x1, 0], [xe, 0], e2], beltFill, { stroke: beltEdge });
+        const laced = (g) => { const n = 6, l = (k) => Array.from({ length: n + 1 }, (_, i) => { const a = top + 5 + ((bW - 10) * i) / n; return to(at(a, halfAt(m, a) + P.bT + ((i + k) % 2 ? 9 : g))); }); d.poly(l(0), V({ stroke: PALE, w: 1.8 })); d.poly(l(1), V({ stroke: PALE, w: 1.8 })); };
+        if (!front) { const l = [], r = []; for (let i = 0; i <= 24; i++) { const a = ((P.knot + 45) * i) / 24, [p, q] = sides(a, 0); l.push(p); r.push(q); } flat(l.concat(r.reverse()), BODY, { stroke: '#7a5536' }); d.poly([to(at(0, 0)), to(at(P.knot + 45, 0))], V({ stroke: '#7a5536', dash: [3, 2] })); }
+        if (front) { if (d.take) { d.take('collar', { line: collar, t: P.T, fill: TAIL }); return { strandA, strandB, long, laced }; } }
+        row.forEach(show); cuts('row'); cuts('back'); flat(collar, TAIL);
+        long(); if (front) sleeve(top, bot, P.bT, beltFill); else band(); if (front) tool(); laced(1);
+        if (!front) {
+          // Where they cross underneath.
+          [[1 + P.into, 3 - P.into], [3 - P.into, 1 + P.into]].forEach(([r0, r1]) => d.poly([place(P.aL - P.inn, r1), place(P.aL + P.inn, r0)], V({ stroke: PALE, w: 1, dash: [2, 2] }))); cuts('belt', 2);
+        }
+        rest.filter(under).forEach(show); show(mine('B', 0)); cuts('down'); rest.filter((S) => !under(S)).forEach(show); P.strands.filter((S) => S.who === 'B').slice(1).forEach(show); cuts('knot');
+        return null;
+      };
+      const took = face(true, (p) => p, view.x0, view.x1);
+      if (took) {
+        // For the 3D view: each tail as it lies round the scabbard, front and back, and every slit.
+        took.long(); sleeve(top, bot, P.bT, beltFill); tool(); took.laced(1); const wrap = { a0: top, a1: bot, t: P.bT };
+        d.take('lacing', { pts: Array.from({ length: 7 }, (_, i) => [top + 5 + ((bW - 10) * i) / 6, i % 2 ? 9 : 1]), fill: PALE });
+        P.strands.forEach((S) => d.take('strip', Object.assign({ t: P.T, fill: TAIL, wrap, q: P.q }, S)));
+        P.slits.forEach((l) => d.take('strip', { pts: slitEnds(m, l).map(([a, v]) => [a, v]), w0: 1, w1: 1, t: 0.25, dip: [false, false], fill: '#1d140d', wrap, q: P.q }));
+      }
+      // The knot, and the loose ends.
+      const kn = at(P.knot, 0);
+      [-1, 1].forEach((g) => { const h = P.thin / 2; d.poly([at(P.knot, -h), at(P.knot, h), at(P.knot + 26, g * 7 + h), at(P.knot + 34, g * 9), at(P.knot + 26, g * 7 - h)], V({ closed: true, fill: TAIL, stroke: DARK })); });
       d.circle(kn[0], kn[1], 5, V({ fill: TAIL, stroke: DARK }));
       const bx = P.xL - Math.min(num(b.front, 250), -view.x0 + P.xL - 20); if (bx > view.x0 + 5) sideBuckle(bx, bW);
       const p = at(bot, halfAt(m, bot)); text(p[0] + 30, Math.max(14, p[1] + 4), 'Long half, laced to itself'); const t = at(P.knot, -halfAt(m, P.knot)); text(t[0] - 12, t[1] + 8, 'The two tails tie here', { anchor: 'end' });
       text(at(0, 0)[0] + 90, at(0, 0)[1] - 4, `Leaning about ${Math.round(P.th / RAD)} degrees`);
+      if (d.take) return;
+      // The same hang from behind, beside it: the belt is level there too, and left and right change places.
+      const far = P.knot + 45, high = Math.min(-bW, at(0, halfAt(m, 0))[1]), Y = 205 - high, wide = 60; let edge = Infinity;
+      for (let a = 0; a <= m.coreLen; a += 5) { const q = at(a, -halfAt(m, a)); if (q[1] > 185) edge = Math.min(edge, q[0]); }
+      const X = Math.min(edge, 130) - 40 - Math.max(-P.xL + P.early + wide, -at(0, -halfAt(m, 0))[0]), to = ([x, y]) => [X - x, Y + y];
+      face(false, to, xs - wide, xe + wide); P.back2 = { to, far };
+      text(to(at(0, 0))[0], Y + high - 12, 'From behind', { anchor: 'middle' });
     } };
     if (P.style === 'laced' || P.style === 'woven') return { under() {}, over() {
       const wov = P.style === 'woven', sl = (y) => (y - bW / 2) * P.tn, xl = P.xL - CLEAR, xr = P.xR + CLEAR;
@@ -13181,14 +13228,16 @@ ${groups}
   // The laced belt, a step to a line, as in the Guide's picture (figures.js).
   const LACING = [
     'Damp the scabbard leather and the tails. Wrap the slit guide round the scabbard and mark the slits. Cut each one as you reach it.',
-    'Bring the buckle half to the lower edge, near the mouth. Weave tail A across the front: under the first bridge, over the next leather.',
-    'Go round the back and through the slits there, then bring A once round itself beside the split.',
-    'Take A behind the scabbard to the upper edge. Lay tail B down across the front, over to the upper edge.',
-    'Bring A down across the front: through the slit in B, then in and out of the double slit in the leather.',
-    'Wrap the long half round the scabbard and lace its end to itself, just past the upper edge.',
-    'At the back, push each tail through the long half and the leather together. Cross them underneath and bring each out below.',
-    'Bring both tails to the front and tie them. Hang the sword, set the lean, then pull up, let it dry and trim.',
+    'Bring the buckle half to the lower edge, near the mouth. Weave tail A straight across the front, under each bridge.',
+    'Turn it over. Weave A back across through the slits there, then take it once round the belt itself beside the split.',
+    'Bring A down the back towards the long half\'s place, under each bridge on the way.',
+    'At the front, lay tail B down across the leather and over the upper edge.',
+    'Wrap the long half right round the scabbard, front and back, and lace its end to itself just past the upper edge.',
+    'At the back, push both tails in through the long half and the leather together. Cross them underneath and bring each out at its tip side.',
+    'Take each tail round its own edge to the front, under its last bridge, and tie them. Set the lean, then pull up, let it dry and trim.',
   ];
+  // Raised when the shape of a published way to hang it changes, so an approval of the old one notices (records.js).
+  const DRAWN = { lash: 2 }, drawnAs = (b) => (DRAWN[b.style] ? { drawn: DRAWN[b.style] } : {});
   // The steps printed with the patterns.
   const HOW = { knot: ['How to tie each knot:', TYING], lash: ['How to lace the belt:', LACING] };
   const STEPS = {
@@ -13230,7 +13279,7 @@ ${groups}
     return `${STYLES[b.style]}${{ rings: `, ${{ both: 'one each side of the throat', split: 'one on the throat and one on a band below', three: 'two on the throat and a third on a band below' }[ringsOf(b)]}, with ${root.SLP ? (root.SLP.PLATES[b.plate] || root.SLP.PLATES.line).label.toLowerCase() : 'metal'} strap ends`, knot: `, ${String(b.points) === '1' ? 'one knot' : 'two knots'}, ${b.knotEnd === 'belt' ? 'straight up to the belt' : 'with a buckle beside each'}`, buckled: `, ${String(b.points) === '1' ? 'one band' : 'two bands'} ${mm(num(b.wideW, 50))} wide${b.overlay ? ' with a contrast strip' : ''}`, lash: '', laced: '', woven: `, ${b.tails} tail${String(b.tails) === '1' ? '' : 's'}`, slide: `, ${mm(num(b.slideW, 24))} wide`, frog: `, ${b.closure === 'laced' ? 'laced' : 'stitched'} at the front` }[b.style] || ''}`;
   };
 
-  const Y = { roundCheck, hangBox, endPlates, endPages, endSheet, hubSheet, RINGS_ON, ringsOf, ringSpots, putRings, STYLES, BLURBS, KINDS, NAMES, TYING, LACING, HOW, kinds, lashAt, slitEnds, coverSlits, artWarnings, paired, knotPath, DEFAULTS, SEEN, seen, names, beltMetal, hubbed, pullOf, balanced, OWN, STEPS, stepsFor, has, plan, dressed, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
+  const Y = { drawnAs, roundCheck, hangBox, endPlates, endPages, endSheet, hubSheet, RINGS_ON, ringsOf, ringSpots, putRings, STYLES, BLURBS, KINDS, NAMES, TYING, LACING, HOW, kinds, lashAt, slitEnds, coverSlits, artWarnings, paired, knotPath, DEFAULTS, SEEN, seen, names, beltMetal, hubbed, pullOf, balanced, OWN, STEPS, stepsFor, has, plan, dressed, reach, wholeBelt, beltNotes, slideMesh, hangOn, layOut, shifted, describe, sectionAt, drawnIn, onBand, crossing, hull, loopLen, halfAt, roundAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = Y;
   else root.SY = Y;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -14580,7 +14629,7 @@ ${groups}
         return c;
       })),
       risers: hash((p.risers || {}).items || []),
-      belt: hash(p.belt.on ? Object.assign(without(p.belt, 'lacePitch', 'tie', 'slitGap', 'art', 'border', 'join', 'color', 'stamp', 'fills', ...Y.OWN), root.SBV ? root.SBV.mark(p) : {}, Object.fromEntries(Y.seen(p.belt).map((k) => [k, p.belt[k]])), p.belt.style !== 'wrap' && !Y.has(p.belt.style) && p.belt.join && p.belt.join !== 'front' ? { join: p.belt.join } : {}, shownFit(p.belt).length ? { art: shownFit(p.belt).map((a) => without(a, 'name', 'src')) } : {}, p.belt.border && p.belt.border.on ? { border: p.belt.border } : {}) : 0),
+      belt: hash(p.belt.on ? Object.assign(without(p.belt, 'lacePitch', 'tie', 'slitGap', 'art', 'border', 'join', 'color', 'stamp', 'fills', ...Y.OWN), root.SBV ? root.SBV.mark(p) : {}, Object.fromEntries(Y.seen(p.belt).map((k) => [k, p.belt[k]])), Y.drawnAs(p.belt), p.belt.style !== 'wrap' && !Y.has(p.belt.style) && p.belt.join && p.belt.join !== 'front' ? { join: p.belt.join } : {}, shownFit(p.belt).length ? { art: shownFit(p.belt).map((a) => without(a, 'name', 'src')) } : {}, p.belt.border && p.belt.border.on ? { border: p.belt.border } : {}) : 0),
       ...mouth, ...(root.SMT && root.SMT.keyOf(p) ? { metal: root.SMT.keyOf(p) } : {}), ...(p.core.sides === 'straight' || p.core.sides === 'flow' ? { end: p.core.sides } : {}),
     };
   }
@@ -24311,11 +24360,12 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const inside = (l, [x, y]) => { let on = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > y !== l[j][1] > y && x < ((l[j][0] - l[i][0]) * (y - l[i][1])) / (l[j][1] - l[i][1]) + l[i][0]) on = !on; return on; };
     const meets = (p, q) => { if (!over(p.box, q.box)) return false; const x0 = Math.max(p.box[0], q.box[0]), x1 = Math.min(p.box[1], q.box[1]), y0 = Math.max(p.box[2], q.box[2]), y1 = Math.min(p.box[3], q.box[3]); for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const c = [x0 + ((x1 - x0) * i) / 10, y0 + ((y1 - y0) * j) / 10]; if (inside(p.line, c) && inside(q.line, c)) return true; } return false; };
     const lay = (line, thick, ph) => { const me = { line, box: boxOf(line), ph }; me.up = laid.reduce((v, q) => (q.top > v && q.ph !== 'none' && meets(me, q) ? q.top : v), 0); me.top = me.up + thick; laid.push(me); return me.up; };
-    const height = (ph, up) => (ph === 'under' ? () => plane + up : ([a, s]) => Math.max(plane, face.at(a, s)) + up);
+    // The split belt's two halves come from the scabbard's own edges, and fall back evenly from there to the belt's place behind it.
+    const ease = b.style === 'lash' ? (v) => { const u = Math.min(1, -v / 30); return v >= 0 ? v : plane * u * u * (3 - 2 * u); } : (v) => Math.max(plane, v), height = (ph, up) => (ph === 'under' ? () => plane + up : ([a, s]) => ease(face.at(a, s)) + up);
 
     // A flat piece of leather, wood or metal, laid over what is under it.
-    const sheet = (loops, thick, ph, color, metal) => {
-      const l = loops.map((q) => q.map(back)), up = lay(l[0], thick, ph), z = height(ph, up), M = mesh(color, metal), pts = l.flat(), area = (q) => q.reduce((s, p, i) => { const r = q[(i + 1) % q.length]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), clean = l.map((q) => q.filter((p, i) => hyp(p[0] - q[(i + 1) % q.length][0], p[1] - q[(i + 1) % q.length][1]) > 1e-4)).filter((q) => q.length > 2 && Math.abs(area(q)) > 0.05); if (!clean.length || !pts.length) return;
+    const sheet = (loops, thick, ph, color, metal, drop = null) => {
+      const l = loops.map((q) => q.map(back)), up = drop === null ? lay(l[0], thick, ph) : drop, z = height(ph, up), M = mesh(color, metal), pts = l.flat(), area = (q) => q.reduce((s, p, i) => { const r = q[(i + 1) % q.length]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), clean = l.map((q) => q.filter((p, i) => hyp(p[0] - q[(i + 1) % q.length][0], p[1] - q[(i + 1) % q.length][1]) > 1e-4)).filter((q) => q.length > 2 && Math.abs(area(q)) > 0.05); if (!clean.length || !pts.length) return;
       let flat; try { flat = S.fill(area(clean[0]) > 0 ? clean[0] : clean[0].slice().reverse(), clean.slice(1).map((q) => (area(q) < 0 ? q : q.slice().reverse()))); } catch (e) { return; }
       const V = [], id = new Map(), of = (p) => { const k = `${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)}`; if (!id.has(k)) { id.set(k, V.length); V.push([p[0], p[1]]); } return id.get(k); }, T = finer(V, flat.map((q) => q.map(of)).filter(([p, q, r]) => p !== q && q !== r && p !== r), STEP);
       const Z = V.map(z), slope = V.map((p, i) => { const e = 1.5; return [-(z([p[0] + e, p[1]]) - z([p[0] - e, p[1]])) / (2 * e), -(z([p[0], p[1] + e]) - z([p[0], p[1] - e])) / (2 * e), i]; }), top = V.map((p, i) => { const [x, y] = slope[i], k = hyp(x, y, 1); return M.v([p[0], p[1], Z[i] + thick], [x / k, y / k, 1 / k]); }), low = V.map((p, i) => { const [x, y] = slope[i], k = hyp(x, y, 1); return M.v([p[0], p[1], Z[i]], [-x / k, -y / k, -1 / k]); }), edge = new Map();
@@ -24350,7 +24400,28 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
     const solidPlate = (T, Q, to, z) => solid(T.map((t) => t.map(([x, h, y]) => [x, y - Q.w / 2 - Q.over, h])), to, 'over', () => z, { mid: [0, 0] });
     // A mount lies flat on the belt: how high the middle of its eyes comes.
     const onBelt = (q) => { const L = q.obj; return topAt(back(q.to(0, 0)), 'over') + (L.raised ? L.q.out : L.t / 2 + Math.max(0, L.q.out - L.t / 2)); };
+    /* A strip of leather lying round the scabbard: pts are places [a, r] as in hang.js' laced belt, r running on round it (-1 to 1 the front, 1 to
+     * 3 the back). It steps over what wraps the scabbard, starts `up` above the leather, and goes in through its slit at an end that dips. */
+    const strip = (o) => {
+      const M = mesh(hexOf(o.fill), false), fin = num(m.p.leather.finish), skin = (a, r, e) => { const z = m.clampZ(a + m.z0), W = 2 * (m.ho(z) + m.tAt(a, 1) + fin + e), T = Math.min(W, m.to(z) + 2 * (m.tAt(a, 0) + fin + e)), v = ((((r + 2) % 4) + 4) % 4) - 2, u = Math.abs(v), [x, y] = root.SM._quarterOf(m.n, W, T)(u <= 1 ? u : 2 - u); return [a, v < 0 ? -x : x, u <= 1 ? -y : y]; };
+      const C = [], w = o.wrap; let L = 0;
+      o.pts.slice(1).forEach((p, i) => { const s = o.pts[i], q = o.q((s[0] + p[0]) / 2), D = [p[0] - s[0], (p[1] - s[1]) * q], l = hyp(...D) || 1, n = Math.max(1, Math.ceil(l / 1.5)); for (let k = i ? 1 : 0; k <= n; k++) { const f = k / n; C.push({ a: s[0] + D[0] * f, r: s[1] + (p[1] - s[1]) * f, n: [-D[1] / l, D[0] / l / q], s: L + l * f }); } L += l; });
+      // The sides turn with the strip, evenly through a bend.
+      const near = C.map((c) => { const g = C.filter((e) => Math.abs(e.s - c.s) < 5); return [0, 1].map((k) => g.reduce((v, e) => v + e.n[k], 0) / g.length); });
+      const rows = C.map((c, i) => {
+        const h = (o.w0 + ((o.w1 - o.w0) * c.s) / (L || 1)) / 2, over = w ? w.t * Math.max(0, Math.min(1, (Math.min(c.a - w.a0, w.a1 - c.a) + 3.5) / 3)) : 0, dip = Math.max(o.dip[0] ? 1 - c.s / 2.5 : 0, o.dip[1] ? 1 - (L - c.s) / 2.5 : 0, 0), e = over + (o.up || 0) * Math.max(0, 1 - c.s / 14) + 0.05 - dip * (o.t + 0.4);
+        return [[-1, e + o.t], [1, e + o.t], [1, e], [-1, e]].map(([g, k]) => skin(c.a + g * h * near[i][0], c.r + g * h * near[i][1], k));
+      });
+      const quad = (a, b, c, d) => { M.flat(a, b, c); M.flat(a, c, d); }, ahead = rows.length > 1 && (() => { const [a, b] = rows[0], c = rows[1][0], u = b.map((v, i) => v - a[i]), z = c.map((v, i) => v - a[i]), n = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]], out = a.map((v, i) => v - rows[0][3][i]); return n[0] * out[0] + n[1] * out[1] + n[2] * out[2] > 0; })();
+      const put = (a, b, c, d) => (ahead ? quad(a, b, c, d) : quad(d, c, b, a));
+      rows.slice(1).forEach((q, i) => { const p = rows[i]; for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; put(p[k], p[j], q[j], q[k]); } }); put(rows[0][3], rows[0][2], rows[0][1], rows[0][0]); const e = rows[rows.length - 1]; put(e[0], e[1], e[2], e[3]);
+    };
     const KIND = {
+      strip: (q) => strip(q.obj),
+      // A tail taken once round the belt's own split end: seen on both sides of it.
+      collar: (q) => sheet([q.obj.line], 3 * q.obj.t, q.phase, hexOf(q.obj.fill), false, -q.obj.t),
+      // The far side of the long half's lacing, on the back of the belt.
+      lacing: (q) => { const l = q.obj.pts.map(([a, out]) => { const z = m.clampZ(a + m.z0); return [a, m.ho(z) + m.tAt(a, 1) + t + out]; }), M = mesh(hexOf(q.obj.fill), false); l.slice(1).forEach((p, i) => { const s = l[i], n = 6, r = 0.9, K = Array.from({ length: n }, (_, k) => [Math.cos((2 * PI * k) / n), Math.sin((2 * PI * k) / n)]), d2 = [p[0] - s[0], p[1] - s[1]], L = hyp(...d2) || 1, u = [-d2[1] / L, d2[0] / L], at3 = (c, k) => [c[0] + r * K[k][0] * u[0], c[1] + r * K[k][0] * u[1], ease(face.at(c[0], c[1])) - 0.5 + r * K[k][1]]; for (let k = 0; k < n; k++) { const j = (k + 1) % n; M.flat(at3(s, k), at3(p, k), at3(p, j)); M.flat(at3(s, k), at3(p, j), at3(s, j)); } }); },
       sleeve: (q) => sleeve(q.obj, q.phase), plate: (q) => plate(q.obj, q.to, q.phase),
       tip: (q) => { const Q = q.obj; const c = back(q.to(Math.min(0.5 * Q.L, 6), 0)); solidPlate(body(Q, 'tip', () => S.plateSolid(Q, true, true)), Q, q.to, topAt(c, q.phase) - Q.belt / 2); if (!Q.ball) return; const r = Q.ball, n = 10, B = []; const at2 = (i, j) => { const u = (2 * PI * i) / 16, v = -PI / 2 + (PI * j) / n; return [Q.xk + 0.6 * r + r * Math.cos(v) * Math.cos(u), r * Math.cos(v) * Math.sin(u), r * Math.sin(v)]; }; for (let i = 0; i < 16; i++) for (let j = 0; j < n; j++) B.push([at2(i, j), at2(i + 1, j), at2(i + 1, j + 1)], [at2(i, j), at2(i + 1, j + 1), at2(i, j + 1)]); solid(B, q.to, q.phase, () => topAt(c, q.phase) - Q.belt / 2, { mid: [0, 0] }); },
       buckle: (q) => {
@@ -26126,11 +26197,12 @@ ${fig('knot', 'The knot, from the first turn to the last. The pattern numbers ea
   <li>For someone who wears the scabbard on their right hip, tie it as a mirror image.</li>
 </ul>
 <h4>Split belt laced through the leather</h4>
-<p>The other hang often shown on longswords of the 1400s. One half of the belt is split into two tails that weave through slits in the scabbard's own leather, cross on the front and tie below the other half. It has no metal but the buckle. It is the hardest to make, and the slits can't be undone.</p>
-${fig('hanglash', 'Split belt laced through the leather, and its pieces.')}
+<p>The other hang often shown on longswords of the 1400s. One half of the belt is split into two tails. Tail A weaves straight across through slits in the scabbard's own leather, front and back, goes once round the belt itself, then runs down the back. Tail B slants down across the front. The other half wraps right round the scabbard. Both tails go through it at the back, cross underneath, and tie at the front below it. It has no metal but the buckle. It is the hardest to make, and the slits can't be undone.</p>
+${fig('hanglash', 'Split belt laced through the leather, from the front and from behind, and its pieces.')}
 <h4>Lacing the split belt</h4>
 ${fig('lash', 'The lacing, mouth of the scabbard at the top. Bright: the part you move. Dashed: hidden.')}
 <ul>
+  <li>The Suspension tab draws it from the front, and smaller from behind. On the 3D preview tab, tick <b>Belt and hangers</b> and press <b>Back</b> to see every strap on the reverse.</li>
   <li>Make one on a scrap core first. The slits are cut in finished leather, and how far the tails stretch depends on your leather.</li>
   <li>Use veg-tan for the belt and the scabbard. Pare the tails to 2 to 2.5 mm and keep the scabbard leather near 2 mm.</li>
   <li>Don't glue the leather to the core under the slits, or the tails can't pass. The slit guide shows those places in grey dashes.</li>
@@ -26232,8 +26304,8 @@ ${fields([
   ['Number of knots', 'Knotted straps: one near the mouth, or two.'],
   ['Knotted strap runs to', 'A buckle: it sits beside the knot, with a separate hanging strap you can let out or take in. The belt: the strap runs on up and loops over it, in one piece.'],
   ['Buckle half, from the mouth', 'Split belt: the middle of the row of slits near the mouth. The rest of the lacing follows it down.'],
-  ['Between the two halves', 'Split belt: from the middle of that row to the middle of the long half. It sets the lean, because the two halves pull at different heights. The tails need room to cross between them.'],
-  ['Bridges across the front', 'Split belt: how many strips of the scabbard leather the tail goes under. More looks finer, but the slits sit closer together.'],
+  ['Between the two halves', 'Split belt: from the middle of that row to the middle of the long half. It sets the lean, because the two halves pull at different heights. Tail A needs room between them to go under its bridges down the back: two bridges, or one when the halves are close.'],
+  ['Bridges across the front', 'Split belt: how many strips of the scabbard leather tail A goes under on the front. More looks finer, but the slits sit closer together.'],
   ['Slits on the leather pattern', 'Split belt: marked in black, to cut once the scabbard is formed, or on the CUT layer, to cut flat with the rest. Cutting them flat is quicker, but wet forming can pull them open.'],
   ['Slide, from the mouth', 'Slide: its middle, which is where the belt crosses.'],
   ['Frog, from the mouth', 'Frog: the middle of its sleeve.'],
@@ -28286,7 +28358,7 @@ ${fields([
     one: [() => [[-90, -20], 'Your belt. The strap loops over it and is stitched.'], (P) => [[P.items[0].beltX, 0.35 * P.items[0].hang], 'One strap, stitched to the band.'], (P, at) => [at(P.items[0].a, -0.6 * P.items[0].half), 'Band near the mouth, laced shut. With only one, the scabbard can swing.']],
     wrap: [() => [[-110, -20], 'The belt runs level across the front of the scabbard.'], (P) => [P.items[0].slits[1], 'Each lace goes down through a slit here and round behind the scabbard.'], (P) => [P.items[1].slits[0], 'It comes up through the slit on the other side and is tied across the front.'], (P, at) => [at(P.cross ? P.A + P.bW / 2 / Math.cos(P.th) + 16 : 0, 0), 'A riser across here, close below the laces, stops the scabbard sliding down.']],
     knot: [(P, at) => [at(P.items[0].a, -14), 'The strap goes round three times and is tied to itself.'], (P) => [[P.items[0].K[0], P.items[0].K[1] - 24], 'Its end runs up to a buckle beside the knot.'], (P) => [[P.items[0].K[0], -20], 'A hanging strap loops over the belt and buckles on, so the height can be adjusted.'], (P) => [[P.items[1].K[0], 90], 'The second strap runs to another knot further down.']],
-    lash: [(P) => [[P.xL - 60, -20], 'Buckle half of the belt. Its end is split into two tails.'], (P, at) => [at(P.a0, 0), 'One tail weaves through slits in the scabbard\'s own leather, front and back.'], (P, at) => [at(P.ax, 0), 'The tails cross on the front, one through a slit in the other.'], (P, at) => [at(P.aL, 0), 'Long half, wrapped round the scabbard and laced to itself.'], (P, at) => [at(P.knot, 0), 'The tails come out below and tie.']],
+    lash: [(P) => [[P.xL - 62, -20], 'Buckle half of the belt. Its end is split into two tails.'], (P, at) => [at(P.a0, 0), 'Tail A weaves straight across through slits in the scabbard\'s own leather, and on round the back.'], (P, at) => [at((P.aB + P.low) / 2 + 1, 0), 'Tail B slants down across the front, over the leather, and round to the back.'], (P, at) => [at(P.aL, 0), 'Long half, wrapped right round the scabbard and laced to itself at the upper edge.'], (P, at) => [at(P.knot, 0), 'Both tails come out below it, go under one last bridge each, and tie.']],
     rings: [(P) => [[P.F.x - P.plate.hook - 12, P.F.y], 'Buckle part of the belt, riveted into a metal strap end.'], (P, at) => [at(P.loops[0].a, P.loops[0].g * P.loops[0].mid), 'Ring through the strap end and a loop on the throat.'], (P) => [[P.B.x + P.plate.hook, P.B.y], 'Long part of the belt, on the throat\'s other ring.'], (P, at) => [at(P.loops[2].a, 0), 'Band further down, with a loop of its own.'], (P) => [[P.T.x + P.T.dir[0] * 0.72 * P.T.hang, P.T.y + P.T.dir[1] * 0.72 * P.T.hang], 'Third strap up to the belt. Its screws move to set the lean.']],
     buckled: [(P, at) => [at(P.items[0].a - 17, -14), 'Wide band. Its sides close beside the scabbard and are riveted.'], (P, at) => [at(P.items[0].a, 8), 'Contrast strip round the middle, if you want one.'], (P) => [P.items[0].ring, 'Ring at the end of the band.'], (P) => [[P.items[0].ring[0], -14], 'Buckled strap over the belt and through the ring. Undo it and the scabbard comes off.']],
     laced: [(P, at) => [at(P.A + 32, 0), 'Wide band, laced shut at the back.'], (P) => [[P.xL - 40, -20], 'Buckle part of the belt. It stops at the edge of the band.'], (P) => [[P.xL, -30], 'Thongs through paired holes join the belt to the band.'], (P) => [[P.xR + 45, -20], 'Long part of the belt, thonged on at the other edge.']],
@@ -28294,6 +28366,9 @@ ${fields([
     slide: [(P, at) => [at(P.A, 0), 'Slide, carved from one piece of wood.'], (P, at) => [at(P.A + 53, 0), 'Each foot is bound to the scabbard with cord.'], () => [[-95, -20], 'The belt passes under the bridge. It isn\'t fixed, so the scabbard can slide along it.']],
     frog: [(P, at) => [at(P.items[0].a + 18, -16), 'One sleeve round the scabbard, laced up the front.'], (P) => [[P.items[0].beltX, 12], 'A tongue runs up from the back of the sleeve, cut in the same piece.'], (P) => [[P.items[0].beltX, -20], 'It folds over the belt and is stitched down behind.']],
   };
+  // The laced belt is as much on the back as the front, so it is shown from behind too. s is across it, 1 the upper edge.
+  const BEHIND = [(P, to) => [to(P.a0, 0), 'Tail A, through the slits at the back.'], (P) => P.back2.to([P.xL - P.early + 2 + 0.65 * P.w2, -P.bW - 9]), (P, to) => { const q = P.strands.filter((s) => s.who === 'A' && s.pts[0][1] > 2 && s.pts[1][1] > 2 && s.pts[0][0] > P.a0)[0].pts; return [to((q[0][0] + q[1][0]) / 2, -0.82), 'Then it slants down the back, under two bridges of the leather.']; }, (P, to) => [to(P.aL, 0), 'Both tails go in here, through the long half and the leather together. They cross underneath, dashed, and come out below.']];
+  BEHIND[1] = ((f) => (P) => [f(P), 'It goes once round the belt itself, beside the split.'])(BEHIND[1]);
   // Hung from a connector or a mount: the same page as each style's, on the rings.
   const HUNG = { connector: 'hub4', mount: 'mount' }, mid = (r, t) => [r.a[0] + (r.z[0] - r.a[0]) * t, r.a[1] + (r.z[1] - r.a[1]) * t];
   HANG.connector = [(P) => [[P.hub.C[0], P.hub.C[1]], 'The connector joins both parts of the belt and both straps.'], (P) => [[P.F.x - 45, P.F.y], 'Buckle part of the belt. The long part goes on the other side.'], (P) => [mid(P.hub.short, 0.5), 'Throat strap, one piece with a metal end at each end.'], (P) => [mid(P.hub.drop, 0.5), 'Band strap, in two pieces screwed together. Moving the screws sets the lean.'], (P, at) => [at(P.b.balance, 0), 'Point of balance. The app puts the connector where the scabbard hangs still with its weight here.']];
@@ -28316,11 +28391,17 @@ ${fields([
         b.push(circ(cx, cy, 10.5, { fill: '#fff' }), stepNo(cx, cy, i + 1), stepNo(378, y + 6, i + 1), text(396, y + 10, rows.join('\n')));
         y += Math.max(28, rows.length * 15 + 12);
       });
+      let more = 0;
+      if (k === 'lash') {
+        const to = (a, v) => P.back2.to(at(a, v * P.items[1].half)), q = [at(-4, 35), at(P.back2.far, 35), at(P.back2.far, -35), [P.xL - P.early - 60, -60], [P.xR + 60, 0]].map(P.back2.to), bx = min(...q.map((v) => v[0])) - 6, by = min(...q.map((v) => v[1])) - 8, bw = max(...q.map((v) => v[0])) + 6 - bx, bh = max(...q.map((v) => v[1])) + 10 - by, z = vw / bw, top = vh + 20, Z = ([x, y]) => [10 + (x - bx) * z, top + (y - by) * z]; more = bh * z + 12; let y2 = top + 24;
+        b.push(rect(10, top, vw, bh * z, { fill: '#ffffff', stroke: MUTED }), embed(hung.d, { tx: 10 - bx * z, ty: top - by * z, s: z, clip: [10, top, vw, bh * z], keep: (it) => it.layer === 'view' && it.type !== 'text' }), text(368, top + 10, 'From behind', { bold: true, size: 13 }));
+        BEHIND.forEach((fn, i) => { const [c, words] = fn(P, to), [cx, cy] = Z(c), rows = root.SD.wrapText(words, 12, 290), n = HANG[k].length + i + 1; b.push(circ(cx, cy, 10.5, { fill: '#fff' }), stepNo(cx, cy, n), stepNo(378, y2 + 6, n), text(396, y2 + 10, rows.join('\n'))); y2 += Math.max(28, rows.length * 15 + 12); });
+      }
       // The pieces, all to one scale.
       const cut = L.beltDrawing(m, p.belt, { diagram: false }).d, parts = P.more ? P.parts.map((q) => ({ name: q.name, items: q.d.items, x: q.x0, y: q.y0, w: q.w, h: q.h })) : split(cut, k === 'wrap' ? [] : P.items.flatMap((it) => [[it.bandLen, P.bandW], [it.strapLen, P.strapW]]), P);
       const big = max(...parts.map((q) => q.w)), tall = max(...parts.map((q) => q.h)), z = min(1.2, 676 / big, 190 / tall);
-      let px = 12, py = vh + 58, row = 0;
-      b.push(text(12, vh + 34, k === 'slide' ? 'The slide, seen from three sides' : parts.length > 1 ? 'The pieces to cut' : 'The piece to cut', { bold: true, size: 13 }));
+      let px = 12, py = vh + 58 + more, row = 0;
+      b.push(text(12, vh + 34 + more, k === 'slide' ? 'The slide, seen from three sides' : parts.length > 1 ? 'The pieces to cut' : 'The piece to cut', { bold: true, size: 13 }));
       parts.forEach((q, i) => {
         const words = P.more ? q.name : PIECES[k][i], need = max(q.w * z, words.length * 6.2);
         if (px > 12 && px + need > 690) { px = 12; py += row + 32; row = 0; }
@@ -28447,9 +28528,12 @@ ${fields([
         tail: (x0, p, x1, r, w, o) => K.shape([[x0, p - w / 2], [x1, r - w / 2], [x1, r + w / 2], [x0, p + w / 2]], o),
         half1: () => { K.shape([[-82, 36], [-50, 36], [-50, 64], [-82, 64]], belt); K.tail(-50, 42.5, -half - 2, 42.5, 12, old); K.tail(-50, 57.5, -half - 2, 60, 12, old); },
         row: (o) => [[-half - 2, SL[0]], [SL[1], SL[2]], [SL[3], SL[4]], [SL[5], half + 2]].forEach(([p, r]) => K.tail(p, 42.5, r, 42.5, 12, o)),
-        B: (o, end = half + 2) => K.tail(-half - 2, 60, end, 60 + (38 * (end + half + 2)) / 64, 12, o),
-        A1: (o) => K.tail(half + 2, 66, 1, 82, 8, o), A2: (o) => K.tail(1, 82, -half - 2, 99, 8, o),
-        slitB: () => K.cut([[-5, 75], [6, 81.5]]),
+        B: (o) => K.tail(-half - 2, 60, half + 2, 98, 12, o),
+        // A strip the same width all along, whichever way it runs.
+        strip: ([x0, y0], [x1, y1], w, o) => { const l = Math.hypot(x1 - x0, y1 - y0), u = (-(y1 - y0) / l) * (w / 2), v = ((x1 - x0) / l) * (w / 2); K.shape([[x0 + u, y0 + v], [x1 + u, y1 + v], [x1 - u, y1 - v], [x0 - u, y0 - v]], o); },
+        // A down the back: what shows of it between its two bridges, then over the long half to its slit.
+        down: (o) => [[0, 0.3], [0.45, 0.6], [0.75, 1]].forEach(([p, r]) => { const at = (f) => [-half + 1 + f * 16, 46 + f * 74]; K.strip(at(p), at(r), 8, o); [p, r].forEach((f) => { if (f && f < 1) { const [x, y] = at(f); K.cut([[x - 6, y + 1.3], [x + 6, y - 1.3]]); } }); }),
+        backRow: (o) => [[half + 2, 22], [10, -10], [-22, -half - 2]].forEach(([p, r]) => K.tail(p, 42.5, r, 42.5, 12, o)), loop: (o) => K.shape([[-43, 33], [-35, 33], [-35, 52], [-43, 52]], o),
         long: (o) => { K.shape([[-half - 3, 112], [half + 3, 112], [half + 3, 142], [-half - 3, 142]], o); K.shape([[half + 3, 112], [80, 112], [80, 142], [half + 3, 142]], o); b.push(line([0, 1, 2, 3, 4, 5].map((k) => [X(half + (k % 2 ? 13 : 4)), Y(115 + k * 4.8)]), { stroke: '#fff', w: 1.6 })); },
         go: (x0, p, x1, r) => b.push(arrow(X(x0), Y(p), X(x1), Y(r), { color: INK })), say: (x, y, s) => b.push(text(X(x), Y(y), s, { a: 'middle', size: 11, fill: MUTED })),
       };
@@ -28457,15 +28541,21 @@ ${fields([
       if (back) b.push(text(X(0), Y(12), 'from behind', { a: 'middle', size: 11, fill: MUTED }));
       b.push(stepNo(cx - 74, Y(14), i + 1), text(cx - 80, Y(202), words, { v: 'top', size: 11.5 }));
     };
-    panel(0, 'Mark the slits from the\npaper guide. Cut each one\nas you reach it.', false, (K) => { SL.forEach((x) => K.cut([[x, 35], [x, 50]])); K.cut([[-9, 82], [-5, 91]]); K.cut([[2, 76], [6, 85]]); });
-    panel(1, 'Weave tail A across the\nfront, under each bridge.', false, (K) => { K.half1(); K.tail(half + 2, 42.5, 76, 42.5, 12, now); K.row(now); K.go(50, 28, 74, 28); K.say(-42, 84, 'B'); K.say(62, 62, 'A'); });
-    panel(2, 'Through the slits at the\nback, then once round\nitself beside the split.', true, (K) => { K.half1(); [[half + 2, 22], [10, -10], [-22, -half - 2]].forEach(([p, r]) => K.tail(p, 42.5, r, 42.5, 12, now)); K.shape([[-43, 33], [-35, 33], [-35, 52], [-43, 52]], now); K.go(20, 28, -14, 28); });
-    panel(3, 'Take A behind to the upper\nedge. Lay tail B down\nacross the front.', false, (K) => { K.half1(); K.row(old); K.dash([[-half, 48], [half, 64]]); K.tail(half + 2, 65, 76, 74, 8, old); K.B(now); K.slitB(); K.say(62, 92, 'A'); K.go(-22, 82, 12, 102); });
-    panel(4, 'Bring A down through the\nslit in B and the double\nslit in the leather.', false, (K) => { K.half1(); K.row(old); K.A2(now); K.B(old); K.slitB(); K.A1(now); K.go(20, 92, -14, 110); });
-    panel(5, 'Wrap the long half round\nand lace its end to itself,\npast the upper edge.', false, (K) => { K.half1(); K.row(old); K.A2(old); K.B(old); K.A1(old); K.long(now); K.go(46, 154, 76, 154); });
-    panel(6, 'Push both tails through\nthe long half and the leather.\nCross them underneath.', true, (K) => { K.half1(); [[half + 2, 22], [10, -10], [-22, -half - 2]].forEach(([p, r]) => K.tail(p, 42.5, r, 42.5, 12, old)); K.long(belt);
-      [-1, 1].forEach((k) => { K.tail(k * (half + 3), 102, k * 15, 119, 7, now); K.dash([[k * 15, 119], [-k * 15, 136]]); K.tail(k * 15, 136, k * (half + 3), 153, 7, now); K.cut([[k * 9, 119], [k * 20, 119]]); K.cut([[k * 9, 136], [k * 20, 136]]); }); });
-    panel(7, 'Tie the tails at the front.\nSet the lean, then pull up\nand let it dry.', false, (K) => { K.half1(); K.row(old); K.A2(old); K.B(old); K.A1(old); K.long(belt); [-1, 1].forEach((k) => { K.tail(k * (half + 2), 151, 0, 166, 5, now); K.tail(0, 166, k * 8, 187, 5, now); }); K.shape([[-5, 161], [5, 161], [5, 171], [-5, 171]], now); });
+    const last = [[-1, 0.3], [-1, 0.6], [1, 0.3], [1, 0.6]].map(([k, f]) => [k * half * (1 - f), 151 + 19 * f, k]);
+    panel(0, 'Mark the slits from the\npaper guide. Cut each one\nas you reach it.', false, (K) => { SL.forEach((x) => K.cut([[x, 35], [x, 50]])); last.forEach(([x, y, k]) => K.cut([[x - k * 2, y - 4], [x + k * 2, y + 4]])); });
+    panel(1, 'Weave tail A straight\nacross the front, under\neach bridge.', false, (K) => { K.half1(); K.tail(half + 2, 42.5, 76, 42.5, 12, now); K.row(now); K.go(50, 28, 74, 28); K.say(-42, 84, 'B'); K.say(62, 62, 'A'); });
+    panel(2, 'Through the slits at the\nback, then once round the\nbelt beside the split.', true, (K) => { K.half1(); K.backRow(now); K.loop(now); K.go(20, 28, -14, 28); });
+    panel(3, 'Take A down the back,\nunder each bridge.', true, (K) => { K.half1(); K.backRow(old); K.loop(old); K.down(now); K.strip([-half + 17, 120], [-half + 24, 152], 8, now); K.go(4, 92, 11, 124); });
+    panel(4, 'Lay tail B down across\nthe front and over the\nupper edge.', false, (K) => { K.half1(); K.row(old); K.B(now); K.go(-22, 92, 12, 112); });
+    panel(5, 'Wrap the long half right\nround, and lace its end to\nitself at the upper edge.', false, (K) => { K.half1(); K.row(old); K.B(old); K.long(now); K.go(46, 154, 76, 154); });
+    panel(6, 'Push both tails through\nthe long half and the leather.\nCross them underneath.', true, (K) => {
+      K.half1(); K.backRow(old); K.loop(old); K.long(belt); K.down(now); K.tail(half + 3, 100, 15, 120, 8, now);
+      [-1, 1].forEach((k) => { K.dash([[k * 14, 121], [-k * 14, 135]]); K.tail(k * 14, 136, k * (half + 3), 153, 7, now); K.cut([[k * 8, 120], [k * 20, 120]]); K.cut([[k * 8, 135], [k * 20, 135]]); });
+    });
+    panel(7, 'Each tail goes round its edge\nand under a bridge. Tie them,\nset the lean, let it dry.', false, (K) => {
+      K.half1(); K.row(old); K.B(old); K.long(belt);
+      [-1, 1].forEach((k) => { K.strip([k * (half + 2), 150], [k * half * 0.7, 156.7], 5, now); K.strip([k * half * 0.4, 162.4], [0, 170], 5, now); K.strip([0, 170], [k * 7, 189], 5, now); }); last.forEach(([x, y, k]) => K.cut([[x - k * 1.5, y - 4], [x + k * 1.5, y + 4]])); K.shape([[-5, 165], [5, 165], [5, 175], [-5, 175]], now);
+    });
     return svg(W, H, 'Lacing the split belt in eight steps: ' + root.SY.LACING.join(' '), b);
   };
   // Tying the knotted strap, a pass to a panel, the same steps as TYING in hang.js. The strap being moved is the bright one.
