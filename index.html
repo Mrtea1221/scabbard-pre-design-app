@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-iML8XQExUCP8L26bW3edqRmOgRGM1UTINzPrOGCK+A4=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-TX8u5YlYfxz1HMdqXWvZBJB3BtZJGigXuBWaLgAcMEE=' 'sha256-XDQZCho6Yj1QbCUv6Xmpse2uQv0Dw7cE5KtV7uFZ3OY=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-gp6C0zl8YGH4HMTyCGxAdPGGIPFMuzC6Nauk84Gcktg=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-Ug5ev6OC1AOzW/R+PI6bKhwdI4fdxxBFhL5v/xSz4x4=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-SW2gsecn5EyQEdaJJ7GcGfSWcafnSwnfvnVymwi0phk=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-WnwkEcGOg767oubuR8e/KSJ0UuoZF8i3Xr/K6VFGKt8=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-dsQ81Sd/B6Y/fVStTtHRxkoM4MlzgdceDXXuqFHJw2w=' 'sha256-hxXxYFJzEAldn6AGjRHobZ1VV/5N0QLkqGrYYMFyNOY=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-rpgOxDZVFKZbTO7KwqiSB+X5MRDWQTDAJHVrcbifxyk=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-OekfUzc5Tb1qUkr4zF825b/cEfUqlyenn2TSmw716Yo=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-wjqdSZJCiF0fuk4qm8FMgn8BKG2+P94Uc1QC6WHigKg=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-xcarXcYDch1LNrHgbkCdmOOSZBcKzJNTGRrHXVU2Oto=' 'sha256-Cmh61ZsAA23JWnqG4Mehut4Bku44CNxM6hKtWjwQbGs=' 'sha256-uexWk2QHyA8tt13TrhcUz8M7CAF1E5WVIrWr5H6XM8U=' 'sha256-JvS7Nh/9A0vvSP5sO1kdR2oBHhwQGrtEDMiPEtQIT3Q=' 'sha256-rQC9MwUgmhvlSXjgtfYsGg6jc0xZeQS8jDJ2WdprYbQ=' 'sha256-peZheC3ImyxXpvbmb/FBHx6f2KgCYdoii4Z93IgCZSY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-iML8XQExUCP8L26bW3edqRmOgRGM1UTINzPrOGCK+A4=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-TX8u5YlYfxz1HMdqXWvZBJB3BtZJGigXuBWaLgAcMEE=' 'sha256-XDQZCho6Yj1QbCUv6Xmpse2uQv0Dw7cE5KtV7uFZ3OY=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-gp6C0zl8YGH4HMTyCGxAdPGGIPFMuzC6Nauk84Gcktg=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-Ug5ev6OC1AOzW/R+PI6bKhwdI4fdxxBFhL5v/xSz4x4=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-SW2gsecn5EyQEdaJJ7GcGfSWcafnSwnfvnVymwi0phk=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-WnwkEcGOg767oubuR8e/KSJ0UuoZF8i3Xr/K6VFGKt8=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-dsQ81Sd/B6Y/fVStTtHRxkoM4MlzgdceDXXuqFHJw2w=' 'sha256-hxXxYFJzEAldn6AGjRHobZ1VV/5N0QLkqGrYYMFyNOY=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-rpgOxDZVFKZbTO7KwqiSB+X5MRDWQTDAJHVrcbifxyk=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-O//q9s2puOPj0R39MWYrb+IxQvg4mHIUi0EwBFJT+DU=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-OekfUzc5Tb1qUkr4zF825b/cEfUqlyenn2TSmw716Yo=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-wjqdSZJCiF0fuk4qm8FMgn8BKG2+P94Uc1QC6WHigKg=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-gREVGl79H8OBd+0hHe/wFrzj5ypelZV9beS3Y84ZEgU=' 'sha256-Cmh61ZsAA23JWnqG4Mehut4Bku44CNxM6hKtWjwQbGs=' 'sha256-uexWk2QHyA8tt13TrhcUz8M7CAF1E5WVIrWr5H6XM8U=' 'sha256-JvS7Nh/9A0vvSP5sO1kdR2oBHhwQGrtEDMiPEtQIT3Q=' 'sha256-rQC9MwUgmhvlSXjgtfYsGg6jc0xZeQS8jDJ2WdprYbQ=' 'sha256-LfZyCs0XjtQpRMkB7Pl4K3g1NFB94X86CLWuougYEDM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -589,6 +589,9 @@ dialog.pop label.tog { display: flex; gap: 6px; align-items: center; font-size: 
 .level-rows, .level-key { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-ui); color: var(--ink-2); }
 .level-row { display: grid; grid-template-columns: 16px 58px minmax(0, 1fr); gap: 8px; align-items: center; }
 .level-key > div { display: flex; gap: 8px; align-items: flex-start; }
+#guideText .level-key { margin: 12px 0; }
+.fit-card .level-key { margin: 6px 0; font-size: var(--fs-small); color: var(--muted); line-height: 1.35; }
+.fit-card .level-key strong { color: var(--text); font-weight: 600; }
 .ai { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
 .ai-ref { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: var(--fs-ui); }
 .ref { display: inline-flex; align-items: center; gap: 8px; }
@@ -22305,11 +22308,11 @@ const c = P(0, 0.4 * head), r = Math.min(0.24 * head, 0.36 * W - 1.1 * t - 1 / k
 
   // In the order the picture's numbers use. rgb: the colour that is known without asking.
   const LEVELS = {
-    cut: { label: 'Cut through', rgb: [255, 255, 255], blurb: 'No metal: an opening, or outside the edge' },
-    sunk: { label: 'Sunk', rgb: [47, 111, 179], blurb: 'Lower than the metal, and darkened' },
-    plain: { label: 'Plain', rgb: [176, 176, 176], blurb: 'The metal\'s own surface' },
-    raised: { label: 'Raised', rgb: [242, 178, 0], blurb: 'Stands up, with rounded sides' },
-    engraved: { label: 'Engraved', rgb: [200, 40, 40], blurb: 'Fine lines cut into the surface' },
+    cut: { label: 'Cut through', name: 'White', rgb: [255, 255, 255], blurb: 'No metal: an opening, or outside the edge' },
+    sunk: { label: 'Sunk', name: 'Blue', rgb: [47, 111, 179], blurb: 'Lower than the metal, and darkened' },
+    plain: { label: 'Plain', name: 'Grey', rgb: [176, 176, 176], blurb: 'The metal\'s own surface' },
+    raised: { label: 'Raised', name: 'Yellow', rgb: [242, 178, 0], blurb: 'Stands up, with rounded sides' },
+    engraved: { label: 'Engraved', name: 'Red', rgb: [200, 40, 40], blurb: 'Fine lines cut into the surface' },
   };
   const KEYS = Object.keys(LEVELS), PLAIN = KEYS.indexOf('plain'), CUT = 0, SHAPES = ['out', 'cut', 'sunk', 'raised', 'engraved'], hex = (c) => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   const WHERE = {
@@ -26900,6 +26903,14 @@ so ask them how they want to cast it. A solid one is the same shape and is calle
 <p>Any metal throat, band or chape can be made from a drawing of yours. Use one colour for each level: cut through, sunk, plain, raised and engraved. The app
 turns it into solid metal at the size of your fitting, checks it, and gives you a file to print and try before you pay for metal.</p>
 ${fig('drawnfitting', 'Five colours, five levels. The bottom of the drawing makes the lower edge.')}
+<div class="level-key">
+<div><span class="level-dot" style="background:#ffffff"></span><span>White (#ffffff): <b>Cut through.</b> No metal: an opening, or outside the edge.</span></div>
+<div><span class="level-dot" style="background:#2f6fb3"></span><span>Blue (#2f6fb3): <b>Sunk.</b> 0.4 mm lower than the metal, and darkened.</span></div>
+<div><span class="level-dot" style="background:#b0b0b0"></span><span>Grey (#b0b0b0): <b>Plain.</b> The metal's own surface.</span></div>
+<div><span class="level-dot" style="background:#f2b200"></span><span>Yellow (#f2b200): <b>Raised.</b> Stands 1 mm up at 100%, with rounded sides.</span></div>
+<div><span class="level-dot" style="background:#c82828"></span><span>Red (#c82828): <b>Engraved.</b> Fine lines cut 0.35 mm into the surface.</span></div>
+</div>
+<p>In these colours the app knows each level by itself. Any other colours work too, up to eight: you say what each one is when you bring the drawing in.</p>
 <ol>
   <li>On the fitting's card open <b>Your own drawing</b> and press <b>Get a blank to draw on</b>. It has the shape and size of your fitting, and lists the colours. Tick <b>Draw the back as well</b> for a drawing that goes right round.</li>
   <li>Draw on it in any program, in flat colours with clean edges. A scan or photo of a pen drawing on white paper works too.</li>
@@ -26937,8 +26948,8 @@ white is cut away. On a throat it can fill the centre, the whole front, or every
 can fill the body, or everything above the solid tip with your own upper edge. On a band it repeats all the way round.</p>
 ${fig('ownwork', 'A drawing, and the same drawing on a throat. The bars holding the leaves were added by the app.')}
 <ol>
-  <li>Draw in solid black on white. Shading and photographs don't work well, as every place has to be metal or nothing.</li>
-  <li>In the window, move <b>Darkness cut-off</b> until the shapes are clean. Tick <b>White is the metal</b> if you drew the openings. Raise <b>Smoothing</b> for a rough scan and <b>Ignore specks under</b> for dust.</li>
+  <li>Draw in solid black on white. Shading and photographs don't work well, as every place has to be metal or nothing. Colours count only as light or dark here: for sunk, raised or engraved work, <a href="#g-drawnfitting">draw your own fitting</a> in solid metal.</li>
+  <li>The window shows metal in grey and what is cut away in dark red. Move <b>Darkness cut-off</b> until the shapes are clean. Tick <b>White is the metal</b> if you drew the openings. Raise <b>Smoothing</b> for a rough scan and <b>Ignore specks under</b> for dust.</li>
   <li>Press <b>Use this drawing</b>, then choose where it goes and how it fits.</li>
   <li>Look at the picture and at Checks. A red ring marks metal that is too thin or bends too easily, or a piece that joins nothing.</li>
   <li>For a whole throat, draw metal right out to both sides of the picture. The two sides are the edges of the scabbard, where the front meets the back. If the drawing leaves them open, Checks says so and holds the jeweller pack. Its Fix it button stretches the drawing to the full width.</li>
@@ -32340,18 +32351,24 @@ ${fields([
       const g = view.getContext('2d'); g.fillStyle = '#5c2222'; g.fillRect(0, 0, w, hh); go.disabled = !got.ok;
       if (!got.ok) { status.textContent = got.big ? 'There is too much fine detail to keep. Raise Ignore specks under, or Smoothing.' : 'No metal found. Move the darkness cut-off, or tick White is the metal.'; return; }
       const [x, y, k] = got.px; g.fillStyle = '#c4c6ca'; g.beginPath(); SQ.points(got.loops).forEach((l) => { l.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](x + p[0] * k, y + p[1] * k)); g.closePath(); }); g.fill('evenodd');
-      status.textContent = 'Grey is metal, dark red is cut away. Empty margins are trimmed.';
+      status.textContent = 'Empty margins are trimmed.';
     };
     const slider = (label, key, min, max, step, unit) => { const out = h('span', { class: 'val' }, `${st[key]}${unit}`); return h('label', { class: 'slide' }, h('span', {}, label), h('input', { type: 'range', min, max, step, value: st[key], 'aria-label': label, oninput: (e) => { st[key] = +e.target.value; out.textContent = `${st[key]}${unit}`; clearTimeout(tmr); tmr = setTimeout(run, 90); } }), out); };
+    // What dark and light become, which the tick swaps.
+    const key = h('div', { class: 'level-key' }), tell = () => key.replaceChildren(...[['Black, or dark', [0, 0, 0], !st.light], ['White, or light', [255, 255, 255], st.light]].map(([what, rgb, metal]) => h('div', {}, levelDot(rgb), h('span', {}, h('strong', {}, what), metal ? `. ${logo ? 'The logo itself' : 'Becomes metal'}, shown in grey.` : `. ${logo ? 'Left out' : 'Cut right through'}, shown in dark red.`))));
+    tell();
     const go = h('button', { type: 'button', class: 'primary', onclick: () => { clearTimeout(tmr); run(); if (!got.ok) return; dlg.close(null); done({ name: file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 60), ar: got.ar, loops: got.loops }); } }, logo ? 'Use this logo' : 'Use this drawing');
     const dlg = modal(logo ? 'Bring in a logo' : 'Bring in a drawing', h('div', { class: 'trace' }, view, h('div', { class: 'trace-ctl' },
-      h('label', { class: 'tog' }, h('input', { type: 'checkbox', onchange: (e) => { st.light = e.target.checked; run(); } }), 'White is the metal'),
+      h('strong', {}, logo ? 'In your logo' : 'In your drawing'), key, h('label', { class: 'tog' }, h('input', { type: 'checkbox', onchange: (e) => { st.light = e.target.checked; tell(); run(); } }), 'White is the metal'),
       slider('Darkness cut-off', 'thr', 1, 254, 1, ''), slider('Smoothing', 'blur', 0, 3, 1, ''), slider('Ignore specks under', 'speck', 0, 3, 0.1, ' mm'), status,
-      h('p', { class: 'hint' }, logo ? 'Pick what stands out as metal. A plain black logo on white, or an SVG, comes in cleanest. Next you choose whether it is raised, sunk or cut through.' : 'Lines too thin to cast are thickened to your thinnest bar, and loose pieces are held with bars. You see both on the fitting next.'))), [{ label: 'Cancel', value: null }, go], { wide: true });
+      h('p', { class: 'hint' }, logo ? 'Pick what stands out as metal. A plain black logo on white, or an SVG, comes in cleanest. Next you choose whether it is raised, sunk or cut through.' : 'Lines too thin to cast are thickened to your thinnest bar, and loose pieces are held with bars. You see both on the fitting next.'),
+      logo ? null : h('p', { class: 'hint' }, 'Only light and dark count here, not colours. For sunk, raised or engraved work, use Your own drawing on a solid metal fitting\'s card. It takes a colour for each level.'))), [{ label: 'Cancel', value: null }, go], { wide: true });
     run();
   }
   // A colour from the app's key for drawings, as a small square.
   const levelDot = (rgb) => h('span', { class: 'level-dot', style: `background:${SLV.hex(rgb)}` });
+  // What each of the five colours becomes. more: what to add after the name, from the colour.
+  const levelKey = (more) => h('div', { class: 'level-key' }, SLV.KEYS.map((k) => { const q = SLV.LEVELS[k]; return h('div', {}, levelDot(q.rgb), h('span', {}, h('strong', {}, `${q.name}${more ? ` ${more(q.rgb)}` : ''}: ${q.label.toLowerCase()}`), `. ${q.blurb}.`)); }));
   /* A drawing of a fitting, sorted into levels (levels.js): a level for each of its colours, then any one shape changed by a click.
    * from: { file } or { levels }, the one in use. wide: about how wide it will be, mm. */
   async function levelsDialog(from, wide, done) {
@@ -32378,7 +32395,7 @@ ${fields([
     const dlg = modal(from.levels ? 'Change the levels' : 'Your drawing in levels', h('div', { class: 'trace' }, view, h('div', { class: 'trace-ctl' },
       rows.length ? h('div', { class: 'level-rows' }, h('strong', {}, 'Colours in your drawing'), ...rows) : null,
       h('div', { class: 'level-rows' }, h('strong', {}, 'Change one shape'), h('label', { class: 'mini' }, 'Click a shape in the picture to make it', pick(st.to, (v) => { st.to = v; }, 'Level for the shapes you click')), back), specks, status,
-      h('div', { class: 'level-key' }, SLV.KEYS.map((k) => h('div', {}, levelDot(SLV.LEVELS[k].rgb), h('span', {}, h('strong', {}, SLV.LEVELS[k].label), `. ${SLV.LEVELS[k].blurb}.`)))))), [{ label: 'Cancel', value: null }, go], { wide: true });
+      levelKey())), [{ label: 'Cancel', value: null }, go], { wide: true });
     show();
   }
   /* A fitting described in words (words.js). Claude draws it in the five colours; the drawing can be changed, in words or shape by shape,
@@ -32429,7 +32446,7 @@ ${fields([
       SX.download(`${slug}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="${n(W)}mm" height="${n(H)}mm" viewBox="0 0 ${n(W)} ${n(H)}"><path fill="${SLV.hex(SLV.LEVELS.plain.rgb)}" fill-rule="evenodd" d="${l.map((p) => `M${p.map((q) => `${n(x + q[0] * k)} ${n(y + q[1] * k)}`).join('L')}Z`).join('')}"/></svg>`, 'image/svg+xml'); toast('Blank saved'); } }, 'Save as SVG');
     const place = h('select', { onchange: () => { st.where = place.value; show(); } }, Object.entries(SLV.WHERE[kind]).map(([v, q]) => h('option', { value: v, selected: st.where === v }, q.label))), round = h('input', { type: 'checkbox', onchange: () => { st.round = round.checked; show(); } }); round.checked = st.round;
     modal('A blank to draw on', h('div', { class: 'trace' }, cv, h('div', { class: 'trace-ctl' }, h('label', { class: 'mini' }, 'Where the drawing goes', place), kind === 'chape' ? null : h('label', { class: 'tog' }, round, 'Draw the back as well'), size,
-      h('strong', {}, 'Draw on it in these colours'), h('div', { class: 'level-key' }, SLV.KEYS.map((k) => h('div', {}, levelDot(SLV.LEVELS[k].rgb), h('span', {}, h('strong', {}, `${SLV.LEVELS[k].label} ${SLV.hex(SLV.LEVELS[k].rgb)}`), `. ${SLV.LEVELS[k].blurb}.`)))), h('p', { class: 'hint' }, 'Flat colours with clean edges come in best. Any other colours work too: you say what each one is when you bring the drawing in.'))),
+      h('strong', {}, 'Draw on it in these colours'), levelKey(SLV.hex), h('p', { class: 'hint' }, 'Flat colours with clean edges come in best. Any other colours work too: you say what each one is when you bring the drawing in.'))),
     [{ label: 'Close', value: null }, svg, png], { wide: true }); show();
   }
   // A picture on white, no bigger than max pixels. An SVG has no pixels of its own, so it is drawn at the full max.
@@ -32618,7 +32635,7 @@ ${fields([
         choice('where', 'Where the drawing goes', SLV.WHERE[kind]), choice('fit', 'How the drawing fits', SLV.fitsFor(L.where)), grid(L.raised ? rise() : null), L.sunk ? h('label', { class: 'tog' }, dots, 'Stipple the sunk ground') : null,
         h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: editIt }, 'Change the levels'), h('button', { type: 'button', class: 'small', onclick: bringIn }, 'Bring in another'), inWordsBtn(), h('button', { type: 'button', class: 'small', onclick: getBlank }, 'Get a blank to draw on'),
           h('button', { type: 'button', class: 'small', onclick: () => { delete it.solid.levels; if (it.solid.back === 'round' || it.solid.back === 'same') delete it.solid.back; redrawCards(); update(); toast('Drawing taken off. Undo brings it back.'); } }, 'Take the drawing off'))]
-        : [hint(`Draw this ${kind} yourself, in any program or on paper. One colour each for what is cut through, sunk, plain, raised and engraved.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: bringIn }, 'Bring in your drawing'), inWordsBtn(), h('button', { type: 'button', class: 'small', onclick: getBlank }, 'Get a blank to draw on'))])];
+        : [hint(`Draw this ${kind} yourself, in any program or on paper. Use one colour for each level:`), levelKey(), hint('Any other colours work too: you say what each one is when you bring the drawing in.'), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small primary', onclick: bringIn }, 'Bring in your drawing'), inWordsBtn(), h('button', { type: 'button', class: 'small', onclick: getBlank }, 'Get a blank to draw on'))])];
       const backs = Object.fromEntries(Object.entries(SSO.BACKS).filter(([k]) => k === 'plain' || ((o.look || o.surface || o.holes || L) && k === 'same') || (L && kind !== 'chape' && k === 'round') || (!o.look && k === 'straight' && o.edge !== 'straight')));
       const cuts = () => (it.art || []).filter((a) => !a.hidden).length, PARTS = {
         drawing,
@@ -32674,7 +32691,7 @@ ${fields([
     const build = () => {
       body.replaceChildren(); if (!det.open) return;
       const l = SW.designs().map((q) => [q, SW.kindOf({ open: q.open })]);
-      body.append(h('div', { class: 'hint' }, `Your own black-and-white drawing, cut right through the metal${l.length ? ', or a design you saved before' : ''}. Fine openwork costs more to cast and is easily bent, so ask your supplier first.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: bring }, 'Bring in a drawing')),
+      body.append(h('div', { class: 'hint' }, `Your own black-and-white drawing${l.length ? ', or a design you saved before' : ''}. Black becomes metal and white is cut right through. Fine openwork costs more to cast and is easily bent, so ask your supplier first.`), h('div', { class: 'st-actions' }, h('button', { type: 'button', class: 'small', onclick: bring }, 'Bring in a drawing')),
         ...(l.length ? [h('div', { class: 'sub-title' }, 'Your saved designs'), h('div', { class: 'set-grid' }, l.map(([q, k]) => { const o = k === kind ? q.open : SW.match(q.open, kind, true); return h('button', { type: 'button', class: 'set-card', onclick: () => use(o) }, h('span', { class: 'pic', html: SW.thumb(o) }), h('span', {}, k === kind ? q.name : `${q.name} (from a ${k})`)); }))] : []));
     };
     det.addEventListener('toggle', () => { ui.ownOpen = Object.assign({}, ui.ownOpen, { [i]: det.open }); build(); }); build(); return det;
