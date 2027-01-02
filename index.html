@@ -6,7 +6,7 @@
 if (!self.claude && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
   const rule = document.createElement('meta');
   rule.httpEquiv = 'Content-Security-Policy';
-  rule.content = "default-src 'none'; script-src 'sha256-iML8XQExUCP8L26bW3edqRmOgRGM1UTINzPrOGCK+A4=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-TX8u5YlYfxz1HMdqXWvZBJB3BtZJGigXuBWaLgAcMEE=' 'sha256-e7mNzWLgQIqP/u+yJ1WGh+q88pj9A8+X3rwWwntJhv4=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-gp6C0zl8YGH4HMTyCGxAdPGGIPFMuzC6Nauk84Gcktg=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-Ug5ev6OC1AOzW/R+PI6bKhwdI4fdxxBFhL5v/xSz4x4=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-SW2gsecn5EyQEdaJJ7GcGfSWcafnSwnfvnVymwi0phk=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-WnwkEcGOg767oubuR8e/KSJ0UuoZF8i3Xr/K6VFGKt8=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-dsQ81Sd/B6Y/fVStTtHRxkoM4MlzgdceDXXuqFHJw2w=' 'sha256-hxXxYFJzEAldn6AGjRHobZ1VV/5N0QLkqGrYYMFyNOY=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-pY5BSagH77w2aQlwgxd1NBneh6lsIKFvGkuRi3Vik5Q=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-OekfUzc5Tb1qUkr4zF825b/cEfUqlyenn2TSmw716Yo=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-bjizMH2HZE4s//YJIOvzVQGd1538SCFIdmBx8lBmtck=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-lt+0jxNprPDWvxZtZEG0RvO31HjBDV7APiWpqD/F5FM=' 'sha256-Cmh61ZsAA23JWnqG4Mehut4Bku44CNxM6hKtWjwQbGs=' 'sha256-lgc8zUfsU1cah+/3BN+e1cKSyOtBqUHtNfG3W9VI48M=' 'sha256-rQC9MwUgmhvlSXjgtfYsGg6jc0xZeQS8jDJ2WdprYbQ=' 'sha256-2ONHHmJitKaLWw3vZ/cIK4OeNjx0IoZndtQMYurSP70='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  rule.content = "default-src 'none'; script-src 'sha256-iML8XQExUCP8L26bW3edqRmOgRGM1UTINzPrOGCK+A4=' 'sha256-kHRRGl3rdoUrGS7Kx27n8cmd1U/tTotXTeb0LxctRhI=' 'sha256-Hu6arKeArcydoSg6cKaMyiE05JGB6E7pxde2b0QlElE=' 'sha256-TX8u5YlYfxz1HMdqXWvZBJB3BtZJGigXuBWaLgAcMEE=' 'sha256-XDQZCho6Yj1QbCUv6Xmpse2uQv0Dw7cE5KtV7uFZ3OY=' 'sha256-9Oo/rSPGj/VbbkdkLhqWsz2eDbHBoxXTBX7ntwPnwlc=' 'sha256-kWHW+RJkM+PAk2+/DSsUMpgkEVfIJ8xlrjxCsP2scHw=' 'sha256-8oXEj17R1e4u9ZKkOtxQiGN6I29Iirq3/+Zu3fwOBxs=' 'sha256-gp6C0zl8YGH4HMTyCGxAdPGGIPFMuzC6Nauk84Gcktg=' 'sha256-25c24eyqYei1JEV0Nfirqbfu2m9bnmUnrjhH+Af3KYQ=' 'sha256-7yE6LzW+g8gOIBXNdvDOFwmZWdM40N89Buy6oiESceg=' 'sha256-a0bnzmN99SnDggpmQfKavWjsQmnta+h2MpDbHhh+igg=' 'sha256-HpBltQQExUiEMntIRBuuczeL/RJDBgxaEpM4eoPmx+A=' 'sha256-rcgoA4Z/SirZLerySkDSRvjjHMvfIMlS6PgE0sHK4KM=' 'sha256-Ug5ev6OC1AOzW/R+PI6bKhwdI4fdxxBFhL5v/xSz4x4=' 'sha256-xyLGaJ1brFPzbUoqiZ+BeIz+lC4JFes9rNWUUeSR/dY=' 'sha256-/RDEIGeYMr9fbcDlei6N0ZpyFAy5qLH86iXL4IuE3MU=' 'sha256-SW2gsecn5EyQEdaJJ7GcGfSWcafnSwnfvnVymwi0phk=' 'sha256-9n+QEw22/dJu/qZ4ItqYTRaMdiX8YAm5rA5L2BSBW30=' 'sha256-X845+1iwQe7HqepcgaqnRLprXih5fGV6ZM6D2V7f2cE=' 'sha256-FDqc4F603JTO+KT6fXpN7K87ebgfZLoCD1aILDQ4aFE=' 'sha256-kfAUrrodZykZ2ZQzHTDm43qHVSjscijVinRB8ERXs9I=' 'sha256-w8OzMptarpmFTZ/DwyTyEI9cO4BekX6AnKjXQ/iaOgA=' 'sha256-WnwkEcGOg767oubuR8e/KSJ0UuoZF8i3Xr/K6VFGKt8=' 'sha256-5DrOPsAcFjiBRZXQJ0jw3oFIPZiy3qFYzK0eN8Y8L58=' 'sha256-dsQ81Sd/B6Y/fVStTtHRxkoM4MlzgdceDXXuqFHJw2w=' 'sha256-hxXxYFJzEAldn6AGjRHobZ1VV/5N0QLkqGrYYMFyNOY=' 'sha256-c9jTaWdTOEEMcq50b3g9eJ7bbJSCjHwxecvMP+BUuJc=' 'sha256-upioxOEqvc7whTnio1nUGrImRubpDzlucRiEpryzE7U=' 'sha256-J6XQuJksIoKM51KL5/sJUYbmXfTg2O4gdzv6xoRuAWo=' 'sha256-rpgOxDZVFKZbTO7KwqiSB+X5MRDWQTDAJHVrcbifxyk=' 'sha256-lkpy/mpGThPAeuEehpbMssFaFo54/Z1TEzo8T6U833U=' 'sha256-HPwizyW0aqo6yFt88k8uuaxqjuFYzSohYIA2KdrhAgM=' 'sha256-v70v3Akk77jeNhtvksRa6ZtNSrfcNhAy8QBnG3elB+Q=' 'sha256-rafLYMCa8ZMwNmDUDT+SHG2UQAZUA5Z/S2fFvclOSmU=' 'sha256-owIenGYAdbsJ1An2uHsxBn/1S2LckP1jWeOmR89LMlI=' 'sha256-YuVoNV+gl1vlV+Yh/qVEFsK8z2fjysCgELMjpkayYm0=' 'sha256-KNlyy8UwbwUAwkcJtfO8eWUIZdLrH2BLsnZmCIQ8+DQ=' 'sha256-yW3gSpi6z3SNhIOJj77bKNz+9udcQX6CD6tN/05fR/s=' 'sha256-1v2FcCmpeKYO5qRQIZwRee/QMVbmw0cwAdEh+44ZaWI=' 'sha256-U15U1EbteY6pfM33bmUrU/Z2+KmoBrKu9xxUMAlZB4g=' 'sha256-CLmCp19j2+bZUtUFkeCrNunSKiC/Dz0Zs04CGqRo7g4=' 'sha256-dBrYsGGlHjgNtxUQybZ9tvowOCneygZyZV8tV4nu/PY=' 'sha256-Bkz6s7pbbh6DBX/uEZFbpJg7Sme361U5EHnwVSvC2Ic=' 'sha256-kRnC52nErQwxXRUTZpJj6VNgTamRPyTFGuZHbkKYTXw=' 'sha256-OekfUzc5Tb1qUkr4zF825b/cEfUqlyenn2TSmw716Yo=' 'sha256-3qDzGvvlCuemc5RC8eYCu+iy75uIH21bYBuDYeQ3Tho=' 'sha256-wjqdSZJCiF0fuk4qm8FMgn8BKG2+P94Uc1QC6WHigKg=' 'sha256-qaTXzDAFDi6SKVkFX3vVACf7ShNhLKMAWQyKnBpiPZw=' 'sha256-hjUwDW7p23wBA84HV55lE3gSq6eb8YrXjPzb5yRDo2g=' 'sha256-tm4GBYKBFF0TyT7iiITz67PgEACb6jNXtnlNEqCtmOg=' 'sha256-xcarXcYDch1LNrHgbkCdmOOSZBcKzJNTGRrHXVU2Oto=' 'sha256-Cmh61ZsAA23JWnqG4Mehut4Bku44CNxM6hKtWjwQbGs=' 'sha256-uexWk2QHyA8tt13TrhcUz8M7CAF1E5WVIrWr5H6XM8U=' 'sha256-JvS7Nh/9A0vvSP5sO1kdR2oBHhwQGrtEDMiPEtQIT3Q=' 'sha256-rQC9MwUgmhvlSXjgtfYsGg6jc0xZeQS8jDJ2WdprYbQ=' 'sha256-peZheC3ImyxXpvbmb/FBHx6f2KgCYdoii4Z93IgCZSY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   document.head.append(rule);
 }
 </script>
@@ -4241,7 +4241,7 @@ body.benching { min-width: 0; }
     return lines;
   }
 
-  const D = { dimH, dimV, breakLine, sampleXs, thinLine, edgeRowOf, crossOutline, lipHoles, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, metalXs, specScale, frontFrac, specPages, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, riserPlacing, laminateLayers, dowelPositions, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
+  const D = { laminateLayers, splitPoints, layerPiece, dimH, dimV, breakLine, sampleXs, thinLine, edgeRowOf, crossOutline, lipHoles, wrapText, LAYERS, LAYER_ORDER, EDGE_G, fittingOutline, metalXs, specScale, frontFrac, specPages, Drawing, bgItems, leatherPattern, piecePattern, leatherPieces, riserStrips, riserPlacing, laminateLayers, dowelPositions, laminateSheets, carvedTemplate, sectionGauges, coupon, elevation, section, textWidth, wrapText, fittingSpec, fittingDev, fittingLines, printedLayout };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.SD = D;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -16409,8 +16409,8 @@ ${groups}
   /* One printed piece between cuts[j] and cuts[j+1], mouth end at Z = 0.
    * Upper end: a spigot (outer stepped in to mid-wall) that slides into
    * the socket (inner stepped out to mid-wall) of the next piece. */
-  function printedSegment(m, j, offset = [0, 0, 0]) {
-    const segs = printSegments(m), { cuts, jl, jc } = segs;
+  function printedSegment(m, j, offset = [0, 0, 0], upright) { // upright: as it sits in the core, never turned over for printing
+    const segs = Object.assign({}, printSegments(m), upright ? { flip: false } : {}), { cuts, jl, jc } = segs;
     if (segs.flat) {
       const plan = rodPlan(m) || { joints: [] }, a = cuts[j], b = cuts[j + 1];
       // A joint with no room at all is left without holes: a hole through the wall can't be printed.
@@ -24819,7 +24819,7 @@ void main() {
     gl.enable(gl.DEPTH_TEST);
     const tex = gl.createTexture(), metalTex = gl.createTexture();
 
-    let bufs = [], scene = null, engraved = false, colors = { leather: '#c49a63', metal: '#c9a55c' };
+    let apart = 0, bufs = [], scene = null, engraved = false, colors = { leather: '#c49a63', metal: '#c9a55c' };
     const cam = { yaw: -0.32, roll: 0.42, turn: 0, tip: 0, dist: 1000, panX: 0, panY: 0, fov: 0.5 };
     // turn spins the finished view on the screen and tip looks down on that, for the hang as it is worn.
     const rotZ = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; }, facing = () => mul(rotX(cam.tip), mul(rotY(cam.about || 0), mul(rotZ(cam.turn), mul(rotY(cam.yaw), rotX(cam.roll)))));
@@ -24855,7 +24855,7 @@ void main() {
       const r = box();
       const asp = r.width / Math.max(1, r.height);
       const L = scene ? scene.len : 900;
-      cam.dist = (L * 0.56) / (Math.tan(cam.fov / 2) * Math.min(asp, 2.4));
+      cam.dist = ((L + (scene && scene.parts ? scene.span * apart : 0)) * 0.56) / (Math.tan(cam.fov / 2) * Math.min(asp, 2.4));
       cam.panX = 0; cam.panY = 0;
       if (opts.size && scene) frame(asp);
     }
@@ -24882,6 +24882,7 @@ void main() {
       const parts = [[bufs[0], colors.leather, 1, 0.08, 18], [bufs[1], '#2a1c12', 0, 0.02, 8], [bufs[2], engraved ? '#ffffff' : colors.metal, engraved ? 1 : 0, 0.9 * gleam, 60, metalTex], [bufs[3], colors.piece || colors.leather, 0, 0.1, 20]].concat(scene.hung.map((q, i) => (q.metal ? [bufs[4 + i], colors.metal, 0, 0.45 * gleam, 60] : [bufs[4 + i], q.color, q.tex ? 1 : 0, 0.1, 20, q.tex ? hides.get(q) : null])));
       parts.forEach(([o, col, useTex, spec, shin, own], n) => {
         if (!o || !o.count) return;
+        if (scene.parts) { const v = scene.hung[n - 4].move, here = mul(R, trans(v[0] * apart - scene.len / 2, v[1] * apart, v[2] * apart)); gl.uniformMatrix4fv(U.mvp, false, mul(P, mul(view, here))); gl.uniformMatrix4fv(U.model, false, here); if (scene.hung[n - 4].steel) { spec = 0.7; shin = 50; } }
         o.attrs.forEach((a) => { gl.bindBuffer(gl.ARRAY_BUFFER, a.b); gl.enableVertexAttribArray(a.attr); gl.vertexAttribPointer(a.attr, a.size, gl.FLOAT, false, 0, 0); });
         if (!o.shaded) { gl.disableVertexAttribArray(aShade); gl.vertexAttrib1f(aShade, 1); }
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.ib);
@@ -24907,6 +24908,17 @@ void main() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
+
+    /* The core in pieces (core3d.js): each part its own mesh, moved `apart` (0 to 1) of the way along its `move`. */
+    function setParts(list, len, refit) {
+      free(); hides.forEach((t) => gl.deleteTexture(t)); hides.clear();
+      const none = { pos: [], nor: [], uv: [], idx: [] }, first = !scene || !scene.parts;
+      scene = { len, hung: list, parts: true, leather: none, metal: none, span: Math.max(0, ...list.map((q) => 2 * Math.abs(q.move[0]))) }; engraved = false;
+      bufs = [null, null, null, null].concat(list.map(upload));
+      if (first || refit) { cam.turn = 0; cam.tip = 0; cam.about = 0; cam.yaw = VIEWS.angle[0]; cam.roll = VIEWS.angle[1]; fit(); }
+      draw();
+    }
+    function setApart(k) { const was = scene && scene.parts ? 1 + (scene.span * apart) / scene.len : 1; apart = k; if (scene && scene.parts) { cam.dist *= (1 + (scene.span * k) / scene.len) / was; draw(); } }
 
     function setScene(m, texInfo, col, refit, belt) {
       free();
@@ -24962,7 +24974,9 @@ void main() {
     const LOOP = { worn: [0.25, 0.3], angle: [-0.75, 0.42], behind: [PI, 0.3], over: [0, 1.25] }; // round the wearer and down on it, for a buckled belt
     const VIEWS = { front: [0, 0], back: [0, PI], edge: [0, PI / 2], angle: [-0.32, 0.42], point: [-1.2, 0.3], worn: [0, 0] };
     return {
-      setScene, draw,
+      setScene, setParts, setApart, draw,
+      // The cut end at x from the mouth's side, close up.
+      mouth(x) { if (!scene) return; cam.turn = 0; cam.tip = 0; cam.about = 0; cam.yaw = 0.95; cam.roll = 0.38; cam.dist = 150 / Math.tan(cam.fov / 2) / 1.6; const R = mul(rotY(cam.yaw), rotX(cam.roll)), d = x + 25 - scene.len / 2; cam.panX = -R[0] * d; cam.panY = -R[1] * d; cam.dist += R[2] * d; draw(); },
       view(k) { const v = VIEWS[k] || VIEWS.angle; const round = scene && scene.hung.loop && LOOP[k]; cam.turn = 0; cam.tip = 0; cam.about = 0; cam.yaw = v[0]; cam.roll = v[1]; fit(); if (round) worn(...round); else if (k === 'worn') worn(); draw(); },
       // Close up on one stretch of the scabbard, mm from the mouth, from the front.
       focus(x0, x1) {
@@ -26526,7 +26540,7 @@ out of date. Undo doesn't take a pack back.</p>`,
       html: `
 ${fields([
   ['Side view', 'The sword and scabbard side by side, with the core and leather outlines. Click along the scabbard to pick a cross-section; double-click to open it.'],
-  ['Cross-section', 'The scabbard cut across at one point: blade, channel, core, leather and any fitting. Move along with the slider or type a distance. <b>Previous station</b> and <b>Next station</b> jump between your measuring points.'],
+  ['Cross-section', 'The scabbard cut across at one point: blade, channel, core, leather and any fitting. Move along with the slider or type a distance. <b>Previous station</b> and <b>Next station</b> jump between your measuring points. <b>3D</b> shows the core cut at that point, which you can take apart.'],
   ['3D preview', 'The finished scabbard with the design, fittings, leather pieces and risers. Drag to turn it, Shift-drag to pan, scroll to zoom. The buttons give set views, <b>Look closely at</b> goes to one fitting, the menu changes the leather colour, and <b>Save picture</b> downloads a PNG for the customer.'],
   ['Belt and hangers', 'Shows the belt, its straps and all its metal in 3D, when a belt suspension is planned. Untick it to see the scabbard alone. Straps are drawn as they hang, pulled straight, so a tied or laced one is simplified.'],
   ['As worn', 'Turns the picture so the belt is level and the scabbard hangs at its lean.'],
@@ -26536,6 +26550,13 @@ ${fields([
     {
       id: 'coretab', title: 'Core parts tab', views: ['core'],
       html: `
+<p><b>3D</b>, beside <b>Parts</b> at the top, shows the core itself, made from the same shapes as the files you cut and print, so it
+changes as you change the settings. Slide from <b>Together</b> to <b>Apart</b> to see how the pieces meet: the layers of a laminate, the two
+halves of a carved core, or the printed pieces with their sleeves or rods.</p>
+<p>The menu next to it shows the same core made another way: laminate, carved, or printed with sleeves, metal rods or flat ends. That is only
+a look, and the line under the picture says so, until you press <b>Use this</b>. <b>As cut</b> shows a laminate straight off the laser with its
+pins, before the outside is shaped. <b>Cut open</b> takes the front off a printed core so you can see the channel. <b>Mouth</b> goes in close
+on the mouth end. The Cross-section tab has the same view, cut across at the place you pick there.</p>
 <p>For a laser-cut laminate, this tab is the cutting layout: every piece of every layer, already laid out on
 sheets the size of your laser bed. Each sheet is one thickness of stock, and the <b>Show</b> menu picks one sheet or all of them.</p>
 ${fig('coresheets', 'The example\'s laminate: the five layers in pieces along the core, the 3 mm sheet with each kind of piece named, and a close look at one rail.')}
@@ -29166,9 +29187,122 @@ ${fields([
     return `<svg viewBox="0 0 96 48" width="${w}" role="img" aria-hidden="true">${b}</svg>`;
   }
 
-  const API = { KINDS, optionsFor, clean, holds, spec, all, buy, words, lines, step, sizes, marks, mark, packMark, draw, holes, halves, lift, mm3, view, warnings, pic, where, SURE };
+  const API = { KINDS, optionsFor, clean, holds, spec, all, buy, words, lines, step, sizes, marks, mark, packMark, draw, holes, halves, parted, lift, mm3, view, warnings, pic, where, SURE };
   if (node) module.exports = API; else root.SHD = API;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* The core in 3D: the pieces it is made from, where each one sits, and which way it goes when the core is taken apart.
+ * Every shape comes from the files it is made from (mesh.js' printed pieces, drawing.js' laminate pieces), so the picture can't differ
+ * from them. Pictures only: nothing is cut or printed from here. */
+(function (root) {
+  const node = typeof module !== 'undefined' && module.exports;
+  const G = node ? require('./geometry.js') : root.SG, at = (k) => root[k];
+  /* The ways a core can be made and joined, as the picture offers them. */
+  const WAYS = {
+    laminate: { label: 'Laser-cut laminate', set: { method: 'laminate' } },
+    carved: { label: 'Carved in two halves', set: { method: 'carved' } },
+    sleeve: { label: '3D printed, sleeves', set: { method: 'printed', joint: 'sleeve' } },
+    rods: { label: '3D printed, metal rods', set: { method: 'printed', joint: 'rods' } },
+    flat: { label: '3D printed, flat ends', set: { method: 'printed', joint: 'flat' } },
+  };
+  const wayOf = (p) => (p.core.method !== 'printed' ? p.core.method : WAYS[p.core.joint] ? p.core.joint : 'sleeve');
+  // The same scabbard with its core made another way, leaving the project alone.
+  const madeAs = (p, way) => Object.assign({}, p, { core: Object.assign({}, p.core, WAYS[way].set) });
+  const WOOD = ['#dcb47c', '#f0d6a8'], PLASTIC = ['#a9b6bc', '#d6dde0'], STEEL = '#8d8f92';
+
+  // A mesh point (across, through, along) as the 3D view has it: along, up, towards you.
+  const seen = ([x, y, z]) => [z, -x, -y];
+  const closed = (T) => (T.reduce((s, [a, b, c]) => s + a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]), 0) < 0 ? T.map(([a, b, c]) => [a, c, b]) : T);
+  const plain = (T, dz = 0) => T.map((t) => t.slice(3).map((p) => [p[0], p[1], p[2] + dz]));
+  const disc = (x, y, r, n = 20) => Array.from({ length: n }, (_, i) => [x + r * Math.cos((2 * Math.PI * i) / n), y + r * Math.sin((2 * Math.PI * i) / n)]);
+
+  /* A closed solid cut by a flat plane along the scabbard, y = c, keeping the side `way` points to (1 or -1). The cut face is closed in
+   * strips from one height to the next, which is quick on a shape this long (hold.js' parted takes seconds). */
+  function sliced(T, c, way) {
+    const out = [], seg = [], S = (p) => { const v = way * (p[1] - c); return Math.abs(v) < 1e-7 ? 1e-7 : v; }, before = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+    const cut = (a, b) => { if (before(a, b) > 0) [a, b] = [b, a]; const A = S(a), k = A / (A - S(b)); return a.map((v, i) => v + (b[i] - v) * k); };
+    T.forEach((t) => {
+      const v = t.map(S); if (v.every((x) => x > 0)) { out.push(t); return; } if (v.every((x) => x < 0)) return;
+      const P = [], two = [];
+      for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; if (v[i] > 0) P.push(t[i]); if (v[i] > 0 !== v[j] > 0) { const q = cut(t[i], t[j]); P.push(q); two.push(q); } }
+      for (let i = 2; i < P.length; i++) out.push([P[0], P[i - 1], P[i]]);
+      if (two.length === 2 && Math.abs(two[0][2] - two[1][2]) > 1e-9) seg.push(two[0][2] < two[1][2] ? two : [two[1], two[0]]);
+    });
+    const zs = Array.from(new Set(seg.flatMap((q) => [q[0][2], q[1][2]]))).sort((a, b) => a - b).filter((z, i, l) => !i || z - l[i - 1] > 1e-7); seg.sort((a, b) => a[0][2] - b[0][2]);
+    let live = [], n = 0; const on = ([a, b], z) => a[0] + ((b[0] - a[0]) * (z - a[2])) / (b[2] - a[2]), face = (a, b, d) => out.push(way > 0 ? [a, b, d] : [a, d, b]);
+    for (let i = 0; i + 1 < zs.length; i++) {
+      const z0 = zs[i], z1 = zs[i + 1], zm = (z0 + z1) / 2; while (n < seg.length && seg[n][0][2] < zm) live.push(seg[n++]);
+      live = live.filter((q) => q[1][2] > zm); const l = live.slice().sort((a, b) => on(a, zm) - on(b, zm));
+      for (let k = 0; k + 1 < l.length; k += 2) { const a = [on(l[k], z0), c, z0], b = [on(l[k + 1], z0), c, z0], d = [on(l[k + 1], z1), c, z1], e = [on(l[k], z1), c, z1]; face(a, b, d); face(a, d, e); }
+    }
+    return out;
+  }
+
+  /* The pieces, each { tris in mesh points, color, metal, move (mm along, up, towards you when right apart), name }.
+   * cut: a laminate as it comes off the laser, before its outside is shaped. open: a printed core cut open along its edges. */
+  function pieces(m, o = {}) {
+    const out = [], way = wayOf(m.p), M = at('SM'), D = at('SD'), from = o.from > 0 ? o.from + 0.013 : 0;
+    // For the Cross-section tab: leave out what lies nearer the mouth than `from`. Done before any slicing, so the end always closes.
+    const past = (T) => (from ? at('SHD').parted(T, (p) => p[2] - from, (p) => [p[0], p[1]]) : T);
+    const put = (tris, color, move, name, metal) => { if (tris.length) out.push({ tris, color, move, name, metal: !!metal }); };
+    if (m.printed) {
+      const S = M.printSegments(m), plan = M.rodPlan(m), gap = S.n < 2 ? 0 : Math.max(36, 1.5 * (plan ? plan.len : S.jl));
+      for (let j = 0; j < S.n; j++) {
+        let T = past(plain(M.printedSegment(m, j, [0, 0, 0], true), S.cuts[j]));
+        if (o.open) T = sliced(T, 0, 1);
+        put(T, PLASTIC[j % 2], [(j - (S.n - 1) / 2) * gap, 0, 0], `Piece ${j + 1}`);
+      }
+      if (plan) plan.joints.forEach((q, j) => { if (q.room > plan.least) [1, -1].forEach((s) => put(past(closed(at('SLP').slab(disc(s * q.at, 0, plan.D / 2), [], q.x - plan.len / 2, q.x + plan.len / 2))), STEEL, [(j + 1 - S.n / 2) * gap, 0, 0], 'Rod', true)); });
+    } else if (way === 'carved') {
+      const T = past(plain(M.wholeCore(m)));
+      [[-1, 'Front half'], [1, 'Back half']].forEach(([s, name], i) => put(sliced(T, 0, s), WOOD[i], [0, 0, -s * 28], name));
+    } else {
+      const q = Object.assign(Object.create(m), { p: Object.assign({}, m.p, { core: Object.assign({}, m.p.core, { kerf: 0 }) }) }), layers = D.laminateLayers(m), thick = layers.reduce((s, l) => s + l.t, 0), whole = o.cut ? null : past(plain(M.wholeCore(m)));
+      let y = -thick / 2; const mid = (layers.length - 1) / 2;
+      layers.forEach((l, i) => {
+        const y0 = y, y1 = y + l.t, out1 = -(i - mid) * 28; y = y1;
+        if (!o.cut) { // the finished shape, sliced where the sheets meet: a hair inside each slot face, so it is open right through
+          let T = whole; const a = y0 + (l.kind === 'spacer' ? 0.01 : -0.01), b = y1 + (l.kind === 'spacer' ? -0.01 : 0.01);
+          if (i) T = sliced(T, a, 1);
+          if (i < layers.length - 1) T = sliced(T, b, -1);
+          put(T, WOOD[i % 2], [0, 0, out1], l.label); return;
+        }
+        const c = m.p.core, cuts = D.splitPoints(m.coreLen, Math.max(G.num(c.bedW, 600), G.num(c.bedH, 400)) - 12, i % 2 === 1), n = cuts.length - 1;
+        for (let j = 0; j < n; j++) D.layerPiece(q, l, cuts[j], cuts[j + 1], 'A').forEach((d) => {
+          const lines = d.items.filter((e) => e.layer === 'cut'), outer = lines.find((e) => e.pts || e.points), holes = lines.filter((e) => e.r), pts = outer.pts || outer.points, cx = holes.map((e) => disc(e.cx ?? e.x, e.cy ?? e.y, e.r, 12));
+          const side = pts.every((v) => v[1] > 0) ? 1 : pts.every((v) => v[1] < 0) ? -1 : 0;
+          put(past(closed(at('SLP').slab(pts, cx, y0, y1).map((t) => t.map(([x, v, h]) => [v, h, x])))), WOOD[i % 2], [(j - (n - 1) / 2) * 16, -side * 10, out1], `${l.label}, piece ${j + 1}`);
+        });
+      });
+      if (o.cut) D.dowelPositions(m).forEach(([x, v]) => put(past(closed(at('SLP').slab(disc(v, x, G.num(m.p.core.dowelD, 2) / 2, 12), [], -thick / 2, thick / 2).map((t) => t.map(([a, b, h]) => [a, h, b])))), STEEL, [0, 34, 0], 'Pin', true));
+    }
+    return out;
+  }
+  /* The pieces as meshes for preview3d.js' setParts, flat faces flat and round ones smooth. o as for `pieces`. */
+  function meshes(m, o = {}) {
+    return pieces(m, o).map((q) => {
+      const T = q.tris, pos = [], nor = [], idx = [], by = new Map(), key = (p) => p.map((v) => Math.round(v * 500)).join();
+      const F = T.map((t) => { const [a, b, c] = t.map(seen), u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], L = Math.hypot(...n); return { v: [a, b, c], n, L, k: null }; }).filter((f) => f.L > 1e-9);
+      F.forEach((f) => { f.k = f.v.map(key); f.k.forEach((k) => { if (!by.has(k)) by.set(k, []); by.get(k).push(f); }); });
+      F.forEach((f) => f.v.forEach((p, i) => {
+        const s = [0, 0, 0]; by.get(f.k[i]).forEach((g) => { if (g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] > 0.82 * g.L * f.L) { s[0] += g.n[0]; s[1] += g.n[1]; s[2] += g.n[2]; } });
+        const L = Math.hypot(...s) || 1; pos.push(...p); nor.push(s[0] / L, s[1] / L, s[2] / L); idx.push(idx.length);
+      }));
+      return { pos, nor, uv: new Float32Array((2 * pos.length) / 3), idx, color: q.color, steel: q.metal, move: q.move, name: q.name };
+    }).filter((q) => q.idx.length);
+  }
+  /* What is shown, in words. */
+  function words(m, o = {}) {
+    const way = wayOf(m.p);
+    if (m.printed) { const S = at('SM').printSegments(m), r = at('SM').rodPlan(m), n = `${S.n} printed piece${S.n > 1 ? 's' : ''}`; return S.n < 2 ? n : way === 'rods' ? `${n}, ${r.count - 2 * r.left} rods ${r.D} mm thick and ${Math.round(r.len)} mm long` : way === 'flat' ? `${n}, glued end to end` : `${n}, each sliding ${S.jl} mm into the next`; }
+    if (way === 'carved') return 'Two halves, glued along both narrow edges';
+    const L = at('SD').laminateLayers(m); return `${L.length} layers: ${L.map((l) => `${Math.round(100 * l.t) / 100} mm`).join(', ')}. ${o.cut ? 'As cut, with pins in the holes, before the outside is shaped' : 'Shaped, after gluing'}`;
+  }
+  const API = { WAYS, wayOf, madeAs, pieces, meshes, words };
+  if (node) module.exports = API; else root.SC3 = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -32312,7 +32446,8 @@ ${fields([
   // Close up on one fitting, without leaving the Fittings tab.
   const seeIn3D = (i) => { ui.look3d = i; ui.fit3d = true; if (ui.view === 'fittings') render(); else setView('fittings'); };
   const beltLoop = () => ui.view === 'belt' && ui.beltLook === '3d' && project.belt.on && model.measured;
-  const in3D = () => ui.view === '3d' || beltLoop() || (ui.view === 'fittings' && ui.fit3d && model.measured);
+  const coreIn3D = () => (ui.view === 'section' || ui.view === 'core') && !!ui.core3d && model.measured;
+  const in3D = () => ui.view === '3d' || beltLoop() || coreIn3D() || (ui.view === 'fittings' && ui.fit3d && model.measured);
   /* The loops a throat or band carries for the belt, and the ring in each (rings.js). */
   function loopsEditor(i) {
     const it = project.fittings.items[i]; if (!SLP.can(it)) return null;
@@ -32912,6 +33047,8 @@ ${fields([
     svg.classList.toggle('pick', ui.view === 'elevation');
     if (ui.view === 'elevation') {
       tb.append(h('span', { class: 'note' }, 'Click along the scabbard to pick a cross-section. Double-click to open it.'), h('span', { class: 'spacer' }), fitBtn());
+    } else if (coreIn3D() && ui.view === 'core') {
+      tb.append(...core3dBar());
     } else if (ui.view === 'section') {
       const max = Math.floor(model.coreLen - 1);
       const num = h('input', { type: 'number', value: f1(ui.selX), step: 1, 'aria-label': 'Section position', oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { ui.selX = SG.clamp(v, 0, max); range.value = ui.selX; ui.fitNext = true; draw(); } } });
@@ -32921,11 +33058,12 @@ ${fields([
         const next = dir > 0 ? xs.find((x) => x > ui.selX + 0.5) : xs.reverse().find((x) => x < ui.selX - 0.5);
         if (next !== undefined) { ui.selX = next; num.value = f1(next); range.value = next; ui.fitNext = true; draw(); }
       };
-      tb.append(h('span', {}, 'Section at'), range, h('div', { class: 'inwrap' }, num, h('span', { class: 'unit' }, 'mm')), h('span', { class: 'note' }, 'from the mouth'),
+      tb.append(coreSwitch(), h('span', {}, 'Section at'), range, h('div', { class: 'inwrap' }, num, h('span', { class: 'unit' }, 'mm')), h('span', { class: 'note' }, 'from the mouth'),
         h('button', { type: 'button', class: 'small', onclick: () => jump(-1) }, 'Previous station'),
         h('button', { type: 'button', class: 'small', onclick: () => jump(1) }, 'Next station'),
-        h('span', { class: 'spacer' }), fitBtn());
+        ...(coreIn3D() ? core3dBar(true) : [h('span', { class: 'spacer' }), fitBtn()]));
     } else if (ui.view === 'core') {
+      if (model.measured) tb.append(coreSwitch());
       if (model.laminate) {
         const sheets = SD.laminateSheets(model).sheets;
         const sel = h('select', { 'aria-label': 'Sheet to show', onchange: (e) => { ui.sheet = e.target.value; ui.fitNext = true; draw(); } },
@@ -33097,6 +33235,7 @@ ${fields([
       try { ui.g3 = S3.init(gl); } catch (err) { ui.g3 = null; }
       if (!ui.g3) { gl.hidden = true; const nv = $('#numbersView'); nv.hidden = false; nv.innerHTML = '<p>The 3D preview needs WebGL, which this browser has turned off.</p>'; return; }
     }
+    if (coreIn3D()) { showCore3D(); return; }
     const loop = beltLoop() ? 'loop' : '', turned = ui.g3loop !== loop, shown = loop || ui.belt3d !== false, key = `${shown} ${rasterKey()}`;
     const near = () => { const f = model.fittings.find((q) => q.i === ui.look3d); ui.look3d = null; if (f) ui.g3.focus(f.x0, SFN.tipOf(model, f)); };
     if (ui.g3key === key) { ui.g3.draw(); near(); return; }
@@ -33106,6 +33245,32 @@ ${fields([
       ui.g3.setScene(model, tex, colours3d(), turned && !loop, shown); if (turned) { const was = ui.g3loop; ui.g3loop = loop; if (loop) ui.g3.view('worn'); else if (was) ui.g3.view('angle'); }
       near();
     }).catch((err) => toast(`3D preview: ${err.message}`));
+  }
+
+  /* The core in 3D (core3d.js), on the Cross-section and Core parts tabs. ui.coreWay looks at another way of making it without changing the project. */
+  const coreWay = () => (SC3.WAYS[ui.coreWay] ? ui.coreWay : SC3.wayOf(project));
+  const coreModel = () => { const way = coreWay(); if (way === SC3.wayOf(project)) return model; if (!ui.coreAs || ui.coreAs.of !== model || ui.coreAs.way !== way) ui.coreAs = { of: model, way, m: SG.compute(SC3.madeAs(project, way)) }; return ui.coreAs.m; };
+  const coreLook = () => ({ cut: !!ui.coreCut, open: !!ui.coreOpen, from: ui.view === 'section' ? ui.selX : 0 });
+  const coreSaid = () => `${SC3.words(coreModel(), coreLook())}${coreWay() === SC3.wayOf(project) ? '' : `  ·  Only a look: yours is still ${SC3.WAYS[SC3.wayOf(project)].label}`}`;
+  function showCore3D() {
+    const o = coreLook(), section = ui.view === 'section', key = `core ${ui.view} ${coreWay()} ${JSON.stringify(o)} ${rasterKey()}`, fresh = !/^core /.test(ui.g3key || '') || ui.g3core !== ui.view;
+    ui.g3.setApart(ui.coreApart || 0);
+    if (ui.g3key === key) { ui.g3.draw(); return; }
+    ui.g3key = key; ui.g3core = ui.view; ui.g3loop = 'core'; // so the next view starts at its own angle
+    const make = () => { if (ui.g3key !== key) return; const m = coreModel(); ui.g3.setParts(SC3.meshes(m, o), m.coreLen, fresh); if (section) ui.g3.mouth(ui.selX); };
+    clearTimeout(ui.coreWait);
+    if (fresh) make(); else ui.coreWait = setTimeout(make, 90); // not at every step of a slider
+  }
+  const coreSwitch = () => h('div', { class: 'seg', role: 'group', 'aria-label': 'What to show' }, [[false, ui.view === 'section' ? 'Drawing' : 'Parts'], [true, '3D']].map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String(!!ui.core3d === v), onclick: () => { ui.core3d = v; ui.fitNext = true; render(); } }, label)));
+  function core3dBar(section) {
+    const mine = SC3.wayOf(project), way = coreWay(), sel = h('select', { 'aria-label': 'Core made as', onchange: () => { ui.coreWay = sel.value === mine ? null : sel.value; render(); } }, Object.entries(SC3.WAYS).map(([k, w]) => h('option', { value: k }, k === mine ? `${w.label} (yours)` : w.label)));
+    sel.value = way;
+    const range = h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round(100 * (ui.coreApart || 0)), style: 'width:120px', 'aria-label': 'Take apart', oninput: () => { ui.coreApart = range.value / 100; if (ui.g3) ui.g3.setApart(ui.coreApart); } });
+    const tick = (k, label) => { const e = h('input', { type: 'checkbox', onchange: () => { ui[k] = e.checked; render(); } }); e.checked = !!ui[k]; return h('label', { class: 'tog' }, e, label); };
+    const use = () => { if (hist.timer) commitChange(); Object.assign(project.core, SC3.WAYS[way].set); ui.coreWay = null; buildInputs(); render(); persist(); commitChange(); toast(`Core set to ${SC3.WAYS[way].label}. Undo takes it back.`); };
+    return [section ? null : coreSwitch(), h('div', { class: 'inwrap', style: 'width:210px' }, sel), way === mine ? null : h('button', { type: 'button', class: 'small', onclick: use }, 'Use this'),
+      h('div', { style: 'display:inline-flex;align-items:center;gap:8px;white-space:nowrap' }, h('span', {}, 'Together'), range, h('span', {}, 'Apart')), way === 'laminate' ? tick('coreCut', 'As cut') : way === 'carved' ? null : tick('coreOpen', 'Cut open'), h('span', { class: 'spacer' }), ...(section ? [] : turns().slice(0, 5)),
+      section ? null : h('button', { type: 'button', class: 'small', onclick: () => ui.g3 && ui.g3.mouth(0) }, 'Mouth')].filter(Boolean);
   }
 
   const TURN = 'Drag to turn, shift-drag to pan, scroll to zoom';
@@ -33123,7 +33288,7 @@ ${fields([
       svg.style.display = 'none';
       numbersView.hidden = true;
       glc.hidden = false;
-      $('#legend').textContent = beltLoop() ? (parseFloat(project.belt.round) > 0 ? `Buckled at the middle hole, ${f1(parseFloat(project.belt.round))} mm round the wearer. A picture to choose by` : 'Buckled at 1000 mm round the wearer until you measure them. A picture to choose by') : 'Dark lines show where the tooling falls once the leather is wrapped';
+      $('#legend').textContent = coreIn3D() ? coreSaid() : beltLoop() ? (parseFloat(project.belt.round) > 0 ? `Buckled at the middle hole, ${f1(parseFloat(project.belt.round))} mm round the wearer. A picture to choose by` : 'Buckled at 1000 mm round the wearer until you measure them. A picture to choose by') : 'Dark lines show where the tooling falls once the leather is wrapped';
       $('#cursor').textContent = TURN;
       show3D();
       return;
